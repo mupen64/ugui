@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-act
+    runs-on: codeberg-tiny
 
     steps:
       - name: Checkout repository

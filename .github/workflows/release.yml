@@ -11,7 +11,7 @@ on:
 jobs:
   release:
     name: Create Stable Release
-    runs-on: ubuntu-latest
+    runs-on: codeberg-tiny
     permissions:
       contents: write
       actions: read
