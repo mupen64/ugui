@@ -1,11 +1,11 @@
 --
--- Copyright (c) 2026, Mupen64 maintainers.
+-- Copyright (c) 2026, Mupen64 Organization (https://github.com/mupen64)
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
 local ugui = {
-    _VERSION = 'v3.1.2',
+    _VERSION = 'v3.2.0',
     _URL = 'https://github.com/mupen64/ugui',
     _DESCRIPTION = 'Flexible immediate-mode GUI library for Mupen Lua',
     _LICENSE = 'GPL-3',

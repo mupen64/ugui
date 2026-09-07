@@ -1,5 +1,5 @@
 --
--- Copyright (c) 2026, Mupen64 maintainers.
+-- Copyright (c) 2026, Mupen64 Organization (https://github.com/mupen64)
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
@@ -407,13 +407,32 @@ ugui.standard_styler = {
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string? The font name to use for the text. If nil, the default is assumed.
     ---@param font_size number? The font size to use for the text. If nil, the default is assumed.
-    draw_rich_text = function(rectangle, align_x, align_y, text, color, visual_state, plaintext, font_name, font_size)
+    ---@param wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
+    draw_rich_text = function(rectangle, align_x, align_y, text, color, visual_state, plaintext, font_name, font_size, wrap)
         align_x = align_x or BreitbandGraphics.alignment.center
         align_y = align_y or BreitbandGraphics.alignment.center
         font_name = font_name or ugui.standard_styler.params.font_name
         font_size = font_size or ugui.standard_styler.params.font_size
 
         if plaintext then
+            if wrap then
+                local wrapped_lines = {}
+                for line in (text .. '\n'):gmatch('(.-)\n') do
+                    local current_line = ''
+                    for word in line:gmatch('%S+%s*') do
+                        local candidate = current_line .. word
+                        local size = BreitbandGraphics.get_text_size(candidate, font_size, font_name)
+                        if current_line ~= '' and size.width > rectangle.width then
+                            wrapped_lines[#wrapped_lines + 1] = current_line
+                            current_line = word
+                        else
+                            current_line = candidate
+                        end
+                    end
+                    wrapped_lines[#wrapped_lines + 1] = current_line
+                end
+                text = table.concat(wrapped_lines, '\n')
+            end
             BreitbandGraphics.draw_text2({
                 text = text,
                 rectangle = rectangle,

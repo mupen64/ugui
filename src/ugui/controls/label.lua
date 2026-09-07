@@ -1,5 +1,5 @@
 --
--- Copyright (c) 2026, Mupen64 maintainers.
+-- Copyright (c) 2026, Mupen64 Organization (https://github.com/mupen64)
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
@@ -11,6 +11,8 @@
 ---@field public font_name string? The font family of the text. If `nil`, the default font family is used.
 ---@field public align_x Alignment? The text's horizontal alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
 ---@field public align_y Alignment? The text's vertical alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
+---@field public wrap boolean? Whether the text wraps at the control rectangle's edges. If `nil`, false is assumed.
+---@field public clip boolean? Whether the text is clipped to the control rectangle. If `nil`, false is assumed.
 ---A label that contains text.
 
 ---@type ControlRegistryEntry
@@ -26,6 +28,8 @@ ugui.registry.label = {
         ugui.internal.assert(type(control.font_name) == 'string' or control.font_name == nil, 'expected font_name to be string or nil')
         ugui.internal.assert(type(control.align_x) == 'number' or control.align_x == nil, 'expected align_x to be number or nil')
         ugui.internal.assert(type(control.align_y) == 'number' or control.align_y == nil, 'expected align_y to be number or nil')
+        ugui.internal.assert(type(control.wrap) == 'boolean' or control.wrap == nil, 'expected wrap to be boolean or nil')
+        ugui.internal.assert(type(control.clip) == 'boolean' or control.clip == nil, 'expected clip to be boolean or nil')
     end,
     ---@param control Label
     ---@return ControlReturnValue
@@ -41,7 +45,16 @@ ugui.registry.label = {
     draw = function(control)
         local render_rect = ugui.internal.control_data[control.uid].render_rect
         local visual_state = ugui.get_visual_state(control)
-        ugui.standard_styler.draw_rich_text(render_rect, control.align_x, control.align_y, control.text, control.color, visual_state, control.plaintext, control.font_name, control.font_size)
+
+        if control.clip then
+            BreitbandGraphics.push_clip(render_rect)
+        end
+
+        ugui.standard_styler.draw_rich_text(render_rect, control.align_x, control.align_y, control.text, control.color, visual_state, control.plaintext, control.font_name, control.font_size, control.wrap)
+
+        if control.clip then
+            BreitbandGraphics.pop_clip()
+        end
     end,
     measure = function(node)
         local control = node.control
