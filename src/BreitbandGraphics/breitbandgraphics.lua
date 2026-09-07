@@ -5,7 +5,7 @@
 --
 
 local BreitbandGraphics = {
-    _VERSION = 'v2.0.0',
+    _VERSION = 'v2.0.1',
     _URL = 'https://github.com/mupen64/ugui',
     _DESCRIPTION = 'Powerful rendering abstraction layer',
     _LICENSE = 'GPL-3',
