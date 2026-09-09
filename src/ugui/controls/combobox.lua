@@ -17,7 +17,8 @@ ugui.registry.combobox = {
     ---@param control ComboBox
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-        ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
+        ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
+            'expected selected_index to be number or nil')
     end,
     ---@param control ComboBox
     setup = function(control, data)
