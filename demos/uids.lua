@@ -7,6 +7,12 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('UidsDemo', function(enum_next)
+    return {
+        DescriptionLabel = enum_next(ugui.registry.label.uids() * 28),
+    }
+end)
+
 local alignment = BreitbandGraphics.alignment
 local black = BreitbandGraphics.colors.black
 local blue = {r = 30, g = 90, b = 180}
@@ -51,21 +57,21 @@ emu.atdrawd2d(function()
     begin_frame()
 
     local header_y = 10
-    label(3, {x = 10, y = header_y, width = 160, height = 22}, 'Type', {
+    label(UID.DescriptionLabel, {x = 10, y = header_y, width = 160, height = 22}, 'Type', {
         color = gray,
         font_size = 14,
         font_name = 'Consolas',
         align_x = alignment.start,
         align_y = alignment.center,
     })
-    label(4, {x = 180, y = header_y, width = 60, height = 22}, 'UIDs', {
+    label(UID.DescriptionLabel + 1, {x = 180, y = header_y, width = 60, height = 22}, 'UIDs', {
         color = gray,
         font_size = 14,
         font_name = 'Consolas',
         align_x = alignment.start,
         align_y = alignment.center,
     })
-    label(5, {x = 250, y = header_y, width = 320, height = 22}, 'Reserved slots', {
+    label(UID.DescriptionLabel + 2, {x = 250, y = header_y, width = 320, height = 22}, 'Reserved slots', {
         color = gray,
         font_size = 14,
         font_name = 'Consolas',
@@ -78,7 +84,7 @@ emu.atdrawd2d(function()
     local slot_size = 18
     local slot_gap = 4
 
-    local uid = 10
+    local uid = UID.DescriptionLabel + 3
     for i, row in ipairs(rows) do
         local y = header_y + 30 + (i - 1) * row_height
 

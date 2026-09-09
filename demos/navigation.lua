@@ -7,13 +7,23 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('NavigationDemo', function(enum_next)
+    return {
+        PageButton = enum_next(ugui.registry.button.uids()),
+        PageJoystick = enum_next(ugui.registry.joystick.uids()),
+        JoystickToggleButton = enum_next(ugui.registry.toggle_button.uids()),
+        PageCombobox = enum_next(ugui.registry.combobox.uids()),
+        PageCarouselButton = enum_next(ugui.registry.carrousel_button.uids()),
+    }
+end)
+
 local pages = {}
 local selected_page_index = 1
 local is_joystick_enabled = true
 
 pages[1] = function()
     ugui.button({
-        uid = 0,
+        uid = UID.PageButton,
 
         rectangle = {
             x = 5,
@@ -27,7 +37,7 @@ end
 
 pages[2] = function()
     ugui.joystick({
-        uid = 1,
+        uid = UID.PageJoystick,
         is_enabled = is_joystick_enabled,
         rectangle = {
             x = 5,
@@ -43,7 +53,7 @@ pages[2] = function()
     })
 
     is_joystick_enabled = ugui.toggle_button({
-        uid = 2,
+        uid = UID.JoystickToggleButton,
 
         rectangle = {
             x = 5,
@@ -66,7 +76,7 @@ emu.atdrawd2d(function()
     end
 
     selected_page_index = ugui.combobox({
-        uid = 6000,
+        uid = UID.PageCombobox,
 
         rectangle = {
             x = 5,
@@ -79,7 +89,7 @@ emu.atdrawd2d(function()
     })
 
     selected_page_index = ugui.carrousel_button({
-        uid = 60001,
+        uid = UID.PageCarouselButton,
 
         rectangle = {
             x = 5,

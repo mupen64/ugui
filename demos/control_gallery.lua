@@ -7,11 +7,28 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('ControlGalleryDemo', function(enum_next)
+    return {
+        EnabledButton = enum_next(ugui.registry.button.uids()),
+        DisabledButton = enum_next(ugui.registry.button.uids()),
+        EnabledTextbox = enum_next(ugui.registry.textbox.uids()),
+        DisabledTextbox = enum_next(ugui.registry.textbox.uids()),
+        EnabledCombobox = enum_next(ugui.registry.combobox.uids()),
+        DisabledCombobox = enum_next(ugui.registry.combobox.uids()),
+        EnabledTrackbar = enum_next(ugui.registry.trackbar.uids()),
+        DisabledTrackbar = enum_next(ugui.registry.trackbar.uids()),
+        EnabledListbox = enum_next(ugui.registry.listbox.uids()),
+        DisabledListbox = enum_next(ugui.registry.listbox.uids()),
+        EnabledJoystick = enum_next(ugui.registry.joystick.uids()),
+        DisabledJoystick = enum_next(ugui.registry.joystick.uids()),
+    }
+end)
+
 emu.atdrawd2d(function()
     begin_frame()
 
     ugui.button({
-        uid = 0,
+        uid = UID.EnabledButton,
         rectangle = {
             x = 0,
             y = 10,
@@ -22,7 +39,7 @@ emu.atdrawd2d(function()
     })
 
     if (ugui.button({
-            uid = 1,
+            uid = UID.DisabledButton,
             is_enabled = false,
             rectangle = {
                 x = 100,
@@ -36,7 +53,7 @@ emu.atdrawd2d(function()
     end
 
     ugui.textbox({
-        uid = 2,
+        uid = UID.EnabledTextbox,
         rectangle = {
             x = 0,
             y = 50,
@@ -47,7 +64,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.textbox({
-        uid = 3,
+        uid = UID.DisabledTextbox,
         is_enabled = false,
         rectangle = {
             x = 100,
@@ -59,7 +76,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.combobox({
-        uid = 4,
+        uid = UID.EnabledCombobox,
         rectangle = {
             x = 0,
             y = 90,
@@ -73,7 +90,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.combobox({
-        uid = 5,
+        uid = UID.DisabledCombobox,
         is_enabled = false,
         rectangle = {
             x = 100,
@@ -88,7 +105,7 @@ emu.atdrawd2d(function()
     })
 
     value = ugui.trackbar({
-        uid = 6,
+        uid = UID.EnabledTrackbar,
         rectangle = {
             x = 0,
             y = 130,
@@ -99,7 +116,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.trackbar({
-        uid = 7,
+        uid = UID.DisabledTrackbar,
         is_enabled = false,
         rectangle = {
             x = 100,
@@ -112,7 +129,7 @@ emu.atdrawd2d(function()
 
 
     ugui.listbox({
-        uid = 8,
+        uid = UID.EnabledListbox,
         rectangle = {
             x = 0,
             y = 170,
@@ -127,7 +144,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.listbox({
-        uid = 9,
+        uid = UID.DisabledListbox,
         is_enabled = false,
         rectangle = {
             x = 100,
@@ -143,7 +160,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.joystick({
-        uid = 10,
+        uid = UID.EnabledJoystick,
         rectangle = {
             x = 0,
             y = 210,
@@ -158,7 +175,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.joystick({
-        uid = 11,
+        uid = UID.DisabledJoystick,
         is_enabled = false,
         rectangle = {
             x = 100,

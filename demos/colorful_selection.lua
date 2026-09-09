@@ -7,6 +7,12 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('ColorfulSelectionDemo', function(enum_next)
+    return {
+        SelectionTextbox = enum_next(ugui.registry.textbox.uids()),
+    }
+end)
+
 local function rainbow(progress)
     local div = (math.abs(progress % 1) * 3)
     local transition = math.floor((div % 1) * 255)
@@ -14,11 +20,11 @@ local function rainbow(progress)
 
     local section = math.floor(div)
     if section == 0 then
-        return { 255, transition, 0, 255 }
+        return {255, transition, 0, 255}
     elseif section == 1 then
-        return { inverse, 255, 0, 255 }
+        return {inverse, 255, 0, 255}
     else
-        return { 0, inverse, 255, 255 }
+        return {0, inverse, 255, 255}
     end
 end
 
@@ -32,8 +38,8 @@ emu.atdrawd2d(function()
     ugui.standard_styler.params.numberbox.selection = selection_color
 
     text = ugui.textbox({
-        uid = 1,
-        rectangle = { x = 10, y = 10, width = 100, height = 20 },
+        uid = UID.SelectionTextbox,
+        rectangle = {x = 10, y = 10, width = 100, height = 20},
         text = text,
     })
 

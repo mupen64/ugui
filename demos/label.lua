@@ -7,6 +7,22 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('LabelDemo', function(enum_next)
+    return {
+        Title = enum_next(ugui.registry.label.uids()),
+        Subtitle = enum_next(ugui.registry.label.uids()),
+        AlignmentExamples = enum_next(ugui.registry.label.uids() * 9),
+        DefaultSettingsLabel = enum_next(ugui.registry.label.uids()),
+        LargeRedLabel = enum_next(ugui.registry.label.uids()),
+        WingdingsLabel = enum_next(ugui.registry.label.uids()),
+        RichTextLabel = enum_next(ugui.registry.label.uids()),
+        PlainTextLabel = enum_next(ugui.registry.label.uids()),
+        ClippedLabel = enum_next(ugui.registry.label.uids()),
+        WrappedLabel = enum_next(ugui.registry.label.uids()),
+        UnwrappedLabel = enum_next(ugui.registry.label.uids()),
+    }
+end)
+
 local alignment = BreitbandGraphics.alignment
 local black = BreitbandGraphics.colors.black
 local blue = {r = 30, g = 90, b = 180}
@@ -26,12 +42,12 @@ end
 emu.atdrawd2d(function()
     begin_frame()
 
-    label(1, {x = 20, y = 25, width = 580, height = 28}, 'Label control configurations', {
+    label(UID.Title, {x = 20, y = 25, width = 580, height = 28}, 'Label control configurations', {
         color = blue,
         font_size = 22,
         align_x = alignment.start,
     })
-    label(2, {x = 20, y = 53, width = 580, height = 20},
+    label(UID.Subtitle, {x = 20, y = 53, width = 580, height = 20},
         'Lorem ipsum dolor sit amet, consectetur adipiscing elit.', {
             color = gray,
             font_size = 13,
@@ -50,7 +66,7 @@ emu.atdrawd2d(function()
         {name = 'end', value = alignment['end'], y = 195},
     }
 
-    local uid = 10
+    local uid = UID.AlignmentExamples
     for _, row in ipairs(rows) do
         for _, column in ipairs(columns) do
             label(uid, {x = column.x, y = row.y, width = 180, height = 42},
@@ -65,28 +81,28 @@ emu.atdrawd2d(function()
         end
     end
 
-    label(30, {x = 20, y = 260, width = 180, height = 35}, 'Default settings', {
+    label(UID.DefaultSettingsLabel, {x = 20, y = 260, width = 180, height = 35}, 'Default settings', {
         color = black,
     })
-    label(31, {x = 210, y = 260, width = 180, height = 35}, 'Large red text', {
+    label(UID.LargeRedLabel, {x = 210, y = 260, width = 180, height = 35}, 'Large red text', {
         color = red,
         font_size = 24,
         align_x = alignment.start,
     })
-    label(32, {x = 400, y = 260, width = 180, height = 35}, 'Wingdings font', {
+    label(UID.WingdingsLabel, {x = 400, y = 260, width = 180, height = 35}, 'Wingdings font', {
         color = blue,
         font_name = 'Wingdings',
         font_size = 20,
     })
 
-    label(40, {x = 20, y = 315, width = 370, height = 45},
+    label(UID.RichTextLabel, {x = 20, y = 315, width = 370, height = 45},
         '[icon:arrow_right:#1E5AB4] Rich text with an icon', {
             color = black,
             font_size = 18,
             align_x = alignment.start,
             align_y = alignment.start,
         })
-    label(41, {x = 400, y = 315, width = 180, height = 45},
+    label(UID.PlainTextLabel, {x = 400, y = 315, width = 180, height = 45},
         '[icon:arrow_right] Plain text', {
             color = black,
             font_size = 18,
@@ -95,7 +111,7 @@ emu.atdrawd2d(function()
             align_y = alignment.start,
         })
 
-    label(50, {x = 20, y = 385, width = 175, height = 45},
+    label(UID.ClippedLabel, {x = 20, y = 385, width = 175, height = 45},
         'clip = true: this deliberately long line is cut at the label rectangle.', {
             color = red,
             font_size = 14,
@@ -103,7 +119,7 @@ emu.atdrawd2d(function()
             align_x = alignment.start,
             align_y = alignment.start,
         })
-    label(51, {x = 210, y = 385, width = 175, height = 45},
+    label(UID.WrappedLabel, {x = 210, y = 385, width = 175, height = 45},
         'wrap = true: this deliberately long line wraps inside the rectangle.', {
             color = blue,
             font_size = 14,
@@ -112,7 +128,7 @@ emu.atdrawd2d(function()
             align_x = alignment.start,
             align_y = alignment.start,
         })
-    label(52, {x = 400, y = 385, width = 180, height = 45},
+    label(UID.UnwrappedLabel, {x = 400, y = 385, width = 180, height = 45},
         'wrap = false: this long line is not wrapped.', {
             color = gray,
             font_size = 14,
