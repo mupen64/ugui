@@ -203,6 +203,8 @@ ugui.registry.textbox = {
                     if e.keycode == ugui.keycodes.VK_A and e.ctrl then
                         data.selection_start = 1
                         data.selection_end = #data.text + 1
+                        data.caret_index = data.selection_end
+                        data.last_changed_anchor = 'selection_end'
                     end
                 end
 
