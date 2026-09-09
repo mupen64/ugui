@@ -1111,7 +1111,12 @@ ugui.standard_styler = {
     draw_combobox = function(control)
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
-        local selected_item = data.selected_index == nil and '' or control.items[data.selected_index]
+
+        local selected_index = data.selected_index
+        if selected_index ~= nil and data.filtered_to_original then
+            selected_index = data.filtered_to_original[selected_index] or selected_index
+        end
+        local selected_item = selected_index == nil and '' or control.items[selected_index]
 
         if data.open and control.is_enabled ~= false then
             visual_state = ugui.visual_states.active

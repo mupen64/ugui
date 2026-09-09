@@ -146,12 +146,11 @@ ugui.combobox = function(control)
             end
 
             items_to_show = data.filtered_items
-            control.items = data.filtered_items
         else
             data.filtered_to_original = nil
         end
 
-        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
+        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({items = items_to_show})
 
         local width = control.rectangle.width
         if control.rectangle.x + width > ugui.internal.environment.window_size.x then
@@ -182,7 +181,7 @@ ugui.combobox = function(control)
             z_index = math.maxinteger,
         }
         data.selected_index = ugui.listbox(listbox)
-        result.primary = data.selected_index
+        result.primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         ugui.internal.keyboard_captured_control = restore
 
         local enter_pressed = false
@@ -209,12 +208,15 @@ ugui.combobox = function(control)
         if enter_pressed or released_inside or clicked_outside then
             data.open = false
             data.search_text = nil
+            data.filtered_to_original = nil
             result.meta.signal_change = ugui.signal_change_states.ended
 
             -- discard the intermediate result when the user did not confirm it
             if clicked_outside or (data.filtered_items and next(data.filtered_items) == nil) then
                 data.selected_index = control.selected_index
                 result.primary = control.selected_index
+            else
+                data.selected_index = result.primary
             end
         end
     else
