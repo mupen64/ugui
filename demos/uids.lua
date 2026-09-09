@@ -1,0 +1,126 @@
+--
+-- Copyright (c) 2026, Mupen64 Organization (https://github.com/mupen64)
+--
+-- SPDX-License-Identifier: GPL-3.0-or-later
+--
+
+local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
+dofile(path_root .. 'base.lua')
+
+local alignment = BreitbandGraphics.alignment
+local black = BreitbandGraphics.colors.black
+local blue = {r = 30, g = 90, b = 180}
+local gray = {r = 120, g = 120, b = 120}
+local light_blue = {r = 190, g = 215, b = 240}
+local light_green = {r = 195, g = 230, b = 205}
+
+local menu_sample_items = {
+    {text = 'Item'},
+    {text = 'Submenu', items = {{text = 'Nested'}}},
+}
+
+local function build_rows()
+    local rows = {}
+
+    for _, type in ipairs({
+        'label', 'button', 'toggle_button', 'carrousel_button', 'textbox', 'joystick',
+        'trackbar', 'scrollbar', 'numberbox', 'listbox', 'combobox', 'menu',
+    }) do
+        local entry = ugui.registry[type]
+        local control = type == 'menu' and {items = menu_sample_items} or nil
+
+        rows[#rows + 1] = {
+            type = type,
+            uids = entry.uids(control),
+        }
+    end
+
+    return rows
+end
+
+local function label(uid, rectangle, text, options)
+    options = options or {}
+    options.uid = uid
+    options.rectangle = rectangle
+    options.text = text
+    options.color = options.color or black
+    ugui.label(options)
+end
+
+emu.atdrawd2d(function()
+    begin_frame()
+
+    local header_y = 10
+    label(3, {x = 10, y = header_y, width = 160, height = 22}, 'Type', {
+        color = gray,
+        font_size = 14,
+        font_name = 'Consolas',
+        align_x = alignment.start,
+        align_y = alignment.center,
+    })
+    label(4, {x = 180, y = header_y, width = 60, height = 22}, 'UIDs', {
+        color = gray,
+        font_size = 14,
+        font_name = 'Consolas',
+        align_x = alignment.start,
+        align_y = alignment.center,
+    })
+    label(5, {x = 250, y = header_y, width = 320, height = 22}, 'Reserved slots', {
+        color = gray,
+        font_size = 14,
+        font_name = 'Consolas',
+        align_x = alignment.start,
+        align_y = alignment.center,
+    })
+
+    local rows = build_rows()
+    local row_height = 26
+    local slot_size = 18
+    local slot_gap = 4
+
+    local uid = 10
+    for i, row in ipairs(rows) do
+        local y = header_y + 30 + (i - 1) * row_height
+
+        label(uid, {x = 10, y = y, width = 160, height = slot_size}, row.type, {
+            color = black,
+            font_size = 14,
+            font_name = 'Consolas',
+            align_x = alignment.start,
+            align_y = alignment.center,
+        })
+        label(uid + row.uids, {x = 180, y = y, width = 60, height = slot_size}, tostring(row.uids), {
+            color = blue,
+            font_size = 14,
+            font_name = 'Consolas',
+            align_x = alignment.start,
+            align_y = alignment.center,
+        })
+
+        for slot = 1, row.uids, 1 do
+            local is_self = slot == 1
+            BreitbandGraphics.fill_rectangle({
+                x = 250 + (slot - 1) * (slot_size + slot_gap),
+                y = y,
+                width = slot_size,
+                height = slot_size,
+            }, is_self and light_green or light_blue)
+        end
+
+        uid = uid + row.uids + ugui.registry.label.uids()
+    end
+
+    local legend_y = header_y + 30 + #rows * row_height + 10
+
+    BreitbandGraphics.fill_rectangle({x = 250, y = legend_y + 3, width = 12, height = 12}, light_green)
+    BreitbandGraphics.fill_rectangle({x = 270, y = legend_y + 3, width = 12, height = 12}, light_blue)
+    label(uid, {x = 288, y = legend_y, width = 300, height = 20},
+        'the control itself, owned child controls', {
+            color = gray,
+            font_size = 13,
+            align_x = alignment.start,
+            align_y = alignment.start,
+        })
+
+    end_frame()
+end)

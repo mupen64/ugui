@@ -15,6 +15,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.listbox = {
+    uids = function() return 3 end,
     ---@param control ListBox
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')

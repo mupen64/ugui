@@ -51,6 +51,7 @@ end
 
 ---@type ControlRegistryEntry
 ugui.registry.textbox = {
+    uids = function() return 1 end,
     ---@param control TextBox
     validate = function(control)
         ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')

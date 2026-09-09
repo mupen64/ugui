@@ -13,6 +13,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.joystick = {
+    uids = function() return 1 end,
     ---@param control Joystick
     validate = function(control)
         ugui.internal.assert(type(control.position) == 'table', 'expected position to be table')

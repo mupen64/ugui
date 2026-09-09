@@ -17,6 +17,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.label = {
+    uids = function() return 1 end,
     hittestable = function(control)
         return false
     end,
