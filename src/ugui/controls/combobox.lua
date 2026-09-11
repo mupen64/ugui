@@ -191,7 +191,7 @@ ugui.combobox = function(control)
             and ugui.internal.keyboard_captured_control <= highest_owned_uid
         then
             for _, e in ipairs(ugui.internal.environment.key_events) do
-                if e.keycode == ugui.keycodes.VK_RETURN and e.pressed then
+                if e.keycode == Mupen.VKeycodes.VK_RETURN and e.pressed then
                     enter_pressed = true
                     break
                 end

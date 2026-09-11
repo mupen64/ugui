@@ -111,7 +111,7 @@ ugui.registry.textbox = {
                     local lower_selection = math.min(data.selection_start, data.selection_end)
                     local higher_selection = math.max(data.selection_start, data.selection_end)
 
-                    if e.keycode == ugui.keycodes.VK_BACK then
+                    if e.keycode == Mupen.VKeycodes.VK_BACK then
                         if e.ctrl then
                             -- Ctrl+Backspace with a selection is REALLY weird and unintuitive, but this is what EDIT does:
                             -- 1. collapse selection to lower bound 2. delete backwards word from there (we already have that so we just fall through to it)
@@ -143,7 +143,7 @@ ugui.registry.textbox = {
                                 data.last_changed_anchor = 'caret'
                             end
                         end
-                    elseif e.keycode == ugui.keycodes.VK_LEFT then
+                    elseif e.keycode == Mupen.VKeycodes.VK_LEFT then
                         if e.ctrl then
                             if e.shift then
                                 local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
@@ -168,7 +168,7 @@ ugui.registry.textbox = {
                                 data.last_changed_anchor = 'caret'
                             end
                         end
-                    elseif e.keycode == ugui.keycodes.VK_RIGHT then
+                    elseif e.keycode == Mupen.VKeycodes.VK_RIGHT then
                         if e.ctrl then
                             if e.shift then
                                 local _, next_word = surrounding_word_index(data.text, data.caret_index)
@@ -195,12 +195,12 @@ ugui.registry.textbox = {
                         end
                     end
 
-                    if e.keycode == ugui.keycodes.VK_C and e.ctrl and has_selection then
+                    if e.keycode == Mupen.VKeycodes.VK_C and e.ctrl and has_selection then
                         local selected_text = data.text:sub(lower_selection, higher_selection - 1)
-                        ugui.STATIC_ENV.clipboard.set(selected_text)
+                        clipboard.set("text", selected_text)
                     end
 
-                    if e.keycode == ugui.keycodes.VK_A and e.ctrl then
+                    if e.keycode == Mupen.VKeycodes.VK_A and e.ctrl then
                         data.selection_start = 1
                         data.selection_end = #data.text + 1
                         data.caret_index = data.selection_end

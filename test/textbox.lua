@@ -124,7 +124,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_LEFT,
+                    keycode = Mupen.VKeycodes.VK_LEFT,
                     pressed = true,
                 },
             },
@@ -135,7 +135,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_LEFT,
+                    keycode = Mupen.VKeycodes.VK_LEFT,
                     pressed = true,
                 },
             },
@@ -146,7 +146,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_RIGHT,
+                    keycode = Mupen.VKeycodes.VK_RIGHT,
                     pressed = true,
                 },
             },
@@ -157,7 +157,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_RIGHT,
+                    keycode = Mupen.VKeycodes.VK_RIGHT,
                     pressed = true,
                 },
             },
@@ -252,7 +252,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_BACK,
+                    keycode = Mupen.VKeycodes.VK_BACK,
                     pressed = true,
                 },
             },
@@ -265,7 +265,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_BACK,
+                    keycode = Mupen.VKeycodes.VK_BACK,
                     pressed = true,
                 },
             },
@@ -302,7 +302,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = ugui.keycodes.VK_BACK,
+                    keycode = Mupen.VKeycodes.VK_BACK,
                     pressed = true,
                 },
             },
