@@ -123,7 +123,7 @@ ugui.apply_nineslice = function(style)
         }
 
         ugui.standard_styler.draw_rich_text(text_rect, BreitbandGraphics.alignment.start, nil, item,
-            ugui.standard_styler.params.listbox_item.text[visual_state], control.plaintext)
+            ugui.standard_styler.params.listbox_item.text[visual_state], visual_state, control.plaintext)
     end
 
     ugui.standard_styler.draw_scrollbar = function(control, thumb_rectangle)
