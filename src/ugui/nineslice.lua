@@ -65,8 +65,20 @@ ugui.apply_nineslice = function(style)
         end
 
         local adjusted_rect = scale_and_center(rect, rectangle, ugui.standard_styler.params.icon_size, true)
-        BreitbandGraphics.draw_image(adjusted_rect, rectangles[visual_state], style.path,
-            ugui.standard_styler.params.color_filter, 'linear')
+        local source = rectangles[visual_state]
+        BreitbandGraphics.draw_image2({
+            path = style.path,
+            destx1 = adjusted_rect.x,
+            desty1 = adjusted_rect.y,
+            destx2 = adjusted_rect.x + adjusted_rect.width,
+            desty2 = adjusted_rect.y + adjusted_rect.height,
+            srcx1 = source.x,
+            srcy1 = source.y,
+            srcx2 = source.x + source.width,
+            srcy2 = source.y + source.height,
+            color = ugui.standard_styler.params.color_filter,
+            interpolation = 1,
+        })
     end
 
     ugui.standard_styler.draw_raised_frame = function(control, visual_state)
@@ -117,9 +129,15 @@ ugui.apply_nineslice = function(style)
     ugui.standard_styler.draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
 
-        BreitbandGraphics.draw_image(control.rectangle,
-            style.scrollbar_rail,
-            style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        BreitbandGraphics.draw_image2({
+            path = style.path,
+            destx1 = control.rectangle.x,
+            desty1 = control.rectangle.y,
+            destx2 = control.rectangle.x + control.rectangle.width,
+            desty2 = control.rectangle.y + control.rectangle.height,
+            color = ugui.standard_styler.params.color_filter,
+            interpolation = 0,
+        })
 
         BreitbandGraphics.draw_image_nineslice(thumb_rectangle,
             style.scrollbar_thumb.states[visual_state].source,
