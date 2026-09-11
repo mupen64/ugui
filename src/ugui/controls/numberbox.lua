@@ -12,7 +12,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.numberbox = {
-    uids = function() return 2 end,
+    uids = function() return 3 end,
     ---@param control NumberBox
     validate = function(control)
         ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
@@ -86,7 +86,7 @@ ugui.registry.numberbox = {
                     end
                     if e.keycode == Mupen.VKeycodes.VK_C and e.ctrl then
                         local digit = ugui.internal.get_digit(data.value, control.places, data.caret_index)
-                        clipboard.set("text", tostring(digit))
+                        clipboard.set('text', tostring(digit))
                     end
                 end
                 if e.text then
