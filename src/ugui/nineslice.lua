@@ -65,7 +65,7 @@ ugui.apply_nineslice = function(style)
         end
 
         local adjusted_rect = scale_and_center(rect, rectangle, ugui.standard_styler.params.icon_size, true)
-        BreitbandGraphics.draw_image(adjusted_rect, rectangles[visual_state], Styles.theme().path,
+        BreitbandGraphics.draw_image(adjusted_rect, rectangles[visual_state], style.path,
             ugui.standard_styler.params.color_filter, 'linear')
     end
 
