@@ -21,6 +21,20 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.menu = {
+    uids = function(control)
+        ugui.internal.assert(control, 'control is required')
+        ---@cast control Menu
+        local function max_depth(items)
+            local depth = 0
+            for _, item in ipairs(items) do
+                if item.items and #item.items > 0 then
+                    depth = math.max(depth, max_depth(item.items) + 1)
+                end
+            end
+            return depth
+        end
+        return 1 + max_depth(control.items)
+    end,
     ---@param control Menu
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')

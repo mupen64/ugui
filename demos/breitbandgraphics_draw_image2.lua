@@ -7,6 +7,17 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('BreitbandGraphicsDrawImage2Demo', function(enum_next)
+    return {
+        NaturalSizeLabel = enum_next(ugui.registry.label.uids()),
+        ScaledLabel = enum_next(ugui.registry.label.uids()),
+        SourceCropLabel = enum_next(ugui.registry.label.uids()),
+        RedTintLabel = enum_next(ugui.registry.label.uids()),
+        NearestNeighborLabel = enum_next(ugui.registry.label.uids()),
+        LinearInterpolationLabel = enum_next(ugui.registry.label.uids()),
+    }
+end)
+
 local peppers_path = path_root .. 'res\\peppers.png'
 
 local COL1_X = 10
@@ -26,7 +37,7 @@ emu.atdrawd2d(function()
     do
         local x, y = COL1_X, ROW1_Y
         ugui.label({
-            uid = 100,
+            uid = UID.NaturalSizeLabel,
             rectangle = {x = x, y = y, width = IMG_W, height = LABEL_H},
             text = '1. Natural size (destx2/y2 = nil)',
             color = BreitbandGraphics.colors.black,
@@ -43,7 +54,7 @@ emu.atdrawd2d(function()
     do
         local x, y = COL2_X, ROW1_Y
         ugui.label({
-            uid = 200,
+            uid = UID.ScaledLabel,
             rectangle = {x = x, y = y, width = IMG_W, height = LABEL_H},
             text = '2. Scaled to ' .. IMG_W .. 'x' .. IMG_H,
             color = BreitbandGraphics.colors.black,
@@ -60,7 +71,7 @@ emu.atdrawd2d(function()
     do
         local x, y = COL3_X, ROW1_Y
         ugui.label({
-            uid = 300,
+            uid = UID.SourceCropLabel,
             rectangle = {x = x, y = y, width = IMG_W, height = LABEL_H},
             text = '3. Source crop (top-left quarter)',
             color = BreitbandGraphics.colors.black,
@@ -83,7 +94,7 @@ emu.atdrawd2d(function()
     do
         local x, y = COL1_X, ROW2_Y
         ugui.label({
-            uid = 400,
+            uid = UID.RedTintLabel,
             rectangle = {x = x, y = y, width = IMG_W, height = LABEL_H},
             text = '4. Red tint',
             color = BreitbandGraphics.colors.black,
@@ -101,7 +112,7 @@ emu.atdrawd2d(function()
     do
         local x, y = COL2_X, ROW2_Y
         ugui.label({
-            uid = 500,
+            uid = UID.NearestNeighborLabel,
             rectangle = {x = x, y = y, width = IMG_W, height = LABEL_H},
             text = '5. Nearest-neighbor interp (0)',
             color = BreitbandGraphics.colors.black,
@@ -123,7 +134,7 @@ emu.atdrawd2d(function()
     do
         local x, y = COL3_X, ROW2_Y
         ugui.label({
-            uid = 600,
+            uid = UID.LinearInterpolationLabel,
             rectangle = {x = x, y = y, width = IMG_W, height = LABEL_H},
             text = '6. Linear interp (1)',
             color = BreitbandGraphics.colors.black,

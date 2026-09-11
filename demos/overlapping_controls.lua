@@ -7,6 +7,31 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_next)
+    return {
+        TopButton = enum_next(ugui.registry.button.uids()),
+        MiddleButton = enum_next(ugui.registry.button.uids()),
+        BottomButton = enum_next(ugui.registry.button.uids()),
+        CheckedToggleButton = enum_next(ugui.registry.toggle_button.uids()),
+        TextInput = enum_next(ugui.registry.textbox.uids()),
+        LeftJoystick = enum_next(ugui.registry.joystick.uids()),
+        MainListbox = enum_next(ugui.registry.listbox.uids()),
+        VerticalScrollbar = enum_next(ugui.registry.scrollbar.uids()),
+        HorizontalScrollbar = enum_next(ugui.registry.scrollbar.uids()),
+        MainCombobox = enum_next(ugui.registry.combobox.uids()),
+        UpperJoystick = enum_next(ugui.registry.joystick.uids()),
+        LowerJoystick = enum_next(ugui.registry.joystick.uids()),
+        CarouselButton = enum_next(ugui.registry.carrousel_button.uids()),
+        PositiveNumberbox = enum_next(ugui.registry.numberbox.uids()),
+        NegativeNumberbox = enum_next(ugui.registry.numberbox.uids()),
+        HeaderLabel = enum_next(ugui.registry.label.uids()),
+        StatusLabel = enum_next(ugui.registry.label.uids()),
+        SecondaryCombobox = enum_next(ugui.registry.combobox.uids()),
+        ShortListbox = enum_next(ugui.registry.listbox.uids()),
+        LongListbox = enum_next(ugui.registry.listbox.uids()),
+    }
+end)
+
 local checked = true
 local text = 'Hello World!'
 local position = {x = 0, y = 0}
@@ -26,7 +51,7 @@ emu.atdrawd2d(function()
     begin_frame()
 
     if ugui.button({
-            uid = 100,
+            uid = UID.TopButton,
             margin = '10px 10px',
             size = '600px 400px',
             text = 'Hello, world!',
@@ -34,7 +59,7 @@ emu.atdrawd2d(function()
         print('1')
     end
     if ugui.button({
-            uid = 200,
+            uid = UID.MiddleButton,
             margin = (80 + math.sin(os.clock() * 5) * 10) .. 'px ' .. (80 + math.cos(os.clock() * 5) * 10) .. 'px',
             size = '100px 50px',
             text = tostring(index),
@@ -49,7 +74,7 @@ emu.atdrawd2d(function()
         index = index + 1
     end
     if ugui.button({
-            uid = 400,
+            uid = UID.BottomButton,
             margin = '80px 140px',
             size = '100px 30px',
             text = 'Hello, world!',
@@ -58,55 +83,55 @@ emu.atdrawd2d(function()
         print('3')
     end
     checked = ugui.toggle_button({
-        uid = 500,
+        uid = UID.CheckedToggleButton,
         margin = '80px 200px',
         size = '200px 50px',
         text = 'Hello, world!',
         is_checked = checked,
     })
     text = ugui.textbox({
-        uid = 600,
+        uid = UID.TextInput,
         margin = '20px 20px',
         size = '100px 20px',
         text = text,
     })
     position = ugui.joystick({
-        uid = 700,
+        uid = UID.LeftJoystick,
         margin = '20px 200px',
         size = '150px 150px',
         position = position,
     })
 
     index = ugui.listbox({
-        uid = 800,
+        uid = UID.MainListbox,
         margin = '20px 300px',
         size = '120px 200px',
         items = items,
         selected_index = index,
     })
     value = ugui.scrollbar({
-        uid = 900,
+        uid = UID.VerticalScrollbar,
         margin = '230px 10px',
         size = '20px 300px',
         value = value,
         ratio = 0.2,
     })
     value = ugui.scrollbar({
-        uid = 1000,
+        uid = UID.HorizontalScrollbar,
         margin = '280px 10px',
         size = '300px 20px',
         value = value,
         ratio = 0.2,
     })
     index = ugui.combobox({
-        uid = 1100,
+        uid = UID.MainCombobox,
         margin = '200px 300px',
         size = '160px 23px',
         items = items,
         selected_index = index,
     })
     ugui.joystick({
-        uid = 1200,
+        uid = UID.UpperJoystick,
         margin = '200px 350px',
         size = '150px 150px',
         position = {
@@ -120,7 +145,7 @@ emu.atdrawd2d(function()
         },
     })
     ugui.joystick({
-        uid = 1300,
+        uid = UID.LowerJoystick,
         margin = '355px 350px',
         size = '150px 150px',
         position = {
@@ -129,7 +154,7 @@ emu.atdrawd2d(function()
         },
     })
     index = ugui.carrousel_button({
-        uid = 1400,
+        uid = UID.CarouselButton,
         margin = '380px 300px',
         size = '160px 23px',
         items = items,
@@ -137,7 +162,7 @@ emu.atdrawd2d(function()
     })
 
     num = ugui.numberbox({
-        uid = 1500,
+        uid = UID.PositiveNumberbox,
         margin = '350px 50px',
         size = '160px 23px',
         value = num,
@@ -152,7 +177,7 @@ emu.atdrawd2d(function()
         font_size = ugui.standard_styler.params.font_size,
     })
     num2 = ugui.numberbox({
-        uid = 1600,
+        uid = UID.NegativeNumberbox,
         margin = '350px 75px',
         size = '160px 23px',
         value = num2,
@@ -168,7 +193,7 @@ emu.atdrawd2d(function()
         font_size = ugui.standard_styler.params.font_size,
     })
     ugui.label({
-        uid = 1700,
+        uid = UID.HeaderLabel,
         margin = '350px 150px',
         size = '160px 23px',
         text = 'Hello World!',
@@ -177,7 +202,8 @@ emu.atdrawd2d(function()
         font_size = 24,
     })
     ugui.label({
-        uid = 1800,
+<<<<<<< HEAD
+        uid = UID.StatusLabel,
         margin = '350px 180px',
         size = '160px 23px',
         text = 'Hello World!',
@@ -187,7 +213,7 @@ emu.atdrawd2d(function()
         hittestable = true,
     })
     index = ugui.combobox({
-        uid = 1900,
+        uid = UID.SecondaryCombobox,
         margin = '350px 230px',
         size = '160px 23px',
         items = items,
@@ -195,14 +221,14 @@ emu.atdrawd2d(function()
         editable = true,
     })
     ugui.listbox({
-        uid = 2000,
+        uid = UID.ShortListbox,
         margin = '560px 230px',
         size = '160px 160px',
         items = {},
         selected_index = 1,
     })
     ugui.listbox({
-        uid = 2100,
+        uid = UID.LongListbox,
         margin = '560px 360px',
         size = '160px 160px',
         items = {'a'},

@@ -5,7 +5,8 @@
 --
 
 ---@class ControlRegistryEntry
----@field public validate fun(control: Control)? Verifies that a control instance matches the desired type.
+---@field public uids fun(control: Control?): integer Gets the amount of UID slots reserved by an instance of this control type. Most controls don't require the `control` parameter, but some do and will assert it is not `nil`. If a control doesn't require an instance, the returned value is static across the program's lifetime.
+---@field public validate fun(control: Control) Verifies that a control instance matches the desired type.
 ---@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `draw`.
 ---@field public added fun(control: Control, data: any)? Notifies about a control being added to a scene.
 ---@field public logic (fun(control: Control, data: any): ControlReturnValue)? Executes control logic.

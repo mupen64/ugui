@@ -12,6 +12,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.numberbox = {
+    uids = function() return 2 end,
     ---@param control NumberBox
     validate = function(control)
         ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')

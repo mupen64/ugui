@@ -7,6 +7,21 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('InternalTestingDemo', function(enum_next)
+    return {
+        TopLeftCombobox = enum_next(ugui.registry.combobox.uids()),
+        ContextMenu = enum_next(10000),
+        OpenMenuButton = enum_next(ugui.registry.button.uids()),
+        SelectedItemsListbox = enum_next(ugui.registry.listbox.uids()),
+        LongItemsListbox = enum_next(ugui.registry.listbox.uids()),
+        TextInput = enum_next(ugui.registry.textbox.uids()),
+        BottomRightButton = enum_next(ugui.registry.button.uids()),
+        TopRightCombobox = enum_next(ugui.registry.combobox.uids()),
+        BottomRightCombobox = enum_next(ugui.registry.combobox.uids()),
+        TopItemsCombobox = enum_next(ugui.registry.combobox.uids()),
+    }
+end)
+
 local items = {}
 for i = 1, 1000, 1 do
     items[#items + 1] = 'Item ' .. i
@@ -121,7 +136,7 @@ emu.atdrawd2d(function()
     begin_frame()
 
     selected_index = ugui.combobox({
-        uid = 100,
+        uid = UID.TopLeftCombobox,
         rectangle = {
             x = 5,
             y = 5,
@@ -134,7 +149,7 @@ emu.atdrawd2d(function()
 
     if menu_open then
         local result = ugui.menu({
-            uid = 200,
+            uid = UID.ContextMenu,
             rectangle = {
                 x = 50,
                 y = 76,
@@ -158,7 +173,7 @@ emu.atdrawd2d(function()
     end
 
     if ugui.button({
-            uid = 300,
+            uid = UID.OpenMenuButton,
             rectangle = {
                 x = 5,
                 y = 55,
@@ -171,7 +186,7 @@ emu.atdrawd2d(function()
     end
 
     selected_index_2 = ugui.listbox({
-        uid = 400,
+        uid = UID.SelectedItemsListbox,
         is_enabled = true,
         rectangle = {
             x = 5,
@@ -185,7 +200,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.listbox({
-        uid = 500,
+        uid = UID.LongItemsListbox,
         is_enabled = true,
         rectangle = {
             x = 300,
@@ -193,11 +208,11 @@ emu.atdrawd2d(function()
             width = 200,
             height = 300,
         },
-        items = items
+        items = items,
     })
 
     text = ugui.textbox({
-        uid = 600,
+        uid = UID.TextInput,
         rectangle = {
             x = 5,
             y = 30,
@@ -208,7 +223,7 @@ emu.atdrawd2d(function()
     })
 
     if ugui.button({
-            uid = 700,
+            uid = UID.BottomRightButton,
             rectangle = {
                 x = initial_size.width - 90,
                 y = initial_size.height - 90,
@@ -221,7 +236,7 @@ emu.atdrawd2d(function()
     end
 
     selected_index = ugui.combobox({
-        uid = 800,
+        uid = UID.TopRightCombobox,
         rectangle = {
             x = 720,
             y = 10,
@@ -233,7 +248,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.combobox({
-        uid = 900,
+        uid = UID.BottomRightCombobox,
         rectangle = {
             x = initial_size.width - 90,
             y = initial_size.height - 250,
@@ -245,7 +260,7 @@ emu.atdrawd2d(function()
     })
 
     ugui.combobox({
-        uid = 1000,
+        uid = UID.TopItemsCombobox,
         rectangle = {
             x = 300,
             y = 10,

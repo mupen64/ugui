@@ -10,6 +10,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.trackbar = {
+    uids = function() return 1 end,
     ---@param control Trackbar
     validate = function(control)
         ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')

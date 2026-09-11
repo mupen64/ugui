@@ -12,11 +12,13 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
+    uids = function() return 6 end,
     hittestable = nil,
     ---@param control ComboBox
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-        ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
+        ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
+            'expected selected_index to be number or nil')
     end,
     ---@param control ComboBox
     setup = function(control, data)
@@ -171,7 +173,6 @@ ugui.combobox = function(control, fn)
             end
 
             items_to_show = data.filtered_items
-            control.items = data.filtered_items
         else
             data.filtered_to_original = nil
         end
@@ -188,7 +189,7 @@ ugui.combobox = function(control, fn)
             z_index = math.maxinteger,
         }
         data.selected_index = ugui.listbox(listbox)
-        result.primary = data.selected_index
+        result.primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         ugui.internal.keyboard_captured_control = restore
 
         local enter_pressed = false
@@ -215,12 +216,15 @@ ugui.combobox = function(control, fn)
         if enter_pressed or released_inside or clicked_outside then
             data.open = false
             data.search_text = nil
+            data.filtered_to_original = nil
             result.meta.signal_change = ugui.signal_change_states.ended
 
             -- discard the intermediate result when the user did not confirm it
             if clicked_outside or (data.filtered_items and next(data.filtered_items) == nil) then
                 data.selected_index = control.selected_index
                 result.primary = control.selected_index
+            else
+                data.selected_index = result.primary
             end
         end
     else

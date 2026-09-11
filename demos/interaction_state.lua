@@ -7,6 +7,19 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('InteractionStateDemo', function(enum_next)
+    return {
+        InteractionLogListbox = enum_next(ugui.registry.listbox.uids()),
+        GreetingButton = enum_next(ugui.registry.button.uids()),
+        GreetingToggleButton = enum_next(ugui.registry.toggle_button.uids()),
+        ItemsListbox = enum_next(ugui.registry.listbox.uids()),
+        EditableCombobox = enum_next(ugui.registry.combobox.uids()),
+        EditableSelectionLabel = enum_next(ugui.registry.label.uids()),
+        PreviewCombobox = enum_next(ugui.registry.combobox.uids()),
+        PreviewSelectionLabel = enum_next(ugui.registry.label.uids()),
+    }
+end)
+
 local interaction_logs = {'none'}
 local items = {}
 local checked = true
@@ -41,7 +54,7 @@ emu.atdrawd2d(function()
     begin_frame()
 
     ugui.listbox({
-        uid = 1,
+        uid = UID.InteractionLogListbox,
         rectangle = {x = 10, y = 40, width = 100, height = 200},
         items = interaction_logs,
         selected_index = nil,
@@ -49,20 +62,20 @@ emu.atdrawd2d(function()
     })
 
     local pressed, meta = ugui.button({
-        uid = 10,
+        uid = UID.GreetingButton,
         rectangle = {x = 120, y = 10, width = 100, height = 23},
         text = 'Hello, world!',
     })
 
     checked, meta = ugui.toggle_button({
-        uid = 15,
+        uid = UID.GreetingToggleButton,
         rectangle = {x = 120, y = 35, width = 100, height = 23},
         text = 'Hello, world!',
         is_checked = checked,
     })
 
     index, meta = ugui.listbox({
-        uid = 20,
+        uid = UID.ItemsListbox,
         rectangle = {x = 230, y = 40, width = 100, height = 200},
         text = 'Hello, world!',
         items = items,
@@ -70,7 +83,7 @@ emu.atdrawd2d(function()
     })
 
     local new_index, meta = ugui.combobox({
-        uid = 25,
+        uid = UID.EditableCombobox,
         rectangle = {x = 350, y = 40, width = 100, height = 30},
         items = {'One', 'Two which is very long', 'Three', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More'},
         selected_index = combobox1_selected_index,
@@ -81,7 +94,7 @@ emu.atdrawd2d(function()
         combobox1_selected_index = new_index
     end
     ugui.label({
-        uid = 40,
+        uid = UID.EditableSelectionLabel,
         rectangle = {x = 460, y = 40, width = 100, height = 30},
         text = 'Selected index: ' .. combobox1_selected_index .. ', immediate ' .. tostring(new_index),
         color = {r = 0, g = 0, b = 0},
@@ -90,7 +103,7 @@ emu.atdrawd2d(function()
     log_interaction(meta, new_index)
 
     local new_index2, meta = ugui.combobox({
-        uid = 60,
+        uid = UID.PreviewCombobox,
         rectangle = {x = 350, y = 80, width = 100, height = 30},
         items = {'One', 'Two which is very long', 'Three', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More', 'More'},
         selected_index = combobox2_selected_index,
@@ -100,7 +113,7 @@ emu.atdrawd2d(function()
         combobox2_selected_index = new_index2
     end
     ugui.label({
-        uid = 80,
+        uid = UID.PreviewSelectionLabel,
         rectangle = {x = 460, y = 80, width = 100, height = 30},
         text = 'Selected index: ' .. combobox2_selected_index .. ', immediate ' .. tostring(new_index2),
         color = {r = 0, g = 0, b = 0},

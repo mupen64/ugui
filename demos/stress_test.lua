@@ -7,6 +7,12 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('StressTestDemo', function(enum_next)
+    return {
+        ButtonGrid = enum_next(ugui.registry.button.uids() * math.floor((wgui.info().width / 20) * (wgui.info().height / 20))),
+    }
+end)
+
 emu.atdrawd2d(function()
     begin_frame()
     local i = 0
@@ -17,13 +23,13 @@ emu.atdrawd2d(function()
             local styler_mixin = i < count / 2 and {
                 button = {
                     back = {
-                        [1] = BreitbandGraphics.hex_to_color('#FF0000')
-                    }
-                }
+                        [1] = BreitbandGraphics.hex_to_color('#FF0000'),
+                    },
+                },
             } or nil
 
             ugui.button({
-                uid = (i + 1) * 100,
+                uid = UID.ButtonGrid + i - 1,
                 rectangle = {
                     x = (x - 1) * 20,
                     y = (y - 1) * 20,
@@ -31,7 +37,7 @@ emu.atdrawd2d(function()
                     height = 20,
                 },
                 text = ':)',
-                styler_mixin = styler_mixin
+                styler_mixin = styler_mixin,
             })
             i = i + 1
         end

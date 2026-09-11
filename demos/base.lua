@@ -54,6 +54,25 @@ local function new_frametime()
     return string.format('%.2f ms', avg_ms)
 end
 
+local uid_enumerator = 1
+
+local function enum_next(count)
+    local current = uid_enumerator
+    uid_enumerator = uid_enumerator + (count or 1)
+    return current
+end
+
+local allocated = {}
+
+local function allocate_once(key, allocator)
+    if not allocated[key] then allocated[key] = allocator(enum_next) end
+    return allocated[key]
+end
+
+UIDProvider = {
+    allocate_once = allocate_once,
+}
+
 function begin_frame()
     local window_size = wgui.info()
 

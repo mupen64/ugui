@@ -11,6 +11,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.scrollbar = {
+    uids = function() return 1 end,
     ---@param control ScrollBar
     validate = function(control)
         ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
