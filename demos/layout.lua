@@ -1,59 +1,78 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
+local UID = UIDProvider.allocate_once('LayoutDemo', function(enum_next)
+    return {
+        RootButton = enum_next(ugui.registry.button.uids()),
+        TopLeftButton = enum_next(ugui.registry.button.uids()),
+        TopCenterButton = enum_next(ugui.registry.button.uids()),
+        TopRightButton = enum_next(ugui.registry.button.uids()),
+        CenterLeftButton = enum_next(ugui.registry.button.uids()),
+        CenterCenterButton = enum_next(ugui.registry.button.uids()),
+        CenterRightButton = enum_next(ugui.registry.button.uids()),
+        BottomLeftButton = enum_next(ugui.registry.button.uids()),
+        BottomCenterButton = enum_next(ugui.registry.button.uids()),
+        BottomRightButton = enum_next(ugui.registry.button.uids()),
+        ItemsListbox = enum_next(ugui.registry.listbox.uids()),
+        HorizontalScrollListbox = enum_next(ugui.registry.listbox.uids()),
+        ItemsCombobox = enum_next(ugui.registry.combobox.uids()),
+        PageLabel = enum_next(ugui.registry.label.uids()),
+    }
+end)
+
 ugui.DEBUG = true
 
 local pages = {
     function()
         ugui.button({
-            uid = 100,
+            uid = UID.RootButton,
             text = '',
             size = '0.3 0.3',
             align = '0.5',
             padding = '20px',
         }, function()
             ugui.button({
-                uid = 200,
+                uid = UID.TopLeftButton,
                 text = 'top left',
             })
             ugui.button({
-                uid = 300,
+                uid = UID.TopCenterButton,
                 text = 'top center',
                 align = '0.5 0',
             })
             ugui.button({
-                uid = 400,
+                uid = UID.TopRightButton,
                 text = 'top right',
                 align = '1 0',
             })
             ugui.button({
-                uid = 500,
+                uid = UID.CenterLeftButton,
                 text = 'center left',
                 align = '0 0.5',
             })
             ugui.button({
-                uid = 600,
+                uid = UID.CenterCenterButton,
                 text = 'center center',
                 align = '0.5',
                 padding = '20px',
             })
             ugui.button({
-                uid = 700,
+                uid = UID.CenterRightButton,
                 text = 'center right',
                 align = '1 0.5',
             })
             ugui.button({
-                uid = 800,
+                uid = UID.BottomLeftButton,
                 text = 'bottom left',
                 align = '0 1',
             })
             ugui.button({
-                uid = 900,
+                uid = UID.BottomCenterButton,
                 text = 'bottom center',
                 align = '0.5 1',
             })
             ugui.button({
-                uid = 1000,
+                uid = UID.BottomRightButton,
                 text = 'bottom right',
                 align = '1 1',
             })
@@ -62,7 +81,7 @@ local pages = {
     function()
         _sl = _sl or 1
         _sl = ugui.listbox({
-            uid = 1100,
+            uid = UID.ItemsListbox,
             align = '0.5',
             items = {
                 'Item 1',
@@ -77,7 +96,7 @@ local pages = {
     function()
         _sl2 = _sl2 or 1
         _sl2 = ugui.listbox({
-            uid = 1200,
+            uid = UID.HorizontalScrollListbox,
             align = '0.5',
             size = '130px 130px',
             horizontal_scroll = true,
@@ -103,7 +122,7 @@ local pages = {
     function()
         _sl3 = _sl3 or 1
         _sl3 = ugui.combobox({
-            uid = 1300,
+            uid = UID.ItemsCombobox,
             align = '0.5',
             padding = '40px 10px',
             items = {
@@ -124,7 +143,7 @@ emu.atdrawd2d(function()
     begin_frame()
 
     ugui.label({
-        uid = 1400,
+        uid = UID.PageLabel,
         size = '1 auto',
         font_size = 24,
         text = string.format('Press left/right arrows to switch pages (%d/%d)', page, #pages),

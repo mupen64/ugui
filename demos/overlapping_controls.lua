@@ -29,6 +29,21 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         SecondaryCombobox = enum_next(ugui.registry.combobox.uids()),
         ShortListbox = enum_next(ugui.registry.listbox.uids()),
         LongListbox = enum_next(ugui.registry.listbox.uids()),
+        EmojiButton = enum_next(ugui.registry.button.uids()),
+        LargeButton = enum_next(ugui.registry.button.uids()),
+        TopLeftNestedButton = enum_next(ugui.registry.button.uids()),
+        TopCenterNestedButton = enum_next(ugui.registry.button.uids()),
+        TopRightNestedButton = enum_next(ugui.registry.button.uids()),
+        BottomLeftNestedButton = enum_next(ugui.registry.button.uids()),
+        BottomCenterNestedButton = enum_next(ugui.registry.button.uids()),
+        BottomRightNestedButton = enum_next(ugui.registry.button.uids()),
+        LeftCenterNestedButton = enum_next(ugui.registry.button.uids()),
+        RightCenterNestedButton = enum_next(ugui.registry.button.uids()),
+        CenterNestedButton = enum_next(ugui.registry.button.uids()),
+        SmoothNestedButton = enum_next(ugui.registry.button.uids()),
+        DisabledLargeButton = enum_next(ugui.registry.button.uids()),
+        HalfWidthNestedButton = enum_next(ugui.registry.button.uids()),
+        HalfHeightNestedButton = enum_next(ugui.registry.button.uids()),
     }
 end)
 
@@ -65,7 +80,7 @@ emu.atdrawd2d(function()
             text = tostring(index),
         }, function()
             ugui.button({
-                uid = 300,
+                uid = UID.EmojiButton,
                 margin = '10px 10px',
                 size = '20px 20px',
                 text = '😀',
@@ -234,75 +249,75 @@ emu.atdrawd2d(function()
         selected_index = nil,
     })
     if ugui.button({
-            uid = 2200,
+            uid = UID.LargeButton,
             margin = '620px 10px',
             size = '200px 200px',
             text = '',
         }, function()
             ugui.button({
-                uid = 2300,
+                uid = UID.TopLeftNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'top left',
             })
             ugui.button({
-                uid = 2400,
+                uid = UID.TopCenterNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'top center',
                 align = '0.5 0',
             })
             ugui.button({
-                uid = 2500,
+                uid = UID.TopRightNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'top right',
                 align = '1 0',
             })
             ugui.button({
-                uid = 2600,
+                uid = UID.BottomLeftNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'bottom left',
                 align = '0 1',
             })
             ugui.button({
-                uid = 2700,
+                uid = UID.BottomCenterNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'bottom center',
                 align = '0.5 1',
             })
             ugui.button({
-                uid = 2800,
+                uid = UID.BottomRightNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'bottom right',
                 align = '1 1',
             })
             ugui.button({
-                uid = 2900,
+                uid = UID.LeftCenterNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'left center',
                 align = '0 0.5',
             })
             ugui.button({
-                uid = 3000,
+                uid = UID.RightCenterNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'right center',
                 align = '1 0.5',
             })
             ugui.button({
-                uid = 3100,
+                uid = UID.CenterNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'center',
                 align = '0.5',
             })
             ugui.button({
-                uid = 3200,
+                uid = UID.SmoothNestedButton,
                 margin = '0px 0px',
                 size = '50px 23px',
                 text = 'smooth',
@@ -312,19 +327,19 @@ emu.atdrawd2d(function()
         index = index + 1
     end
     if ugui.button({
-            uid = 3300,
+            uid = UID.DisabledLargeButton,
             margin = '650px 220px',
             size = '200px',
             text = '',
             is_enabled = false,
         }, function()
             ugui.button({
-                uid = 3400,
+                uid = UID.HalfWidthNestedButton,
                 text = 'half width',
                 size = '0.5 23px',
             })
             ugui.button({
-                uid = 3500,
+                uid = UID.HalfHeightNestedButton,
                 text = 'half\nheight',
                 size = '23px 0.5',
                 align = '0.5 1',
