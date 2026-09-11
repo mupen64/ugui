@@ -82,18 +82,18 @@ ugui.apply_nineslice = function(style)
     end
 
     ugui.standard_styler.draw_raised_frame = function(rectangle, visual_state)
-            BreitbandGraphics.draw_image_nineslice(rectangle,
-                style.button.states[visual_state].source,
-                style.button.states[visual_state].center,
-                style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        BreitbandGraphics.draw_image_nineslice(rectangle,
+            style.button.states[visual_state].source,
+            style.button.states[visual_state].center,
+            style.path, ugui.standard_styler.params.color_filter, 'nearest')
     end
 
     ugui.standard_styler.draw_edit_frame = function(rectangle,
-                                                    visual_state)
-            BreitbandGraphics.draw_image_nineslice(rectangle,
-                style.textbox.states[visual_state].source,
-                style.textbox.states[visual_state].center,
-                style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        visual_state)
+        BreitbandGraphics.draw_image_nineslice(rectangle,
+            style.textbox.states[visual_state].source,
+            style.textbox.states[visual_state].center,
+            style.path, ugui.standard_styler.params.color_filter, 'nearest')
     end
 
     ugui.standard_styler.draw_list_frame = function(rectangle, visual_state)
@@ -128,13 +128,13 @@ ugui.apply_nineslice = function(style)
 
     ugui.standard_styler.draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
-
+        local rect = ugui.internal.control_data[control].render_rect
         BreitbandGraphics.draw_image2({
             path = style.path,
-            destx1 = control.rectangle.x,
-            desty1 = control.rectangle.y,
-            destx2 = control.rectangle.x + control.rectangle.width,
-            desty2 = control.rectangle.y + control.rectangle.height,
+            destx1 = rect.x,
+            desty1 = rect.y,
+            destx2 = rect.x + rect.width,
+            desty2 = rect.y + rect.height,
             color = ugui.standard_styler.params.color_filter,
             interpolation = 0,
         })

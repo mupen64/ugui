@@ -190,7 +190,7 @@ ugui.begin_frame = function(environment)
     for i, e in ipairs(environment.key_events) do
         if e.pressed and e.keycode == Mupen.VKeycodes.VK_V and e.ctrl then
             if not clipboard_text then
-                clipboard_text = clipboard.get("text")
+                clipboard_text = clipboard.get('text')
             end
 
             if clipboard_text then

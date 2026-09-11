@@ -126,7 +126,8 @@ ugui.internal = {
         if control.is_enabled == false then
             return false
         end
-        if not BreitbandGraphics.is_point_inside_rectangle(point, control.rectangle) then
+        local render_rect = ugui.internal.control_data[control.uid].render_rect
+        if not BreitbandGraphics.is_point_inside_rectangle(point, render_rect) then
             return false
         end
         if point.x < 0 or point.x > ugui.internal.environment.window_size.x
@@ -343,13 +344,14 @@ ugui.internal = {
         traverse_tree_reversed(ugui.internal.root, function(node)
             local control = node.control
             local registry_entry = ugui.registry[node.type]
+            local render_rect = ugui.internal.control_data[control.uid].render_rect
 
             local effective_hittestable = ugui.internal.compute_prop(control, registry_entry, 'hittestable', function() return true end)
 
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
                 if ugui.internal.is_mouse_just_down() then
-                    if is_point_inside_rectangle(ugui.internal.mouse_down_position, control.rectangle) then
+                    if is_point_inside_rectangle(ugui.internal.mouse_down_position, render_rect) then
                         clicked_control = control
                         keyboard_captured_control = node
                         mouse_captured_control = node
@@ -359,7 +361,7 @@ ugui.internal = {
 
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
-                if is_point_inside_rectangle(ugui.internal.environment.mouse_position, control.rectangle) then
+                if is_point_inside_rectangle(ugui.internal.environment.mouse_position, render_rect) then
                     ugui.internal.hovered_control = control.uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
@@ -466,7 +468,7 @@ ugui.internal = {
                 control.rectangle.width = control.rectangle.width + data.computed_padding.x * 2
                 control.rectangle.height = control.rectangle.height + data.computed_padding.y * 2
             else
-                data.computed_padding = { x = 0, y = 0 }
+                data.computed_padding = {x = 0, y = 0}
             end
         end)
 
@@ -480,8 +482,8 @@ ugui.internal = {
             if parent and parent.control.padding then
                 local parent_data = ugui.internal.control_data[parent.control.uid]
                 local grandparent_size = parent.parent and {
-                        x = parent.parent.control.rectangle.width,
-                        y = parent.parent.control.rectangle.height,
+                    x = parent.parent.control.rectangle.width,
+                    y = parent.parent.control.rectangle.height,
                 }
                 parent_padding = ugui.internal.resolve_unit2(parent.control.padding, grandparent_size,
                     parent_data.natural_size)
