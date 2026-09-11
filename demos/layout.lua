@@ -134,10 +134,10 @@ emu.atdrawd2d(function()
     pages[page]()
 
     for _, e in ipairs(ugui.internal.environment.key_events) do
-        if e.pressed and e.keycode == ugui.keycodes.VK_LEFT then
+        if e.pressed and e.keycode == Mupen.VKeycodes.VK_LEFT then
             page = page - 1
             if page < 1 then page = #pages end
-        elseif e.pressed and e.keycode == ugui.keycodes.VK_RIGHT then
+        elseif e.pressed and e.keycode == Mupen.VKeycodes.VK_RIGHT then
             page = page + 1
             if page > #pages then page = 1 end
         end

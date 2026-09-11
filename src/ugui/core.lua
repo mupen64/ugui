@@ -247,7 +247,7 @@ ugui.end_frame = function()
 
     if ugui.DEBUG then
         for _, e in pairs(ugui.internal.environment.key_events) do
-            if e.pressed and e.keycode == ugui.keycodes.VK_A then
+            if e.pressed and e.keycode == Mupen.VKeycodes.VK_A then
                 ugui.internal.print_tree(ugui.internal.root)
             end
         end
