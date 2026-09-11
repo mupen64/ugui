@@ -77,6 +77,8 @@ ugui.combobox = function(control, fn)
     local listbox_uid<const> = control.uid + 4
     local label_1_uid<const> = control.uid + 7
     local label_2_uid<const> = control.uid + 8
+    local highest_owned_uid<const> = ugui.registry.combobox.uids()
+    local button_size<const> = 30
 
     local result = ugui.control(control, 'combobox', function()
         local visual_state = ugui.get_visual_state(control)
@@ -105,10 +107,6 @@ ugui.combobox = function(control, fn)
     end)
     local data = ugui.internal.control_data[control.uid]
 
-    -- listbox_uid + 2 for the scrollbars
-    local highest_owned_uid<const> = control.uid + 5
-
-    local button_size<const> = 30
 
     if control.editable then
         local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
