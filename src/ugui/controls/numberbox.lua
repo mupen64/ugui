@@ -10,9 +10,19 @@
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
+local function numberbox_get_uids()
+    local n = 1
+
+    local button_1<const> = n
+    n = n + ugui.registry.button.uids()
+
+    return {total = n, button_1 = button_1}
+end
+local numberbox_uids<const> = numberbox_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.numberbox = {
-    uids = function() return 3 end,
+    uids = function() return numberbox_uids.total end,
     ---@param control NumberBox
     validate = function(control)
         ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
@@ -207,7 +217,7 @@ ugui.numberbox = function(control, fn)
         }
 
         if ugui.button({
-                uid = control.uid + 1,
+                uid = control.uid + numberbox_uids.button_1,
                 is_enabled = true,
                 rectangle = {
                     x = data.render_rect.x - negative_button_size,

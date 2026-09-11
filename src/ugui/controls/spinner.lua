@@ -12,16 +12,38 @@
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
+local function spinner_get_uids()
+    local n = 1
+
+    local textbox<const> = n
+    n = n + ugui.registry.textbox.uids()
+
+    local button_1<const> = n
+    n = n + ugui.registry.button.uids()
+
+    local button_2<const> = n
+    n = n + ugui.registry.button.uids()
+
+    local button_3<const> = n
+    n = n + ugui.registry.button.uids()
+
+    local button_4<const> = n
+    n = n + ugui.registry.button.uids()
+
+    return {total = n, textbox = textbox, button_1 = button_1, button_2 = button_2, button_3 = button_3, button_4 = button_4}
+end
+local spinner_uids<const> = spinner_get_uids()
+
 ---Places a Spinner.
 ---@param control Spinner The control table.
 ---@param fn fun()? The function to immediately invoke upon placing the control. In the function's context, any placed controls will be parented to this control.
 ---@return number, Meta # The new value.
 ugui.spinner = function(control, fn)
-    local textbox_uid<const> = control.uid + 1
-    local button_1_uid<const> = control.uid + 2
-    local button_2_uid<const> = control.uid + 4
-    local button_3_uid<const> = control.uid + 6
-    local button_4_uid<const> = control.uid + 8
+    local textbox_uid<const> = control.uid + spinner_uids.textbox
+    local button_1_uid<const> = control.uid + spinner_uids.button_1
+    local button_2_uid<const> = control.uid + spinner_uids.button_2
+    local button_3_uid<const> = control.uid + spinner_uids.button_3
+    local button_4_uid<const> = control.uid + spinner_uids.button_4
 
     local _ = ugui.control(control, '', fn)
     local data = ugui.internal.control_data[control.uid]

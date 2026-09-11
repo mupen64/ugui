@@ -10,9 +10,31 @@
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
 ---A combobox which allows the user to choose from a list of items.
 
+local function combobox_get_uids()
+    local n = 1
+
+    local textbox<const> = n
+    n = n + ugui.registry.textbox.uids()
+
+    local button<const> = n
+    n = n + ugui.registry.button.uids()
+
+    local listbox<const> = n
+    n = n + ugui.registry.listbox.uids()
+
+    local label_1<const> = n
+    n = n + ugui.registry.label.uids()
+
+    local label_2<const> = n
+    n = n + ugui.registry.label.uids()
+
+    return {total = n, textbox = textbox, button = button, listbox = listbox, label_1 = label_1, label_2 = label_2}
+end
+local combobox_uids<const> = combobox_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
-    uids = function() return 9 end,
+    uids = function() return combobox_uids.total end,
     hittestable = nil,
     ---@param control ComboBox
     validate = function(control)
@@ -72,12 +94,12 @@ ugui.registry.combobox = {
 ---@param fn fun()? The function to immediately invoke upon placing the control. In the function's context, any placed controls will be parented to this control.
 ---@return integer, Meta # The new selected index.
 ugui.combobox = function(control, fn)
-    local textbox_uid<const> = control.uid + 1
-    local button_uid<const> = control.uid + 2
-    local listbox_uid<const> = control.uid + 4
-    local label_1_uid<const> = control.uid + 7
-    local label_2_uid<const> = control.uid + 8
-    local highest_owned_uid<const> = ugui.registry.combobox.uids()
+    local textbox_uid<const> = control.uid + combobox_uids.textbox
+    local button_uid<const> = control.uid + combobox_uids.button
+    local listbox_uid<const> = control.uid + combobox_uids.listbox
+    local label_1_uid<const> = control.uid + combobox_uids.label_1
+    local label_2_uid<const> = control.uid + combobox_uids.label_2
+    local highest_owned_uid<const> = combobox_uids.total
     local button_size<const> = 30
 
     local result = ugui.control(control, 'combobox', function()

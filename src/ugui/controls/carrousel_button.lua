@@ -10,9 +10,25 @@
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
+local function carrousel_button_get_uids()
+    local n = 1
+
+    local label_1<const> = n
+    n = n + ugui.registry.label.uids()
+
+    local label_2<const> = n
+    n = n + ugui.registry.label.uids()
+
+    local label_3<const> = n
+    n = n + ugui.registry.label.uids()
+
+    return {total = n, label_1 = label_1, label_2 = label_2, label_3 = label_3}
+end
+local carrousel_button_uids<const> = carrousel_button_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.carrousel_button = {
-    uids = function() return 4 end,
+    uids = function() return carrousel_button_uids.total end,
     ---@param control CarrouselButton
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
@@ -61,9 +77,9 @@ ugui.registry.carrousel_button = {
 ---@param fn fun()? The function to immediately invoke upon placing the control. In the function's context, any placed controls will be parented to this control.
 ---@return integer, Meta # The new selected index.
 ugui.carrousel_button = function(control, fn)
-    local label_1_uid<const> = control.uid + 1
-    local label_2_uid<const> = control.uid + 2
-    local label_3_uid<const> = control.uid + 3
+    local label_1_uid<const> = control.uid + carrousel_button_uids.label_1
+    local label_2_uid<const> = control.uid + carrousel_button_uids.label_2
+    local label_3_uid<const> = control.uid + carrousel_button_uids.label_3
 
     local result = ugui.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)

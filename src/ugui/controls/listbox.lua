@@ -13,9 +13,22 @@
 ---If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
+local function listbox_get_uids()
+    local n = 1
+
+    local scrollbar_1<const> = n
+    n = n + ugui.registry.scrollbar.uids()
+
+    local scrollbar_2<const> = n
+    n = n + ugui.registry.scrollbar.uids()
+
+    return {total = n, scrollbar_1 = scrollbar_1, scrollbar_2 = scrollbar_2}
+end
+local listbox_uids<const> = listbox_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.listbox = {
-    uids = function() return 3 end,
+    uids = function() return listbox_uids.total end,
     ---@param control ListBox
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
@@ -193,8 +206,8 @@ ugui.registry.listbox = {
 ---@param fn fun()? The function to immediately invoke upon placing the control. In the function's context, any placed controls will be parented to this control.
 ---@return integer, Meta # The new selected index.
 ugui.listbox = function(control, fn)
-    local scrollbar_1_uid<const> = control.uid + 1
-    local scrollbar_2_uid<const> = control.uid + 2
+    local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1
+    local scrollbar_2_uid<const> = control.uid + listbox_uids.scrollbar_2
 
     -- FIXME: We need to shrink the listbox to fit the scrollbars without overflowing.
     -- Requires flex support so we're blocked by that lol...
