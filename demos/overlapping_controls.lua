@@ -75,7 +75,7 @@ emu.atdrawd2d(function()
     end
     if ugui.button({
             uid = UID.MiddleButton,
-            margin = (80 + math.sin(os.clock() * 5) * 10) .. 'px ' .. (80 + math.cos(os.clock() * 5) * 10) .. 'px',
+            margin = string.format('%.0fpx %.0fpx', 80 + math.sin(os.clock() * 5) * 10, 80 + math.cos(os.clock() * 5) * 10),
             size = '100px 50px',
             text = tostring(index),
         }, function()
