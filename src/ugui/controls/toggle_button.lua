@@ -10,7 +10,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.toggle_button = {
-    uids = function() return 1 end,
+    uids = function() return 2 end,
     ---@param control ToggleButton
     validate = function(control)
         ugui.registry.button.validate(control)

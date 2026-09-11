@@ -12,7 +12,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.carrousel_button = {
-    uids = function() return 1 end,
+    uids = function() return 4 end,
     ---@param control CarrouselButton
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')

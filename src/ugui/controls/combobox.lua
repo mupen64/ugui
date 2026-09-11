@@ -12,7 +12,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
-    uids = function() return 6 end,
+    uids = function() return 9 end,
     hittestable = nil,
     ---@param control ComboBox
     validate = function(control)

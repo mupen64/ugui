@@ -8,7 +8,9 @@
 ---An inert control used mostly as a container for other controls.
 
 ---@type ControlRegistryEntry
-ugui.registry.panel = {}
+ugui.registry.panel = {
+    uids = function() return 1 end,
+}
 
 ---Places a Panel.
 ---@param control Panel The control table.

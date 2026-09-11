@@ -10,7 +10,7 @@
 
 ---@type ControlRegistryEntry
 ugui.registry.button = {
-    uids = function() return 1 end,
+    uids = function() return 2 end,
     ---@param control Button
     validate = function(control)
         ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
