@@ -114,7 +114,7 @@ ugui.menu = function(control, fn)
 
     -- HACK: The old menu allowed width/height to be missing...
     if control.rectangle then
-        control.margin = string.format('%fpx %fpx', control.rectangle.x, control.rectangle.y)
+        control.margin = string.format('%.0f %.0f', control.rectangle.x, control.rectangle.y)
         control.size = 'auto'
         control.rectangle = nil
     end
@@ -134,7 +134,7 @@ ugui.menu = function(control, fn)
 
         local menu = {
             uid = parent_menu.uid + 1,
-            margin = string.format('%fpx %fpx', parent_data.render_rect.width - ugui.standard_styler.params.menu.overlap_size, (parent_data.hovered_index - 1) * ugui.standard_styler.params.menu_item.height),
+            margin = string.format('%.0f %.0f', parent_data.render_rect.width - ugui.standard_styler.params.menu.overlap_size, (parent_data.hovered_index - 1) * ugui.standard_styler.params.menu_item.height),
             items = item.items,
             z_index = (parent_menu.z_index or 0) + 1,
         }
