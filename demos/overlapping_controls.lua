@@ -202,7 +202,6 @@ emu.atdrawd2d(function()
         font_size = 24,
     })
     ugui.label({
-<<<<<<< HEAD
         uid = UID.StatusLabel,
         margin = '350px 180px',
         size = '160px 23px',
