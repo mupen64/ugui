@@ -112,31 +112,31 @@ ugui.registry.listbox = {
                     goto continue
                 end
 
-                if e.keycode == ugui.keycodes.VK_UP and data.selected_index ~= nil then
+                if e.keycode == Mupen.VKeycodes.VK_UP and data.selected_index ~= nil then
                     data.selected_index = ugui.internal.clamp(data.selected_index - 1, 1, #control.items)
                     scroll_selected_index_into_view()
                 end
-                if e.keycode == ugui.keycodes.VK_DOWN and data.selected_index ~= nil then
+                if e.keycode == Mupen.VKeycodes.VK_DOWN and data.selected_index ~= nil then
                     data.selected_index = ugui.internal.clamp(data.selected_index + 1, 1, #control.items)
                     scroll_selected_index_into_view()
                 end
-                if e.keycode == ugui.keycodes.VK_C and e.ctrl and data.selected_index ~= nil then
+                if e.keycode == Mupen.VKeycodes.VK_C and e.ctrl and data.selected_index ~= nil then
                     local item = control.items[data.selected_index]
-                    ugui.STATIC_ENV.clipboard.set(item)
+                    clipboard.set("text", item)
                 end
-                if e.keycode == ugui.keycodes.VK_PRIOR and data.selected_index ~= nil then
+                if e.keycode == Mupen.VKeycodes.VK_PRIOR and data.selected_index ~= nil then
                     data.selected_index = data.selected_index - items_per_page
                     scroll_selected_index_into_view()
                 end
-                if e.keycode == ugui.keycodes.VK_NEXT and data.selected_index ~= nil then
+                if e.keycode == Mupen.VKeycodes.VK_NEXT and data.selected_index ~= nil then
                     data.selected_index = data.selected_index + items_per_page
                     scroll_selected_index_into_view()
                 end
-                if e.keycode == ugui.keycodes.VK_HOME then
+                if e.keycode == Mupen.VKeycodes.VK_HOME then
                     data.selected_index = 1
                     scroll_selected_index_into_view()
                 end
-                if e.keycode == ugui.keycodes.VK_END then
+                if e.keycode == Mupen.VKeycodes.VK_END then
                     data.selected_index = #control.items
                     scroll_selected_index_into_view()
                 end

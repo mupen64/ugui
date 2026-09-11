@@ -74,13 +74,13 @@ group.tests[#group.tests + 1] = {
             items = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J'},
             rect = {x = 10, y = 10, width = 100, height = 200},
             mouse_position = {x = 20, y = 20},
-            key = ugui.keycodes.VK_UP,
+            key = Mupen.VKeycodes.VK_UP,
         },
         {
             items = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J'},
             rect = {x = 10, y = 10, width = 100, height = 200},
             mouse_position = {x = 20, y = 20},
-            key = ugui.keycodes.VK_DOWN,
+            key = Mupen.VKeycodes.VK_DOWN,
         },
     },
     func = function(ctx)

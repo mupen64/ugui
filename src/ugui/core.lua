@@ -77,6 +77,14 @@
 ---@alias UID number
 ---Unique identifier for a control. Must be unique within a frame.
 
+---@class Environment
+---@field public mouse_position { x: number, y: number } The mouse position.
+---@field public wheel number The mouse wheel delta.
+---@field public is_primary_down boolean? Whether the primary mouse button is being pressed.
+---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
+---@field public window_size { x: number, y: number }? The rendering bounds. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
+---@field public shift boolean? Whether the shift key is being held down during this frame.
+
 ---@alias RichText string
 ---Text which can contain other inline elements, such as icons.
 ---
@@ -180,9 +188,9 @@ ugui.begin_frame = function(environment)
     -- Replace paste operations with synthetic type events.
     local clipboard_text
     for i, e in ipairs(environment.key_events) do
-        if e.pressed and e.keycode == ugui.keycodes.VK_V and e.ctrl then
+        if e.pressed and e.keycode == Mupen.VKeycodes.VK_V and e.ctrl then
             if not clipboard_text then
-                clipboard_text = ugui.STATIC_ENV.clipboard.get()
+                clipboard_text = clipboard.get("text")
             end
 
             if clipboard_text then
