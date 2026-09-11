@@ -89,7 +89,7 @@ ugui.combobox = function(control, fn)
         ugui.label({
             uid = label_1_uid,
             text = text,
-            margin = string.format('%.0f 0', ugui.standard_styler.params.textbox.padding.x * 2),
+            margin = string.format('%.0fpx 0', ugui.standard_styler.params.textbox.padding.x * 2),
             align = '0 0.5',
             color = ugui.standard_styler.params.button.text[visual_state],
         })
@@ -97,7 +97,7 @@ ugui.combobox = function(control, fn)
         ugui.label({
             uid = label_2_uid,
             text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
-            margin = string.format('-%.0f 0', ugui.standard_styler.params.textbox.padding.x * 2),
+            margin = string.format('-%.0fpx 0', ugui.standard_styler.params.textbox.padding.x * 2),
             align = '1 0.5',
             color = ugui.standard_styler.params.button.text[visual_state],
         })
@@ -179,8 +179,8 @@ ugui.combobox = function(control, fn)
         ugui.internal.keyboard_captured_control = listbox_uid
         local listbox = {
             uid = listbox_uid,
-            margin = string.format('%.0f %.0f', data.render_rect.x, data.render_rect.y + data.render_rect.height),
-            size = string.format('%.0f auto', data.render_rect.width), -- FIXME: This needs overflow prevention
+            margin = string.format('%.0fpx %.0fpx', data.render_rect.x, data.render_rect.y + data.render_rect.height),
+            size = string.format('%.0fpx auto', data.render_rect.width), -- FIXME: This needs overflow prevention
             items = items_to_show,
             selected_index = data.selected_index,
             plaintext = control.plaintext,
