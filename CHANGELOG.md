@@ -8,6 +8,8 @@
 - **label** Make labels non-hittestable by default.
 - **combobox** Add editing and filtering support through the `editable` field.
 - **combobox** Add keyboard support for editable comboboxes and configurable signal and selected-index change behavior.
+- **spinner** Materialize as real control.
+- **tabcontrol** Materialize as real control.
 - **listbox** Improve scrolling and selection behavior.
 - **textbox** Enhance Ctrl+Backspace and selection behavior, including word-wise navigation and Shift-click selection extension.
 - **nineslice** Add typed nineslice styles.
@@ -57,7 +59,9 @@ If user code was passing `text` into `carrousel_button` controls, remove it beca
 
 #### Other adoption notes
 
-- `combobox` now reserves 5 UID slots instead of 3. Adjust sequential UIDs accordingly.
+- `combobox` now reserves 5 UID slots instead of 3. Adjust sequential UIDs accordingly if they're hardcoded. Prefer `ugui.registry.combobox.uids()` when allocating IDs.
+- `spinner` is now a real control and reserves 4 UID slots. Adjust sequential UIDs accordingly if they're hardcoded. Prefer `ugui.registry.spinner.uids()` when allocating IDs.
+- `tabcontrol` is now a real control and reserves one parent UID plus one UID per tab. Adjust sequential UIDs accordingly if they're hardcoded. Prefer `ugui.registry.tabcontrol.uids(control)` when allocating IDs.
 - A per-frame `shift` modifier must be provided in the environment passed to `ugui.begin_frame`:
 
 ```lua
