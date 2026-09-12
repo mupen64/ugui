@@ -1,0 +1,66 @@
+# 3.2.0 - Preliminary
+
+### ✨ Features
+
+- **core** Add `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
+- **core** Add a debug view showing frametime, FPS, and hot logic/draw controls when `ugui.DEBUG = true`.
+- **label** Add `wrap` and `clip` parameters, including wrapping support for rich text.
+- **label** Make labels non-hittestable by default.
+- **combobox** Add editing and filtering support through the `editable` field.
+- **combobox** Add keyboard support for editable comboboxes and configurable signal and selected-index change behavior.
+- **listbox** Improve scrolling and selection behavior.
+- **textbox** Enhance Ctrl+Backspace and selection behavior, including word-wise navigation and Shift-click selection extension.
+- **nineslice** Add typed nineslice styles.
+- **breitbandgraphics** Add `draw_image2`.
+- **demos** Add the `richtext_stress` demo.
+
+### ⚡ Performance
+
+- **core** Optimize rich text parsing.
+- **styler** Optimize rich text rendering.
+- **styler** Remove unnecessary text measurement in `draw_list_item`.
+- **styler** Avoid deep cloning in `draw_carrousel_button`.
+- **joystick** Avoid an expensive deep clone in the hot path.
+- **ext** Remove nineslice image caching.
+
+### 🐞 Bugfixes
+
+- **ext** Pass the correct data to `draw_rich_text` in `draw_list_item`.
+- **ext** Use the correct path for `draw_icon` overrides.
+
+### ⚠️ Breaking changes and migration
+
+#### Environment simplification
+
+ugui no longer requires an injected environment. This removes a layer of indirection and simplifies user code.
+
+The following APIs have been removed:
+
+- `ugui.STATIC_ENV`
+- `UguiClipboardGetDelegate`
+- `UguiClipboardSetDelegate`
+- `UguiClipboard`
+- `UguiVKeycodes`
+
+Remove the `ugui.STATIC_ENV` setup from user code. Keycodes are now accessed through the global Mupen API, for example:
+
+```lua
+-ugui.keycodes.VK_F1
++Mupen.VKeycodes.VK_F1
+```
+
+Users running ugui outside a Mupen environment must implement the global API themselves.
+
+#### `carrousel_button.text` clobbering
+
+If user code was passing `text` into `carrousel_button` controls, remove it because the control now clobbers that value.
+
+#### Other adoption notes
+
+- `combobox` now reserves 5 UID slots instead of 3. Adjust sequential UIDs accordingly.
+- A per-frame `shift` modifier must be provided in the environment passed to `ugui.begin_frame`:
+
+```lua
+local mup_input = input.get()
+ugui.begin_frame({ ..., shift = mup_input.shift })
+```
