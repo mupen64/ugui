@@ -37,6 +37,7 @@ ugui.tabcontrol = function(control)
     local x = 0
     local y = 0
     local selected_index = control.selected_index
+    local current_uid = control.uid + 1
 
     local num_items = control.items and #control.items or 0
     for i = 1, num_items, 1 do
@@ -51,7 +52,7 @@ ugui.tabcontrol = function(control)
         end
 
         local _, meta = ugui.toggle_button({
-            uid = control.uid + i,
+            uid = current_uid,
             is_enabled = control.is_enabled,
             rectangle = {
                 x = control.rectangle.x + x,
@@ -68,6 +69,7 @@ ugui.tabcontrol = function(control)
         end
 
         x = x + width + ugui.standard_styler.params.tabcontrol.gap_x
+        current_uid = current_uid + ugui.registry.toggle_button.uids()
     end
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
