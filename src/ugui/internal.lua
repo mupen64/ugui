@@ -249,35 +249,35 @@ ugui.internal = {
     ---@return RichTextSegment[] # The content segments.
     parse_rich_text = function(text)
         local segments = {}
-        local pattern = '(.-)(%[icon:([^%]:]+)(:?([^%]]*))%])'
+        local pattern = '(.-)%[icon:([^%]:]+)(:?)([^%]]*)%]'
+        local text_length = #text
 
         local last_pos = 1
-        for before_text, full_icon, icon_name, _, color in text:gmatch(pattern) do
+        for before_text, icon_name, color_prefix, color in text:gmatch(pattern) do
             if before_text ~= '' then
-                table.insert(segments, {type = 'text', value = before_text})
+                segments[#segments + 1] = {type = 'text', value = before_text}
             end
+            color = color or ''
+            local color_length = #color
+            ---@type any
+            local resolved_color = color
             if color:find('.') then
                 -- The color is a path in standard_styler.params
                 local result = ugui.standard_styler.params
-                local index = 1
-                local keys = {}
-                for segment in color:gmatch('([^%.]+)') do
-                    keys[#keys + 1] = segment
+                for key in color:gmatch('([^%.]+)') do
+                    result = result and result[key]
                 end
-                while index <= #keys and result do
-                    result = result[keys[index]]
-                    index = index + 1
-                end
-                color = result
+                resolved_color = result
             end
-            table.insert(segments, {type = 'icon', value = icon_name, color = color ~= '' and color or nil})
-            last_pos = last_pos + #before_text + #full_icon
+            segments[#segments + 1] = {type = 'icon', value = icon_name, color = resolved_color ~= '' and resolved_color or nil}
+            color_prefix = color_prefix or ''
+            last_pos = last_pos + #before_text + 7 + #icon_name + #color_prefix + color_length
         end
 
-        if last_pos <= #text then
+        if last_pos <= text_length then
             local remaining_text = text:sub(last_pos)
             if remaining_text ~= '' then
-                table.insert(segments, {type = 'text', value = remaining_text})
+                segments[#segments + 1] = {type = 'text', value = remaining_text}
             end
         end
 
