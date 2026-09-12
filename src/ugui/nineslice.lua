@@ -167,3 +167,9 @@ ugui.apply_nineslice = function(style)
             style.path, ugui.standard_styler.params.color_filter, 'nearest')
     end
 end
+
+---@deprecated
+---Not required.
+ugui.free = function()
+    -- kept for compat
+end
