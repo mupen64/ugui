@@ -34,7 +34,7 @@ ugui.registry.joystick = {
     ---@param control Joystick
     ---@return ControlReturnValue
     logic = function(control, data)
-        data.position = ugui.internal.deep_clone(control.position)
+        data.position = {x = control.position.x, y = control.position.y}
 
         if ugui.internal.mouse_captured_control == control.uid then
             data.position.x = ugui.internal.clamp(
@@ -56,7 +56,7 @@ ugui.registry.joystick = {
 
         return {
             primary = data.position,
-            meta = { signal_change = data.signal_change },
+            meta = {signal_change = data.signal_change},
         }
     end,
     ---@param control Joystick
