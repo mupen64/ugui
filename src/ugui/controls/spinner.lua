@@ -28,55 +28,94 @@ local function spinner_get_uids()
 end
 local spinner_uids<const> = spinner_get_uids()
 
+---@type ControlRegistryEntry
+ugui.registry.spinner = {
+    uids = function() return spinner_uids.total end,
+    hittestable = nil,
+    ---@param control Spinner
+    validate = function(control)
+        ugui.internal.assert(type(control.value) == 'number' or type(control.value) == 'nil',
+            'expected value to be number or nil')
+        ugui.internal.assert(type(control.increment) == 'number' or type(control.increment) == 'nil',
+            'expected increment to be number or nil')
+        ugui.internal.assert(type(control.minimum_value) == 'number' or type(control.minimum_value) == 'nil',
+            'expected minimum_value to be number or nil')
+        ugui.internal.assert(type(control.maximum_value) == 'number' or type(control.maximum_value) == 'nil',
+            'expected maximum_value to be number or nil')
+        ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
+            'expected is_horizontal to be boolean or nil')
+    end,
+    ---@param control Spinner
+    setup = function(control, data)
+        data.value = control.value or 0
+    end,
+    ---@param control Spinner
+    ---@return ControlReturnValue
+    logic = function(control, data)
+        data.value = control.value or 0
+        return {
+            primary = data.value,
+            meta = {signal_change = data.signal_change},
+        }
+    end,
+    ---@param control Spinner
+    draw = function(control)
+    end,
+}
+
 ---Places a Spinner.
 ---@param control Spinner The control table.
 ---@return number, Meta # The new value.
 ugui.spinner = function(control)
+    local result = ugui.control(control, 'spinner')
+    local data = ugui.internal.control_data[control.uid]
+
     local textbox_uid<const> = control.uid + spinner_uids.textbox
     local button_1_uid<const> = control.uid + spinner_uids.button_1
     local button_2_uid<const> = control.uid + spinner_uids.button_2
 
-    local _ = ugui.control(control, '')
-    local data = ugui.internal.control_data[control.uid]
-
     local increment = control.increment or 1
-    local value = control.value or 0
+    local value = result.primary
 
-    local function clamp_value(value)
+    local function clamp_value(candidate)
         if control.minimum_value and control.maximum_value then
-            return ugui.internal.clamp(value, control.minimum_value, control.maximum_value)
+            return ugui.internal.clamp(candidate, control.minimum_value, control.maximum_value)
         end
 
         if control.minimum_value then
-            return math.max(value, control.minimum_value)
+            return math.max(candidate, control.minimum_value)
         end
 
         if control.maximum_value then
-            return math.min(value, control.maximum_value)
+            return math.min(candidate, control.maximum_value)
         end
 
-        return value
+        return candidate
     end
 
+    local button_size<const> = ugui.standard_styler.params.spinner.button_size
     local textbox_rect = {
         x = control.rectangle.x,
         y = control.rectangle.y,
-        width = control.rectangle.width - ugui.standard_styler.params.spinner.button_size * 2,
+        width = control.rectangle.width - button_size * 2,
         height = control.rectangle.height,
     }
 
     local new_text = ugui.textbox({
         uid = textbox_uid,
         rectangle = textbox_rect,
+        is_enabled = control.is_enabled,
         text = tostring(value),
     })
 
-    if tonumber(new_text) then
-        value = clamp_value(tonumber(new_text))
+    local new_number = tonumber(new_text)
+    if new_number then
+        value = clamp_value(new_number)
     end
 
     if control.is_enabled ~= false
-        and (BreitbandGraphics.is_point_inside_rectangle(ugui.internal.environment.mouse_position, textbox_rect) or ugui.internal.mouse_captured_control == control.uid)
+        and (BreitbandGraphics.is_point_inside_rectangle(ugui.internal.environment.mouse_position, textbox_rect)
+            or ugui.internal.mouse_captured_control == textbox_uid)
     then
         if ugui.internal.is_mouse_wheel_up() then
             value = clamp_value(value + increment)
@@ -87,72 +126,72 @@ ugui.spinner = function(control)
     end
 
     if control.is_horizontal then
-        if (ugui.button({
+        if ugui.button({
                 uid = button_1_uid,
                 is_enabled = not (value == control.minimum_value),
                 rectangle = {
-                    x = control.rectangle.x + control.rectangle.width -
-                        ugui.standard_styler.params.spinner.button_size * 2,
+                    x = control.rectangle.x + control.rectangle.width - button_size * 2,
                     y = control.rectangle.y,
-                    width = ugui.standard_styler.params.spinner.button_size,
+                    width = button_size,
                     height = control.rectangle.height,
                 },
                 text = '-',
-            }))
+            })
         then
             value = clamp_value(value - increment)
         end
 
-        if (ugui.button({
+        if ugui.button({
                 uid = button_2_uid,
                 is_enabled = not (value == control.maximum_value),
                 rectangle = {
-                    x = control.rectangle.x + control.rectangle.width -
-                        ugui.standard_styler.params.spinner.button_size,
+                    x = control.rectangle.x + control.rectangle.width - button_size,
                     y = control.rectangle.y,
-                    width = ugui.standard_styler.params.spinner.button_size,
+                    width = button_size,
                     height = control.rectangle.height,
                 },
                 text = '+',
-            }))
+            })
         then
             value = clamp_value(value + increment)
         end
     else
-        if (ugui.button({
+        if ugui.button({
                 uid = button_1_uid,
                 is_enabled = not (value == control.maximum_value),
                 rectangle = {
-                    x = control.rectangle.x + control.rectangle.width -
-                        ugui.standard_styler.params.spinner.button_size * 2,
+                    x = control.rectangle.x + control.rectangle.width - button_size * 2,
                     y = control.rectangle.y,
-                    width = ugui.standard_styler.params.spinner.button_size * 2,
+                    width = button_size * 2,
                     height = control.rectangle.height / 2,
                 },
                 text = '+',
-            }))
+            })
         then
             value = clamp_value(value + increment)
         end
 
-        if (ugui.button({
+        if ugui.button({
                 uid = button_2_uid,
                 is_enabled = not (value == control.minimum_value),
                 rectangle = {
-                    x = control.rectangle.x + control.rectangle.width -
-                        ugui.standard_styler.params.spinner.button_size * 2,
+                    x = control.rectangle.x + control.rectangle.width - button_size * 2,
                     y = control.rectangle.y + control.rectangle.height / 2,
-                    width = ugui.standard_styler.params.spinner.button_size * 2,
+                    width = button_size * 2,
                     height = control.rectangle.height / 2,
                 },
                 text = '-',
-            }))
+            })
         then
             value = clamp_value(value - increment)
         end
     end
 
+    value = clamp_value(value)
+    data.value = value
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= value)
+    result.primary = value
+    result.meta.signal_change = data.signal_change
 
-    return clamp_value(value), { signal_change = data.signal_change }
+    return result.primary, result.meta
 end
