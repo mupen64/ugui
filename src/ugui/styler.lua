@@ -871,9 +871,8 @@ ugui.standard_styler = {
     ---@param control CarrouselButton The control table.
     draw_carrousel_button = function(control)
         -- add a "fake" text field
-        local copy = ugui.internal.deep_clone(control)
-        copy.text = control.items and control.items[control.selected_index] or ''
-        ugui.standard_styler.draw_button(copy)
+        control.text = control.items and control.items[control.selected_index] or ''
+        ugui.standard_styler.draw_button(control)
 
         local visual_state = ugui.get_visual_state(control)
 

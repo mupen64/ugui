@@ -30,3 +30,7 @@ ugui = dofile(path_root .. 'build\\ugui-amalgamated.lua')
 ```
 
 If you're using ugui in a non-Mupen environment, you'll have to implement the global API yourself.
+
+### `carrousel_button.text` clobbering
+
+If you were smuggling `text` into `carrousel_button` controls, you'll have to remove it because it'll get clobbered.
