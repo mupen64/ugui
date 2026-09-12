@@ -116,8 +116,11 @@ ugui.begin_frame = function(environment)
 
     ugui.internal.frame_in_progress = true
     local current_time = os.clock()
+    local has_previous_frame = ugui.internal.last_frame_time > 0
     ugui.internal.delta_time = current_time - ugui.internal.last_frame_time
     ugui.internal.last_frame_time = current_time
+
+    ugui.internal.update_debug_frame_time(current_time, has_previous_frame)
 
     if not ugui.internal.environment then
         ugui.internal.environment = environment
@@ -133,7 +136,7 @@ ugui.begin_frame = function(environment)
     for i, e in ipairs(environment.key_events) do
         if e.pressed and e.keycode == Mupen.VKeycodes.VK_V and e.ctrl then
             if not clipboard_text then
-                clipboard_text = clipboard.get("text")
+                clipboard_text = clipboard.get('text')
             end
 
             if clipboard_text then
@@ -182,21 +185,18 @@ ugui.end_frame = function()
 
         local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
+        local draw_start = os.clock()
         entry.draw(control)
+        ugui.internal.record_control_draw_time(control.uid, draw_start)
 
         revert_styler_mixin()
 
-        if ugui.DEBUG then
-            if ugui.internal.keyboard_captured_control == control.uid then
-                BreitbandGraphics.draw_rectangle(BreitbandGraphics.inflate_rectangle(control.rectangle, 4), '#000000', 2)
-            end
-            if ugui.internal.mouse_captured_control == control.uid then
-                BreitbandGraphics.draw_rectangle(BreitbandGraphics.inflate_rectangle(control.rectangle, 8), '#FF0000', 2)
-            end
-        end
+        ugui.internal.draw_debug_control_state(control)
     end
 
     ugui.internal.tooltip()
+
+    ugui.internal.draw_debug_overlay()
 
     -- Store UIDs that were present in this frame
     ugui.internal.previous_uids = {}
@@ -234,6 +234,7 @@ ugui.control = function(control, type)
         error(string.format("Unknown control type '%s'", type))
     end
 
+    local execution_start = os.clock()
     local return_value
 
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
@@ -271,6 +272,8 @@ ugui.control = function(control, type)
 
     -- Run logic pass immediately for the current frame so callers receive an up-to-date value instead of the previous frame's result.
     return_value = registry_entry.logic(control, ugui.internal.control_data[control.uid])
+
+    ugui.internal.record_control_execution_time(control.uid, execution_start)
 
     ugui.internal.scene[#ugui.internal.scene + 1] = {
         control = control,

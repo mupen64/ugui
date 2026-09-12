@@ -17,6 +17,14 @@ ugui.internal = {
     ---Map of control UIDs to their data.
     control_data = {},
 
+    ---@type table<UID, number>
+    ---Execution time, in seconds, accumulated for each control during the current frame.
+    control_execution_times = {},
+
+    ---@type table<UID, number>
+    ---Draw time, in seconds, accumulated for each control during the current frame.
+    control_draw_times = {},
+
     ---@type { [UID]: boolean }
     ---Dictionary of all UIDs that were present in the previous frame. Used for dispatching events related to control lifecycles via `dispatch_events`.
     previous_uids = {},
@@ -58,6 +66,14 @@ ugui.internal = {
 
     last_frame_time = 0,
     delta_time = 0,
+
+    ---@type { t: number, dt: number }[]
+    ---Recent frame durations used to compute the rolling debug frametime average.
+    frame_times = {},
+
+    ---@type number
+    ---Average frame duration over the most recent second, in seconds.
+    average_frame_time = 0,
 
     ---@type table<string, integer>
     ---Cache of nineslice drawings. Only used after calling `ugui.apply_nineslice`.
