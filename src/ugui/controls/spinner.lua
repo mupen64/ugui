@@ -12,10 +12,30 @@
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
+local function spinner_get_uids()
+    local n = 1
+
+    local textbox<const> = n
+    n = n + ugui.registry.textbox.uids()
+
+    local button_1<const> = n
+    n = n + ugui.registry.button.uids()
+
+    local button_2<const> = n
+    n = n + ugui.registry.button.uids()
+
+    return {total = n, textbox = textbox, button_1 = button_1, button_2 = button_2}
+end
+local spinner_uids<const> = spinner_get_uids()
+
 ---Places a Spinner.
 ---@param control Spinner The control table.
 ---@return number, Meta # The new value.
 ugui.spinner = function(control)
+    local textbox_uid<const> = control.uid + spinner_uids.textbox
+    local button_1_uid<const> = control.uid + spinner_uids.button_1
+    local button_2_uid<const> = control.uid + spinner_uids.button_2
+
     local _ = ugui.control(control, '')
     local data = ugui.internal.control_data[control.uid]
 
@@ -46,7 +66,7 @@ ugui.spinner = function(control)
     }
 
     local new_text = ugui.textbox({
-        uid = control.uid + 1,
+        uid = textbox_uid,
         rectangle = textbox_rect,
         text = tostring(value),
     })
@@ -68,7 +88,7 @@ ugui.spinner = function(control)
 
     if control.is_horizontal then
         if (ugui.button({
-                uid = control.uid + 2,
+                uid = button_1_uid,
                 is_enabled = not (value == control.minimum_value),
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width -
@@ -84,7 +104,7 @@ ugui.spinner = function(control)
         end
 
         if (ugui.button({
-                uid = control.uid + 3,
+                uid = button_2_uid,
                 is_enabled = not (value == control.maximum_value),
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width -
@@ -100,7 +120,7 @@ ugui.spinner = function(control)
         end
     else
         if (ugui.button({
-                uid = control.uid + 2,
+                uid = button_1_uid,
                 is_enabled = not (value == control.maximum_value),
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width -
@@ -116,7 +136,7 @@ ugui.spinner = function(control)
         end
 
         if (ugui.button({
-                uid = control.uid + 3,
+                uid = button_2_uid,
                 is_enabled = not (value == control.minimum_value),
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width -

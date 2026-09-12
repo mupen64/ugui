@@ -10,9 +10,25 @@
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
 ---A combobox which allows the user to choose from a list of items.
 
+local function combobox_get_uids()
+    local n = 1
+
+    local textbox<const> = n
+    n = n + ugui.registry.textbox.uids()
+
+    local button<const> = n
+    n = n + ugui.registry.button.uids()
+
+    local listbox<const> = n
+    n = n + ugui.registry.listbox.uids()
+
+    return {total = n, textbox = textbox, button = button, listbox = listbox}
+end
+local combobox_uids<const> = combobox_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
-    uids = function() return 6 end,
+    uids = function() return combobox_uids.total end,
     hittestable = nil,
     ---@param control ComboBox
     validate = function(control)
@@ -74,12 +90,11 @@ ugui.combobox = function(control)
     local result = ugui.control(control, 'combobox')
     local data = ugui.internal.control_data[control.uid]
 
-    local textbox_uid<const> = control.uid + 1
-    local button_uid<const> = control.uid + 2
-    local listbox_uid<const> = control.uid + 3
+    local textbox_uid<const> = control.uid + combobox_uids.textbox
+    local button_uid<const> = control.uid + combobox_uids.button
+    local listbox_uid<const> = control.uid + combobox_uids.listbox
 
-    -- listbox_uid + 2 for the scrollbars
-    local highest_owned_uid<const> = control.uid + 5
+    local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
 
     local button_size<const> = 30
 
