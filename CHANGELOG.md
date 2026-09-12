@@ -1,4 +1,4 @@
-# 3.2.0 - Preliminary
+# 3.2.0
 
 ### ✨ Features
 
