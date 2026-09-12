@@ -42,6 +42,24 @@ local function scale_and_center(inner, outer, max_size, adjust_even_odd)
     }
 end
 
+---@alias UguiNinesliceMetadataMap table<VisualState, { source: Rectangle, center: Rectangle }>
+
+---@class UguiNinesliceMetadata
+---@field states UguiNinesliceMetadataMap Per-visual state nineslice metadata.
+
+---Styling information for nineslice graphics.
+---@class UguiNinesliceStyle
+---@field path string The path to the nineslice atlas.
+---@field icons table<string, table<VisualState, Rectangle>> Map of icon keys to their corresponding per-visual state source rects into the atlas.
+---@field button UguiNinesliceMetadata Per-visual state nineslice metadata for raised frame graphics.
+---@field textbox UguiNinesliceMetadata Per-visual state nineslice metadata for edit frame graphics.
+---@field listbox UguiNinesliceMetadata Per-visual state nineslice metadata for list frame graphics.
+---@field listbox_item UguiNinesliceMetadata Per-visual state nineslice metadata for list item graphics.
+---@field scrollbar_thumb UguiNinesliceMetadata Per-visual state nineslice metadata for scrollbar thumb graphics.
+
+---Overrides the default `standard_styler` draw functions with nineslice-supporting ones.
+---This operation can't be undone.
+---@param style UguiNinesliceStyle Styling information for nineslice graphics.
 ugui.apply_nineslice = function(style)
     ugui.free()
 
