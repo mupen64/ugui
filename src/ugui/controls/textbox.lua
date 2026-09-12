@@ -151,46 +151,68 @@ ugui.registry.textbox = {
                                 data.caret_index = prev_word
                                 data.selection_start = math.min(anchor, prev_word)
                                 data.selection_end = math.max(anchor, prev_word)
+                                data.last_changed_anchor = 'caret'
                             else
                                 local prev_word, _ = surrounding_word_index(data.text, lower_selection)
                                 data.selection_start = prev_word
                                 data.selection_end = prev_word
                                 data.caret_index = prev_word
+                                data.last_changed_anchor = 'caret'
                             end
                         else
-                            if has_selection then
-                                data.selection_start = lower_selection
-                                data.selection_end = lower_selection
-                                data.caret_index = lower_selection
+                            if e.shift then
+                                local prev_index = data.caret_index - 1
+                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
+                                data.caret_index = prev_index
+                                data.selection_start = math.min(anchor, prev_index)
+                                data.selection_end = math.max(anchor, prev_index)
                                 data.last_changed_anchor = 'caret'
                             else
-                                data.caret_index = data.caret_index - 1
-                                data.last_changed_anchor = 'caret'
+                                if has_selection then
+                                    data.selection_start = lower_selection
+                                    data.selection_end = lower_selection
+                                    data.caret_index = lower_selection
+                                    data.last_changed_anchor = 'caret'
+                                else
+                                    data.caret_index = data.caret_index - 1
+                                    data.last_changed_anchor = 'caret'
+                                end
                             end
                         end
                     elseif e.keycode == Mupen.VKeycodes.VK_RIGHT then
                         if e.ctrl then
                             if e.shift then
                                 local _, next_word = surrounding_word_index(data.text, data.caret_index)
-                                local anchor = (data.caret_index == data.selection_start) and data.selection_end or data.selection_start
+                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                                 data.caret_index = next_word
                                 data.selection_start = math.min(anchor, next_word)
                                 data.selection_end = math.max(anchor, next_word)
+                                data.last_changed_anchor = 'caret'
                             else
                                 local _, next_word = surrounding_word_index(data.text, higher_selection)
                                 data.selection_start = next_word
                                 data.selection_end = next_word
                                 data.caret_index = next_word
+                                data.last_changed_anchor = 'caret'
                             end
                         else
-                            if has_selection then
-                                data.selection_start = higher_selection
-                                data.selection_end = higher_selection
-                                data.caret_index = higher_selection
+                            if e.shift then
+                                local next_index = data.caret_index + 1
+                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
+                                data.caret_index = next_index
+                                data.selection_start = math.min(anchor, next_index)
+                                data.selection_end = math.max(anchor, next_index)
                                 data.last_changed_anchor = 'caret'
                             else
-                                data.caret_index = data.caret_index + 1
-                                data.last_changed_anchor = 'caret'
+                                if has_selection then
+                                    data.selection_start = higher_selection
+                                    data.selection_end = higher_selection
+                                    data.caret_index = higher_selection
+                                    data.last_changed_anchor = 'caret'
+                                else
+                                    data.caret_index = data.caret_index + 1
+                                    data.last_changed_anchor = 'caret'
+                                end
                             end
                         end
                     end
