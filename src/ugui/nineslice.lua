@@ -55,6 +55,7 @@ end
 ---@field textbox UguiNinesliceMetadata Per-visual state nineslice metadata for edit frame graphics.
 ---@field listbox UguiNinesliceMetadata Per-visual state nineslice metadata for list frame graphics.
 ---@field listbox_item UguiNinesliceMetadata Per-visual state nineslice metadata for list item graphics.
+---@field scrollbar_rail Rectangle The source rectangle for the scrollbar rail.
 ---@field scrollbar_thumb UguiNinesliceMetadata Per-visual state nineslice metadata for scrollbar thumb graphics.
 
 ---Overrides the default `standard_styler` draw functions with nineslice-supporting ones.
@@ -153,7 +154,10 @@ ugui.apply_nineslice = function(style)
             desty1 = control.rectangle.y,
             destx2 = control.rectangle.x + control.rectangle.width,
             desty2 = control.rectangle.y + control.rectangle.height,
-            color = ugui.standard_styler.params.color_filter,
+            srcx1 = style.scrollbar_rail.x,
+            srcy1 = style.scrollbar_rail.y,
+            srcx2 = style.scrollbar_rail.x + style.scrollbar_rail.width,
+            srcy2 = style.scrollbar_rail.y + style.scrollbar_rail.height,
             interpolation = 0,
         })
 
