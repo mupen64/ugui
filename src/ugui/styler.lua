@@ -314,6 +314,7 @@ ugui.standard_styler = {
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
         end
+        if text:find('[', 1, true) == nil then plaintext = true end
 
         if plaintext then
             local size = BreitbandGraphics.get_text_size(text, font_size, font_name)
@@ -336,57 +337,52 @@ ugui.standard_styler = {
                 },
             }
         end
-        local segment_data = {}
 
+        local segment_data = {}
+        local icon_size = ugui.standard_styler.params.icon_size
         local x = 0
+        local max_height = 0
 
         local segments = ugui.internal.parse_rich_text(text)
 
-        -- 1. Compute untranslated (relative to {0,0}) and horizontally stacked rectangles for all segments
-        for _, segment in pairs(segments) do
+        -- 1. Compute untranslated (relative to {0,0}) and horizontally stacked rectangles for all segments.
+        for i = 1, #segments do
+            local segment = segments[i]
+            local width
+            local height
+
             if segment.type == 'icon' then
-                segment_data[#segment_data + 1] = {
-                    segment = segment,
-                    rectangle = {
-                        x = x,
-                        y = 0,
-                        width = ugui.standard_styler.params.icon_size,
-                        height = ugui.standard_styler.params.icon_size,
-                    },
-                }
-                x = x + ugui.standard_styler.params.icon_size
+                width = icon_size
+                height = icon_size
             elseif segment.type == 'text' then
-                local size = BreitbandGraphics.get_text_size(segment.value, font_size,
-                    font_name)
-                segment_data[#segment_data + 1] = {
-                    segment = segment,
-                    rectangle = {
-                        x = x,
-                        y = 0,
-                        width = size.width,
-                        height = size.height,
-                    },
-                }
-                x = x + size.width
+                local size = BreitbandGraphics.get_text_size(segment.value, font_size, font_name)
+                width = size.width
+                height = size.height
             else
                 error(string.format("Unknown segment type '%s' encountered in measure_rich_text.", segment.type))
             end
-        end
 
-        -- 2. Find out total width and max height
-        local total_width = 0
-        local max_height = 0
-        for _, data in pairs(segment_data) do
-            total_width = total_width + data.rectangle.width
-            if data.rectangle.height > max_height then
-                max_height = data.rectangle.height
+            segment_data[#segment_data + 1] = {
+                segment = segment,
+                rectangle = {
+                    x = x,
+                    y = 0,
+                    width = width,
+                    height = height,
+                },
+            }
+            x = x + width
+            if height > max_height then
+                max_height = height
             end
         end
 
-        -- 3. Normalize all segments to same max height
-        for _, data in pairs(segment_data) do
-            data.rectangle.height = max_height
+        -- 2. Normalize all segments to the same max height.
+        for i = 1, #segment_data do
+            segment_data[i].rectangle.height = max_height
         end
+
+        local total_width = x
 
         return {
             segment_data = segment_data,
@@ -414,6 +410,7 @@ ugui.standard_styler = {
         font_name = font_name or ugui.standard_styler.params.font_name
         font_size = font_size or ugui.standard_styler.params.font_size
 
+        -- Fast-ish path: explicit plaintext.
         if plaintext then
             if wrap then
                 local wrapped_lines = {}
@@ -439,6 +436,43 @@ ugui.standard_styler = {
                 color = color,
                 align_x = align_x,
                 align_y = align_y,
+                font_name = font_name,
+                font_size = font_size,
+                aliased = not ugui.standard_styler.params.cleartype,
+            })
+            return
+        end
+
+        -- Fast-ish path: no rich text.
+        -- COMPAT: We intentionally retain a bug here that makes text rendering not be constrained by `rectangle`.
+        if text:find('[', 1, true) == nil then
+            local size = BreitbandGraphics.get_text_size(text, font_size, font_name)
+            local text_x = rectangle.x
+            local text_y = rectangle.y
+
+            if align_x == BreitbandGraphics.alignment.center then
+                text_x = text_x + (rectangle.width - size.width) / 2
+            elseif align_x == BreitbandGraphics.alignment['end'] then
+                text_x = text_x + rectangle.width - size.width
+            end
+
+            if align_y == BreitbandGraphics.alignment.center then
+                text_y = text_y + rectangle.height / 2 - size.height / 2
+            elseif align_y == BreitbandGraphics.alignment['end'] then
+                text_y = text_y + rectangle.height - size.height
+            end
+
+            BreitbandGraphics.draw_text2({
+                text = text,
+                rectangle = {
+                    x = text_x,
+                    y = text_y - 1,
+                    width = size.width + 1,
+                    height = size.height + 1,
+                },
+                color = color,
+                align_x = BreitbandGraphics.alignment.start,
+                align_y = BreitbandGraphics.alignment.start,
                 font_name = font_name,
                 font_size = font_size,
                 clip = true,
