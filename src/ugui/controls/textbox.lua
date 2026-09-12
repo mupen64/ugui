@@ -110,6 +110,9 @@ ugui.registry.textbox = {
                 if e.keycode and e.pressed then
                     local lower_selection = math.min(data.selection_start, data.selection_end)
                     local higher_selection = math.max(data.selection_start, data.selection_end)
+                    local anchor = has_selection
+                        and ((data.caret_index == data.selection_end) and data.selection_start or data.selection_end)
+                        or data.caret_index
 
                     if e.keycode == Mupen.VKeycodes.VK_BACK then
                         if e.ctrl then
@@ -147,7 +150,6 @@ ugui.registry.textbox = {
                         if e.ctrl then
                             if e.shift then
                                 local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
-                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                                 data.caret_index = prev_word
                                 data.selection_start = math.min(anchor, prev_word)
                                 data.selection_end = math.max(anchor, prev_word)
@@ -162,7 +164,6 @@ ugui.registry.textbox = {
                         else
                             if e.shift then
                                 local prev_index = data.caret_index - 1
-                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                                 data.caret_index = prev_index
                                 data.selection_start = math.min(anchor, prev_index)
                                 data.selection_end = math.max(anchor, prev_index)
@@ -183,7 +184,6 @@ ugui.registry.textbox = {
                         if e.ctrl then
                             if e.shift then
                                 local _, next_word = surrounding_word_index(data.text, data.caret_index)
-                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                                 data.caret_index = next_word
                                 data.selection_start = math.min(anchor, next_word)
                                 data.selection_end = math.max(anchor, next_word)
@@ -198,7 +198,6 @@ ugui.registry.textbox = {
                         else
                             if e.shift then
                                 local next_index = data.caret_index + 1
-                                local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                                 data.caret_index = next_index
                                 data.selection_start = math.min(anchor, next_index)
                                 data.selection_end = math.max(anchor, next_index)
@@ -219,7 +218,7 @@ ugui.registry.textbox = {
 
                     if e.keycode == Mupen.VKeycodes.VK_C and e.ctrl and has_selection then
                         local selected_text = data.text:sub(lower_selection, higher_selection - 1)
-                        clipboard.set("text", selected_text)
+                        clipboard.set('text', selected_text)
                     end
 
                     if e.keycode == Mupen.VKeycodes.VK_A and e.ctrl then
