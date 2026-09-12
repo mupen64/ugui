@@ -111,10 +111,6 @@ The rendering abstraction
 
 </div>
 
-## Backends
-
-Built-in backend for the [Mupen64](https://github.com/mupen64/mupen64-rr-lua) emulator.
-
 ## Utilities
 
 Provides various utilities for color conversion and manipulation.
