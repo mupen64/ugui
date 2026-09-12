@@ -13,20 +13,48 @@
 ---@field public selected_index integer The index of the selected tab.
 ---@field public rectangle Rectangle The visual bounds the selected tab can place its contents in.
 
+local function tabcontrol_get_uids(control)
+    ugui.internal.assert(control ~= nil, 'control is required')
+    ---@cast control TabControl
+    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+    return 1 + #control.items * ugui.registry.toggle_button.uids()
+end
+
+---@type ControlRegistryEntry
+ugui.registry.tabcontrol = {
+    uids = tabcontrol_get_uids,
+    hittestable = nil,
+    ---@param control TabControl
+    validate = function(control)
+        ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+        ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
+    end,
+    ---@param control TabControl
+    setup = function(control, data)
+        data.scroll_x = 0
+        data.scroll_y = 0
+        data.selected_index = control.selected_index
+    end,
+    ---@param control TabControl
+    ---@return ControlReturnValue
+    logic = function(control, data)
+        data.selected_index = control.selected_index
+        return {
+            primary = data.selected_index,
+            meta = {signal_change = data.signal_change},
+        }
+    end,
+    ---@param control TabControl
+    draw = function(control)
+    end,
+}
+
 ---Places a TabControl.
 ---@param control TabControl The control table.
 ---@return TabControlResult, Meta # The result.
 ugui.tabcontrol = function(control)
-    local _ = ugui.control(control, '')
+    local result = ugui.control(control, 'tabcontrol')
     local data = ugui.internal.control_data[control.uid]
-
-    if data.scroll_x == nil then
-        data.scroll_x = 0
-    end
-
-    if data.scroll_y == nil then
-        data.scroll_y = 0
-    end
 
     if ugui.standard_styler.params.tabcontrol.draw_frame then
         local clone = ugui.internal.deep_clone(control)
@@ -36,19 +64,22 @@ ugui.tabcontrol = function(control)
 
     local x = 0
     local y = 0
-    local selected_index = control.selected_index
+    local selected_index = result.primary
     local current_uid = control.uid + 1
 
-    local num_items = control.items and #control.items or 0
-    for i = 1, num_items, 1 do
-        local item = control.items[i]
+    for i, item in ipairs(control.items) do
+        local width = ugui.standard_styler.compute_rich_text(
+            item,
+            control.plaintext,
+            ugui.standard_styler.params.font_name,
+            ugui.standard_styler.params.font_size
+        ).size.x + 10
 
-        local width = ugui.standard_styler.compute_rich_text(item, control.plaintext, ugui.standard_styler.params.font_name, ugui.standard_styler.params.font_size).size.x + 10
-
-        -- if it would overflow, we wrap onto a new line
+        -- If it would overflow, wrap onto a new line.
         if x + width > control.rectangle.width then
             x = 0
-            y = y + ugui.standard_styler.params.tabcontrol.rail_size + ugui.standard_styler.params.tabcontrol.gap_y
+            y = y + ugui.standard_styler.params.tabcontrol.rail_size
+                + ugui.standard_styler.params.tabcontrol.gap_y
         end
 
         local _, meta = ugui.toggle_button({
@@ -60,7 +91,7 @@ ugui.tabcontrol = function(control)
                 width = width,
                 height = ugui.standard_styler.params.tabcontrol.rail_size,
             },
-            text = control.items[i],
+            text = item,
             is_checked = selected_index == i,
         })
 
@@ -72,8 +103,11 @@ ugui.tabcontrol = function(control)
         current_uid = current_uid + ugui.registry.toggle_button.uids()
     end
 
-    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
-        control.selected_index ~= selected_index)
+    data.selected_index = selected_index
+    data.signal_change = ugui.internal.process_signal_changes(
+        data.signal_change,
+        control.selected_index ~= selected_index
+    )
 
     return {
         selected_index = selected_index,
@@ -83,5 +117,5 @@ ugui.tabcontrol = function(control)
             width = control.rectangle.width,
             height = control.rectangle.height - y - ugui.standard_styler.params.tabcontrol.rail_size,
         },
-    }, { signal_change = data.signal_change }
+    }, {signal_change = data.signal_change}
 end

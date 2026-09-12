@@ -10,7 +10,7 @@ dofile(path_root .. 'base.lua')
 local UID = UIDProvider.allocate_once('UguiExtDemo', function(enum_next)
     return {
         SpinnerControl = enum_next(ugui.registry.spinner.uids()),
-        TabControl = enum_next(ugui.registry.toggle_button.uids() * 4),
+        TabControl = enum_next(1024),
         NumberInput = enum_next(ugui.registry.numberbox.uids()),
     }
 end)
