@@ -631,17 +631,13 @@ ugui.standard_styler = {
         BreitbandGraphics.fill_rectangle(rectangle,
             ugui.standard_styler.params.listbox_item.back[visual_state])
 
-        local size = BreitbandGraphics.get_text_size(item, ugui.standard_styler.params.font_size,
-            ugui.standard_styler.params.font_name)
-
-        local text_rect = {
+        local rect = {
             x = rectangle.x + 2,
             y = rectangle.y,
-            width = size.width * 2,
+            width = rectangle.width - 4,
             height = rectangle.height,
         }
-
-        ugui.standard_styler.draw_rich_text(text_rect, BreitbandGraphics.alignment.start, nil, item,
+        ugui.standard_styler.draw_rich_text(rect, BreitbandGraphics.alignment.start, nil, item,
             ugui.standard_styler.params.listbox_item.text[visual_state], visual_state, control.plaintext)
     end,
 
