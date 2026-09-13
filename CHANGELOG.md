@@ -4,7 +4,7 @@
 
 - **core** Add `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
 - **core** Add a debug view showing frametime, FPS, and hot logic/draw controls when `ugui.DEBUG = true`.
-- **label** Add `wrap` and `clip` parameters, including wrapping support for rich text.
+- **label** Add `wrap`, `clip`, and `fit` parameters, including wrapping and fitting support for rich text.
 - **label** Make labels non-hittestable by default.
 - **combobox** Add editing and filtering support through the `editable` field.
 - **combobox** Add keyboard support for editable comboboxes and configurable signal and selected-index change behavior.
@@ -15,6 +15,7 @@
 - **nineslice** Add typed nineslice styles.
 - **breitbandgraphics** Add `draw_image2`.
 - **demos** Add the `richtext_stress` demo.
+- **demos** Add animated rich-text fitting examples to the `richtext` demo.
 
 ### ⚡ Performance
 
