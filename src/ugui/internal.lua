@@ -64,7 +64,9 @@ ugui.internal = {
     ---Whether a frame is currently in progress.
     frame_in_progress = false,
 
-    last_frame_time = 0,
+    ---The `os.clock` timestamp captured at the start of the current frame.
+    frame_start_time = 0,
+    ---The duration of the most recently completed frame, in seconds.
     delta_time = 0,
 
     ---@type { t: number, dt: number }[]

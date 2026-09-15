@@ -6,9 +6,8 @@
 
 ---Updates the rolling one-second frametime average used by the debug overlay.
 ---@param current_time number The current os.clock time.
----@param has_previous_frame boolean Whether a previous frame timestamp is available.
-ugui.internal.update_debug_frame_time = function(current_time, has_previous_frame)
-    if has_previous_frame and ugui.internal.delta_time > 0 then
+ugui.internal.update_debug_frame_time = function(current_time)
+    if ugui.internal.delta_time > 0 then
         ugui.internal.frame_times[#ugui.internal.frame_times + 1] = {
             t = current_time,
             dt = ugui.internal.delta_time,
@@ -94,7 +93,7 @@ ugui.internal.draw_debug_overlay = function()
     if #ugui.internal.frame_times == 0 then
         frame_time_text = 'wait...'
     else
-        frame_time_text = string.format('%.2f ms (~%.2f FPS)', average_frame_time * 1000, frames_per_second)
+        frame_time_text = string.format('took %.2f ms (~%.2f FPS)', average_frame_time * 1000, frames_per_second)
     end
 
     BreitbandGraphics.draw_text2({

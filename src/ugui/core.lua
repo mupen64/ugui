@@ -115,12 +115,7 @@ ugui.begin_frame = function(environment)
     end
 
     ugui.internal.frame_in_progress = true
-    local current_time = os.clock()
-    local has_previous_frame = ugui.internal.last_frame_time > 0
-    ugui.internal.delta_time = current_time - ugui.internal.last_frame_time
-    ugui.internal.last_frame_time = current_time
-
-    ugui.internal.update_debug_frame_time(current_time, has_previous_frame)
+    ugui.internal.frame_start_time = os.clock()
 
     if not ugui.internal.environment then
         ugui.internal.environment = environment
@@ -207,6 +202,10 @@ ugui.end_frame = function()
 
     ugui.internal.scene = {}
     ugui.internal.last_control_rectangle = nil
+
+    local frame_end_time = os.clock()
+    ugui.internal.delta_time = frame_end_time - ugui.internal.frame_start_time
+    ugui.internal.update_debug_frame_time(frame_end_time)
     ugui.internal.frame_in_progress = false
 end
 
