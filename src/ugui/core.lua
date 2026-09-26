@@ -129,7 +129,7 @@ ugui.begin_frame = function(environment)
     -- Replace paste operations with synthetic type events.
     local clipboard_text
     for i, e in ipairs(environment.key_events) do
-        if e.pressed and e.keycode == Mupen.VKeycodes.VK_V and e.ctrl then
+        if e.pressed and e.keycode2 == Mupen.keycode.SDLK_V and e.ctrl then
             if not clipboard_text then
                 clipboard_text = clipboard.get('text')
             end

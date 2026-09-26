@@ -107,14 +107,14 @@ ugui.registry.textbox = {
         if ugui.internal.keyboard_captured_control == control.uid then
             for _, e in ipairs(ugui.internal.environment.key_events) do
                 local has_selection = data.selection_start ~= data.selection_end
-                if e.keycode and e.pressed then
+                if e.keycode2 and e.pressed then
                     local lower_selection = math.min(data.selection_start, data.selection_end)
                     local higher_selection = math.max(data.selection_start, data.selection_end)
                     local anchor = has_selection
                         and ((data.caret_index == data.selection_end) and data.selection_start or data.selection_end)
                         or data.caret_index
 
-                    if e.keycode == Mupen.VKeycodes.VK_BACK then
+                    if e.keycode2 == Mupen.keycode.SDLK_BACKSPACE then
                         if e.ctrl then
                             -- Ctrl+Backspace with a selection is REALLY weird and unintuitive, but this is what EDIT does:
                             -- 1. collapse selection to lower bound 2. delete backwards word from there (we already have that so we just fall through to it)
@@ -146,7 +146,7 @@ ugui.registry.textbox = {
                                 data.last_changed_anchor = 'caret'
                             end
                         end
-                    elseif e.keycode == Mupen.VKeycodes.VK_LEFT then
+                    elseif e.keycode2 == Mupen.keycode.SDLK_LEFT then
                         if e.ctrl then
                             if e.shift then
                                 local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
@@ -180,7 +180,7 @@ ugui.registry.textbox = {
                                 end
                             end
                         end
-                    elseif e.keycode == Mupen.VKeycodes.VK_RIGHT then
+                    elseif e.keycode2 == Mupen.keycode.SDLK_RIGHT then
                         if e.ctrl then
                             if e.shift then
                                 local _, next_word = surrounding_word_index(data.text, data.caret_index)
@@ -216,12 +216,12 @@ ugui.registry.textbox = {
                         end
                     end
 
-                    if e.keycode == Mupen.VKeycodes.VK_C and e.ctrl and has_selection then
+                    if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and has_selection then
                         local selected_text = data.text:sub(lower_selection, higher_selection - 1)
                         clipboard.set('text', selected_text)
                     end
 
-                    if e.keycode == Mupen.VKeycodes.VK_A and e.ctrl then
+                    if e.keycode2 == Mupen.keycode.SDLK_A and e.ctrl then
                         data.selection_start = 1
                         data.selection_end = #data.text + 1
                         data.caret_index = data.selection_end

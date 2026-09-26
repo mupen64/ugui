@@ -74,13 +74,13 @@ group.tests[#group.tests + 1] = {
             items = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J'},
             rect = {x = 10, y = 10, width = 100, height = 200},
             mouse_position = {x = 20, y = 20},
-            key = Mupen.VKeycodes.VK_UP,
+            key = Mupen.keycode.SDLK_UP,
         },
         {
             items = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J'},
             rect = {x = 10, y = 10, width = 100, height = 200},
             mouse_position = {x = 20, y = 20},
-            key = Mupen.VKeycodes.VK_DOWN,
+            key = Mupen.keycode.SDLK_DOWN,
         },
     },
     func = function(ctx)
@@ -101,7 +101,7 @@ group.tests[#group.tests + 1] = {
             wheel = 0,
             key_events = {
                 {
-                    keycode = ctx.data.key,
+                    keycode2 = ctx.data.key,
                     pressed = true,
                 },
             },

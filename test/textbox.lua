@@ -124,7 +124,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_LEFT,
+                    keycode2 = Mupen.keycode.SDLK_LEFT,
                     pressed = true,
                 },
             },
@@ -135,7 +135,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_LEFT,
+                    keycode2 = Mupen.keycode.SDLK_LEFT,
                     pressed = true,
                 },
             },
@@ -146,7 +146,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_RIGHT,
+                    keycode2 = Mupen.keycode.SDLK_RIGHT,
                     pressed = true,
                 },
             },
@@ -157,7 +157,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_RIGHT,
+                    keycode2 = Mupen.keycode.SDLK_RIGHT,
                     pressed = true,
                 },
             },
@@ -252,7 +252,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_BACK,
+                    keycode2 = Mupen.keycode.SDLK_BACKSPACE,
                     pressed = true,
                 },
             },
@@ -265,7 +265,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_BACK,
+                    keycode2 = Mupen.keycode.SDLK_BACKSPACE,
                     pressed = true,
                 },
             },
@@ -302,7 +302,7 @@ group.tests[#group.tests + 1] = {
         {
             key_events = {
                 {
-                    keycode = Mupen.VKeycodes.VK_BACK,
+                    keycode2 = Mupen.keycode.SDLK_BACKSPACE,
                     pressed = true,
                 },
             },

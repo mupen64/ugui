@@ -81,20 +81,20 @@ ugui.registry.numberbox = {
         if ugui.internal.keyboard_captured_control == control.uid then
             -- handle number key press
             for _, e in ipairs(ugui.internal.environment.key_events) do
-                if e.keycode and e.pressed then
-                    if e.keycode == Mupen.VKeycodes.VK_LEFT then
+                if e.keycode2 and e.pressed then
+                    if e.keycode2 == Mupen.keycode.SDLK_LEFT then
                         data.caret_index = data.caret_index - 1
                     end
-                    if e.keycode == Mupen.VKeycodes.VK_RIGHT then
+                    if e.keycode2 == Mupen.keycode.SDLK_RIGHT then
                         data.caret_index = data.caret_index + 1
                     end
-                    if e.keycode == Mupen.VKeycodes.VK_UP then
+                    if e.keycode2 == Mupen.keycode.SDLK_UP then
                         increment_digit(data.caret_index, 1)
                     end
-                    if e.keycode == Mupen.VKeycodes.VK_DOWN then
+                    if e.keycode2 == Mupen.keycode.SDLK_DOWN then
                         increment_digit(data.caret_index, -1)
                     end
-                    if e.keycode == Mupen.VKeycodes.VK_C and e.ctrl then
+                    if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl then
                         local digit = ugui.internal.get_digit(data.value, control.places, data.caret_index)
                         clipboard.set("text", tostring(digit))
                     end

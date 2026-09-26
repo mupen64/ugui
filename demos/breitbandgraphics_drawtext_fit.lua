@@ -61,7 +61,7 @@ emu.atpaint(function()
     end
 
     for _, e in ipairs(ugui.internal.environment.key_events) do
-        if e.keycode == Mupen.VKeycodes.VK_F1 and e.pressed then
+        if e.keycode2 == Mupen.keycode.SDLK_F1 and e.pressed then
             print(rectangle)
         end
     end
