@@ -61,6 +61,10 @@ ugui.internal = {
     ---The most recent time at which `hovered_control` changed, as returned by `os.clock`.
     hover_start_time = 0,
 
+    ---@type number
+    ---The global GUI scale for the current frame.
+    scale = 1,
+
     ---Whether a frame is currently in progress.
     frame_in_progress = false,
 

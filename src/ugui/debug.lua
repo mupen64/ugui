@@ -4,6 +4,30 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
+---Updates the debug scale in response to Ctrl+Up/Down.
+---@param environment Environment The environment for the current frame.
+---@return number scale The scale to use for the current frame.
+ugui.internal.update_debug_scale = function(environment)
+    if not ugui.DEBUG then
+        ugui.internal.debug_scale = nil
+        return environment.scale or 1
+    end
+
+    local scale = ugui.internal.debug_scale or environment.scale or 1
+    for _, e in ipairs(environment.key_events) do
+        if e.pressed and not e['repeat'] and e.ctrl then
+            if e.keycode2 == Mupen.keycode.SDLK_UP then
+                scale = scale + 0.05
+            elseif e.keycode2 == Mupen.keycode.SDLK_DOWN then
+                scale = math.max(0.05, scale - 0.05)
+            end
+        end
+    end
+
+    ugui.internal.debug_scale = scale
+    return scale
+end
+
 ---Updates the rolling one-second frametime average used by the debug overlay.
 ---@param current_time number The current os.clock time.
 ugui.internal.update_debug_frame_time = function(current_time)
@@ -95,6 +119,11 @@ ugui.internal.draw_debug_overlay = function()
     else
         frame_time_text = string.format('took %.2f ms (~%.2f FPS)', average_frame_time * 1000, frames_per_second)
     end
+    frame_time_text = string.format(
+        '%s | Ctrl + Up/Down: scale +/- 5%% (%.0f%%)',
+        frame_time_text,
+        ugui.internal.scale * 100
+    )
 
     BreitbandGraphics.draw_text2({
         text = frame_time_text,

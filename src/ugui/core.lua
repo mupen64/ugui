@@ -25,7 +25,8 @@
 ---@field public wheel number The mouse wheel delta.
 ---@field public is_primary_down boolean? Whether the primary mouse button is being pressed.
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
----@field public window_size { x: number, y: number }? The rendering bounds. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
+---@field public scale number? The global GUI scale. Defaults to 1.
+---@field public window_size { x: number, y: number }? The rendering bounds in device pixels. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
 ---@field public shift boolean? Whether the shift key is being held down during this frame.
 
 ---@alias RichText string
@@ -114,12 +115,13 @@ ugui.begin_frame = function(environment)
             'Tried to call begin_frame() while a frame is already in progress. End the previous frame with end_frame() before starting a new one.')
     end
 
+    local scale = ugui.internal.update_debug_scale(environment)
+    if type(scale) ~= 'number' or scale <= 0 or scale ~= scale or scale == math.huge then
+        error('The GUI scale must be a finite number greater than zero.')
+    end
+
     ugui.internal.frame_in_progress = true
     ugui.internal.frame_start_time = os.clock()
-
-    if not ugui.internal.environment then
-        ugui.internal.environment = environment
-    end
 
     if not environment.window_size then
         -- Assume unbounded window size if user is too lazy to provide one
@@ -147,8 +149,24 @@ ugui.begin_frame = function(environment)
         end
     end
 
+    local normalized_environment = ugui.internal.deep_clone(environment)
+    normalized_environment.scale = scale
+    normalized_environment.mouse_position = {
+        x = environment.mouse_position.x / scale,
+        y = environment.mouse_position.y / scale,
+    }
+    normalized_environment.window_size = {
+        x = environment.window_size.x / scale,
+        y = environment.window_size.y / scale,
+    }
+
+    if not ugui.internal.environment then
+        ugui.internal.environment = normalized_environment
+    end
+
     ugui.internal.previous_environment = ugui.internal.deep_clone(ugui.internal.environment)
-    ugui.internal.environment = ugui.internal.deep_clone(environment)
+    ugui.internal.environment = normalized_environment
+    ugui.internal.scale = scale
 
     if ugui.internal.is_mouse_just_down() then
         ugui.internal.mouse_down_position = ugui.internal.environment.mouse_position
@@ -172,6 +190,10 @@ ugui.end_frame = function()
     ugui.internal.dispatch_events()
 
     -- 4. Rendering pass
+    local current_painter = painter.current()
+    current_painter:save()
+    current_painter:scale(ugui.internal.scale, ugui.internal.scale)
+
     for i = 1, #ugui.internal.scene, 1 do
         local control = ugui.internal.scene[i].control
         local type = ugui.internal.scene[i].type
@@ -192,6 +214,8 @@ ugui.end_frame = function()
     ugui.internal.tooltip()
 
     ugui.internal.draw_debug_overlay()
+
+    current_painter:restore()
 
     -- Store UIDs that were present in this frame
     ugui.internal.previous_uids = {}
