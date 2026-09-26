@@ -39,7 +39,7 @@ local function label(uid, rectangle, text, options)
     ugui.label(options)
 end
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     label(UID.Title, {x = 20, y = 25, width = 580, height = 28}, 'Label control configurations', {

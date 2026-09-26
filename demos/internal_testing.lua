@@ -132,7 +132,7 @@ local menu_items = {
     },
 }
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     selected_index = ugui.combobox({

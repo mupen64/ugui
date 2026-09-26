@@ -50,7 +50,7 @@ local function log_interaction(meta, value)
     interaction_logs[#interaction_logs + 1] = text_interaction
 end
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     ugui.listbox({

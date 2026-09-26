@@ -13,7 +13,7 @@ local UID = UIDProvider.allocate_once('StressTestDemo', function(enum_next)
     }
 end)
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
     local i = 0
     local size = wgui.info()

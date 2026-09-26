@@ -24,7 +24,7 @@ local UID = UIDProvider.allocate_once('ControlGalleryDemo', function(enum_next)
     }
 end)
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     ugui.button({

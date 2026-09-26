@@ -5,12 +5,8 @@
 --
 
 BreitbandGraphics.internal = {
-    ---@type table<string, integer>
-    ---Map of color keys to brush handles.
-    brushes = {},
-
-    ---@type table<string, integer>
-    ---Map of image paths to image handles.
+    ---@type table<string, PainterImage>
+    ---Map of image paths to decoded images.
     images = {},
 
     --- Creates a FloatColor from a Color.
@@ -33,10 +29,10 @@ BreitbandGraphics.internal = {
         -- Match RawColor
         if math.type(source) == "integer" then
             return {
-                r = (source >> 24) & 0xFF,
-                g = (source >> 16) & 0xFF,
-                b = (source >> 8) & 0xFF,
-                a = source & 0xFF,
+                r = ((source >> 24) & 0xFF) / 255.0,
+                g = ((source >> 16) & 0xFF) / 255.0,
+                b = ((source >> 8) & 0xFF) / 255.0,
+                a = (source & 0xFF) / 255.0,
             }
         end
 
@@ -88,5 +84,36 @@ BreitbandGraphics.internal = {
         print('Invalid color source:')
         print(source)
         error('See above.')
+    end,
+
+    ---Converts a color source to the painter API's color table type.
+    ---@param source ColorSource The color source.
+    ---@return PainterColorTable # The converted color.
+    color_source_to_painter_color = function(source)
+        local color = BreitbandGraphics.internal.color_source_to_float_color(source)
+        return {
+            r = color.r,
+            g = color.g,
+            b = color.b,
+            a = color.a,
+        }
+    end,
+
+    ---Gets an image from a path, loading and caching it if necessary.
+    ---@param path string The path to the image.
+    ---@return PainterImage # The decoded image.
+    image_from_path = function(path)
+        local cached_image = BreitbandGraphics.internal.images[path]
+        if cached_image then
+            return cached_image
+        end
+
+        local image, error_message = painter.load_image(path)
+        if not image then
+            error(error_message or ('failed to load image: ' .. path), 2)
+        end
+        BreitbandGraphics.internal.images[path] = image
+        ---@cast image PainterImage
+        return image
     end,
 }

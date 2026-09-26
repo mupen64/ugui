@@ -29,7 +29,7 @@ local IMG_W = 160
 local IMG_H = 160
 local LABEL_H = 23
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     local info = BreitbandGraphics.get_image_info(peppers_path)

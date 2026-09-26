@@ -53,7 +53,7 @@ local function label(uid, rectangle, text, options)
     ugui.label(options)
 end
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     local header_y = 10

@@ -45,7 +45,7 @@ for i = 1, 100, 1 do
     items[#items + 1] = 'Item ' .. i
 end
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     if ugui.button({

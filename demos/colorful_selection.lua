@@ -30,7 +30,7 @@ end
 
 local text = 'Hello World!'
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     local selection_color = rainbow(os.clock() / 2)

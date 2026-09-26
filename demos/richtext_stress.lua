@@ -15,7 +15,7 @@ local rectangle = {
     height = 30,
 }
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     frame = frame + 1

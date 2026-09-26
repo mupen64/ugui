@@ -9,7 +9,7 @@ local group = {
     tests = {},
 }
 
--- NOTE: This is pretty flaky since it depends on D2D text measuring behaviour but whatever
+-- NOTE: This is pretty flaky since it depends on text measuring behaviour but whatever
 group.tests[#group.tests + 1] = {
     name = 'click_picks_correct_selection_start_index',
     params = {
@@ -66,7 +66,7 @@ group.tests[#group.tests + 1] = {
     end,
 }
 
--- NOTE: This is pretty flaky since it depends on D2D text measuring behaviour but whatever
+-- NOTE: This is pretty flaky since it depends on text measuring behaviour but whatever
 group.tests[#group.tests + 1] = {
     name = 'drag_picks_correct_selection_indicies',
     params = {

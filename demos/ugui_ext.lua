@@ -18,7 +18,7 @@ end)
 local value = 5
 local selected_index = 1
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     value = ugui.spinner({

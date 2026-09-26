@@ -30,7 +30,7 @@ local alignments = {
     'End [icon:arrow_right]',
 }
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     ugui.button({

@@ -7,7 +7,7 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     BreitbandGraphics.fill_rectangle({
         x = 0,
         y = 50,

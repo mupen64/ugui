@@ -977,44 +977,45 @@ ugui.standard_styler = {
             and data.selection_start ~= data.selection_end
             and ugui.internal.keyboard_captured_control == control.uid
 
-        local string_to_caret = text:sub(data.scroll_offset, data.caret_index - 1)
-        local string_to_caret_width = BreitbandGraphics.get_text_size(string_to_caret, ugui.standard_styler.params.font_size, ugui.standard_styler.params.font_name).width
-        local caret_x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x + string_to_caret_width
-        local string_to_selection_start
-        local string_to_selection_end
-        local string_to_selection_start_width
-        local string_to_selection_end_width
-        local selection_start_x
-        local selection_end_x
-        local caret_height<const> = ugui.standard_styler.params.font_size * 1.5
-
-        if should_visualize_selection then
-            string_to_selection_start = text:sub(data.scroll_offset, data.selection_start - 1)
-            string_to_selection_end = text:sub(data.scroll_offset, data.selection_end - 1)
-
-            string_to_selection_start_width = BreitbandGraphics.get_text_size(string_to_selection_start, ugui.standard_styler.params.font_size, ugui.standard_styler.params.font_name).width
-            string_to_selection_end_width = BreitbandGraphics.get_text_size(string_to_selection_end, ugui.standard_styler.params.font_size, ugui.standard_styler.params.font_name).width
-
-            selection_start_x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x + string_to_selection_start_width
-            selection_end_x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x + string_to_selection_end_width
-        end
-
-        if should_visualize_selection then
-            BreitbandGraphics.fill_rectangle({
-                    x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x + string_to_selection_start_width,
-                    y = control.rectangle.y,
-                    width = string_to_selection_end_width - string_to_selection_start_width,
-                    height = caret_height,
-                },
-                ugui.standard_styler.params.textbox.selection)
-        end
-
         local text_rect = {
             x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x,
             y = control.rectangle.y,
             width = 9999,
             height = control.rectangle.height,
         }
+        local text_style = {
+            family = ugui.standard_styler.params.font_name,
+            size = ugui.standard_styler.params.font_size,
+        }
+        local first_visible_index = math.max(1, data.scroll_offset)
+        local function x_at_index(index)
+            local local_index = math.max(1, math.min(#scrolled_text + 1, index - first_visible_index + 1))
+            local position = painter.hittest_text_index(scrolled_text, local_index, text_style, {
+                wrap = 'none',
+                clip = false,
+            })
+            return text_rect.x + position.x
+        end
+
+        local caret_x = x_at_index(data.caret_index)
+        local selection_start_x
+        local selection_end_x
+        local caret_height<const> = ugui.standard_styler.params.font_size * 1.5
+
+        if should_visualize_selection then
+            selection_start_x = x_at_index(data.selection_start)
+            selection_end_x = x_at_index(data.selection_end)
+        end
+
+        if should_visualize_selection then
+            BreitbandGraphics.fill_rectangle({
+                    x = selection_start_x,
+                    y = control.rectangle.y,
+                    width = selection_end_x - selection_start_x,
+                    height = caret_height,
+                },
+                ugui.standard_styler.params.textbox.selection)
+        end
 
         BreitbandGraphics.draw_text2({
             text = scrolled_text,

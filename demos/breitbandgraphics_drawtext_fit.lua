@@ -14,7 +14,7 @@ local rectangle = {
     height = 100,
 }
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     BreitbandGraphics.draw_rectangle(rectangle, BreitbandGraphics.colors.red, 1)

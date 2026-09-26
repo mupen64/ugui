@@ -66,7 +66,7 @@ pages[2] = function()
     })
 end
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     local items = {}

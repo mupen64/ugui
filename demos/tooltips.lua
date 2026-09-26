@@ -18,7 +18,7 @@ local UID = UIDProvider.allocate_once('TooltipsDemo', function(enum_next)
     }
 end)
 
-emu.atdrawd2d(function()
+emu.atpaint(function()
     begin_frame()
 
     ugui.combobox({
