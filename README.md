@@ -38,32 +38,33 @@ Read the [demo scripts](demos/) for usage examples.
 - `button`
 - `carrousel_button`
 - `combobox`
+  - Editable mode with search functionality
 - `joystick`
 - `label`
+  - Rich text
+  - Wrapping
+  - Clipping
+  - Fitting
 - `listbox`
   - Scrolling support
   - Unlimited items with no performance degradation
 - `menu`
   - Checkable items
 - `numberbox`
+- `panel`
 - `scrollbar`
 - `spinner`
   - Optional negative/positive toggle
 - `tabcontrol`
   - Adjustable magnitude circle 
 - `textbox`
+  - Windows-style text editing
 - `toggle_button`
 - `trackbar`
 
-### Rendering
-
-Can render using a built-in Windows 10-like style, or with ninesliced images.
-
-Depends on BreitbandGraphics for rendering, which is included in this repository as well ([see below](#breitbandgraphics)).
-
 ### Hackability
 
-Any part of the library can be overwritten externally. Future compatibility not guaranteed.
+Any part of the library can be overwritten externally (`ugui.internal`) for hackability. Future compatibility not guaranteed.
 
 ## 🛠️ Building from source
 
@@ -96,21 +97,3 @@ python build.py
 
 That's it.  
 `breitbandgraphics-amalgamated.lua` and `ugui-amalgamated.lua` should now have been created in the `./build/` directory.
-
----
-
-<p align="center">
-  <img width="128" align="center" src="assets/breitbandgraphics.svg">
-</p>
-
-<div align="center">
-
-# BreitbandGraphics
-
-The rendering abstraction
-
-</div>
-
-## Utilities
-
-Provides various utilities for color conversion and manipulation.
