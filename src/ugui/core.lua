@@ -121,6 +121,7 @@ ugui.begin_frame = function(environment)
     end
 
     ugui.internal.frame_in_progress = true
+    ugui.internal.frame_index = ugui.internal.frame_index + 1
     ugui.internal.frame_start_time = os.clock()
 
     if not environment.window_size then
@@ -376,12 +377,6 @@ ugui.end_frame = function()
 
     current_painter:restore()
 
-    -- Store UIDs that were present in this frame
-    ugui.internal.previous_uids = {}
-    for i = 1, #ugui.internal.scene, 1 do
-        local control = ugui.internal.scene[i].control
-        ugui.internal.previous_uids[control.uid] = true
-    end
 
     ugui.internal.scene = {}
     ugui.internal.last_control_rectangle = nil
@@ -433,21 +428,16 @@ ugui.control = function(control, type)
         return_value = registry_entry.logic(control, ugui.internal.control_data[control.uid])
     end
 
-    -- Check for UID duplicates
-    for i = 1, #ugui.internal.scene, 1 do
-        local uid = ugui.internal.scene[i].control.uid
-        if control.uid == uid then
+    local stored_control_type = ugui.internal.control_types[control.uid]
+    if stored_control_type then
+        if stored_control_type.frame == ugui.internal.frame_index then
             error(string.format(
                 'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
                 control.uid))
+        elseif stored_control_type.type ~= type then
+            error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
+                stored_control_type.type, type))
         end
-    end
-
-    -- Check that any existing control with the same UID matches this control's type
-    local stored_control_type = ugui.internal.control_types[control.uid]
-    if stored_control_type ~= nil and stored_control_type ~= type then
-        error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
-            ugui.internal.control_types[control.uid], type))
     end
 
     registry_entry.validate(control)
@@ -461,7 +451,11 @@ ugui.control = function(control, type)
         control = control,
         type = type,
     }
-    ugui.internal.control_types[control.uid] = type
+    ugui.internal.control_types[control.uid] = {
+        type = type,
+        frame = ugui.internal.frame_index,
+        previous_frame = stored_control_type and stored_control_type.frame,
+    }
 
     revert_styler_mixin()
 

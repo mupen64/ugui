@@ -6,12 +6,20 @@
 
 ---@alias SceneEntry { control: Control, type: ControlType }
 
+---@class ControlTypeState
+---@field public type ControlType The type last used with this UID.
+---@field public frame integer The most recent frame in which this UID was placed.
+---@field public previous_frame integer? The frame before the most recent placement.
+
 ugui.internal = {
     ---@type SceneEntry[]
     scene = {},
 
-    ---@type table<UID, ControlType>
+    ---@type table<UID, ControlTypeState>
     control_types = {},
+
+    ---@type integer
+    frame_index = 0,
 
     ---@type table<UID, any>
     ---Map of control UIDs to their data.
@@ -25,9 +33,6 @@ ugui.internal = {
     ---Draw time, in seconds, accumulated for each control during the current frame.
     control_draw_times = {},
 
-    ---@type { [UID]: boolean }
-    ---Dictionary of all UIDs that were present in the previous frame. Used for dispatching events related to control lifecycles via `dispatch_events`.
-    previous_uids = {},
 
     ---@type Environment
     ---The environment for the current frame.
@@ -98,13 +103,8 @@ ugui.internal = {
     ---Dispatches events related to controls in the scene.
     dispatch_events = function()
         for _, value in pairs(ugui.internal.scene) do
-            local existed_in_previous_frame = false
-            for uid, _ in pairs(ugui.internal.previous_uids) do
-                if value.control.uid == uid then
-                    existed_in_previous_frame = true
-                    break
-                end
-            end
+            local control_type = ugui.internal.control_types[value.control.uid]
+            local existed_in_previous_frame = control_type.previous_frame == ugui.internal.frame_index - 1
 
             if not existed_in_previous_frame then
                 local registry_entry = ugui.registry[value.type]
