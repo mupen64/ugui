@@ -9,7 +9,6 @@
 ---@class ControlTypeState
 ---@field public type ControlType The type last used with this UID.
 ---@field public frame integer The most recent frame in which this UID was placed.
----@field public previous_frame integer? The frame before the most recent placement.
 
 ugui.internal = {
     ---@type SceneEntry[]
@@ -17,6 +16,9 @@ ugui.internal = {
 
     ---@type table<UID, ControlTypeState>
     control_types = {},
+
+    ---@type SceneEntry[]
+    pending_added = {},
 
     ---@type integer
     frame_index = 0,
@@ -102,15 +104,13 @@ ugui.internal = {
 
     ---Dispatches events related to controls in the scene.
     dispatch_events = function()
-        for _, value in pairs(ugui.internal.scene) do
-            local control_type = ugui.internal.control_types[value.control.uid]
-            local existed_in_previous_frame = control_type.previous_frame == ugui.internal.frame_index - 1
+        local pending_added = ugui.internal.pending_added
+        ugui.internal.pending_added = {}
 
-            if not existed_in_previous_frame then
-                local registry_entry = ugui.registry[value.type]
-                if registry_entry.added then
-                    registry_entry.added(value.control, ugui.internal.control_data[value.control.uid])
-                end
+        for _, value in ipairs(pending_added) do
+            local registry_entry = ugui.registry[value.type]
+            if registry_entry.added then
+                registry_entry.added(value.control, ugui.internal.control_data[value.control.uid])
             end
         end
     end,

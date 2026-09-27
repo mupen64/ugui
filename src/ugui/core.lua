@@ -447,15 +447,19 @@ ugui.control = function(control, type)
 
     ugui.internal.record_control_execution_time(control.uid, execution_start)
 
-    ugui.internal.scene[#ugui.internal.scene + 1] = {
+    local scene_entry = {
         control = control,
         type = type,
     }
+    ugui.internal.scene[#ugui.internal.scene + 1] = scene_entry
     ugui.internal.control_types[control.uid] = {
         type = type,
         frame = ugui.internal.frame_index,
-        previous_frame = stored_control_type and stored_control_type.frame,
     }
+
+    if (not stored_control_type or stored_control_type.frame ~= ugui.internal.frame_index - 1) and registry_entry.added then
+        ugui.internal.pending_added[#ugui.internal.pending_added + 1] = scene_entry
+    end
 
     revert_styler_mixin()
 
