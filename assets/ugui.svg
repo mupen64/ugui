@@ -10,6 +10,6 @@
     </linearGradient>
   </defs>
   <circle cx="180" cy="180" r="180" fill="url(#accent)"/>
-  <circle cx="844" cy="180" r="180" fill="url(#accent)"/>
   <circle cx="512" cy="512" r="512" fill="url(#disc)"/>
+  <circle cx="844" cy="180" r="180" fill="url(#accent)"/>
 </svg>
