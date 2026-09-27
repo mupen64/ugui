@@ -23,6 +23,9 @@
 ### ⚡ Performance
 
 - **core** Optimize rich text parsing.
+- **core** Optimize scene sorting
+- **core** Optimize event dispatching
+- **core** Optimize UID checks
 - **styler** Optimize rich text rendering.
 - **styler** Remove unnecessary text measurement in `draw_list_item`.
 - **styler** Avoid deep cloning in `draw_carrousel_button`.
