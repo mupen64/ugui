@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="128" align="center" src="https://github.com/mupen64/ugui/blob/main/assets/ugui.png?raw=true">
+  <img width="128" align="center" src="assets/ugui.svg">
 </p>
 
 <div align="center">
@@ -100,7 +100,7 @@ That's it.
 ---
 
 <p align="center">
-  <img width="128" align="center" src="https://github.com/mupen64/ugui/blob/main/assets/breitbandgraphics.png?raw=true">
+  <img width="128" align="center" src="assets/breitbandgraphics.svg">
 </p>
 
 <div align="center">
