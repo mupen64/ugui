@@ -26,6 +26,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         NegativeNumberbox = enum_next(ugui.registry.numberbox.uids()),
         HeaderLabel = enum_next(ugui.registry.label.uids()),
         StatusLabel = enum_next(ugui.registry.label.uids()),
+        FilledLabel = enum_next(ugui.registry.label.uids()),
+        DashedLabel = enum_next(ugui.registry.label.uids()),
         SecondaryCombobox = enum_next(ugui.registry.combobox.uids()),
         ShortListbox = enum_next(ugui.registry.listbox.uids()),
         LongListbox = enum_next(ugui.registry.listbox.uids()),
@@ -184,6 +186,34 @@ emu.atpaint(function()
         font_name = 'Consolas',
         font_size = 24,
         hittestable = true,
+    })
+    ugui.label({
+        uid = UID.FilledLabel,
+        rectangle = {x = 535, y = 75, width = 170, height = 48},
+        text = 'Filled + solid stroke',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 14,
+        fill = {r = 120, g = 200, b = 255, a = 220},
+        stroke = {r = 20, g = 70, b = 150},
+        stroke_style = {width = 4, join = 'round'},
+        border_radius = {x = 12, y = 12},
+        hittestable = false,
+        fit = true
+    })
+    ugui.label({
+        uid = UID.DashedLabel,
+        rectangle = {x = 575, y = 105, width = 170, height = 48},
+        text = 'Overlapping dashed stroke',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 14,
+        fill = {r = 255, g = 205, b = 110, a = 230},
+        stroke = {r = 190, g = 45, b = 35},
+        stroke_style = {width = 3, cap = 'round', dashes = {8, 4}},
+        border_radius = {x = 18, y = 18},
+        hittestable = false,
+        fit = true
     })
     index = ugui.combobox({
         uid = UID.SecondaryCombobox,

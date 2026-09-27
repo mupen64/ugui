@@ -194,6 +194,23 @@ ugui.end_frame = function()
     current_painter:save()
     current_painter:scale(ugui.internal.scale, ugui.internal.scale)
 
+    local function begin_control_rectangle_path(control)
+        current_painter:begin_path()
+
+        local rectangle = {
+            x = control.rectangle.x,
+            y = control.rectangle.y,
+            w = control.rectangle.width,
+            h = control.rectangle.height,
+        }
+
+        if control.border_radius then
+            current_painter:round_rect(rectangle, math.min(control.border_radius.x, control.border_radius.y))
+        else
+            current_painter:rect(rectangle)
+        end
+    end
+
     for i = 1, #ugui.internal.scene, 1 do
         local control = ugui.internal.scene[i].control
         local type = ugui.internal.scene[i].type
@@ -203,7 +220,22 @@ ugui.end_frame = function()
         local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
         local draw_start = os.clock()
+
+        if control.fill then
+            begin_control_rectangle_path(control)
+            current_painter:fill(BreitbandGraphics.internal.color_source_to_painter_color(control.fill))
+        end
+
         entry.draw(control)
+
+        if control.stroke then
+            begin_control_rectangle_path(control)
+            current_painter:stroke(
+                BreitbandGraphics.internal.color_source_to_painter_color(control.stroke),
+                control.stroke_style
+            )
+        end
+
         ugui.internal.record_control_draw_time(control.uid, draw_start)
 
         revert_styler_mixin()

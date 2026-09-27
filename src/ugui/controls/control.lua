@@ -12,4 +12,8 @@
 ---@field public tooltip string? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public plaintext boolean? Whether the control's text content is drawn as plain text without rich rendering.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
+---@field public fill ColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
+---@field public stroke ColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
+---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.
+---@field public border_radius Vector2? The control's border radii. Applies to `fill`/`stroke`, but not to styler-drawn control graphics. If nil, the control has square corners.
 ---The base class for all controls.
