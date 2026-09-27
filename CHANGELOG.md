@@ -5,6 +5,7 @@
 - **core** Add global GUI scaling support (via `Environment.scale` in `ugui.begin_frame`)
 - **core** Add per-control `fill`, `stroke`, `stroke_style`, and `border_radius` properties, as well as `background` support with various image properties.
 - **core** Add `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
+- **panel** Add a panel control.
 - **core** Add a debug view showing frametime, FPS, and hot logic/draw controls when `ugui.DEBUG = true`.
 - **label** Add `wrap`, `clip`, and `fit` parameters, including wrapping and fitting support for rich text.
 - **label** Make labels non-hittestable by default.

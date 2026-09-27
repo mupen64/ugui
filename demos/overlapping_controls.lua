@@ -21,6 +21,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         MainCombobox = enum_next(ugui.registry.combobox.uids()),
         UpperJoystick = enum_next(ugui.registry.joystick.uids()),
         LowerJoystick = enum_next(ugui.registry.joystick.uids()),
+        BluePanel = enum_next(ugui.registry.panel.uids()),
+        DashedPanel = enum_next(ugui.registry.panel.uids()),
+        ImagePanel = enum_next(ugui.registry.panel.uids()),
         CarouselButton = enum_next(ugui.registry.carrousel_button.uids()),
         PositiveNumberbox = enum_next(ugui.registry.numberbox.uids()),
         NegativeNumberbox = enum_next(ugui.registry.numberbox.uids()),
@@ -141,6 +144,34 @@ emu.atpaint(function()
             x = math.sin(os.clock() / 2) * 50,
             y = math.cos(os.clock() / 2) * 50,
         },
+    })
+    ugui.panel({
+        uid = UID.BluePanel,
+        rectangle = {x = 200, y = 515, width = 95, height = 68},
+        fill = {r = 225, g = 239, b = 255},
+        stroke = {r = 45, g = 100, b = 175},
+        stroke_style = {width = 3, join = 'round'},
+        border_radius = {x = 12, y = 12},
+    })
+    ugui.panel({
+        uid = UID.DashedPanel,
+        rectangle = {x = 305, y = 515, width = 95, height = 68},
+        fill = {r = 245, g = 235, b = 255},
+        stroke = {r = 125, g = 75, b = 170},
+        stroke_style = {width = 3, cap = 'round', dashes = {6, 3}},
+        border_radius = {x = 6, y = 6},
+    })
+    ugui.panel({
+        uid = UID.ImagePanel,
+        rectangle = {x = 410, y = 515, width = 95, height = 68},
+        fill = {r = 230, g = 248, b = 237},
+        background_image = background_painter_image,
+        background_repeat = 'no-repeat',
+        background_position = {x = 29, y = 16},
+        background_size = {x = 36, y = 36},
+        stroke = {r = 55, g = 125, b = 80},
+        stroke_style = {width = 3, join = 'round'},
+        border_radius = {x = 12, y = 12},
     })
     index = ugui.carrousel_button({
         uid = UID.CarouselButton,
