@@ -85,6 +85,9 @@ ugui.internal = {
     ---Cache of nineslice drawings. Only used after calling `ugui.apply_nineslice`.
     nineslice_draw_cache = {},
 
+    ---@type table<string, PainterImage>
+    image_cache = {},
+
     ---Sorts controls stably in the scene by their Z-index.
     sort_scene = function()
         ugui.internal.stable_sort(ugui.internal.scene, function(a, b)
@@ -153,6 +156,23 @@ ugui.internal = {
             return false
         end
         return true
+    end,
+
+    ---@param path string
+    ---@return PainterImage
+    image_from_path = function(path)
+        local cached_image = ugui.internal.image_cache[path]
+        if cached_image then
+            return cached_image
+        end
+
+        local image, error_message = painter.load_image(path)
+        if not image then
+            error(error_message or ('failed to load background image: ' .. path), 2)
+        end
+
+        ugui.internal.image_cache[path] = image
+        return image
     end,
 
     ---Gets the caret index for the specified relative x position in a textbox.

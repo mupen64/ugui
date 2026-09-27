@@ -194,6 +194,7 @@ ugui.end_frame = function()
     current_painter:save()
     current_painter:scale(ugui.internal.scale, ugui.internal.scale)
 
+    ---@param control Control
     local function begin_control_rectangle_path(control)
         current_painter:begin_path()
 
@@ -211,6 +212,143 @@ ugui.end_frame = function()
         end
     end
 
+    ---@param control Control
+    local function draw_control_background(control)
+        local rectangle = control.rectangle
+        local fill_color = control.fill
+
+        if fill_color then
+            begin_control_rectangle_path(control)
+            current_painter:fill(BreitbandGraphics.internal.color_source_to_painter_color(fill_color))
+        end
+
+        local image_source = control.background_image
+        if not image_source then
+            return
+        end
+
+        local nineslice_source = control.background_nineslice_source
+        local nineslice_center = control.background_nineslice_center
+        ugui.internal.assert(
+            (nineslice_source == nil) == (nineslice_center == nil),
+            'background_nineslice_source and background_nineslice_center must be set together'
+        )
+
+        local repeat_mode = control.background_repeat or 'repeat'
+        local position = control.background_position or {x = 0, y = 0}
+        local size = control.background_size or 'auto'
+        local repeats_x = repeat_mode == 'repeat' or repeat_mode == 'repeat-x'
+        local repeats_y = repeat_mode == 'repeat' or repeat_mode == 'repeat-y'
+
+        current_painter:save()
+        current_painter:clip({
+            x = rectangle.x,
+            y = rectangle.y,
+            w = rectangle.width,
+            h = rectangle.height,
+        })
+
+        local image
+        if type(image_source) == 'string' then
+            image = ugui.internal.image_from_path(image_source)
+        else
+            ---@cast image_source PainterImage
+            image = image_source
+        end
+
+        if nineslice_source then
+            current_painter:image(image, {
+                x = rectangle.x,
+                y = rectangle.y,
+                w = rectangle.width,
+                h = rectangle.height,
+            }, {
+                source = nineslice_source,
+                center = nineslice_center,
+                sampling = "nearest"
+            })
+            current_painter:restore()
+            return
+        end
+
+        ugui.internal.assert(
+            repeat_mode == 'repeat' or repeat_mode == 'repeat-x' or repeat_mode == 'repeat-y' or
+            repeat_mode == 'no-repeat',
+            string.format("Unknown background repeat mode '%s'", tostring(repeat_mode))
+        )
+
+        local image_width = image.w
+        local image_height = image.h
+
+        if type(size) == 'table' then
+            image_width = size.x
+            image_height = size.y
+        elseif size == 'cover' or size == 'contain' then
+            local scale_x = rectangle.width / image.w
+            local scale_y = rectangle.height / image.h
+            local image_scale = size == 'cover' and math.max(scale_x, scale_y) or math.min(scale_x, scale_y)
+            image_width = image.w * image_scale
+            image_height = image.h * image_scale
+        else
+            ugui.internal.assert(size == 'auto', string.format("Unknown background size '%s'", tostring(size)))
+        end
+
+        if image_width > 0 and image_height > 0 then
+            local origin_x = rectangle.x + position.x
+            local origin_y = rectangle.y + position.y
+            local start_x = origin_x
+            local start_y = origin_y
+
+            if repeats_x then
+                start_x = origin_x + math.floor((rectangle.x - origin_x) / image_width) * image_width
+            end
+            if repeats_y then
+                start_y = origin_y + math.floor((rectangle.y - origin_y) / image_height) * image_height
+            end
+
+            local y = start_y
+            while y < rectangle.y + rectangle.height do
+                local x = start_x
+                while x < rectangle.x + rectangle.width do
+                    current_painter:image(image, {
+                        x = x,
+                        y = y,
+                        w = image_width,
+                        h = image_height,
+                    })
+                    if not repeats_x then
+                        break
+                    end
+                    local next_x = x + image_width
+                    if next_x <= x then
+                        break
+                    end
+                    x = next_x
+                end
+                if not repeats_y then
+                    break
+                end
+                local next_y = y + image_height
+                if next_y <= y then
+                    break
+                end
+                y = next_y
+            end
+        end
+
+        current_painter:restore()
+    end
+
+    ---@param control Control
+    local function draw_control_stroke(control)
+        if not control.stroke then return end
+        begin_control_rectangle_path(control)
+        current_painter:stroke(
+            BreitbandGraphics.internal.color_source_to_painter_color(control.stroke),
+            control.stroke_style
+        )
+    end
+
     for i = 1, #ugui.internal.scene, 1 do
         local control = ugui.internal.scene[i].control
         local type = ugui.internal.scene[i].type
@@ -221,20 +359,9 @@ ugui.end_frame = function()
 
         local draw_start = os.clock()
 
-        if control.fill then
-            begin_control_rectangle_path(control)
-            current_painter:fill(BreitbandGraphics.internal.color_source_to_painter_color(control.fill))
-        end
-
+        draw_control_background(control)
         entry.draw(control)
-
-        if control.stroke then
-            begin_control_rectangle_path(control)
-            current_painter:stroke(
-                BreitbandGraphics.internal.color_source_to_painter_color(control.stroke),
-                control.stroke_style
-            )
-        end
+        draw_control_stroke(control)
 
         ugui.internal.record_control_draw_time(control.uid, draw_start)
 

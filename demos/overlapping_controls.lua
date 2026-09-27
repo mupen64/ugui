@@ -28,6 +28,13 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         StatusLabel = enum_next(ugui.registry.label.uids()),
         FilledLabel = enum_next(ugui.registry.label.uids()),
         DashedLabel = enum_next(ugui.registry.label.uids()),
+        RepeatXLabel = enum_next(ugui.registry.label.uids()),
+        RepeatYLabel = enum_next(ugui.registry.label.uids()),
+        CoverLabel = enum_next(ugui.registry.label.uids()),
+        ContainLabel = enum_next(ugui.registry.label.uids()),
+        RepeatLabel = enum_next(ugui.registry.label.uids()),
+        PainterImageLabel = enum_next(ugui.registry.label.uids()),
+        NineSliceLabel = enum_next(ugui.registry.label.uids()),
         SecondaryCombobox = enum_next(ugui.registry.combobox.uids()),
         ShortListbox = enum_next(ugui.registry.listbox.uids()),
         LongListbox = enum_next(ugui.registry.listbox.uids()),
@@ -42,6 +49,7 @@ local items = {}
 local index = 1
 local num = 50
 local num2 = -50
+local background_painter_image = painter.load_image(path_root .. '..\\assets\\ugui.png')
 
 for i = 1, 100, 1 do
     items[#items + 1] = 'Item ' .. i
@@ -189,32 +197,40 @@ emu.atpaint(function()
     })
     ugui.label({
         uid = UID.FilledLabel,
-        rectangle = {x = 535, y = 75, width = 170, height = 48},
-        text = 'Filled + solid stroke',
+        rectangle = {x = 535, y = 25, width = 170, height = 48},
+        text = 'Image background',
         color = BreitbandGraphics.colors.black,
         font_name = 'Consolas',
         font_size = 14,
-        fill = {r = 120, g = 200, b = 255, a = 220},
+        fill = {r = 205, g = 235, b = 255},
+        background_image = path_root .. '..\\assets\\breitbandgraphics.png',
+        background_repeat = 'no-repeat',
+        background_position = {x = 128, y = 5},
+        background_size = {x = 38, y = 38},
         stroke = {r = 20, g = 70, b = 150},
         stroke_style = {width = 4, join = 'round'},
         border_radius = {x = 12, y = 12},
         hittestable = false,
-        fit = true
+        fit = true,
     })
     ugui.label({
         uid = UID.DashedLabel,
-        rectangle = {x = 575, y = 105, width = 170, height = 48},
+        rectangle = {x = 575, y = 55, width = 170, height = 48},
         text = 'Overlapping dashed stroke',
         color = BreitbandGraphics.colors.black,
         font_name = 'Consolas',
         font_size = 14,
-        fill = {r = 255, g = 205, b = 110, a = 230},
+        fill = {r = 255, g = 225, b = 175},
+        background_image = path_root .. '..\\assets\\ugui.png',
+        background_repeat = 'repeat',
+        background_size = {x = 24, y = 24},
         stroke = {r = 190, g = 45, b = 35},
         stroke_style = {width = 3, cap = 'round', dashes = {8, 4}},
         border_radius = {x = 18, y = 18},
         hittestable = false,
-        fit = true
+        fit = true,
     })
+
     index = ugui.combobox({
         uid = UID.SecondaryCombobox,
         rectangle = {x = 350, y = 230, width = 160, height = 23},
@@ -233,6 +249,113 @@ emu.atpaint(function()
         rectangle = {x = 560, y = 360, width = 160, height = 160},
         items = {'a'},
         selected_index = nil,
+    })
+    ugui.label({
+        uid = UID.RepeatXLabel,
+        rectangle = {x = 535, y = 380, width = 180, height = 36},
+        text = 'repeat-x + positioned',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 220, g = 240, b = 255},
+        background_image = path_root .. '..\\assets\\ugui.png',
+        background_repeat = 'repeat-x',
+        background_position = {x = 8, y = 2},
+        background_size = {x = 20, y = 20},
+        border_radius = {x = 6, y = 6},
+        hittestable = false,
+        fit = true,
+    })
+    ugui.label({
+        uid = UID.RepeatYLabel,
+        rectangle = {x = 535, y = 424, width = 180, height = 36},
+        text = 'repeat-y + positioned',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 255, g = 238, b = 205},
+        background_image = path_root .. '..\\assets\\ugui.png',
+        background_repeat = 'repeat-y',
+        background_position = {x = 140, y = 4},
+        background_size = {x = 20, y = 20},
+        border_radius = {x = 6, y = 6},
+        hittestable = false,
+        fit = true,
+    })
+    ugui.label({
+        uid = UID.CoverLabel,
+        rectangle = {x = 535, y = 468, width = 180, height = 36},
+        text = 'background-size: cover',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 235, g = 220, b = 255, a = 190},
+        background_image = path_root .. '..\\assets\\ugui.png',
+        background_repeat = 'no-repeat',
+        background_size = 'cover',
+        border_radius = {x = 6, y = 6},
+        hittestable = false,
+        fit = true,
+    })
+    ugui.label({
+        uid = UID.ContainLabel,
+        rectangle = {x = 535, y = 512, width = 180, height = 36},
+        text = 'background-size: contain',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 220, g = 255, b = 225, a = 190},
+        background_image = path_root .. '..\\assets\\ugui.png',
+        background_repeat = 'no-repeat',
+        background_size = 'contain',
+        border_radius = {x = 6, y = 6},
+        hittestable = false,
+        fit = true,
+    })
+    ugui.label({
+        uid = UID.RepeatLabel,
+        rectangle = {x = 535, y = 556, width = 180, height = 36},
+        text = 'background-repeat: repeat',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 230, g = 235, b = 255, a = 190},
+        background_image = path_root .. '..\\assets\\ugui.png',
+        background_repeat = 'repeat',
+        background_size = {x = 24, y = 24},
+        border_radius = {x = 6, y = 6},
+        hittestable = false,
+        fit = true,
+    })
+    ugui.label({
+        uid = UID.PainterImageLabel,
+        rectangle = {x = 535, y = 600, width = 180, height = 36},
+        text = 'PainterImage object',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 225, g = 245, b = 235},
+        background_image = background_painter_image,
+        background_repeat = 'no-repeat',
+        background_position = {x = 128, y = 0},
+        background_size = {x = 36, y = 36},
+        border_radius = {x = 6, y = 6},
+        hittestable = false,
+        fit = true,
+    })
+    ugui.label({
+        uid = UID.NineSliceLabel,
+        rectangle = {x = 535, y = 644, width = 180, height = 56},
+        text = 'Nine-slice background',
+        color = BreitbandGraphics.colors.black,
+        font_name = 'Consolas',
+        font_size = 12,
+        fill = {r = 245, g = 245, b = 245},
+        background_image = path_root .. 'res\\ninesliced.png',
+        background_nineslice_source = {x = 0, y = 0, w = 32, h = 32},
+        background_nineslice_center = {x = 15, y = 15, w = 2, h = 2},
+        hittestable = false,
+        fit = true,
     })
     end_frame()
 end)
