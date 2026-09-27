@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@alias SceneEntry { control: Control, type: ControlType }
+---@alias SceneEntry { control: Control, type: ControlType, order: integer }
 
 ---@class ControlTypeState
 ---@field public type ControlType The type last used with this UID.
@@ -97,8 +97,13 @@ ugui.internal = {
 
     ---Sorts controls stably in the scene by their Z-index.
     sort_scene = function()
-        ugui.internal.stable_sort(ugui.internal.scene, function(a, b)
-            return (a.control.z_index or 0) < (b.control.z_index or 0)
+        table.sort(ugui.internal.scene, function(a, b)
+            local a_z_index = a.control.z_index or 0
+            local b_z_index = b.control.z_index or 0
+            if a_z_index == b_z_index then
+                return a.order < b.order
+            end
+            return a_z_index < b_z_index
         end)
     end,
 

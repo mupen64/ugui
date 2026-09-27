@@ -450,6 +450,7 @@ ugui.control = function(control, type)
     local scene_entry = {
         control = control,
         type = type,
+        order = #ugui.internal.scene + 1,
     }
     ugui.internal.scene[#ugui.internal.scene + 1] = scene_entry
     ugui.internal.control_types[control.uid] = {
