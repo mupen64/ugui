@@ -12,7 +12,7 @@ Flexible immediate-mode GUI library for Lua
 
 ## 🚀 Quickstart
 
-Download `breitbandgraphics-amalgamated.lua` and `ugui-amalgamated.lua` from the latest [release](https://github.com/mupen64/ugui/releases/latest) and place them anywhere in your project.
+Download `breitbandgraphics-amalgamated.lua` and `ugui-amalgamated.lua` from the latest [release](https://codeberg.org/mupen64/ugui/releases/latest) and place them anywhere in your project.
 
 Then call `dofile` for them with their absolute paths:
 
@@ -29,7 +29,7 @@ ugui = dofile(folder .. 'ugui-amalgamated.lua')
 ```
 
 That's it.  
-Read the [demo scripts](https://github.com/mupen64/ugui/tree/main/demos) for usage examples.
+Read the [demo scripts](demos/) for usage examples.
 
 ## ✨ Features
 
@@ -76,7 +76,7 @@ Requirements:
 Build steps:
 1. Open a git bash, then clone the repository and navigate into the repository via the following command:
 ```bash
-git clone https://github.com/mupen64/ugui.git && cd ./ugui
+git clone https://codeberg.org/mupen64/ugui.git && cd ./ugui
 ```
 2. Create a python virtual environment and activate it:
 ```bash
