@@ -35,7 +35,7 @@
 
 ### ⚠️ Breaking changes and migration
 
-#### Environment simplification
+#### Environment simplification (breaking)
 
 ugui no longer requires an injected environment. This removes a layer of indirection and simplifies user code.
 
@@ -56,7 +56,7 @@ Remove the `ugui.STATIC_ENV` setup from user code. Keycodes are now accessed thr
 
 Users running ugui outside a Mupen environment must implement the global API themselves.
 
-#### `carrousel_button.text` clobbering
+#### `carrousel_button.text` clobbering (breaking)
 
 If user code was passing `text` into `carrousel_button` controls, remove it because the control now clobbers that value.
 
