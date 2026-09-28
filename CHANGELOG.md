@@ -17,8 +17,6 @@
 - **textbox** Enhance Ctrl+Backspace and selection behavior, including word-wise navigation and Shift-click selection extension.
 - **nineslice** Add typed nineslice styles.
 - **breitbandgraphics** Add `draw_image2`.
-- **demos** Add the `richtext_stress` demo.
-- **demos** Add animated rich-text fitting examples to the `richtext` demo.
 
 ### ⚡ Performance
 
