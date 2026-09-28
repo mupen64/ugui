@@ -6,6 +6,7 @@
 
 ---@class TextBox : Control
 ---@field public text string The text contained in the textbox.
+---@field public history_size integer? The maximum history size. Defaults to `64`.
 ---A textbox which can be edited.
 
 
@@ -55,6 +56,9 @@ ugui.registry.textbox = {
     ---@param control TextBox
     validate = function(control)
         ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+        ugui.internal.assert(control.history_size == nil or
+            (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
+            'expected history_size to be a non-negative integer or nil')
     end,
     ---@param control TextBox
     setup = function(control, data)
@@ -75,6 +79,12 @@ ugui.registry.textbox = {
         end
         if data.caret_blink_start == nil then
             data.caret_blink_start = os.clock()
+        end
+        if data.undo_stack == nil then
+            data.undo_stack = {}
+        end
+        if data.redo_stack == nil then
+            data.redo_stack = {}
         end
     end,
     ---@param control TextBox
@@ -127,145 +137,186 @@ ugui.registry.textbox = {
         -- If we're capturing the keyboard, we process all the key presses.
         if ugui.internal.keyboard_captured_control == control.uid then
             for _, e in ipairs(ugui.internal.environment.key_events) do
-                local has_selection = data.selection_start ~= data.selection_end
-                if e.keycode2 and e.pressed then
-                    local lower_selection = math.min(data.selection_start, data.selection_end)
-                    local higher_selection = math.max(data.selection_start, data.selection_end)
-                    local anchor = has_selection
-                        and ((data.caret_index == data.selection_end) and data.selection_start or data.selection_end)
-                        or data.caret_index
+                local before_edit = {
+                    text = data.text,
+                    caret_index = data.caret_index,
+                    selection_start = data.selection_start,
+                    selection_end = data.selection_end,
+                }
+                local is_undo = e.keycode2 == Mupen.keycode.SDLK_Z and e.ctrl and not e.shift
+                local is_redo = e.keycode2 == Mupen.keycode.SDLK_Y and e.ctrl or
+                    e.keycode2 == Mupen.keycode.SDLK_Z and e.ctrl and e.shift
 
-                    if e.keycode2 == Mupen.keycode.SDLK_BACKSPACE then
-                        if e.ctrl then
-                            -- Ctrl+Backspace with a selection is REALLY weird and unintuitive, but this is what EDIT does:
-                            -- 1. collapse selection to lower bound 2. delete backwards word from there (we already have that so we just fall through to it)
-                            if has_selection then
-                                data.caret_index = lower_selection
-                                data.selection_start = lower_selection
-                                data.selection_end = lower_selection
-                                data.last_changed_anchor = 'caret'
-                            end
+                if e.keycode2 and e.pressed and is_undo then
+                    if #data.undo_stack > 0 then
+                        table.insert(data.redo_stack, before_edit)
+                        local previous = table.remove(data.undo_stack)
+                        data.text = previous.text
+                        data.caret_index = previous.caret_index
+                        data.selection_start = previous.selection_start
+                        data.selection_end = previous.selection_end
+                        data.last_changed_anchor = 'selection_end'
+                    end
+                elseif e.keycode2 and e.pressed and is_redo then
+                    if #data.redo_stack > 0 then
+                        table.insert(data.undo_stack, before_edit)
+                        local next_state = table.remove(data.redo_stack)
+                        data.text = next_state.text
+                        data.caret_index = next_state.caret_index
+                        data.selection_start = next_state.selection_start
+                        data.selection_end = next_state.selection_end
+                        data.last_changed_anchor = 'selection_end'
+                    end
+                else
+                    local has_selection = data.selection_start ~= data.selection_end
+                    if e.keycode2 and e.pressed then
+                        local lower_selection = math.min(data.selection_start, data.selection_end)
+                        local higher_selection = math.max(data.selection_start, data.selection_end)
+                        local anchor = has_selection
+                            and ((data.caret_index == data.selection_end) and data.selection_start or data.selection_end)
+                            or data.caret_index
 
-                            local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
-                            data.text = ugui.internal.remove_range(data.text, prev_word, data.caret_index)
-                            data.caret_index = prev_word
-                            data.selection_start = prev_word
-                            data.selection_end = prev_word
-                            data.last_changed_anchor = 'caret'
-                        else
-                            if has_selection then
-                                data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
-
-                                data.caret_index = lower_selection
-                                data.selection_start = lower_selection
-                                data.selection_end = lower_selection
-                                data.last_changed_anchor = 'caret'
-                            else
-                                local delete_index = data.caret_index - 1
-                                data.text = ugui.internal.remove_at(data.text, delete_index)
-                                data.caret_index = delete_index
-                                data.last_changed_anchor = 'caret'
-                            end
-                        end
-                    elseif e.keycode2 == Mupen.keycode.SDLK_LEFT then
-                        if e.ctrl then
-                            if e.shift then
-                                local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
-                                data.caret_index = prev_word
-                                data.selection_start = math.min(anchor, prev_word)
-                                data.selection_end = math.max(anchor, prev_word)
-                                data.last_changed_anchor = 'caret'
-                            else
-                                local prev_word, _ = surrounding_word_index(data.text, lower_selection)
-                                data.selection_start = prev_word
-                                data.selection_end = prev_word
-                                data.caret_index = prev_word
-                                data.last_changed_anchor = 'caret'
-                            end
-                        else
-                            if e.shift then
-                                local prev_index = data.caret_index - 1
-                                data.caret_index = prev_index
-                                data.selection_start = math.min(anchor, prev_index)
-                                data.selection_end = math.max(anchor, prev_index)
-                                data.last_changed_anchor = 'caret'
-                            else
+                        if e.keycode2 == Mupen.keycode.SDLK_BACKSPACE then
+                            if e.ctrl then
+                                -- Ctrl+Backspace with a selection is REALLY weird and unintuitive, but this is what EDIT does:
+                                -- 1. collapse selection to lower bound 2. delete backwards word from there (we already have that so we just fall through to it)
                                 if has_selection then
+                                    data.caret_index = lower_selection
                                     data.selection_start = lower_selection
                                     data.selection_end = lower_selection
-                                    data.caret_index = lower_selection
-                                    data.last_changed_anchor = 'caret'
-                                else
-                                    data.caret_index = data.caret_index - 1
                                     data.last_changed_anchor = 'caret'
                                 end
-                            end
-                        end
-                    elseif e.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                        if e.ctrl then
-                            if e.shift then
-                                local _, next_word = surrounding_word_index(data.text, data.caret_index)
-                                data.caret_index = next_word
-                                data.selection_start = math.min(anchor, next_word)
-                                data.selection_end = math.max(anchor, next_word)
-                                data.last_changed_anchor = 'caret'
-                            else
-                                local _, next_word = surrounding_word_index(data.text, higher_selection)
-                                data.selection_start = next_word
-                                data.selection_end = next_word
-                                data.caret_index = next_word
-                                data.last_changed_anchor = 'caret'
-                            end
-                        else
-                            if e.shift then
-                                local next_index = data.caret_index + 1
-                                data.caret_index = next_index
-                                data.selection_start = math.min(anchor, next_index)
-                                data.selection_end = math.max(anchor, next_index)
+
+                                local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
+                                data.text = ugui.internal.remove_range(data.text, prev_word, data.caret_index)
+                                data.caret_index = prev_word
+                                data.selection_start = prev_word
+                                data.selection_end = prev_word
                                 data.last_changed_anchor = 'caret'
                             else
                                 if has_selection then
-                                    data.selection_start = higher_selection
-                                    data.selection_end = higher_selection
-                                    data.caret_index = higher_selection
+                                    data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
+
+                                    data.caret_index = lower_selection
+                                    data.selection_start = lower_selection
+                                    data.selection_end = lower_selection
                                     data.last_changed_anchor = 'caret'
                                 else
-                                    data.caret_index = data.caret_index + 1
+                                    local delete_index = data.caret_index - 1
+                                    data.text = ugui.internal.remove_at(data.text, delete_index)
+                                    data.caret_index = delete_index
                                     data.last_changed_anchor = 'caret'
                                 end
                             end
+                        elseif e.keycode2 == Mupen.keycode.SDLK_LEFT then
+                            if e.ctrl then
+                                if e.shift then
+                                    local prev_word, _ = surrounding_word_index(data.text, data.caret_index)
+                                    data.caret_index = prev_word
+                                    data.selection_start = math.min(anchor, prev_word)
+                                    data.selection_end = math.max(anchor, prev_word)
+                                    data.last_changed_anchor = 'caret'
+                                else
+                                    local prev_word, _ = surrounding_word_index(data.text, lower_selection)
+                                    data.selection_start = prev_word
+                                    data.selection_end = prev_word
+                                    data.caret_index = prev_word
+                                    data.last_changed_anchor = 'caret'
+                                end
+                            else
+                                if e.shift then
+                                    local prev_index = data.caret_index - 1
+                                    data.caret_index = prev_index
+                                    data.selection_start = math.min(anchor, prev_index)
+                                    data.selection_end = math.max(anchor, prev_index)
+                                    data.last_changed_anchor = 'caret'
+                                else
+                                    if has_selection then
+                                        data.selection_start = lower_selection
+                                        data.selection_end = lower_selection
+                                        data.caret_index = lower_selection
+                                        data.last_changed_anchor = 'caret'
+                                    else
+                                        data.caret_index = data.caret_index - 1
+                                        data.last_changed_anchor = 'caret'
+                                    end
+                                end
+                            end
+                        elseif e.keycode2 == Mupen.keycode.SDLK_RIGHT then
+                            if e.ctrl then
+                                if e.shift then
+                                    local _, next_word = surrounding_word_index(data.text, data.caret_index)
+                                    data.caret_index = next_word
+                                    data.selection_start = math.min(anchor, next_word)
+                                    data.selection_end = math.max(anchor, next_word)
+                                    data.last_changed_anchor = 'caret'
+                                else
+                                    local _, next_word = surrounding_word_index(data.text, higher_selection)
+                                    data.selection_start = next_word
+                                    data.selection_end = next_word
+                                    data.caret_index = next_word
+                                    data.last_changed_anchor = 'caret'
+                                end
+                            else
+                                if e.shift then
+                                    local next_index = data.caret_index + 1
+                                    data.caret_index = next_index
+                                    data.selection_start = math.min(anchor, next_index)
+                                    data.selection_end = math.max(anchor, next_index)
+                                    data.last_changed_anchor = 'caret'
+                                else
+                                    if has_selection then
+                                        data.selection_start = higher_selection
+                                        data.selection_end = higher_selection
+                                        data.caret_index = higher_selection
+                                        data.last_changed_anchor = 'caret'
+                                    else
+                                        data.caret_index = data.caret_index + 1
+                                        data.last_changed_anchor = 'caret'
+                                    end
+                                end
+                            end
+                        end
+
+                        if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and has_selection then
+                            local selected_text = data.text:sub(lower_selection, higher_selection - 1)
+                            clipboard.set('text', selected_text)
+                        end
+
+                        if e.keycode2 == Mupen.keycode.SDLK_A and e.ctrl then
+                            data.selection_start = 1
+                            data.selection_end = #data.text + 1
+                            data.caret_index = data.selection_end
+                            data.last_changed_anchor = 'selection_end'
                         end
                     end
 
-                    if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and has_selection then
-                        local selected_text = data.text:sub(lower_selection, higher_selection - 1)
-                        clipboard.set('text', selected_text)
-                    end
+                    if e.text then
+                        if has_selection then
+                            local lower_selection = math.min(data.selection_start, data.selection_end)
+                            local higher_selection = math.max(data.selection_start, data.selection_end)
 
-                    if e.keycode2 == Mupen.keycode.SDLK_A and e.ctrl then
-                        data.selection_start = 1
-                        data.selection_end = #data.text + 1
-                        data.caret_index = data.selection_end
-                        data.last_changed_anchor = 'selection_end'
+                            data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
+
+                            data.caret_index = lower_selection
+                            data.selection_start = lower_selection
+                            data.selection_end = lower_selection
+
+                            data.last_changed_anchor = 'caret'
+                        end
+                        data.text = ugui.internal.insert_at(data.text, e.text, data.caret_index)
+                        data.caret_index = data.caret_index + #e.text
+                        data.last_changed_anchor = 'caret'
                     end
                 end
 
-                if e.text then
-                    if has_selection then
-                        local lower_selection = math.min(data.selection_start, data.selection_end)
-                        local higher_selection = math.max(data.selection_start, data.selection_end)
-
-                        data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
-
-                        data.caret_index = lower_selection
-                        data.selection_start = lower_selection
-                        data.selection_end = lower_selection
-
-                        data.last_changed_anchor = 'caret'
+                if not is_undo and not is_redo and data.text ~= before_edit.text then
+                    table.insert(data.undo_stack, before_edit)
+                    local history_size = control.history_size or 64
+                    while #data.undo_stack > history_size do
+                        table.remove(data.undo_stack, 1)
                     end
-                    data.text = ugui.internal.insert_at(data.text, e.text, data.caret_index)
-                    data.caret_index = data.caret_index + #e.text
-                    data.last_changed_anchor = 'caret'
+                    data.redo_stack = {}
                 end
             end
         end
