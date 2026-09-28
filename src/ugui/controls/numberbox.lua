@@ -96,7 +96,7 @@ ugui.registry.numberbox = {
                     end
                     if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl then
                         local digit = ugui.internal.get_digit(data.value, control.places, data.caret_index)
-                        clipboard.set("text", tostring(digit))
+                        clipboard.set('text', tostring(digit))
                     end
                 end
                 if e.text then
@@ -121,11 +121,8 @@ ugui.registry.numberbox = {
                 ::continue::
             end
 
-            if ugui.internal.is_mouse_wheel_up() then
-                increment_digit(data.caret_index, 1)
-            end
-            if ugui.internal.is_mouse_wheel_down() then
-                increment_digit(data.caret_index, -1)
+            if ugui.internal.environment._scroll_delta.y ~= 0 then
+                increment_digit(data.caret_index, ugui.internal.environment._scroll_delta.y)
             end
         end
 

@@ -15,6 +15,19 @@ ugui.internal.assert = function(condition, message)
     assert(condition, message)
 end
 
+---Returns the sign of a number.
+---@param value number
+---@return -1|0|1
+ugui.internal.sign = function(value)
+    if value > 0 then
+        return 1
+    elseif value < 0 then
+        return -1
+    else
+        return 0
+    end
+end
+
 ---Deeply clones a table.
 ---@param obj table The table to clone.
 ---@param seen table? Internal. Pass nil as a caller.

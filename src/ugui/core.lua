@@ -22,9 +22,10 @@
 
 ---@class Environment
 ---@field public mouse_position { x: number, y: number } The mouse position.
----@field public wheel number The mouse wheel delta.
+---@field public wheel number? **DEPRECATED**, use `mouse_events` instead. The mouse wheel delta.
 ---@field public is_primary_down boolean? Whether the primary mouse button is being pressed.
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
+---@field public mouse_events MouseEventArgs[] The mouse events that happened since the last frame.
 ---@field public scale number? The global GUI scale. Defaults to 1.
 ---@field public window_size { x: number, y: number }? The rendering bounds in device pixels. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
 ---@field public shift boolean? Whether the shift key is being held down during this frame.
@@ -128,6 +129,25 @@ ugui.begin_frame = function(environment)
         -- Assume unbounded window size if user is too lazy to provide one
         environment.window_size = {x = math.maxinteger, y = math.maxinteger}
     end
+
+    -- Compute scroll delta.
+    local scroll_delta = {x = 0, y = 0}
+    if environment.mouse_events then
+        for i = 1, #environment.mouse_events, 1 do
+            local e = environment.mouse_events[i]
+            if e.x_wheel ~= nil then
+                scroll_delta.x = scroll_delta.x + ugui.internal.sign(e.x_wheel)
+            end
+            if e.y_wheel ~= nil then
+                scroll_delta.y = scroll_delta.y + ugui.internal.sign(e.y_wheel)
+            end
+        end
+    elseif environment.wheel ~= nil then
+        scroll_delta = {x = 0, y = ugui.internal.sign(environment.wheel)}
+    end
+
+    ---@diagnostic disable-next-line: inject-field
+    environment._scroll_delta = scroll_delta
 
     -- Replace paste operations with synthetic type events.
     local clipboard_text

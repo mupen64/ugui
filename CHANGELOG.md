@@ -5,6 +5,7 @@
 - **core** Added global GUI scaling support (via `Environment.scale` in `ugui.begin_frame`)
 - **core** Added per-control `fill`, `stroke`, `stroke_style`, and `border_radius` properties, as well as `background` support with various image properties.
 - **core** Added `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
+- **core** Added `mouse_events` to `Environment`.
 - **panel** Added a panel control.
 - **core** Added a debug view showing frametime, FPS, and hot logic/draw controls when `ugui.DEBUG = true`.
 - **label** Added `wrap`, `clip`, and `fit` parameters, including wrapping and fitting support for rich text.
@@ -72,4 +73,23 @@ If user code was passing `text` into `carrousel_button` controls, remove it beca
 ```lua
 local mup_input = input.get()
 ugui.begin_frame({ ..., shift = mup_input.shift })
+```
+
+- `Environment.wheel` is deprecated in favor of `Environment.mouse_events`:
+
+```diff
++local stored_mouse_events = {}
+
+emu.atpaint(function()
+    ugui.begin_frame({
+-        wheel = stored_wheel,
++        mouse_events = stored_mouse_events,
+    })
+    ugui.end_frame()
++    stored_mouse_events = {}
+end)
+
++emu.atmouse(function(e)
++    stored_mouse_events[#stored_mouse_events + 1] = e
++end)
 ```

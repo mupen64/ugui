@@ -117,11 +117,8 @@ ugui.spinner = function(control)
         and (BreitbandGraphics.is_point_inside_rectangle(ugui.internal.environment.mouse_position, textbox_rect)
             or ugui.internal.mouse_captured_control == textbox_uid)
     then
-        if ugui.internal.is_mouse_wheel_up() then
-            value = clamp_value(value + increment)
-        end
-        if ugui.internal.is_mouse_wheel_down() then
-            value = clamp_value(value - increment)
+        if ugui.internal.environment._scroll_delta.y ~= 0 then
+            value = clamp_value(value + increment * ugui.internal.environment._scroll_delta.y)
         end
     end
 

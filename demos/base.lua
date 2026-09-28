@@ -16,6 +16,7 @@ ugui = dofile(path_root .. 'build\\ugui-amalgamated.lua')
 ugui.DEBUG = true
 
 local key_events = {}
+local mouse_events = {}
 
 local uid_enumerator = 1
 
@@ -62,6 +63,7 @@ function begin_frame()
         wheel = mouse_wheel,
         is_primary_down = lmb_down,
         key_events = key_events,
+        mouse_events = mouse_events,
         window_size = {
             x = window_size.width,
             y = window_size.height - 23,
@@ -74,6 +76,7 @@ end
 function end_frame()
     ugui.end_frame()
     key_events = {}
+    mouse_events = {}
 end
 
 emu.atwindowmessage(function(_, msg_id, wparam, _)
@@ -89,6 +92,10 @@ end)
 
 emu.atkey(function(args)
     key_events[#key_events + 1] = args
+end)
+
+emu.atmouse(function(args)
+    mouse_events[#mouse_events + 1] = args
 end)
 
 emu.atstop(function()

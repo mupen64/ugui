@@ -123,12 +123,7 @@ ugui.registry.listbox = {
         end
 
         if can_mouse_scroll then
-            if ugui.internal.is_mouse_wheel_up() then
-                data.scroll_y = data.scroll_y - one_item_scroll_y
-            end
-            if ugui.internal.is_mouse_wheel_down() then
-                data.scroll_y = data.scroll_y + one_item_scroll_y
-            end
+            data.scroll_y = data.scroll_y - ugui.internal.environment._scroll_delta.y * one_item_scroll_y
         end
 
         if ugui.internal.keyboard_captured_control == control.uid then
@@ -147,7 +142,7 @@ ugui.registry.listbox = {
                 end
                 if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and data.selected_index ~= nil then
                     local item = control.items[data.selected_index]
-                    clipboard.set("text", item)
+                    clipboard.set('text', item)
                 end
                 if e.keycode2 == Mupen.keycode.SDLK_PAGEUP and data.selected_index ~= nil then
                     data.selected_index = data.selected_index - items_per_page

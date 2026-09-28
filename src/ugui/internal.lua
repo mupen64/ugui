@@ -136,13 +136,15 @@ ugui.internal = {
     end,
 
     ---@return boolean # Whether the mouse wheel was just moved up.
+    ---@deprecated Kept for external compat, do not use internally.
     is_mouse_wheel_up = function()
-        return ugui.internal.environment.wheel == 1
+        return ugui.internal.environment._scroll_delta.y > 0
     end,
 
     ---@return boolean # Whether the mouse wheel was just moved down.
+    ---@deprecated Kept for external compat, do not use internally.
     is_mouse_wheel_down = function()
-        return ugui.internal.environment.wheel == -1
+        return ugui.internal.environment._scroll_delta.y < 0
     end,
 
     ---Checks whether the specified point lies inside the control's bounds, considering special cases such as the enabled state, hittest-free and offscreen regions.
