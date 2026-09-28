@@ -85,8 +85,21 @@ ugui.registry.textbox = {
 
         local index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset, ugui.internal.environment.mouse_position.x - control.rectangle.x)
 
-        -- If the control was just clicked, start a new selection or create/extend one with shift held.
-        if ugui.internal.clicked_control == control.uid then
+        local double_clicked = ugui.internal.doubleclicked_control == control.uid
+        local triple_clicked = ugui.internal.tripleclicked_control == control.uid
+
+        if triple_clicked then
+            data.selection_start = 1
+            data.selection_end = #data.text + 1
+            data.caret_index = data.selection_end
+            data.last_changed_anchor = 'selection_end'
+        elseif double_clicked then
+            local word_start, word_end = surrounding_word_index(data.text, index_at_mouse)
+            data.selection_start = word_start
+            data.selection_end = word_end
+            data.caret_index = word_end
+            data.last_changed_anchor = 'selection_end'
+        elseif ugui.internal.clicked_control == control.uid then
             if ugui.internal.environment.shift then
                 local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                 data.selection_start = anchor
@@ -102,7 +115,11 @@ ugui.registry.textbox = {
         end
 
         -- If we're dragging the control, extend the existing selection.
-        if ugui.internal.mouse_captured_control == control.uid then
+        local mouse_position = ugui.internal.environment.mouse_position
+        local mouse_down_position = ugui.internal.mouse_down_position
+        local mouse_moved_since_press = mouse_position.x ~= mouse_down_position.x or
+            mouse_position.y ~= mouse_down_position.y
+        if ugui.internal.mouse_captured_control == control.uid and mouse_moved_since_press then
             data.selection_end = index_at_mouse
             data.last_changed_anchor = 'selection_end'
         end

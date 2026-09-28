@@ -149,6 +149,10 @@ ugui.begin_frame = function(environment)
     ---@diagnostic disable-next-line: inject-field
     environment._scroll_delta = scroll_delta
 
+    if not environment.mouse_events then
+        environment.mouse_events = {}
+    end
+
     -- Replace paste operations with synthetic type events.
     local clipboard_text
     for i, e in ipairs(environment.key_events) do
@@ -286,7 +290,7 @@ ugui.end_frame = function()
             }, {
                 source = nineslice_source,
                 center = nineslice_center,
-                sampling = "nearest"
+                sampling = 'nearest',
             })
             current_painter:restore()
             return

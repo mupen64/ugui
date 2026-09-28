@@ -53,6 +53,14 @@ ugui.internal = {
     clicked_control = nil,
 
     ---@type UID?
+    ---The control that was double-clicked this frame.
+    doubleclicked_control = nil,
+
+    ---@type UID?
+    ---The control that was triple-clicked this frame.
+    tripleclicked_control = nil,
+
+    ---@type UID?
     ---The control that is being hovered over.
     hovered_control = nil,
 
@@ -345,6 +353,10 @@ ugui.internal = {
 
         ---@type Control?
         local clicked_control = nil
+        ---@type Control?
+        local doubleclicked_control = nil
+        ---@type Control?
+        local tripleclicked_control = nil
 
         ---@type SceneEntry?
         local mouse_captured_control = nil
@@ -419,6 +431,33 @@ ugui.internal = {
             keyboard_captured_control = nil
         end
 
+        -- Resolve double- and triple-click events against the topmost hit-testable control.
+        for _, mouse_event in ipairs(ugui.internal.environment.mouse_events) do
+            local target
+            if mouse_event.double_click or mouse_event.triple_click then
+                for i = #ugui.internal.scene, 1, -1 do
+                    local entry = ugui.internal.scene[i]
+                    local effective_hittestable = ugui.internal.compute_prop(
+                        entry.control,
+                        ugui.registry[entry.type],
+                        'hittestable',
+                        function() return true end
+                    )
+                    if effective_hittestable and entry.control.is_enabled ~= false and
+                        is_point_inside_rectangle({x = mouse_event.x, y = mouse_event.y}, entry.control.rectangle) then
+                        target = entry.control
+                        break
+                    end
+                end
+            end
+            if mouse_event.double_click and target then
+                doubleclicked_control = target
+            end
+            if mouse_event.triple_click and target then
+                tripleclicked_control = target
+            end
+        end
+
         -- Clear hovered control if it's disabled
         for i = 1, #ugui.internal.scene, 1 do
             local control = ugui.internal.scene[i].control
@@ -442,5 +481,7 @@ ugui.internal = {
         ugui.internal.keyboard_captured_control = keyboard_captured_control and keyboard_captured_control.control.uid or
             nil
         ugui.internal.clicked_control = clicked_control and clicked_control.uid or nil
+        ugui.internal.doubleclicked_control = doubleclicked_control and doubleclicked_control.uid or nil
+        ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control.uid or nil
     end,
 }
