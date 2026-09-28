@@ -73,11 +73,15 @@ ugui.registry.textbox = {
         if data.last_changed_anchor == nil then
             data.last_changed_anchor = 'caret'
         end
+        if data.caret_blink_start == nil then
+            data.caret_blink_start = os.clock()
+        end
     end,
     ---@param control TextBox
     ---@return ControlReturnValue
     logic = function(control, data)
         data.text = control.text
+        local previous_caret_index = data.caret_index
 
         local index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset, ugui.internal.environment.mouse_position.x - control.rectangle.x)
 
@@ -253,6 +257,10 @@ ugui.registry.textbox = {
         data.caret_index = ugui.internal.clamp(data.caret_index, 1, #data.text + 1)
         data.selection_start = ugui.internal.clamp(data.selection_start, 1, #data.text + 1)
         data.selection_end = ugui.internal.clamp(data.selection_end, 1, #data.text + 1)
+
+        if data.caret_index ~= previous_caret_index then
+            data.caret_blink_start = os.clock()
+        end
 
         local padding_x = ugui.standard_styler.params.textbox.padding.x
         local visible_width = control.rectangle.width - padding_x

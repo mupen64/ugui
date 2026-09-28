@@ -1051,7 +1051,8 @@ ugui.standard_styler = {
         end
 
 
-        if visual_state == ugui.visual_states.active and math.floor(os.clock() * 2) % 2 == 0 and not should_visualize_selection then
+        local caret_blink_elapsed = os.clock() - (data.caret_blink_start or 0)
+        if visual_state == ugui.visual_states.active and math.floor(caret_blink_elapsed * 2) % 2 == 0 and not should_visualize_selection then
             BreitbandGraphics.draw_line({
                 x = caret_x,
                 y = control.rectangle.y + 3,
