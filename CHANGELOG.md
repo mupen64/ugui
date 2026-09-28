@@ -2,38 +2,38 @@
 
 ### ✨ Features
 
-- **core** Add global GUI scaling support (via `Environment.scale` in `ugui.begin_frame`)
-- **core** Add per-control `fill`, `stroke`, `stroke_style`, and `border_radius` properties, as well as `background` support with various image properties.
-- **core** Add `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
-- **panel** Add a panel control.
-- **core** Add a debug view showing frametime, FPS, and hot logic/draw controls when `ugui.DEBUG = true`.
-- **label** Add `wrap`, `clip`, and `fit` parameters, including wrapping and fitting support for rich text.
-- **label** Make labels non-hittestable by default.
-- **combobox** Add editing and filtering support through the `editable` field.
-- **combobox** Add keyboard support for editable comboboxes and configurable signal and selected-index change behavior.
-- **spinner** Materialize as real control.
-- **tabcontrol** Materialize as real control.
-- **listbox** Improve scrolling and selection behavior.
-- **textbox** Enhance Ctrl+Backspace and selection behavior, including word-wise navigation and Shift-click selection extension.
-- **nineslice** Add typed nineslice styles.
-- **breitbandgraphics** Add `draw_image2`.
+- **core** Added global GUI scaling support (via `Environment.scale` in `ugui.begin_frame`)
+- **core** Added per-control `fill`, `stroke`, `stroke_style`, and `border_radius` properties, as well as `background` support with various image properties.
+- **core** Added `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
+- **panel** Added a panel control.
+- **core** Added a debug view showing frametime, FPS, and hot logic/draw controls when `ugui.DEBUG = true`.
+- **label** Added `wrap`, `clip`, and `fit` parameters, including wrapping and fitting support for rich text.
+- **label** Made labels non-hittestable by default.
+- **combobox** Added editing and filtering support through the `editable` field.
+- **combobox** Added keyboard support for editable comboboxes and configurable signal and selected-index change behavior.
+- **spinner** Materialized as a real control.
+- **tabcontrol** Materialized as a real control.
+- **listbox** Improved scrolling and selection behavior.
+- **textbox** Enhanced Ctrl+Backspace and selection behavior, including word-wise navigation and Shift-click selection extension.
+- **nineslice** Added typed nineslice styles.
+- **breitbandgraphics** Added `draw_image2`.
 
 ### ⚡ Performance
 
-- **core** Optimize rich text parsing.
-- **core** Optimize scene sorting
-- **core** Optimize event dispatching
-- **core** Optimize UID checks
-- **styler** Optimize rich text rendering.
-- **styler** Remove unnecessary text measurement in `draw_list_item`.
-- **styler** Avoid deep cloning in `draw_carrousel_button`.
-- **joystick** Avoid an expensive deep clone in the hot path.
-- **ext** Remove nineslice image caching.
+- **core** Optimized rich text parsing.
+- **core** Optimized scene sorting
+- **core** Optimized event dispatching
+- **core** Optimized UID checks
+- **styler** Optimized rich text rendering.
+- **styler** Removed unnecessary text measurement in `draw_list_item`.
+- **styler** Changed `draw_carrousel_button` to avoid deep cloning.
+- **joystick** Changed to avoid an expensive deep clone in the hot path.
+- **ext** Removed nineslice image caching.
 
 ### 🐞 Bugfixes
 
-- **ext** Pass the correct data to `draw_rich_text` in `draw_list_item`.
-- **ext** Use the correct path for `draw_icon` overrides.
+- **ext** Fixed `draw_list_item` passing wrong data to `draw_rich_text`.
+- **ext** Fixed `draw_icon` having the wrong path passed into them.
 
 ### ⚠️ Breaking changes and migration
 
