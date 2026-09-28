@@ -15,7 +15,10 @@
 - **spinner** Materialized as a real control.
 - **tabcontrol** Materialized as a real control.
 - **listbox** Improved scrolling and selection behavior.
-- **textbox** Enhanced Ctrl+Backspace and selection behavior, including word-wise navigation and Shift-click selection extension.
+- **textbox** Improved Ctrl+Backspace behavior
+- **textbox** Improved navigation (Shift+Click, Shift+arrow keys)
+- **textbox** Added undo/redo
+- **textbox** Added double and triple click selection extending
 - **nineslice** Added typed nineslice styles.
 - **breitbandgraphics** Added `draw_image2`.
 
