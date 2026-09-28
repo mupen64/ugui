@@ -19,6 +19,7 @@
 - **textbox** Improved navigation (Shift+Click, Shift+arrow keys)
 - **textbox** Added undo/redo
 - **textbox** Added double and triple click selection extending
+- **textbox** Made caret blink reset when typing
 - **nineslice** Added typed nineslice styles.
 - **breitbandgraphics** Added `draw_image2`.
 
