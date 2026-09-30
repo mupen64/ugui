@@ -1047,10 +1047,13 @@ ugui.standard_styler = {
         local data = ugui.internal.control_data[control.uid]
         local visual_state = ugui.get_visual_state(control)
         local text<const> = data.text
-        local scrolled_text<const> = text:sub(data.scroll_offset)
+        local scroll_offset = data.scroll_offset
+        local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)
+
+        local keyboard_captured = ugui.internal.keyboard_captured_control == control.uid
 
         -- Special case: if we're capturing the keyboard, we consider ourselves "active"
-        if ugui.internal.keyboard_captured_control == control.uid then
+        if keyboard_captured then
             visual_state = ugui.visual_states.active
         end
 
@@ -1061,72 +1064,39 @@ ugui.standard_styler = {
         local should_visualize_selection =
             control.is_enabled ~= false
             and data.selection_start ~= data.selection_end
-            and ugui.internal.keyboard_captured_control == control.uid
+            and keyboard_captured
 
         local padding_x = ugui.standard_styler.params.textbox.padding.x
+        local text_x = control.rectangle.x + padding_x
         local available_width = math.max(0, control.rectangle.width - padding_x * 2)
         p:clip(ugui.internal.rect_to_painter_rect({
-            x = control.rectangle.x + padding_x,
+            x = text_x,
             y = control.rectangle.y,
             width = available_width,
             height = control.rectangle.height,
         }))
-        local text_width = painter.measure_text(scrolled_text, {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
-        }).w
-        local text_x_align_offset = 0
-        if data.scroll_offset == 1 and text_width < available_width then
-            if control.text_x_align == ugui.alignment.center then
-                text_x_align_offset = (available_width - text_width) / 2
-            elseif control.text_x_align == ugui.alignment['end'] then
-                text_x_align_offset = available_width - text_width
-            end
-        end
-        local text_rect = {
-            x = control.rectangle.x + padding_x + text_x_align_offset,
-            y = control.rectangle.y,
-            width = 9999,
-            height = control.rectangle.height,
-        }
         local text_style = {
             family = ugui.standard_styler.params.font_name,
             size = ugui.standard_styler.params.font_size,
         }
-        local first_visible_index = math.max(1, data.scroll_offset)
-        local function x_at_index(index)
-            local local_index = math.max(1, math.min(#scrolled_text + 1, index - first_visible_index + 1))
-            local position = painter.hittest_text_index(scrolled_text, local_index, text_style, {
-                wrap = 'none',
-                clip = false,
-            })
-            return text_rect.x + position.x
+        local text_x_align = control.text_x_align
+        if scroll_offset == 1 and
+            (text_x_align == ugui.alignment.center or text_x_align == ugui.alignment['end']) then
+            local text_width = painter.measure_text(scrolled_text, text_style).w
+            if text_width < available_width then
+                local remaining_width = available_width - text_width
+                text_x = text_x + (text_x_align == ugui.alignment.center and remaining_width / 2 or remaining_width)
+            end
         end
-
-        local caret_x = x_at_index(data.caret_index)
-        local selection_start_x
-        local selection_end_x
-        local caret_height<const> = ugui.standard_styler.params.font_size * 1.5
-
-        if should_visualize_selection then
-            selection_start_x = x_at_index(data.selection_start)
-            selection_end_x = x_at_index(data.selection_end)
-        end
-
-        if should_visualize_selection then
-            p:begin_path()
-            p:rect(ugui.internal.rect_to_painter_rect({
-                x = selection_start_x,
-                y = control.rectangle.y,
-                width = selection_end_x - selection_start_x,
-                height = caret_height,
-            }))
-            p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.selection))
-        end
-        p:begin_path()
-        p:text(scrolled_text, ugui.internal.rect_to_painter_rect(text_rect), {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
+        local text_rect = ugui.internal.rect_to_painter_rect({
+            x = text_x,
+            y = control.rectangle.y,
+            width = 9999,
+            height = control.rectangle.height,
+        })
+        local draw_text_style = {
+            family = text_style.family,
+            size = text_style.size,
             weight = 400,
             slant = 'normal',
             align_x = 'left',
@@ -1134,38 +1104,64 @@ ugui.standard_styler = {
             antialiased = ugui.standard_styler.params.cleartype,
             overflow = 'visible',
             clip = false,
-        })
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.text[visual_state]))
+        }
+        local text_color = ugui.standard_styler.params.textbox.text[visual_state]
+        local should_draw_caret = visual_state == ugui.visual_states.active and not should_visualize_selection
+            and math.floor((os.clock() - (data.caret_blink_start or 0)) * 2) % 2 == 0
+        local caret_x
+        local selection_start_x
+        local selection_width
+        local caret_height<const> = ugui.standard_styler.params.font_size * 1.5
+
+        if should_visualize_selection or should_draw_caret then
+            local first_visible_index = math.max(1, scroll_offset)
+            local last_local_index = #scrolled_text + 1
+            local hit_test_options = {wrap = 'none', clip = false}
+            local function x_at_index(index)
+                local local_index = math.max(1, math.min(last_local_index, index - first_visible_index + 1))
+                local position = painter.hittest_text_index(scrolled_text, local_index, text_style, hit_test_options)
+                return text_x + position.x
+            end
+
+            if should_visualize_selection then
+                selection_start_x = x_at_index(data.selection_start)
+                selection_width = x_at_index(data.selection_end) - selection_start_x
+            else
+                caret_x = x_at_index(data.caret_index)
+            end
+        end
+
+        if should_visualize_selection then
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect({
+                x = selection_start_x,
+                y = control.rectangle.y,
+                width = selection_width,
+                height = caret_height,
+            }))
+            p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.selection))
+        end
+        p:begin_path()
+        p:text(scrolled_text, text_rect, draw_text_style)
+        p:fill(ugui.internal.color_source_to_painter_color(text_color))
 
         if should_visualize_selection then
             p:save()
             p:clip(ugui.internal.rect_to_painter_rect({
                 x = selection_start_x,
                 y = control.rectangle.y,
-                width = selection_end_x - selection_start_x,
+                width = selection_width,
                 height = control.rectangle.height,
             }))
 
             p:begin_path()
-            p:text(scrolled_text, ugui.internal.rect_to_painter_rect(text_rect), {
-                family = ugui.standard_styler.params.font_name,
-                size = ugui.standard_styler.params.font_size,
-                weight = 400,
-                slant = 'normal',
-                align_x = 'left',
-                align_y = 'top',
-                antialiased = ugui.standard_styler.params.cleartype,
-                overflow = 'visible',
-                clip = false,
-            })
-            p:fill(ugui.internal.color_source_to_painter_color(ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])))
+            p:text(scrolled_text, text_rect, draw_text_style)
+            p:fill(ugui.internal.color_source_to_painter_color(ugui.invert_color(text_color)))
 
             p:restore()
         end
 
-
-        local caret_blink_elapsed = os.clock() - (data.caret_blink_start or 0)
-        if visual_state == ugui.visual_states.active and math.floor(caret_blink_elapsed * 2) % 2 == 0 and not should_visualize_selection then
+        if should_draw_caret then
             p:begin_path()
             p:line(caret_x, control.rectangle.y + 3, caret_x, control.rectangle.y + caret_height - 3)
             p:stroke(ugui.internal.color_source_to_painter_color({r = 0, g = 0, b = 0}), {width = 1})
