@@ -20,6 +20,7 @@
 - **textbox** Added undo/redo
 - **textbox** Added double and triple click selection extending
 - **textbox** Made caret blink reset when typing
+- **scrollbar** Added Shift+Click to jump scroll directly to the mouse
 - **nineslice** Added typed nineslice styles.
 - **breitbandgraphics** Added `draw_image2`.
 
