@@ -255,50 +255,56 @@ ugui.standard_styler = {
             return
         end
 
-        local font_name = 'Segoe UI Mono'
-        local font_size = ugui.standard_styler.params.font_size
+        local p = ugui.internal.painter
+        local painter_color = ugui.internal.color_source_to_painter_color(color)
+        local center_x = rectangle.x + rectangle.width / 2
+        local center_y = rectangle.y + rectangle.height / 2
+        local arrow_extent = math.min(rectangle.width, rectangle.height) * 0.27
+        local half_width = arrow_extent
+        local half_height = arrow_extent
+        local point_extent = arrow_extent * 0.75
 
-        local icon_text
         if key == 'arrow_left' then
-            icon_text = '<'
+            p:begin_path()
+            p:move_to(center_x - point_extent, center_y)
+            p:line_to(center_x + point_extent, center_y - half_height)
+            p:line_to(center_x + point_extent, center_y + half_height)
+            p:close_path()
+            p:fill(painter_color)
         elseif key == 'arrow_right' then
-            icon_text = '>'
+            p:begin_path()
+            p:move_to(center_x + point_extent, center_y)
+            p:line_to(center_x - point_extent, center_y - half_height)
+            p:line_to(center_x - point_extent, center_y + half_height)
+            p:close_path()
+            p:fill(painter_color)
         elseif key == 'arrow_up' then
-            icon_text = '^'
+            p:begin_path()
+            p:move_to(center_x, center_y - point_extent)
+            p:line_to(center_x + half_width, center_y + point_extent)
+            p:line_to(center_x - half_width, center_y + point_extent)
+            p:close_path()
+            p:fill(painter_color)
         elseif key == 'arrow_down' then
-            icon_text = 'v'
+            p:begin_path()
+            p:move_to(center_x, center_y + point_extent)
+            p:line_to(center_x + half_width, center_y - point_extent)
+            p:line_to(center_x - half_width, center_y - point_extent)
+            p:close_path()
+            p:fill(painter_color)
         elseif key == 'checkmark' then
             local connection_point = {x = rectangle.x + rectangle.width * 0.3, y = rectangle.y + rectangle.height}
-            local p = ugui.internal.painter
             p:begin_path()
             p:line(rectangle.x, rectangle.y + rectangle.height / 2, connection_point.x, connection_point.y)
-            p:stroke(ugui.internal.color_source_to_painter_color(color), {width = 1})
+            p:stroke(painter_color, {width = 1})
             p:begin_path()
             p:line(connection_point.x, connection_point.y, rectangle.x + rectangle.width, rectangle.y)
-            p:stroke(ugui.internal.color_source_to_painter_color(color), {width = 1})
+            p:stroke(painter_color, {width = 1})
         else
             -- Unknown icon, probably a good idea to nag the user
-            local p = ugui.internal.painter
             p:begin_path()
             p:rect(ugui.internal.rect_to_painter_rect(rectangle))
             p:fill(ugui.internal.color_source_to_painter_color('#FF0000'))
-        end
-
-        if icon_text then
-            local p = ugui.internal.painter
-            p:begin_path()
-            p:text(icon_text, ugui.internal.rect_to_painter_rect(rectangle), {
-                family = font_name,
-                size = font_size,
-                weight = 400,
-                slant = 'normal',
-                align_x = 'center',
-                align_y = 'center',
-                antialiased = ugui.standard_styler.params.cleartype,
-                overflow = 'visible',
-                clip = false,
-            })
-            p:fill(ugui.internal.color_source_to_painter_color(color))
         end
     end,
 

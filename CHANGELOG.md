@@ -25,6 +25,7 @@
 - **textbox** Added horizontal scrolling
 - **scrollbar** Added Shift+Click to jump scroll directly to the mouse
 - **nineslice** Added typed nineslice styles.
+- **styler** Nicer default icons.
 - **breitbandgraphics** Added `draw_image2`.
 
 ### ⚡ Performance
