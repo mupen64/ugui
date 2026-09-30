@@ -16,6 +16,7 @@
 - **tabcontrol** Materialized as a real control.
 - **listbox** Improved scrolling and selection behavior.
 - **textbox** Improved Ctrl+Backspace behavior
+- **textbox** Added delete key support
 - **textbox** Improved navigation (Shift+Click, Shift+arrow keys)
 - **textbox** Added undo/redo
 - **textbox** Added double and triple click selection extending

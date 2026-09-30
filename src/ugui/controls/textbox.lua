@@ -249,6 +249,18 @@ ugui.registry.textbox = {
                                     data.last_changed_anchor = 'caret'
                                 end
                             end
+                        elseif e.keycode2 == Mupen.keycode.SDLK_DELETE then
+                            if has_selection then
+                                data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
+                                data.caret_index = lower_selection
+                                data.selection_start = lower_selection
+                                data.selection_end = lower_selection
+                            else
+                                data.text = ugui.internal.remove_at(data.text, data.caret_index)
+                                data.selection_start = data.caret_index
+                                data.selection_end = data.caret_index
+                            end
+                            data.last_changed_anchor = 'caret'
                         elseif e.keycode2 == Mupen.keycode.SDLK_LEFT then
                             if e.ctrl then
                                 if e.shift then
