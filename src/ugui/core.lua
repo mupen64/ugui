@@ -82,6 +82,19 @@ ugui.signal_change_states = {
     ended = 3,
 }
 
+---@enum UguiAlignment
+--- The alignment inside a container.
+ugui.alignment = {
+    --- The item is aligned to the start of the container.
+    start = 1,
+    --- The item is aligned to the center of the container.
+    center = 2,
+    --- The item is aligned to the end of the container.
+    ['end'] = 3,
+    --- The item is stretched to fill the container.
+    stretch = 4,
+}
+
 ---@type { [string]: ControlRegistryEntry }
 ugui.registry = {}
 
@@ -115,6 +128,8 @@ ugui.begin_frame = function(environment)
         error(
             'Tried to call begin_frame() while a frame is already in progress. End the previous frame with end_frame() before starting a new one.')
     end
+
+    ugui.internal.painter = painter.current()
 
     local scale = ugui.internal.update_debug_scale(environment)
     if type(scale) ~= 'number' or scale <= 0 or scale ~= scale or scale == math.huge then
@@ -244,7 +259,7 @@ ugui.end_frame = function()
 
         if fill_color then
             begin_control_rectangle_path(control)
-            current_painter:fill(BreitbandGraphics.internal.color_source_to_painter_color(fill_color))
+            current_painter:fill(ugui.internal.color_source_to_painter_color(fill_color))
         end
 
         local image_source = control.background_image
@@ -369,7 +384,7 @@ ugui.end_frame = function()
         if not control.stroke then return end
         begin_control_rectangle_path(control)
         current_painter:stroke(
-            BreitbandGraphics.internal.color_source_to_painter_color(control.stroke),
+            ugui.internal.color_source_to_painter_color(control.stroke),
             control.stroke_style
         )
     end
@@ -408,6 +423,7 @@ ugui.end_frame = function()
     local frame_end_time = os.clock()
     ugui.internal.delta_time = frame_end_time - ugui.internal.frame_start_time
     ugui.internal.update_debug_frame_time(frame_end_time)
+    ugui.internal.painter = nil
     ugui.internal.frame_in_progress = false
 end
 

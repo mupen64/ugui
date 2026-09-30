@@ -54,7 +54,10 @@ local items = {}
 local index = 1
 local num = 50
 local num2 = -50
-local background_painter_image = painter.load_image(path_root .. '..\\assets\\ugui.png')
+local background_painter_image = assert(painter.load_image(path_root .. '..\\assets\\ugui.png'))
+local broadband_image = assert(painter.load_image(path_root .. '..\\assets\\breitbandgraphics.png'))
+local nineslice_image = assert(painter.load_image(path_root .. 'res\\ninesliced.png'))
+local black = {r = 0, g = 0, b = 0}
 
 for i = 1, 100, 1 do
     items[#items + 1] = 'Item ' .. i
@@ -62,6 +65,7 @@ end
 
 emu.atpaint(function()
     begin_frame()
+    local p = painter.current()
 
     if ugui.button({
             uid = UID.TopButton,
@@ -100,13 +104,13 @@ emu.atpaint(function()
         uid = UID.CenterAlignedTextInput,
         rectangle = {x = 20, y = 45, width = 100, height = 20},
         text = text,
-        text_x_align = BreitbandGraphics.alignment.center,
+        text_x_align = ugui.alignment.center,
     })
     text = ugui.textbox({
         uid = UID.EndAlignedTextInput,
         rectangle = {x = 20, y = 70, width = 100, height = 20},
         text = text,
-        text_x_align = BreitbandGraphics.alignment['end'],
+        text_x_align = ugui.alignment['end'],
     })
     position = ugui.joystick({
         uid = UID.LeftJoystick,
@@ -200,14 +204,14 @@ emu.atpaint(function()
         value = num,
         places = 4,
     })
-    BreitbandGraphics.draw_text2({
-        rectangle = {x = 515, y = 50, width = 999, height = 23},
-        align_x = BreitbandGraphics.alignment.start,
-        text = tostring(num),
-        color = BreitbandGraphics.colors.black,
-        font_name = ugui.standard_styler.params.font_name,
-        font_size = ugui.standard_styler.params.font_size,
+    p:begin_path()
+    p:text(tostring(num), {x = 515, y = 50, w = 999, h = 23}, {
+        family = ugui.standard_styler.params.font_name,
+        size = ugui.standard_styler.params.font_size,
+        align_x = 'left',
+        align_y = 'center',
     })
+    p:fill('#000000')
     num2 = ugui.numberbox({
         uid = UID.NegativeNumberbox,
         rectangle = {x = 350, y = 75, width = 160, height = 23},
@@ -215,19 +219,19 @@ emu.atpaint(function()
         places = 4,
         show_negative = true,
     })
-    BreitbandGraphics.draw_text2({
-        rectangle = {x = 515, y = 75, width = 999, height = 23},
-        align_x = BreitbandGraphics.alignment.start,
-        text = tostring(num2),
-        color = BreitbandGraphics.colors.black,
-        font_name = ugui.standard_styler.params.font_name,
-        font_size = ugui.standard_styler.params.font_size,
+    p:begin_path()
+    p:text(tostring(num2), {x = 515, y = 75, w = 999, h = 23}, {
+        family = ugui.standard_styler.params.font_name,
+        size = ugui.standard_styler.params.font_size,
+        align_x = 'left',
+        align_y = 'center',
     })
+    p:fill('#000000')
     ugui.label({
         uid = UID.HeaderLabel,
         rectangle = {x = 350, y = 150, width = 160, height = 23},
         text = 'Hello World!',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Wingdings',
         font_size = 24,
     })
@@ -235,7 +239,7 @@ emu.atpaint(function()
         uid = UID.StatusLabel,
         rectangle = {x = 350, y = 180, width = 160, height = 23},
         text = 'Hello World!',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 24,
         hittestable = true,
@@ -244,14 +248,14 @@ emu.atpaint(function()
         uid = UID.FilledLabel,
         rectangle = {x = 535, y = 25, width = 170, height = 48},
         text = 'Image background',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 14,
         fill = {r = 205, g = 235, b = 255},
-        background_image = path_root .. '..\\assets\\breitbandgraphics.png',
+        background_image = broadband_image,
         background_repeat = 'no-repeat',
         background_position = {x = 128, y = 5},
-        background_size = {x = 38, y = 38},
+        background_size = {x = 30, y = 30},
         stroke = {r = 20, g = 70, b = 150},
         stroke_style = {width = 4, join = 'round'},
         border_radius = {x = 12, y = 12},
@@ -262,7 +266,7 @@ emu.atpaint(function()
         uid = UID.DashedLabel,
         rectangle = {x = 575, y = 55, width = 170, height = 48},
         text = 'Overlapping dashed stroke',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 14,
         fill = {r = 255, g = 225, b = 175},
@@ -299,7 +303,7 @@ emu.atpaint(function()
         uid = UID.RepeatXLabel,
         rectangle = {x = 535, y = 380, width = 180, height = 36},
         text = 'repeat-x + positioned',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 220, g = 240, b = 255},
@@ -315,7 +319,7 @@ emu.atpaint(function()
         uid = UID.RepeatYLabel,
         rectangle = {x = 535, y = 424, width = 180, height = 36},
         text = 'repeat-y + positioned',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 255, g = 238, b = 205},
@@ -331,7 +335,7 @@ emu.atpaint(function()
         uid = UID.CoverLabel,
         rectangle = {x = 535, y = 468, width = 180, height = 36},
         text = 'background-size: cover',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 235, g = 220, b = 255, a = 190},
@@ -346,7 +350,7 @@ emu.atpaint(function()
         uid = UID.ContainLabel,
         rectangle = {x = 535, y = 512, width = 180, height = 36},
         text = 'background-size: contain',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 220, g = 255, b = 225, a = 190},
@@ -361,7 +365,7 @@ emu.atpaint(function()
         uid = UID.RepeatLabel,
         rectangle = {x = 535, y = 556, width = 180, height = 36},
         text = 'background-repeat: repeat',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 230, g = 235, b = 255, a = 190},
@@ -376,13 +380,13 @@ emu.atpaint(function()
         uid = UID.PainterImageLabel,
         rectangle = {x = 535, y = 600, width = 180, height = 36},
         text = 'PainterImage object',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 225, g = 245, b = 235},
-        background_image = background_painter_image,
+        background_image = broadband_image,
         background_repeat = 'no-repeat',
-        background_position = {x = 128, y = 0},
+        background_position = {x = 0, y = 0},
         background_size = {x = 36, y = 36},
         border_radius = {x = 6, y = 6},
         hittestable = false,
@@ -392,11 +396,11 @@ emu.atpaint(function()
         uid = UID.NineSliceLabel,
         rectangle = {x = 535, y = 644, width = 180, height = 56},
         text = 'Nine-slice background',
-        color = BreitbandGraphics.colors.black,
+        color = black,
         font_name = 'Consolas',
         font_size = 12,
         fill = {r = 245, g = 245, b = 245},
-        background_image = path_root .. 'res\\ninesliced.png',
+        background_image = nineslice_image,
         background_nineslice_source = {x = 0, y = 0, w = 32, h = 32},
         background_nineslice_center = {x = 15, y = 15, w = 2, h = 2},
         hittestable = false,

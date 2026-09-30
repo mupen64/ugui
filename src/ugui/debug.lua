@@ -4,6 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
+
 ---Updates the debug scale in response to Ctrl+Up/Down.
 ---@param environment Environment The environment for the current frame.
 ---@return number scale The scale to use for the current frame.
@@ -89,11 +90,28 @@ ugui.internal.draw_debug_control_state = function(control)
         return
     end
 
+    local p = ugui.internal.painter
     if ugui.internal.keyboard_captured_control == control.uid then
-        BreitbandGraphics.draw_rectangle(BreitbandGraphics.inflate_rectangle(control.rectangle, 4), '#000000', 2)
+        local rectangle = {
+            x = control.rectangle.x - 4,
+            y = control.rectangle.y - 4,
+            width = control.rectangle.width + 8,
+            height = control.rectangle.height + 8,
+        }
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:stroke('#000000', {width = 2})
     end
     if ugui.internal.mouse_captured_control == control.uid then
-        BreitbandGraphics.draw_rectangle(BreitbandGraphics.inflate_rectangle(control.rectangle, 8), '#FF0000', 2)
+        local rectangle = {
+            x = control.rectangle.x - 8,
+            y = control.rectangle.y - 8,
+            width = control.rectangle.width + 16,
+            height = control.rectangle.height + 16,
+        }
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:stroke('#FF0000', {width = 2})
     end
 end
 
@@ -103,6 +121,7 @@ ugui.internal.draw_debug_overlay = function()
         return
     end
 
+    local p = ugui.internal.painter
     local debug_font_size = ugui.standard_styler.params.font_size + 2
     local debug_text_rectangle = {
         x = 0,
@@ -125,16 +144,17 @@ ugui.internal.draw_debug_overlay = function()
         ugui.internal.scale * 100
     )
 
-    BreitbandGraphics.draw_text2({
-        text = frame_time_text,
-        rectangle = debug_text_rectangle,
-        color = BreitbandGraphics.colors.black,
-        align_x = BreitbandGraphics.alignment['end'],
-        align_y = BreitbandGraphics.alignment.start,
-        font_name = ugui.standard_styler.params.font_name,
-        font_size = debug_font_size,
-        aliased = not ugui.standard_styler.params.cleartype,
+    p:begin_path()
+    p:text(frame_time_text, ugui.internal.rect_to_painter_rect(debug_text_rectangle), {
+        family = ugui.standard_styler.params.font_name,
+        size = debug_font_size,
+        align_x = 'right',
+        align_y = 'top',
+        antialiased = ugui.standard_styler.params.cleartype,
+        overflow = 'visible',
+        clip = false,
     })
+    p:fill(ugui.internal.color_source_to_painter_color('#000000'))
 
     local execution_entries = {}
     for i = 1, #ugui.internal.scene, 1 do
@@ -167,20 +187,23 @@ ugui.internal.draw_debug_overlay = function()
     end
 
     if #execution_lines > 0 then
-        BreitbandGraphics.draw_text2({
-            text = table.concat(execution_lines, '\n'),
-            rectangle = {
-                x = 0,
-                y = debug_font_size + 4,
-                width = ugui.internal.environment.window_size.x,
-                height = ugui.internal.environment.window_size.y - debug_font_size - 4,
-            },
-            color = BreitbandGraphics.colors.black,
-            align_x = BreitbandGraphics.alignment['end'],
-            align_y = BreitbandGraphics.alignment.start,
-            font_name = ugui.standard_styler.params.font_name,
-            font_size = debug_font_size,
-            aliased = not ugui.standard_styler.params.cleartype,
-        })
+        local execution_text_rectangle = {
+            x = 0,
+            y = debug_font_size + 4,
+            width = ugui.internal.environment.window_size.x,
+            height = ugui.internal.environment.window_size.y - debug_font_size - 4,
+        }
+        p:begin_path()
+        p:text(table.concat(execution_lines, '\n'),
+            ugui.internal.rect_to_painter_rect(execution_text_rectangle), {
+                family = ugui.standard_styler.params.font_name,
+                size = debug_font_size,
+                align_x = 'right',
+                align_y = 'top',
+                antialiased = ugui.standard_styler.params.cleartype,
+                overflow = 'visible',
+                clip = false,
+            })
+        p:fill(ugui.internal.color_source_to_painter_color('#000000'))
     end
 end

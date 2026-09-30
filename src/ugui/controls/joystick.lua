@@ -5,7 +5,7 @@
 --
 
 ---@class Joystick : Control
----@field public position Vector2 The joystick's position with the range 0-128 on both axes.
+---@field public position UguiVector2 The joystick's position with the range 0-128 on both axes.
 ---@field public mag number? The joystick's magnitude circle radius with the range `0-128`. If nil, no magnitude circle will be drawn.
 ---@field public x_snap integer? The snap distance to 0 on the X axis. If nil, no snap will be applied.
 ---@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
@@ -67,7 +67,7 @@ ugui.registry.joystick = {
 
 ---Places a Joystick.
 ---@param control Joystick The control table.
----@return Vector2, Meta
+---@return UguiVector2, Meta
 ugui.joystick = function(control)
     local result = ugui.control(control, 'joystick')
     return result.primary, result.meta

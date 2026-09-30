@@ -114,7 +114,7 @@ ugui.spinner = function(control)
     end
 
     if control.is_enabled ~= false
-        and (BreitbandGraphics.is_point_inside_rectangle(ugui.internal.environment.mouse_position, textbox_rect)
+        and (ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, textbox_rect)
             or ugui.internal.mouse_captured_control == textbox_uid)
     then
         if ugui.internal.environment._scroll_delta.y ~= 0 then

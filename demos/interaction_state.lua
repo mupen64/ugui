@@ -98,7 +98,6 @@ emu.atpaint(function()
         rectangle = {x = 460, y = 40, width = 100, height = 30},
         text = 'Selected index: ' .. combobox1_selected_index .. ', immediate ' .. tostring(new_index),
         color = {r = 0, g = 0, b = 0},
-        align_x = BreitbandGraphics.alignment.start,
     })
     log_interaction(meta, new_index)
 
@@ -117,7 +116,6 @@ emu.atpaint(function()
         rectangle = {x = 460, y = 80, width = 100, height = 30},
         text = 'Selected index: ' .. combobox2_selected_index .. ', immediate ' .. tostring(new_index2),
         color = {r = 0, g = 0, b = 0},
-        align_x = BreitbandGraphics.alignment.start,
     })
     log_interaction(meta, new_index2)
 

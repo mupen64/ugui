@@ -28,10 +28,10 @@ emu.atpaint(function()
 
         ugui.standard_styler.draw_rich_text(
             rectangle,
-            BreitbandGraphics.alignment.start,
-            BreitbandGraphics.alignment.start,
+            'left',
+            'top',
             text,
-            BreitbandGraphics.colors.black,
+            {r = 0, g = 0, b = 0},
             ugui.visual_states.normal
         )
     end

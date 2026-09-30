@@ -11,7 +11,7 @@
 
 ---@class TabControlResult
 ---@field public selected_index integer The index of the selected tab.
----@field public rectangle Rectangle The visual bounds the selected tab can place its contents in.
+---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
 
 local function tabcontrol_get_uids(control)
     ugui.internal.assert(control ~= nil, 'control is required')

@@ -69,6 +69,31 @@ Users running ugui outside a Mupen environment must implement the global API the
 
 If user code was passing `text` into `carrousel_button` controls, remove it because the control now clobbers that value.
 
+### Type changes (non-runtime-breaking)
+
+ugui has replaced various BreitbandGraphics types with ugui-specific equivalents:
+
+- `Rectangle` -> `UguiRect`
+- `Vector2` -> `UguiVector2`
+- `Color` -> `UguiRGBA8`
+- `ColorSource` -> `UguiColorSource`
+- `Alignment` -> `UguiAlignment`, and `BreitbandGraphics.alignment` -> `ugui.alignment`
+
+Replace references to these in your code if you're using them in a direct ugui context.
+If you're using the BreitbandGraphics types directly, you don't need to change anything.
+
+This doesn't affect runtime behavior.
+
+### BreitbandGraphics decoupling
+
+ugui no longer requires BreitbandGraphics.
+
+If you were pulling it in only for ugui, but not using it directly, you can remove it from your project:
+
+```diff
+-BreitbandGraphics = dofile(folder .. 'breitbandgraphics-amalgamated.lua')
+```
+
 #### Other adoption notes
 
 - `combobox` now reserves 5 UID slots instead of 3. Adjust sequential UIDs accordingly if they're hardcoded. Prefer `ugui.registry.combobox.uids()` when allocating IDs.

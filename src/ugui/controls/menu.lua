@@ -73,7 +73,7 @@ ugui.registry.menu = {
             data.dismissed = 2
         end
 
-        if ugui.internal.is_mouse_just_down() and not BreitbandGraphics.is_point_inside_rectangle(ugui.internal.mouse_down_position, control.rectangle) then
+        if ugui.internal.is_mouse_just_down() and not ugui.internal.point_in_rect(ugui.internal.mouse_down_position, control.rectangle) then
             data.dismissed = 1
         end
 
@@ -122,10 +122,9 @@ ugui.menu = function(control)
     -- We adjust the dimensions with what should fit the content
     local max_text_width = 0
     for _, item in pairs(control.items) do
-        local size = BreitbandGraphics.get_text_size(item.text, ugui.standard_styler.params.font_size,
-            ugui.standard_styler.params.font_name)
-        if size.width > max_text_width then
-            max_text_width = size.width
+        local size = painter.measure_text(item.text, { family = ugui.standard_styler.params.font_name, size = ugui.standard_styler.params.font_size})
+        if size.w > max_text_width then
+            max_text_width = size.w
         end
     end
 

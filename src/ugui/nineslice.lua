@@ -42,7 +42,61 @@ local function scale_and_center(inner, outer, max_size, adjust_even_odd)
     }
 end
 
----@alias UguiNinesliceMetadataMap table<VisualState, { source: Rectangle, center: Rectangle }>
+local function _nineslice_fill_rectangle(rectangle, color)
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(color))
+end
+
+
+local function _nineslice_draw_image(path, destination, source, center, sampling, color, round_rectangles)
+    if round_rectangles then
+        destination = {
+            x = math.floor(destination.x),
+            y = math.floor(destination.y),
+            width = math.ceil(destination.width),
+            height = math.ceil(destination.height),
+        }
+        source = {
+            x = math.floor(source.x),
+            y = math.floor(source.y),
+            width = math.ceil(source.width),
+            height = math.ceil(source.height),
+        }
+    end
+
+    local options = {
+        source = {
+            x = source.x,
+            y = source.y,
+            w = source.width,
+            h = source.height,
+        },
+        sampling = sampling,
+    }
+    if center then
+        options.center = {
+            x = center.x,
+            y = center.y,
+            w = center.width,
+            h = center.height,
+        }
+    end
+    if color then
+        local painter_color = ugui.internal.color_source_to_painter_color(color)
+        options.tint = {r = painter_color.r, g = painter_color.g, b = painter_color.b, a = 1}
+        options.opacity = painter_color.a
+    end
+
+    ugui.internal.painter:image(
+        ugui.internal.image_from_path(path),
+        ugui.internal.rect_to_painter_rect(destination),
+        options
+    )
+end
+
+---@alias UguiNinesliceMetadataMap table<VisualState, { source: UguiRect, center: UguiRect }>
 
 ---@class UguiNinesliceMetadata
 ---@field states UguiNinesliceMetadataMap Per-visual state nineslice metadata.
@@ -50,12 +104,12 @@ end
 ---Styling information for nineslice graphics.
 ---@class UguiNinesliceStyle
 ---@field path string The path to the nineslice atlas.
----@field icons table<string, table<VisualState, Rectangle>> Map of icon keys to their corresponding per-visual state source rects into the atlas.
+---@field icons table<string, table<VisualState, UguiRect>> Map of icon keys to their corresponding per-visual state source rects into the atlas.
 ---@field button UguiNinesliceMetadata Per-visual state nineslice metadata for raised frame graphics.
 ---@field textbox UguiNinesliceMetadata Per-visual state nineslice metadata for edit frame graphics.
 ---@field listbox UguiNinesliceMetadata Per-visual state nineslice metadata for list frame graphics.
 ---@field listbox_item UguiNinesliceMetadata Per-visual state nineslice metadata for list item graphics.
----@field scrollbar_rail Rectangle The source rectangle for the scrollbar rail.
+---@field scrollbar_rail UguiRect The source rectangle for the scrollbar rail.
 ---@field scrollbar_thumb UguiNinesliceMetadata Per-visual state nineslice metadata for scrollbar thumb graphics.
 
 ---Overrides the default `standard_styler` draw functions with nineslice-supporting ones.
@@ -65,7 +119,7 @@ ugui.apply_nineslice = function(style)
     ugui.free()
 
     local function draw_icon_placeholder(rectangle)
-        BreitbandGraphics.fill_rectangle(rectangle, BreitbandGraphics.colors.red)
+        _nineslice_fill_rectangle(rectangle, '#FF0000')
     end
 
     local original_draw_icon = ugui.standard_styler.draw_icon
@@ -85,41 +139,24 @@ ugui.apply_nineslice = function(style)
 
         local adjusted_rect = scale_and_center(rect, rectangle, ugui.standard_styler.params.icon_size, true)
         local source = rectangles[visual_state]
-        BreitbandGraphics.draw_image2({
-            path = style.path,
-            destx1 = adjusted_rect.x,
-            desty1 = adjusted_rect.y,
-            destx2 = adjusted_rect.x + adjusted_rect.width,
-            desty2 = adjusted_rect.y + adjusted_rect.height,
-            srcx1 = source.x,
-            srcy1 = source.y,
-            srcx2 = source.x + source.width,
-            srcy2 = source.y + source.height,
-            color = ugui.standard_styler.params.color_filter,
-            interpolation = 1,
-        })
+        _nineslice_draw_image(style.path, adjusted_rect, source, nil, 'linear',
+            ugui.standard_styler.params.color_filter, false)
     end
 
     ugui.standard_styler.draw_raised_frame = function(control, visual_state)
-        BreitbandGraphics.draw_image_nineslice(control.rectangle,
-            style.button.states[visual_state].source,
-            style.button.states[visual_state].center,
-            style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        _nineslice_draw_image(style.path, control.rectangle, style.button.states[visual_state].source,
+            style.button.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)
     end
 
     ugui.standard_styler.draw_edit_frame = function(control, rectangle,
         visual_state)
-        BreitbandGraphics.draw_image_nineslice(rectangle,
-            style.textbox.states[visual_state].source,
-            style.textbox.states[visual_state].center,
-            style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        _nineslice_draw_image(style.path, rectangle, style.textbox.states[visual_state].source,
+            style.textbox.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)
     end
 
     ugui.standard_styler.draw_list_frame = function(rectangle, visual_state)
-        BreitbandGraphics.draw_image_nineslice(rectangle,
-            style.listbox.states[visual_state].source,
-            style.listbox.states[visual_state].center,
-            style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        _nineslice_draw_image(style.path, rectangle, style.listbox.states[visual_state].source,
+            style.listbox.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)
     end
 
     ugui.standard_styler.draw_list_item = function(control, item, rectangle, visual_state)
@@ -127,12 +164,10 @@ ugui.apply_nineslice = function(style)
             return
         end
 
-        local rect = BreitbandGraphics.inflate_rectangle(rectangle, -1)
+        local rect = ugui.internal.inflate_rect(rectangle, -1)
 
-        BreitbandGraphics.draw_image_nineslice(rect,
-            style.listbox_item.states[visual_state].source,
-            style.listbox_item.states[visual_state].center,
-            style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        _nineslice_draw_image(style.path, rect, style.listbox_item.states[visual_state].source,
+            style.listbox_item.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)
 
         local text_rect = {
             x = rectangle.x + 2,
@@ -141,30 +176,17 @@ ugui.apply_nineslice = function(style)
             height = rectangle.height,
         }
 
-        ugui.standard_styler.draw_rich_text(text_rect, BreitbandGraphics.alignment.start, nil, item,
+        ugui.standard_styler.draw_rich_text(text_rect, ugui.alignment.start, nil, item,
             ugui.standard_styler.params.listbox_item.text[visual_state], visual_state, control.plaintext)
     end
 
     ugui.standard_styler.draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
 
-        BreitbandGraphics.draw_image2({
-            path = style.path,
-            destx1 = control.rectangle.x,
-            desty1 = control.rectangle.y,
-            destx2 = control.rectangle.x + control.rectangle.width,
-            desty2 = control.rectangle.y + control.rectangle.height,
-            srcx1 = style.scrollbar_rail.x,
-            srcy1 = style.scrollbar_rail.y,
-            srcx2 = style.scrollbar_rail.x + style.scrollbar_rail.width,
-            srcy2 = style.scrollbar_rail.y + style.scrollbar_rail.height,
-            interpolation = 0,
-        })
+        _nineslice_draw_image(style.path, control.rectangle, style.scrollbar_rail, nil, 'nearest', nil, false)
 
-        BreitbandGraphics.draw_image_nineslice(thumb_rectangle,
-            style.scrollbar_thumb.states[visual_state].source,
-            style.scrollbar_thumb.states[visual_state].center,
-            style.path, ugui.standard_styler.params.color_filter, 'nearest')
+        _nineslice_draw_image(style.path, thumb_rectangle, style.scrollbar_thumb.states[visual_state].source,
+            style.scrollbar_thumb.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)
     end
 end
 

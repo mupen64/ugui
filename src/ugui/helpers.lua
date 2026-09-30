@@ -4,6 +4,147 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
+---Converts a color source to an RGBA float color.
+---@param source UguiColorSource The color source.
+---@return UguiRGBAF # The converted color.
+ugui.color_source_to_rgbaf = function(source)
+    if math.type(source) == 'integer' then
+        return {
+            r = ((source >> 24) & 0xFF) / 255.0,
+            g = ((source >> 16) & 0xFF) / 255.0,
+            b = ((source >> 8) & 0xFF) / 255.0,
+            a = (source & 0xFF) / 255.0,
+        }
+    end
+
+    if type(source) == 'string' then
+        local r = tonumber(source:sub(2, 3), 16)
+        local g = tonumber(source:sub(4, 5), 16)
+        local b = tonumber(source:sub(6, 7), 16)
+        local a = tonumber(source:sub(8, 9), 16)
+        return {
+            r = (r or 0) / 255.0,
+            g = (g or 0) / 255.0,
+            b = (b or 0) / 255.0,
+            a = (a or 255) / 255.0,
+        }
+    end
+
+    if source[1] or source[2] or source[3] or source[4] then
+        if math.type(source[1]) == 'float' or math.type(source[2]) == 'float' or math.type(source[3]) == 'float' then
+            return {
+                r = source[1] or 0.0,
+                g = source[2] or 0.0,
+                b = source[3] or 0.0,
+                a = source[4] or 1.0,
+            }
+        end
+
+        return {
+            r = (source[1] or 0) / 255.0,
+            g = (source[2] or 0) / 255.0,
+            b = (source[3] or 0) / 255.0,
+            a = (source[4] or 255) / 255.0,
+        }
+    end
+
+    if math.type(source.r) == 'float' or math.type(source.g) == 'float' or math.type(source.b) == 'float' then
+        return {
+            r = source.r or 0.0,
+            g = source.g or 0.0,
+            b = source.b or 0.0,
+            a = source.a or 1.0,
+        }
+    end
+
+    if math.type(source.r) == 'integer' or math.type(source.g) == 'integer' or math.type(source.b) == 'integer' then
+        return {
+            r = (source.r or 0) / 255.0,
+            g = (source.g or 0) / 255.0,
+            b = (source.b or 0) / 255.0,
+            a = (source.a or 255) / 255.0,
+        }
+    end
+
+    if type(source) == 'table' then
+        return {r = 0.0, g = 0.0, b = 0.0, a = 1.0}
+    end
+
+    error('Invalid color source: ' .. tostring(source), 2)
+end
+
+---Converts a `UguiColorSource` to an `UguiRGBA8`.
+---@param source UguiColorSource The color source.
+---@return UguiRGBA8 color
+ugui.color_source_to_rgba8 = function(source)
+    local color = ugui.color_source_to_rgbaf(source)
+    return {
+        r = math.tointeger(math.floor(color.r * 255.0 + 0.5)),
+        g = math.tointeger(math.floor(color.g * 255.0 + 0.5)),
+        b = math.tointeger(math.floor(color.b * 255.0 + 0.5)),
+        a = math.tointeger(math.floor(color.a * 255.0 + 0.5)),
+    }
+end
+
+---Inverts the RGB channels of a color source while preserving its alpha.
+---@param source UguiColorSource The color source.
+---@return UguiRGBAF # The inverted color.
+ugui.invert_color = function(source)
+    local color = ugui.color_source_to_rgbaf(source)
+    return {
+        r = 1.0 - color.r,
+        g = 1.0 - color.g,
+        b = 1.0 - color.b,
+        a = color.a,
+    }
+end
+
+---Converts a color source to the painter API's color table type.
+---@param source ColorSource The color source.
+---@return PainterColorTable # The converted color.
+ugui.internal.color_source_to_painter_color = function(source)
+    local color = ugui.color_source_to_rgbaf(source)
+    return {
+        r = color.r,
+        g = color.g,
+        b = color.b,
+        a = color.a,
+    }
+end
+
+---Converts an RGBA float color to the painter API's color table type.
+---@param color UguiRGBAF
+---@return PainterColorTable
+ugui.internal.rgbaf_to_painter_color = function(color)
+    return {
+        r = color.r,
+        g = color.g,
+        b = color.b,
+        a = color.a,
+    }
+end
+
+---Inflates a rectangle around its center by the specified amount.
+---@param rectangle UguiRect The rectangle.
+---@param amount number The amount to inflate the rectangle by.
+---@return UguiRect rectangle
+ugui.internal.inflate_rect = function(rectangle, amount)
+    return {
+        x = rectangle.x - amount,
+        y = rectangle.y - amount,
+        width = rectangle.width + amount * 2,
+        height = rectangle.height + amount * 2,
+    }
+end
+
+---@param point UguiVector2
+---@param rect UguiRect
+---@return boolean inside
+ugui.internal.point_in_rect = function(point, rect)
+    return point.x >= rect.x and point.x <= rect.x + rect.width and
+        point.y >= rect.y and point.y <= rect.y + rect.height
+end
+
 ---Asserts that the specified condition is true, printing the stacktrace if it's false.
 ---@param condition boolean
 ---@param message string

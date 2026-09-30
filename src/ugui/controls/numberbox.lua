@@ -46,15 +46,17 @@ ugui.registry.numberbox = {
             local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
 
             -- award for most painful basic geometry
-            local full_width = BreitbandGraphics.get_text_size(text,
-                font_size,
-                font_name).width
+            local full_width = painter.measure_text(text, {
+                family = font_name,
+                size = font_size,
+            }).w
 
             local positions = {}
             for i = 1, #text, 1 do
-                local width = BreitbandGraphics.get_text_size(text:sub(1, i),
-                    font_size,
-                    font_name).width
+                local width = painter.measure_text(text:sub(1, i), {
+                    family = font_name,
+                    size = font_size,
+                }).w
 
                 local left = control.rectangle.width / 2 - full_width / 2
                 positions[#positions + 1] = width + left
@@ -145,6 +147,7 @@ ugui.registry.numberbox = {
         local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
         local font_name = ugui.standard_styler.params.monospace_font_name
         local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
+        local p = ugui.internal.painter
 
         local visual_state = ugui.get_visual_state(control)
         if ugui.internal.keyboard_captured_control == control.uid then
@@ -152,23 +155,33 @@ ugui.registry.numberbox = {
         end
         ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
 
-        BreitbandGraphics.draw_text2({
-            text = text,
-            rectangle = control.rectangle,
-            color = ugui.standard_styler.params.textbox.text[visual_state],
-            font_name = font_name,
-            font_size = font_size,
-            aliased = not ugui.standard_styler.params.cleartype,
-        })
+        local rectangle = ugui.internal.rect_to_painter_rect(control.rectangle)
+        local text_style = {
+            family = font_name,
+            size = font_size,
+            weight = 400,
+            slant = 'normal',
+            align_x = 'center',
+            align_y = 'center',
+            antialiased = ugui.standard_styler.params.cleartype,
+            overflow = 'visible',
+            clip = false,
+        }
 
-        local text_width_up_to_caret = BreitbandGraphics.get_text_size(
-            text:sub(1, data.caret_index - 1),
-            font_size,
-            font_name).width
+        p:begin_path()
+        p:text(text, rectangle, text_style)
+        local text_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.textbox.text[visual_state])
+        p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
 
-        local full_width = BreitbandGraphics.get_text_size(text,
-            font_size,
-            font_name).width
+        local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), {
+            family = font_name,
+            size = font_size,
+        }).w
+
+        local full_width = painter.measure_text(text, {
+            family = font_name,
+            size = font_size,
+        }).w
 
         local left = control.rectangle.width / 2 - full_width / 2
 
@@ -180,17 +193,18 @@ ugui.registry.numberbox = {
         }
 
         if ugui.internal.keyboard_captured_control == control.uid then
-            BreitbandGraphics.fill_rectangle(selected_char_rect, ugui.standard_styler.params.numberbox.selection)
-            BreitbandGraphics.push_clip(selected_char_rect)
-            BreitbandGraphics.draw_text2({
-                text = text,
-                rectangle = control.rectangle,
-                color = BreitbandGraphics.invert_color(ugui.standard_styler.params.textbox.text[visual_state]),
-                font_name = font_name,
-                font_size = font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
-            })
-            BreitbandGraphics.pop_clip()
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
+            local selection_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.numberbox.selection)
+            p:fill(ugui.internal.rgbaf_to_painter_color(selection_color))
+
+            p:save()
+            p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
+            p:begin_path()
+            p:text(text, rectangle, text_style)
+            local inverted_text_color = ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])
+            p:fill(ugui.internal.rgbaf_to_painter_color(inverted_text_color))
+            p:restore()
         end
     end,
 }

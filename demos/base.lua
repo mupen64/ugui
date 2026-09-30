@@ -7,8 +7,6 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\')
 local test_root = debug.getinfo(1).short_src:gsub('(\\[^\\]+)\\[^\\]+$', '%1\\')
 
----@module "breitbandgraphics"
-BreitbandGraphics = dofile(path_root .. 'build\\breitbandgraphics-amalgamated.lua')
 
 ---@module "ugui"
 ugui = dofile(path_root .. 'build\\ugui-amalgamated.lua')
@@ -40,16 +38,8 @@ UIDProvider = {
 function begin_frame()
     local window_size = wgui.info()
 
-    BreitbandGraphics.fill_rectangle({
-        x = 0,
-        y = 0,
-        width = window_size.width,
-        height = window_size.height,
-    }, {
-        r = 253,
-        g = 253,
-        b = 253,
-    })
+    local p = painter.current()
+    p:clear({r = 253 / 255, g = 253 / 255, b = 253 / 255})
 
     local mup_input = input.get()
     local mouse_x = mup_input.xmouse
@@ -96,8 +86,4 @@ end)
 
 emu.atmouse(function(args)
     mouse_events[#mouse_events + 1] = args
-end)
-
-emu.atstop(function()
-    BreitbandGraphics.free()
 end)

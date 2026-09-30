@@ -23,8 +23,8 @@ local UID = UIDProvider.allocate_once('LabelDemo', function(enum_next)
     }
 end)
 
-local alignment = BreitbandGraphics.alignment
-local black = BreitbandGraphics.colors.black
+local alignment = {start = 'left', center = 'center', ['end'] = 'right'}
+local black = {r = 0, g = 0, b = 0}
 local blue = {r = 30, g = 90, b = 180}
 local red = {r = 190, g = 45, b = 45}
 local green = {r = 30, g = 130, b = 70}

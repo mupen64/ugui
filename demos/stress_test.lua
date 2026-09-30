@@ -23,7 +23,7 @@ emu.atpaint(function()
             local styler_mixin = i < count / 2 and {
                 button = {
                     back = {
-                        [1] = BreitbandGraphics.hex_to_color('#FF0000'),
+                        [1] = {r = 255, g = 0, b = 0},
                     },
                 },
             } or nil

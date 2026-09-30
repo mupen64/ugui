@@ -98,17 +98,16 @@ ugui.registry.textbox = {
 
         local padding_x = ugui.standard_styler.params.textbox.padding.x
         local visible_width = math.max(0, control.rectangle.width - padding_x * 2)
-        local text_width = BreitbandGraphics.get_text_size(
-            data.text:sub(math.max(1, data.scroll_offset)),
-            ugui.standard_styler.params.font_size,
-            ugui.standard_styler.params.font_name
-        ).width
-        local text_x_align = control.text_x_align or BreitbandGraphics.alignment.start
+        local text_width = painter.measure_text(data.text:sub(math.max(1, data.scroll_offset)), {
+            family = ugui.standard_styler.params.font_name,
+            size = ugui.standard_styler.params.font_size,
+        }).w
+        local text_x_align = control.text_x_align or ugui.alignment.start
         local text_x_align_offset = 0
         if text_width < visible_width then
-            if text_x_align == BreitbandGraphics.alignment.center then
+            if text_x_align == ugui.alignment.center then
                 text_x_align_offset = (visible_width - text_width) / 2
-            elseif text_x_align == BreitbandGraphics.alignment['end'] then
+            elseif text_x_align == ugui.alignment['end'] then
                 text_x_align_offset = visible_width - text_width
             end
         end
@@ -384,11 +383,9 @@ ugui.registry.textbox = {
             local font_name = ugui.standard_styler.params.font_name
 
             local text_segment = data.text:sub(offset, target_index - 1)
-            return BreitbandGraphics.get_text_size(
-                text_segment,
-                font_size,
-                font_name
-            ).width
+
+            local size = painter.measure_text(text_segment, { family = font_name, size = font_size })
+            return size.w
         end
 
         local scroll_target = data.caret_index

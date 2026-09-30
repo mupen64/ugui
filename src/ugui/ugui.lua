@@ -11,8 +11,3 @@ local ugui = {
     _LICENSE = 'GPL-3',
     DEBUG = false,
 }
-
-if not BreitbandGraphics then
-    error('BreitbandGraphics must be present in the global scope as \'BreitbandGraphics\' prior to executing ugui', 0)
-    return
-end

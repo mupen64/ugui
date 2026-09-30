@@ -13,8 +13,8 @@ local UID = UIDProvider.allocate_once('UidsDemo', function(enum_next)
     }
 end)
 
-local alignment = BreitbandGraphics.alignment
-local black = BreitbandGraphics.colors.black
+local alignment = {start = 'left', center = 'center', ['end'] = 'right'}
+local black = {r = 0, g = 0, b = 0}
 local blue = {r = 30, g = 90, b = 180}
 local gray = {r = 120, g = 120, b = 120}
 local light_blue = {r = 190, g = 215, b = 240}
@@ -55,6 +55,7 @@ end
 
 emu.atpaint(function()
     begin_frame()
+    local p = painter.current()
 
     local header_y = 10
     label(UID.DescriptionLabel, {x = 10, y = header_y, width = 160, height = 22}, 'Type', {
@@ -105,12 +106,14 @@ emu.atpaint(function()
 
         for slot = 1, row.uids, 1 do
             local is_self = slot == 1
-            BreitbandGraphics.fill_rectangle({
+            p:begin_path()
+            p:rect({
                 x = 250 + (slot - 1) * (slot_size + slot_gap),
                 y = y,
-                width = slot_size,
-                height = slot_size,
-            }, is_self and light_green or light_blue)
+                w = slot_size,
+                h = slot_size,
+            })
+            p:fill(is_self and light_green or light_blue)
         end
 
         uid = uid + row.uids + ugui.registry.label.uids()
@@ -118,8 +121,12 @@ emu.atpaint(function()
 
     local legend_y = header_y + 30 + #rows * row_height + 10
 
-    BreitbandGraphics.fill_rectangle({x = 250, y = legend_y + 3, width = 12, height = 12}, light_green)
-    BreitbandGraphics.fill_rectangle({x = 270, y = legend_y + 3, width = 12, height = 12}, light_blue)
+    p:begin_path()
+    p:rect({x = 250, y = legend_y + 3, w = 12, h = 12})
+    p:fill(light_green)
+    p:begin_path()
+    p:rect({x = 270, y = legend_y + 3, w = 12, h = 12})
+    p:fill(light_blue)
     label(uid, {x = 288, y = legend_y, width = 300, height = 20},
         'the control itself, owned child controls', {
             color = gray,

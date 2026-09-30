@@ -14,6 +14,9 @@ ugui.internal = {
     ---@type SceneEntry[]
     scene = {},
 
+    ---@type Painter
+    painter = nil,
+
     ---@type table<UID, ControlTypeState>
     control_types = {},
 
@@ -44,7 +47,7 @@ ugui.internal = {
     ---The environment for the previous frame.
     previous_environment = nil,
 
-    ---@type Vector2
+    ---@type UguiVector2
     -- The position of the mouse the last time the primary button was pressed.
     mouse_down_position = {x = 0, y = 0},
 
@@ -156,14 +159,14 @@ ugui.internal = {
     end,
 
     ---Checks whether the specified point lies inside the control's bounds, considering special cases such as the enabled state, hittest-free and offscreen regions.
-    ---@param point Vector2 A point.
+    ---@param point UguiVector2 A point.
     ---@param control Control A control.
     ---@return boolean # Whether the point lies inside the control.
     is_point_inside_control = function(point, control)
         if control.is_enabled == false then
             return false
         end
-        if not BreitbandGraphics.is_point_inside_rectangle(point, control.rectangle) then
+        if not ugui.internal.point_in_rect(point, control.rectangle) then
             return false
         end
         if point.x < 0 or point.x > ugui.internal.environment.window_size.x
@@ -188,6 +191,17 @@ ugui.internal = {
 
         ugui.internal.image_cache[path] = image
         return image
+    end,
+
+    ---@param rect UguiRect
+    ---@return PainterRect rect
+    rect_to_painter_rect = function(rect)
+        return {
+            x = rect.x,
+            y = rect.y,
+            w = rect.width,
+            h = rect.height,
+        }
     end,
 
     ---Gets the caret index for the specified relative x position in a textbox.
@@ -344,13 +358,6 @@ ugui.internal = {
 
     ---Does core input processing work, such as control capture/hover/click state management.
     do_input_processing = function()
-        local function is_point_inside_rectangle(point, rectangle)
-            return point.x >= rectangle.x and
-                point.y >= rectangle.y and
-                point.x <= rectangle.x + rectangle.width and
-                point.y <= rectangle.y + rectangle.height
-        end
-
         ---@type Control?
         local clicked_control = nil
         ---@type Control?
@@ -390,7 +397,7 @@ ugui.internal = {
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
                 if ugui.internal.is_mouse_just_down() then
-                    if is_point_inside_rectangle(ugui.internal.mouse_down_position, control.rectangle) then
+                    if ugui.internal.point_in_rect(ugui.internal.mouse_down_position, control.rectangle) then
                         clicked_control = control
                         keyboard_captured_control = entry
                         mouse_captured_control = entry
@@ -400,7 +407,7 @@ ugui.internal = {
 
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
-                if is_point_inside_rectangle(ugui.internal.environment.mouse_position, control.rectangle) then
+                if ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, control.rectangle) then
                     ugui.internal.hovered_control = control.uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
@@ -444,7 +451,7 @@ ugui.internal = {
                         function() return true end
                     )
                     if effective_hittestable and entry.control.is_enabled ~= false and
-                        is_point_inside_rectangle({x = mouse_event.x, y = mouse_event.y}, entry.control.rectangle) then
+                        ugui.internal.point_in_rect({x = mouse_event.x, y = mouse_event.y}, entry.control.rectangle) then
                         target = entry.control
                         break
                     end

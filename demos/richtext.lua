@@ -32,6 +32,7 @@ local alignments = {
 
 emu.atpaint(function()
     begin_frame()
+    local p = painter.current()
 
     ugui.button({
         uid = UID.BackButton,
@@ -88,19 +89,23 @@ emu.atpaint(function()
         height = 200,
     }
 
-    BreitbandGraphics.draw_rectangle(rect, BreitbandGraphics.colors.red, 2)
-    ugui.standard_styler.draw_rich_text(rect, align_x, align_y, '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:textbox.selection]', BreitbandGraphics.colors.black, ugui.visual_states.normal, plaintext)
+    p:begin_path()
+    p:rect({x = rect.x, y = rect.y, w = rect.width, h = rect.height})
+    p:stroke('#FF0000', {width = 2})
+    ugui.standard_styler.draw_rich_text(rect, align_x, align_y, '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:textbox.selection]', {r = 0, g = 0, b = 0}, ugui.visual_states.normal, plaintext)
 
     local time = os.clock()
     local fit_width = 80 + 280 * (0.5 + 0.5 * math.sin(time * 1.7 + math.sin(time * 0.31)))
     local fit_height = 15 + 205 * (0.5 + 0.5 * math.sin(time * 2.3 + math.sin(time * 0.47 + 1.2)))
     local fit_rectangle = {x = 350, y = 240, width = fit_width, height = fit_height}
-    BreitbandGraphics.draw_rectangle(fit_rectangle, BreitbandGraphics.colors.red, 1)
+    p:begin_path()
+    p:rect({x = fit_rectangle.x, y = fit_rectangle.y, w = fit_rectangle.width, h = fit_rectangle.height})
+    p:stroke('#FF0000', {width = 1})
     ugui.label({
         uid = UID.AnimatedFitLabel,
         rectangle = fit_rectangle,
         text = '[icon:arrow_left] Fit me! [icon:arrow_right]',
-        color = BreitbandGraphics.colors.black,
+        color = {r = 0, g = 0, b = 0},
         font_size = 48,
         fit = true,
     })
@@ -108,12 +113,14 @@ emu.atpaint(function()
     local plaintext_fit_width = 80 + 280 * (0.5 + 0.5 * math.sin(time * 1.1 + math.sin(time * 0.53 + 0.8)))
     local plaintext_fit_height = 15 + 205 * (0.5 + 0.5 * math.sin(time * 2.8 + math.sin(time * 0.37)))
     local plaintext_fit_rectangle = {x = 350, y = 360, width = plaintext_fit_width, height = plaintext_fit_height}
-    BreitbandGraphics.draw_rectangle(plaintext_fit_rectangle, BreitbandGraphics.colors.red, 1)
+    p:begin_path()
+    p:rect({x = plaintext_fit_rectangle.x, y = plaintext_fit_rectangle.y, w = plaintext_fit_rectangle.width, h = plaintext_fit_rectangle.height})
+    p:stroke('#FF0000', {width = 1})
     ugui.label({
         uid = UID.AnimatedPlaintextFitLabel,
         rectangle = plaintext_fit_rectangle,
         text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]',
-        color = BreitbandGraphics.colors.black,
+        color = {r = 0, g = 0, b = 0},
         font_size = 48,
         plaintext = true,
         fit = true,
@@ -122,12 +129,14 @@ emu.atpaint(function()
     local simple_fit_width = 80 + 280 * (0.5 + 0.5 * math.sin(time * 2.1 + math.sin(time * 0.29 + 1.5)))
     local simple_fit_height = 15 + 205 * (0.5 + 0.5 * math.sin(time * 1.6 + math.sin(time * 0.61 + 0.4)))
     local simple_fit_rectangle = {x = 350, y = 480, width = simple_fit_width, height = simple_fit_height}
-    BreitbandGraphics.draw_rectangle(simple_fit_rectangle, BreitbandGraphics.colors.red, 1)
+    p:begin_path()
+    p:rect({x = simple_fit_rectangle.x, y = simple_fit_rectangle.y, w = simple_fit_rectangle.width, h = simple_fit_rectangle.height})
+    p:stroke('#FF0000', {width = 1})
     ugui.label({
         uid = UID.AnimatedSimpleFitLabel,
         rectangle = simple_fit_rectangle,
         text = 'Simple text fit',
-        color = BreitbandGraphics.colors.black,
+        color = {r = 0, g = 0, b = 0},
         font_size = 48,
         fit = true,
     })

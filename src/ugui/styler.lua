@@ -20,7 +20,7 @@ ugui.standard_styler = {
         monospace_font_name = 'Consolas',
 
         --- The color filter used for rendering controls. Only applies to cached control rendering.
-        color_filter = BreitbandGraphics.hex_to_color('#FFFFFFFF'),
+        color_filter = ugui.color_source_to_rgba8('#FFFFFFFF'),
 
         --- The font size.
         font_size = 12,
@@ -30,88 +30,88 @@ ugui.standard_styler = {
 
         button = {
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#E1E1E1'),
-                [2] = BreitbandGraphics.hex_to_color('#E5F1FB'),
-                [3] = BreitbandGraphics.hex_to_color('#CCE4F7'),
-                [0] = BreitbandGraphics.hex_to_color('#CCCCCC'),
+                [1] = ugui.color_source_to_rgba8('#E1E1E1'),
+                [2] = ugui.color_source_to_rgba8('#E5F1FB'),
+                [3] = ugui.color_source_to_rgba8('#CCE4F7'),
+                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
             },
             border = {
-                [1] = BreitbandGraphics.hex_to_color('#ADADAD'),
-                [2] = BreitbandGraphics.hex_to_color('#0078D7'),
-                [3] = BreitbandGraphics.hex_to_color('#005499'),
-                [0] = BreitbandGraphics.hex_to_color('#BFBFBF'),
+                [1] = ugui.color_source_to_rgba8('#ADADAD'),
+                [2] = ugui.color_source_to_rgba8('#0078D7'),
+                [3] = ugui.color_source_to_rgba8('#005499'),
+                [0] = ugui.color_source_to_rgba8('#BFBFBF'),
             },
             text = {
-                [1] = BreitbandGraphics.hex_to_color('#000000'),
-                [2] = BreitbandGraphics.hex_to_color('#000000'),
-                [3] = BreitbandGraphics.hex_to_color('#000000'),
-                [0] = BreitbandGraphics.hex_to_color('#A0A0A0'),
+                [1] = ugui.color_source_to_rgba8('#000000'),
+                [2] = ugui.color_source_to_rgba8('#000000'),
+                [3] = ugui.color_source_to_rgba8('#000000'),
+                [0] = ugui.color_source_to_rgba8('#A0A0A0'),
             },
         },
         textbox = {
             padding = {x = 2, y = 0},
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [2] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [3] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [0] = BreitbandGraphics.hex_to_color('#FFFFFF'),
+                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
             },
             border = {
-                [1] = BreitbandGraphics.hex_to_color('#7A7A7A'),
-                [2] = BreitbandGraphics.hex_to_color('#171717'),
-                [3] = BreitbandGraphics.hex_to_color('#0078D7'),
-                [0] = BreitbandGraphics.hex_to_color('#CCCCCC'),
+                [1] = ugui.color_source_to_rgba8('#7A7A7A'),
+                [2] = ugui.color_source_to_rgba8('#171717'),
+                [3] = ugui.color_source_to_rgba8('#0078D7'),
+                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
             },
             text = {
-                [1] = BreitbandGraphics.hex_to_color('#000000'),
-                [2] = BreitbandGraphics.hex_to_color('#000000'),
-                [3] = BreitbandGraphics.hex_to_color('#000000'),
-                [0] = BreitbandGraphics.hex_to_color('#A0A0A0'),
+                [1] = ugui.color_source_to_rgba8('#000000'),
+                [2] = ugui.color_source_to_rgba8('#000000'),
+                [3] = ugui.color_source_to_rgba8('#000000'),
+                [0] = ugui.color_source_to_rgba8('#A0A0A0'),
             },
-            selection = BreitbandGraphics.hex_to_color('#0078D7'),
+            selection = ugui.color_source_to_rgba8('#0078D7'),
         },
         listbox = {
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [2] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [3] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [0] = BreitbandGraphics.hex_to_color('#FFFFFF'),
+                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
             },
             border = {
-                [1] = BreitbandGraphics.hex_to_color('#7A7A7A'),
-                [2] = BreitbandGraphics.hex_to_color('#7A7A7A'),
-                [3] = BreitbandGraphics.hex_to_color('#7A7A7A'),
-                [0] = BreitbandGraphics.hex_to_color('#7A7A7A'),
+                [1] = ugui.color_source_to_rgba8('#7A7A7A'),
+                [2] = ugui.color_source_to_rgba8('#7A7A7A'),
+                [3] = ugui.color_source_to_rgba8('#7A7A7A'),
+                [0] = ugui.color_source_to_rgba8('#7A7A7A'),
             },
         },
         listbox_item = {
             height = 15,
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [2] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [3] = BreitbandGraphics.hex_to_color('#0078D7'),
-                [0] = BreitbandGraphics.hex_to_color('#FFFFFF'),
+                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [3] = ugui.color_source_to_rgba8('#0078D7'),
+                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
             },
             text = {
-                [1] = BreitbandGraphics.hex_to_color('#000000'),
-                [2] = BreitbandGraphics.hex_to_color('#000000'),
-                [3] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [0] = BreitbandGraphics.hex_to_color('#A0A0A0'),
+                [1] = ugui.color_source_to_rgba8('#000000'),
+                [2] = ugui.color_source_to_rgba8('#000000'),
+                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [0] = ugui.color_source_to_rgba8('#A0A0A0'),
             },
         },
         menu = {
             overlap_size = 3,
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#F2F2F2'),
-                [2] = BreitbandGraphics.hex_to_color('#F2F2F2'),
-                [3] = BreitbandGraphics.hex_to_color('#F2F2F2'),
-                [0] = BreitbandGraphics.hex_to_color('#F2F2F2'),
+                [1] = ugui.color_source_to_rgba8('#F2F2F2'),
+                [2] = ugui.color_source_to_rgba8('#F2F2F2'),
+                [3] = ugui.color_source_to_rgba8('#F2F2F2'),
+                [0] = ugui.color_source_to_rgba8('#F2F2F2'),
             },
             border = {
-                [1] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [2] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [3] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [0] = BreitbandGraphics.hex_to_color('#CCCCCC'),
+                [1] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [2] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [3] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
             },
         },
         menu_item = {
@@ -119,61 +119,61 @@ ugui.standard_styler = {
             left_padding = 32,
             right_padding = 32,
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#00000000'),
-                [2] = BreitbandGraphics.hex_to_color('#91C9F7'),
-                [3] = BreitbandGraphics.hex_to_color('#91C9F7'),
-                [0] = BreitbandGraphics.hex_to_color('#00000000'),
+                [1] = ugui.color_source_to_rgba8('#00000000'),
+                [2] = ugui.color_source_to_rgba8('#91C9F7'),
+                [3] = ugui.color_source_to_rgba8('#91C9F7'),
+                [0] = ugui.color_source_to_rgba8('#00000000'),
             },
             border = {
-                [1] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [2] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [3] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [0] = BreitbandGraphics.hex_to_color('#CCCCCC'),
+                [1] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [2] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [3] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
             },
             text = {
-                [1] = BreitbandGraphics.hex_to_color('#000000'),
-                [2] = BreitbandGraphics.hex_to_color('#000000'),
-                [3] = BreitbandGraphics.hex_to_color('#000000'),
-                [0] = BreitbandGraphics.hex_to_color('#6D6D6D'),
+                [1] = ugui.color_source_to_rgba8('#000000'),
+                [2] = ugui.color_source_to_rgba8('#000000'),
+                [3] = ugui.color_source_to_rgba8('#000000'),
+                [0] = ugui.color_source_to_rgba8('#6D6D6D'),
             },
         },
         joystick = {
             tip_size = 8,
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [2] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [3] = BreitbandGraphics.hex_to_color('#FFFFFF'),
-                [0] = BreitbandGraphics.hex_to_color('#FFFFFF'),
+                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
+                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
             },
             outline = {
-                [1] = BreitbandGraphics.hex_to_color('#000000'),
-                [2] = BreitbandGraphics.hex_to_color('#000000'),
-                [3] = BreitbandGraphics.hex_to_color('#000000'),
-                [0] = BreitbandGraphics.hex_to_color('#000000'),
+                [1] = ugui.color_source_to_rgba8('#000000'),
+                [2] = ugui.color_source_to_rgba8('#000000'),
+                [3] = ugui.color_source_to_rgba8('#000000'),
+                [0] = ugui.color_source_to_rgba8('#000000'),
             },
             tip = {
-                [1] = BreitbandGraphics.hex_to_color('#FF0000'),
-                [2] = BreitbandGraphics.hex_to_color('#FF0000'),
-                [3] = BreitbandGraphics.hex_to_color('#FF0000'),
-                [0] = BreitbandGraphics.hex_to_color('#FF8080'),
+                [1] = ugui.color_source_to_rgba8('#FF0000'),
+                [2] = ugui.color_source_to_rgba8('#FF0000'),
+                [3] = ugui.color_source_to_rgba8('#FF0000'),
+                [0] = ugui.color_source_to_rgba8('#FF8080'),
             },
             line = {
-                [1] = BreitbandGraphics.hex_to_color('#0000FF'),
-                [2] = BreitbandGraphics.hex_to_color('#0000FF'),
-                [3] = BreitbandGraphics.hex_to_color('#0000FF'),
-                [0] = BreitbandGraphics.hex_to_color('#8080FF'),
+                [1] = ugui.color_source_to_rgba8('#0000FF'),
+                [2] = ugui.color_source_to_rgba8('#0000FF'),
+                [3] = ugui.color_source_to_rgba8('#0000FF'),
+                [0] = ugui.color_source_to_rgba8('#8080FF'),
             },
             inner_mag = {
-                [1] = BreitbandGraphics.hex_to_color('#FF000022'),
-                [2] = BreitbandGraphics.hex_to_color('#FF000022'),
-                [3] = BreitbandGraphics.hex_to_color('#FF000022'),
-                [0] = BreitbandGraphics.hex_to_color('#00000000'),
+                [1] = ugui.color_source_to_rgba8('#FF000022'),
+                [2] = ugui.color_source_to_rgba8('#FF000022'),
+                [3] = ugui.color_source_to_rgba8('#FF000022'),
+                [0] = ugui.color_source_to_rgba8('#00000000'),
             },
             outer_mag = {
-                [1] = BreitbandGraphics.hex_to_color('#FF0000'),
-                [2] = BreitbandGraphics.hex_to_color('#FF0000'),
-                [3] = BreitbandGraphics.hex_to_color('#FF0000'),
-                [0] = BreitbandGraphics.hex_to_color('#FF8080'),
+                [1] = ugui.color_source_to_rgba8('#FF0000'),
+                [2] = ugui.color_source_to_rgba8('#FF0000'),
+                [3] = ugui.color_source_to_rgba8('#FF0000'),
+                [0] = ugui.color_source_to_rgba8('#FF8080'),
             },
             mag_thicknesses = {
                 [1] = 2,
@@ -185,16 +185,16 @@ ugui.standard_styler = {
         scrollbar = {
             thickness = 17,
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#F0F0F0'),
-                [2] = BreitbandGraphics.hex_to_color('#F0F0F0'),
-                [3] = BreitbandGraphics.hex_to_color('#F0F0F0'),
-                [0] = BreitbandGraphics.hex_to_color('#F0F0F0'),
+                [1] = ugui.color_source_to_rgba8('#F0F0F0'),
+                [2] = ugui.color_source_to_rgba8('#F0F0F0'),
+                [3] = ugui.color_source_to_rgba8('#F0F0F0'),
+                [0] = ugui.color_source_to_rgba8('#F0F0F0'),
             },
             thumb = {
-                [1] = BreitbandGraphics.hex_to_color('#CDCDCD'),
-                [2] = BreitbandGraphics.hex_to_color('#A6A6A6'),
-                [3] = BreitbandGraphics.hex_to_color('#606060'),
-                [0] = BreitbandGraphics.hex_to_color('#C0C0C0'),
+                [1] = ugui.color_source_to_rgba8('#CDCDCD'),
+                [2] = ugui.color_source_to_rgba8('#A6A6A6'),
+                [3] = ugui.color_source_to_rgba8('#606060'),
+                [0] = ugui.color_source_to_rgba8('#C0C0C0'),
             },
         },
         trackbar = {
@@ -202,22 +202,22 @@ ugui.standard_styler = {
             bar_width = 6,
             bar_height = 16,
             back = {
-                [1] = BreitbandGraphics.hex_to_color('#E7EAEA'),
-                [2] = BreitbandGraphics.hex_to_color('#E7EAEA'),
-                [3] = BreitbandGraphics.hex_to_color('#E7EAEA'),
-                [0] = BreitbandGraphics.hex_to_color('#E7EAEA'),
+                [1] = ugui.color_source_to_rgba8('#E7EAEA'),
+                [2] = ugui.color_source_to_rgba8('#E7EAEA'),
+                [3] = ugui.color_source_to_rgba8('#E7EAEA'),
+                [0] = ugui.color_source_to_rgba8('#E7EAEA'),
             },
             border = {
-                [1] = BreitbandGraphics.hex_to_color('#D6D6D6'),
-                [2] = BreitbandGraphics.hex_to_color('#D6D6D6'),
-                [3] = BreitbandGraphics.hex_to_color('#D6D6D6'),
-                [0] = BreitbandGraphics.hex_to_color('#D6D6D6'),
+                [1] = ugui.color_source_to_rgba8('#D6D6D6'),
+                [2] = ugui.color_source_to_rgba8('#D6D6D6'),
+                [3] = ugui.color_source_to_rgba8('#D6D6D6'),
+                [0] = ugui.color_source_to_rgba8('#D6D6D6'),
             },
             thumb = {
-                [1] = BreitbandGraphics.hex_to_color('#007AD9'),
-                [2] = BreitbandGraphics.hex_to_color('#171717'),
-                [3] = BreitbandGraphics.hex_to_color('#CCCCCC'),
-                [0] = BreitbandGraphics.hex_to_color('#CCCCCC'),
+                [1] = ugui.color_source_to_rgba8('#007AD9'),
+                [2] = ugui.color_source_to_rgba8('#171717'),
+                [3] = ugui.color_source_to_rgba8('#CCCCCC'),
+                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
             },
         },
         tooltip = {
@@ -235,72 +235,70 @@ ugui.standard_styler = {
         },
         numberbox = {
             font_scale = 1.5,
-            selection = BreitbandGraphics.hex_to_color('#0078D7'),
+            selection = ugui.color_source_to_rgba8('#0078D7'),
         },
     },
 
     ---Draws an icon with the specified parameters.
     ---The draw_icon implementation may choose to use either the color or visual_state parameter to determine the icon's appearance.
     ---Therefore, the caller must provide either a color or a visual state, or both.
-    ---@param rectangle Rectangle The icon's bounds.
-    ---@param color ColorSource? The icon's fill color.
+    ---@param rectangle UguiRect The icon's bounds.
+    ---@param color UguiColorSource? The icon's fill color.
     ---@param visual_state VisualState? The icon's visual state.
     ---@param key string The icon's identifier.
     draw_icon = function(rectangle, color, visual_state, key)
         -- NOTE: visual_state is not utilized by the standard implementation of draw_icon.
         if not color then
-            BreitbandGraphics.fill_rectangle(rectangle, BreitbandGraphics.colors.red)
+            ugui.internal.painter:begin_path()
+            ugui.internal.painter:rect(ugui.internal.rect_to_painter_rect(rectangle))
+            ugui.internal.painter:fill({r = 1, g = 0, b = 0, a = 1})
             return
         end
 
         local font_name = 'Segoe UI Mono'
         local font_size = ugui.standard_styler.params.font_size
 
+        local icon_text
         if key == 'arrow_left' then
-            BreitbandGraphics.draw_text2({
-                text = '<',
-                rectangle = rectangle,
-                color = color,
-                font_name = font_name,
-                font_size = font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
-            })
+            icon_text = '<'
         elseif key == 'arrow_right' then
-            BreitbandGraphics.draw_text2({
-                text = '>',
-                rectangle = rectangle,
-                color = color,
-                font_name = font_name,
-                font_size = font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
-            })
+            icon_text = '>'
         elseif key == 'arrow_up' then
-            BreitbandGraphics.draw_text2({
-                text = '^',
-                rectangle = rectangle,
-                color = color,
-                font_name = font_name,
-                font_size = font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
-            })
+            icon_text = '^'
         elseif key == 'arrow_down' then
-            BreitbandGraphics.draw_text2({
-                text = 'v',
-                rectangle = rectangle,
-                color = color,
-                font_name = font_name,
-                font_size = font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
-            })
+            icon_text = 'v'
         elseif key == 'checkmark' then
             local connection_point = {x = rectangle.x + rectangle.width * 0.3, y = rectangle.y + rectangle.height}
-            BreitbandGraphics.draw_line({x = rectangle.x, y = rectangle.y + rectangle.height / 2}, connection_point,
-                color, 1)
-            BreitbandGraphics.draw_line(connection_point, {x = rectangle.x + rectangle.width, y = rectangle.y}, color,
-                1)
+            local p = ugui.internal.painter
+            p:begin_path()
+            p:line(rectangle.x, rectangle.y + rectangle.height / 2, connection_point.x, connection_point.y)
+            p:stroke(ugui.internal.color_source_to_painter_color(color), {width = 1})
+            p:begin_path()
+            p:line(connection_point.x, connection_point.y, rectangle.x + rectangle.width, rectangle.y)
+            p:stroke(ugui.internal.color_source_to_painter_color(color), {width = 1})
         else
             -- Unknown icon, probably a good idea to nag the user
-            BreitbandGraphics.fill_rectangle(rectangle, BreitbandGraphics.colors.red)
+            local p = ugui.internal.painter
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+            p:fill(ugui.internal.color_source_to_painter_color('#FF0000'))
+        end
+
+        if icon_text then
+            local p = ugui.internal.painter
+            p:begin_path()
+            p:text(icon_text, ugui.internal.rect_to_painter_rect(rectangle), {
+                family = font_name,
+                size = font_size,
+                weight = 400,
+                slant = 'normal',
+                align_x = 'center',
+                align_y = 'center',
+                antialiased = ugui.standard_styler.params.cleartype,
+                overflow = 'visible',
+                clip = false,
+            })
+            p:fill(ugui.internal.color_source_to_painter_color(color))
         end
     end,
 
@@ -309,7 +307,7 @@ ugui.standard_styler = {
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string The font name to use for the text.
     ---@param font_size number The font size to use for the text.
-    ---@return { segment_data: { segment: RichTextSegment, rectangle: Rectangle }[], size: Vector2  } # The computed rich text segment data.
+    ---@return { segment_data: { segment: RichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
     compute_rich_text = function(text, plaintext, font_name, font_size)
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
@@ -317,7 +315,7 @@ ugui.standard_styler = {
         if text:find('[', 1, true) == nil then plaintext = true end
 
         if plaintext then
-            local size = BreitbandGraphics.get_text_size(text, font_size, font_name)
+            local size = painter.measure_text(text, {family = font_name, size = font_size})
             return {
                 segment_data = {
                     segment = {
@@ -327,13 +325,13 @@ ugui.standard_styler = {
                     rectangle = {
                         x = 0,
                         y = 0,
-                        width = size.width,
-                        height = size.height,
+                        width = size.w,
+                        height = size.h,
                     },
                 },
                 size = {
-                    x = size.width,
-                    y = size.height,
+                    x = size.w,
+                    y = size.h,
                 },
             }
         end
@@ -355,9 +353,9 @@ ugui.standard_styler = {
                 width = icon_size
                 height = icon_size
             elseif segment.type == 'text' then
-                local size = BreitbandGraphics.get_text_size(segment.value, font_size, font_name)
-                width = size.width
-                height = size.height
+                local size = painter.measure_text(segment.value, {family = font_name, size = font_size})
+                width = size.w
+                height = size.h
             else
                 error(string.format("Unknown segment type '%s' encountered in measure_rich_text.", segment.type))
             end
@@ -394,11 +392,11 @@ ugui.standard_styler = {
     end,
 
     ---Draws rich text with the specified parameters.
-    ---@param rectangle Rectangle The rich text's bounds.
-    ---@param align_x Alignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
-    ---@param align_y Alignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
+    ---@param rectangle UguiRect The rich text's bounds.
+    ---@param align_x UguiAlignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
+    ---@param align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
     ---@param text RichText The rich text.
-    ---@param color Color The rich text's color. If a rich text segment contains a color, it is used instead.
+    ---@param color UguiRGBA8 The rich text's color. If a rich text segment contains a color, it is used instead.
     ---@param visual_state VisualState The visual state for rich icons.
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string? The font name to use for the text. If nil, the default is assumed.
@@ -406,8 +404,8 @@ ugui.standard_styler = {
     ---@param wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
     ---@param fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
     draw_rich_text = function(rectangle, align_x, align_y, text, color, visual_state, plaintext, font_name, font_size, wrap, fit)
-        align_x = align_x or BreitbandGraphics.alignment.center
-        align_y = align_y or BreitbandGraphics.alignment.center
+        align_x = align_x or ugui.alignment.center
+        align_y = align_y or ugui.alignment.center
         font_name = font_name or ugui.standard_styler.params.font_name
         font_size = font_size or ugui.standard_styler.params.font_size
 
@@ -419,8 +417,8 @@ ugui.standard_styler = {
                     local current_line = ''
                     for word in line:gmatch('%S+%s*') do
                         local candidate = current_line .. word
-                        local size = BreitbandGraphics.get_text_size(candidate, font_size, font_name)
-                        if current_line ~= '' and size.width > rectangle.width then
+                        local size = painter.measure_text(candidate, {family = font_name, size = font_size})
+                        if current_line ~= '' and size.w > rectangle.width then
                             wrapped_lines[#wrapped_lines + 1] = current_line
                             current_line = word
                         else
@@ -431,17 +429,51 @@ ugui.standard_styler = {
                 end
                 text = table.concat(wrapped_lines, '\n')
             end
-            BreitbandGraphics.draw_text2({
-                text = text,
-                rectangle = rectangle,
-                color = color,
-                align_x = align_x,
-                align_y = align_y,
-                font_name = font_name,
-                font_size = font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
-                fit = fit,
+            local text_x, text_y = rectangle.x, rectangle.y
+            local text_width, text_height = rectangle.width, rectangle.height
+            local text_align_x, text_align_y = align_x, align_y
+            if fit then
+                local metrics = painter.measure_text(text, {family = font_name, size = font_size})
+                if metrics.w > text_width then
+                    font_size = font_size / math.max(0.01, metrics.w / text_width)
+                end
+                if metrics.h > text_height then
+                    font_size = font_size / math.max(0.01, metrics.h / text_height)
+                end
+                metrics = painter.measure_text(text, {family = font_name, size = font_size})
+                if text_align_x == ugui.alignment.center or text_align_x == ugui.alignment.stretch then
+                    text_x = text_x + text_width / 2 - metrics.w / 2
+                elseif text_align_x == ugui.alignment['end'] then
+                    text_x = text_x + text_width - metrics.w
+                end
+                if text_align_y == ugui.alignment.center or text_align_y == ugui.alignment.stretch then
+                    text_y = text_y + text_height / 2 - metrics.h / 2
+                elseif text_align_y == ugui.alignment['end'] then
+                    text_y = text_y + text_height - metrics.h
+                end
+                text_width = metrics.w + 1
+                text_height = metrics.h + 1
+                text_align_x = ugui.alignment.start
+                text_align_y = ugui.alignment.start
+            end
+
+            local p = ugui.internal.painter
+            p:begin_path()
+            p:text(text, {x = text_x, y = text_y, w = text_width, h = text_height}, {
+                family = font_name,
+                size = font_size,
+                weight = 400,
+                slant = 'normal',
+                align_x = text_align_x == ugui.alignment.center and 'center' or
+                    text_align_x == ugui.alignment['end'] and 'right' or
+                    text_align_x == ugui.alignment.stretch and 'justify' or 'left',
+                align_y = text_align_y == ugui.alignment.center and 'center' or
+                    text_align_y == ugui.alignment['end'] and 'bottom' or 'top',
+                antialiased = ugui.standard_styler.params.cleartype,
+                overflow = 'visible',
+                clip = false,
             })
+            p:fill(ugui.internal.color_source_to_painter_color(color))
             return
         end
 
@@ -449,52 +481,74 @@ ugui.standard_styler = {
         -- COMPAT: We intentionally retain a bug here that makes text rendering not be constrained by `rectangle`.
         if text:find('[', 1, true) == nil then
             if fit then
-                BreitbandGraphics.draw_text2({
-                    text = text,
-                    rectangle = rectangle,
-                    color = color,
-                    align_x = align_x,
-                    align_y = align_y,
-                    font_name = font_name,
-                    font_size = font_size,
-                    fit = true,
-                    aliased = not ugui.standard_styler.params.cleartype,
+                local metrics = painter.measure_text(text, {family = font_name, size = font_size})
+                if metrics.w > rectangle.width then
+                    font_size = font_size / math.max(0.01, metrics.w / rectangle.width)
+                end
+                if metrics.h > rectangle.height then
+                    font_size = font_size / math.max(0.01, metrics.h / rectangle.height)
+                end
+                metrics = painter.measure_text(text, {family = font_name, size = font_size})
+
+                local text_x, text_y = rectangle.x, rectangle.y
+                if align_x == ugui.alignment.center or align_x == ugui.alignment.stretch then
+                    text_x = text_x + rectangle.width / 2 - metrics.w / 2
+                elseif align_x == ugui.alignment['end'] then
+                    text_x = text_x + rectangle.width - metrics.w
+                end
+                if align_y == ugui.alignment.center or align_y == ugui.alignment.stretch then
+                    text_y = text_y + rectangle.height / 2 - metrics.h / 2
+                elseif align_y == ugui.alignment['end'] then
+                    text_y = text_y + rectangle.height - metrics.h
+                end
+
+                local p = ugui.internal.painter
+                p:begin_path()
+                p:text(text, {x = text_x, y = text_y, w = metrics.w + 1, h = metrics.h + 1}, {
+                    family = font_name,
+                    size = font_size,
+                    weight = 400,
+                    slant = 'normal',
+                    align_x = 'left',
+                    align_y = 'top',
+                    antialiased = ugui.standard_styler.params.cleartype,
+                    overflow = 'visible',
+                    clip = false,
                 })
+                p:fill(ugui.internal.color_source_to_painter_color(color))
                 return
             end
 
-            local size = BreitbandGraphics.get_text_size(text, font_size, font_name)
+            local size = painter.measure_text(text, {family = font_name, size = font_size})
             local text_x = rectangle.x
             local text_y = rectangle.y
 
-            if align_x == BreitbandGraphics.alignment.center then
-                text_x = text_x + (rectangle.width - size.width) / 2
-            elseif align_x == BreitbandGraphics.alignment['end'] then
-                text_x = text_x + rectangle.width - size.width
+            if align_x == ugui.alignment.center then
+                text_x = text_x + (rectangle.width - size.w) / 2
+            elseif align_x == ugui.alignment['end'] then
+                text_x = text_x + rectangle.width - size.w
             end
 
-            if align_y == BreitbandGraphics.alignment.center then
-                text_y = text_y + rectangle.height / 2 - size.height / 2
-            elseif align_y == BreitbandGraphics.alignment['end'] then
-                text_y = text_y + rectangle.height - size.height
+            if align_y == ugui.alignment.center then
+                text_y = text_y + rectangle.height / 2 - size.h / 2
+            elseif align_y == ugui.alignment['end'] then
+                text_y = text_y + rectangle.height - size.h
             end
 
-            BreitbandGraphics.draw_text2({
-                text = text,
-                rectangle = {
-                    x = text_x,
-                    y = text_y - 1,
-                    width = size.width + 1,
-                    height = size.height + 1,
-                },
-                color = color,
-                align_x = BreitbandGraphics.alignment.start,
-                align_y = BreitbandGraphics.alignment.start,
-                font_name = font_name,
-                font_size = font_size,
+            local p = ugui.internal.painter
+            p:begin_path()
+            p:text(text, {x = text_x, y = text_y - 1, w = size.w + 1, h = size.h + 1}, {
+                family = font_name,
+                size = font_size,
+                weight = 400,
+                slant = 'normal',
+                align_x = 'left',
+                align_y = 'top',
+                antialiased = ugui.standard_styler.params.cleartype,
+                overflow = 'clip',
                 clip = true,
-                aliased = not ugui.standard_styler.params.cleartype,
             })
+            p:fill(ugui.internal.color_source_to_painter_color(color))
             return
         end
 
@@ -517,31 +571,31 @@ ugui.standard_styler = {
         end
 
         -- 2. Translate all segments to match the specified alignments
-        if align_x == BreitbandGraphics.alignment.start then
+        if align_x == ugui.alignment.start then
             for _, data in pairs(segment_data) do
                 data.rectangle.x = data.rectangle.x + rectangle.x
             end
-        elseif align_x == BreitbandGraphics.alignment.center then
+        elseif align_x == ugui.alignment.center then
             local x_offset = rectangle.x + (rectangle.width - total_width) / 2
             for _, data in pairs(segment_data) do
                 data.rectangle.x = data.rectangle.x + x_offset
             end
-        elseif align_x == BreitbandGraphics.alignment['end'] then
+        elseif align_x == ugui.alignment['end'] then
             local x_offset = rectangle.x + rectangle.width - total_width
             for _, data in pairs(segment_data) do
                 data.rectangle.x = data.rectangle.x + x_offset
             end
         end
 
-        if align_y == BreitbandGraphics.alignment.start then
+        if align_y == ugui.alignment.start then
             for _, data in pairs(segment_data) do
                 data.rectangle.y = data.rectangle.y + rectangle.y
             end
-        elseif align_y == BreitbandGraphics.alignment.center then
+        elseif align_y == ugui.alignment.center then
             for _, data in pairs(segment_data) do
                 data.rectangle.y = data.rectangle.y + rectangle.y + rectangle.height / 2 - data.rectangle.height / 2
             end
-        elseif align_y == BreitbandGraphics.alignment['end'] then
+        elseif align_y == ugui.alignment['end'] then
             for _, data in pairs(segment_data) do
                 data.rectangle.y = data.rectangle.y + rectangle.y + rectangle.height - data.rectangle.height
             end
@@ -554,22 +608,25 @@ ugui.standard_styler = {
                     data.segment.value)
             end
             if data.segment.type == 'text' then
-                BreitbandGraphics.draw_text2({
-                    text = data.segment.value,
-                    rectangle = {
-                        x = data.rectangle.x,
-                        y = data.rectangle.y - 1,
-                        width = data.rectangle.width + 1,
-                        height = data.rectangle.height + 1,
-                    },
-                    color = color,
-                    align_x = BreitbandGraphics.alignment.start,
-                    align_y = BreitbandGraphics.alignment.start,
-                    font_name = font_name,
-                    font_size = font_size,
+                local p = ugui.internal.painter
+                p:begin_path()
+                p:text(data.segment.value, {
+                    x = data.rectangle.x,
+                    y = data.rectangle.y - 1,
+                    w = data.rectangle.width + 1,
+                    h = data.rectangle.height + 1,
+                }, {
+                    family = font_name,
+                    size = font_size,
+                    weight = 400,
+                    slant = 'normal',
+                    align_x = 'left',
+                    align_y = 'top',
+                    antialiased = ugui.standard_styler.params.cleartype,
+                    overflow = 'clip',
                     clip = true,
-                    aliased = not ugui.standard_styler.params.cleartype,
                 })
+                p:fill(ugui.internal.color_source_to_painter_color(color))
             end
         end
     end,
@@ -578,36 +635,45 @@ ugui.standard_styler = {
     ---@param control Control The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
-        BreitbandGraphics.fill_rectangle(control.rectangle,
-            ugui.standard_styler.params.button.border[visual_state])
-        BreitbandGraphics.fill_rectangle(BreitbandGraphics.inflate_rectangle(control.rectangle, -1),
-            ugui.standard_styler.params.button.back[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(control.rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.border[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(control.rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.back[visual_state]))
     end,
 
     ---Draws an edit frame with the specified parameters.
     ---@param control Control The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_edit_frame = function(control, rectangle, visual_state)
-        BreitbandGraphics.fill_rectangle(control.rectangle,
-            ugui.standard_styler.params.textbox.border[visual_state])
-        BreitbandGraphics.fill_rectangle(BreitbandGraphics.inflate_rectangle(control.rectangle, -1),
-            ugui.standard_styler.params.textbox.back[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(control.rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.border[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(control.rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.back[visual_state]))
     end,
 
     ---Draws a list frame with the specified parameters.
-    ---@param rectangle Rectangle The control bounds.
+    ---@param rectangle UguiRect The control bounds.
     ---@param visual_state VisualState The control's visual state.
     draw_list_frame = function(rectangle, visual_state)
-        BreitbandGraphics.fill_rectangle(rectangle,
-            ugui.standard_styler.params.listbox.border[visual_state])
-        BreitbandGraphics.fill_rectangle(BreitbandGraphics.inflate_rectangle(rectangle, -1),
-            ugui.standard_styler.params.listbox.back[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox.border[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox.back[visual_state]))
     end,
 
     ---Draws a joystick's inner part with the specified parameters.
-    ---@param rectangle Rectangle The control bounds.
+    ---@param rectangle UguiRect The control bounds.
     ---@param visual_state VisualState The control's visual state.
-    ---@param position Vector2 The joystick's position.
+    ---@param position UguiVector2 The joystick's position.
     draw_joystick_inner = function(rectangle, visual_state, position)
         local back_color = ugui.standard_styler.params.joystick.back[visual_state]
         local outline_color = ugui.standard_styler.params.joystick.outline[visual_state]
@@ -616,84 +682,90 @@ ugui.standard_styler = {
         local inner_mag_color = ugui.standard_styler.params.joystick.inner_mag[visual_state]
         local outer_mag_color = ugui.standard_styler.params.joystick.outer_mag[visual_state]
         local mag_thickness = ugui.standard_styler.params.joystick.mag_thicknesses[visual_state]
+        local p = ugui.internal.painter
+        local inner_rect = ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1))
 
-        BreitbandGraphics.fill_ellipse(BreitbandGraphics.inflate_rectangle(rectangle, -1),
-            back_color)
-        BreitbandGraphics.draw_ellipse(BreitbandGraphics.inflate_rectangle(rectangle, -1),
-            outline_color, 1)
-        BreitbandGraphics.draw_line({
-            x = rectangle.x + rectangle.width / 2,
-            y = rectangle.y,
-        }, {
-            x = rectangle.x + rectangle.width / 2,
-            y = rectangle.y + rectangle.height,
-        }, outline_color, 1)
-        BreitbandGraphics.draw_line({
-            x = rectangle.x,
-            y = rectangle.y + rectangle.height / 2,
-        }, {
-            x = rectangle.x + rectangle.width,
-            y = rectangle.y + rectangle.height / 2,
-        }, outline_color, 1)
+        p:begin_path()
+        p:circle(inner_rect)
+        p:fill(ugui.internal.color_source_to_painter_color(back_color))
+        p:begin_path()
+        p:circle(inner_rect)
+        p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
 
+        p:begin_path()
+        p:line(rectangle.x + rectangle.width / 2, rectangle.y,
+            rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height)
+        p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+        p:begin_path()
+        p:line(rectangle.x, rectangle.y + rectangle.height / 2,
+            rectangle.x + rectangle.width, rectangle.y + rectangle.height / 2)
+        p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
 
         local r = position.r - mag_thickness
         if r > 0 then
-            BreitbandGraphics.fill_ellipse({
+            p:begin_path()
+            p:circle({
                 x = rectangle.x + rectangle.width / 2 - r / 2,
                 y = rectangle.y + rectangle.height / 2 - r / 2,
-                width = r,
-                height = r,
-            }, inner_mag_color)
+                w = r,
+                h = r,
+            })
+            p:fill(ugui.internal.color_source_to_painter_color(inner_mag_color))
             r = position.r
 
-            BreitbandGraphics.draw_ellipse({
+            p:begin_path()
+            p:circle({
                 x = rectangle.x + rectangle.width / 2 - r / 2,
                 y = rectangle.y + rectangle.height / 2 - r / 2,
-                width = r,
-                height = r,
-            }, outer_mag_color, mag_thickness)
+                w = r,
+                h = r,
+            })
+            p:stroke(ugui.internal.color_source_to_painter_color(outer_mag_color), {width = mag_thickness})
         end
 
+        p:begin_path()
+        p:line(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2,
+            position.x, position.y)
+        p:stroke(ugui.internal.color_source_to_painter_color(line_color), {width = 3})
 
-        BreitbandGraphics.draw_line({
-            x = rectangle.x + rectangle.width / 2,
-            y = rectangle.y + rectangle.height / 2,
-        }, {
-            x = position.x,
-            y = position.y,
-        }, line_color, 3)
-
-        BreitbandGraphics.fill_ellipse({
-            x = position.x - ugui.standard_styler.params.joystick.tip_size / 2,
-            y = position.y - ugui.standard_styler.params.joystick.tip_size / 2,
-            width = ugui.standard_styler.params.joystick.tip_size,
-            height = ugui.standard_styler.params.joystick.tip_size,
-        }, tip_color)
+        local tip_size = ugui.standard_styler.params.joystick.tip_size
+        p:begin_path()
+        p:circle({
+            x = position.x - tip_size / 2,
+            y = position.y - tip_size / 2,
+            w = tip_size,
+            h = tip_size,
+        })
+        p:fill(ugui.internal.color_source_to_painter_color(tip_color))
     end,
 
     ---Draws a scrollbar with the specified parameters.
     ---@param control ScrollBar
-    ---@param thumb_rectangle Rectangle The scrollbar thumb's bounds.
+    ---@param thumb_rectangle UguiRect The scrollbar thumb's bounds.
     draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
-        BreitbandGraphics.fill_rectangle(control.rectangle,
-            ugui.standard_styler.params.scrollbar.back[visual_state])
-        BreitbandGraphics.fill_rectangle(thumb_rectangle,
-            ugui.standard_styler.params.scrollbar.thumb[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(control.rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.back[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.thumb[visual_state]))
     end,
 
     ---Draws a list item with the specified parameters.
     ---@param control Control The associated list control.
     ---@param item string The list item's text.
-    ---@param rectangle Rectangle The list item's bounds.
+    ---@param rectangle UguiRect The list item's bounds.
     ---@param visual_state VisualState The control's visual state.
     draw_list_item = function(control, item, rectangle, visual_state)
         if not item then
             return
         end
-        BreitbandGraphics.fill_rectangle(rectangle,
-            ugui.standard_styler.params.listbox_item.back[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox_item.back[visual_state]))
 
         local rect = {
             x = rectangle.x + 2,
@@ -701,13 +773,13 @@ ugui.standard_styler = {
             width = rectangle.width - 4,
             height = rectangle.height,
         }
-        ugui.standard_styler.draw_rich_text(rect, BreitbandGraphics.alignment.start, nil, item,
+        ugui.standard_styler.draw_rich_text(rect, ugui.alignment.start, nil, item,
             ugui.standard_styler.params.listbox_item.text[visual_state], visual_state, control.plaintext)
     end,
 
     ---Draws a list with the specified parameters.
     ---@param control ListBox The control table.
-    ---@param rectangle Rectangle The list item's bounds.
+    ---@param rectangle UguiRect The list item's bounds.
     draw_list = function(control, rectangle)
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
@@ -733,7 +805,9 @@ ugui.standard_styler = {
 
         local x_offset = math.max((content_bounds.width - control.rectangle.width) * scroll_x, 0)
 
-        BreitbandGraphics.push_clip(BreitbandGraphics.inflate_rectangle(rectangle, -1))
+        local p = ugui.internal.painter
+        p:save()
+        p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
 
         for i = index_begin, index_end, 1 do
             local y_offset = (ugui.standard_styler.params.listbox_item.height * (i - 1)) -
@@ -756,35 +830,36 @@ ugui.standard_styler = {
             }, item_visual_state)
         end
 
-        BreitbandGraphics.pop_clip()
+        p:restore()
     end,
 
     ---Draws a menu frame with the specified parameters.
-    ---@param rectangle Rectangle The control's bounds.
+    ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
     draw_menu_frame = function(rectangle, visual_state)
-        BreitbandGraphics.fill_rectangle(rectangle,
-            ugui.standard_styler.params.menu.border[visual_state])
-        BreitbandGraphics.fill_rectangle(BreitbandGraphics.inflate_rectangle(rectangle, -1),
-            ugui.standard_styler.params.menu.back[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu.border[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu.back[visual_state]))
     end,
 
     ---Draws a menu item with the specified parameters.
     ---@param item MenuItem The menu item.
-    ---@param rectangle Rectangle The control's bounds.
+    ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
     draw_menu_item = function(item, rectangle, visual_state)
-        BreitbandGraphics.fill_rectangle(rectangle,
-            ugui.standard_styler.params.menu_item.back[visual_state])
-        BreitbandGraphics.push_clip({
-            x = rectangle.x,
-            y = rectangle.y,
-            width = rectangle.width,
-            height = rectangle.height,
-        })
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu_item.back[visual_state]))
+        p:save()
+        p:clip(ugui.internal.rect_to_painter_rect(rectangle))
 
         if item.checked then
-            local icon_rect = BreitbandGraphics.inflate_rectangle({
+            local icon_rect = ugui.internal.inflate_rect({
                 x = rectangle.x + (ugui.standard_styler.params.menu_item.left_padding - rectangle.height) * 0.5,
                 y = rectangle.y,
                 width = rectangle.height,
@@ -794,7 +869,7 @@ ugui.standard_styler = {
         end
 
         if item.items then
-            local icon_rect = BreitbandGraphics.inflate_rectangle({
+            local icon_rect = ugui.internal.inflate_rect({
                 x = rectangle.x + rectangle.width - (ugui.standard_styler.params.menu_item.right_padding),
                 y = rectangle.y,
                 width = ugui.standard_styler.params.menu_item.right_padding,
@@ -810,22 +885,26 @@ ugui.standard_styler = {
             height = rectangle.height,
         }
 
-        BreitbandGraphics.draw_text2({
-            text = item.text,
-            rectangle = text_rect,
-            color = ugui.standard_styler.params.menu_item.text[visual_state],
-            align_x = BreitbandGraphics.alignment.start,
-            font_name = ugui.standard_styler.params.font_name,
-            font_size = ugui.standard_styler.params.font_size,
-            aliased = not ugui.standard_styler.params.cleartype,
+        p:begin_path()
+        p:text(item.text, ugui.internal.rect_to_painter_rect(text_rect), {
+            family = ugui.standard_styler.params.font_name,
+            size = ugui.standard_styler.params.font_size,
+            weight = 400,
+            slant = 'normal',
+            align_x = 'left',
+            align_y = 'center',
+            antialiased = ugui.standard_styler.params.cleartype,
+            overflow = 'visible',
+            clip = false,
         })
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu_item.text[visual_state]))
 
-        BreitbandGraphics.pop_clip()
+        p:restore()
     end,
 
     ---Draws a menu with the specified parameters.
     ---@param control Menu The menu control.
-    ---@param rectangle Rectangle The control's bounds.
+    ---@param rectangle UguiRect The control's bounds.
     draw_menu = function(control, rectangle)
         local visual_state = ugui.get_visual_state(control)
         ugui.standard_styler.draw_menu_frame(rectangle, visual_state)
@@ -833,7 +912,7 @@ ugui.standard_styler = {
         local y = rectangle.y
 
         for i, item in pairs(control.items) do
-            local rectangle = BreitbandGraphics.inflate_rectangle({
+            local rectangle = ugui.internal.inflate_rect({
                 x = rectangle.x,
                 y = y,
                 width = rectangle.width,
@@ -855,7 +934,7 @@ ugui.standard_styler = {
 
     ---Draws a tooltip with the specified parameters.
     ---@param control Control The tooltip's parent control.
-    ---@param position Vector2 The tooltip's position.
+    ---@param position UguiVector2 The tooltip's position.
     draw_tooltip = function(control, position)
         local text = control.tooltip
         if not text then
@@ -904,7 +983,7 @@ ugui.standard_styler = {
             rectangle.width = 99999
         end
 
-        ugui.standard_styler.draw_rich_text(rectangle, BreitbandGraphics.alignment.start, nil, text,
+        ugui.standard_styler.draw_rich_text(rectangle, ugui.alignment.start, nil, text,
             ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal], ugui.visual_states.normal,
             control.plaintext)
     end,
@@ -970,7 +1049,9 @@ ugui.standard_styler = {
         end
 
         ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
-        BreitbandGraphics.push_clip(control.rectangle)
+        local p = ugui.internal.painter
+        p:save()
+        p:clip(ugui.internal.rect_to_painter_rect(control.rectangle))
 
         local should_visualize_selection =
             control.is_enabled ~= false
@@ -979,16 +1060,15 @@ ugui.standard_styler = {
 
         local padding_x = ugui.standard_styler.params.textbox.padding.x
         local available_width = math.max(0, control.rectangle.width - padding_x * 2)
-        local text_width = BreitbandGraphics.get_text_size(
-            scrolled_text,
-            ugui.standard_styler.params.font_size,
-            ugui.standard_styler.params.font_name
-        ).width
+        local text_width = painter.measure_text(scrolled_text, {
+            family = ugui.standard_styler.params.font_name,
+            size = ugui.standard_styler.params.font_size,
+        }).w
         local text_x_align_offset = 0
         if text_width < available_width then
-            if control.text_x_align == BreitbandGraphics.alignment.center then
+            if control.text_x_align == ugui.alignment.center then
                 text_x_align_offset = (available_width - text_width) / 2
-            elseif control.text_x_align == BreitbandGraphics.alignment['end'] then
+            elseif control.text_x_align == ugui.alignment['end'] then
                 text_x_align_offset = available_width - text_width
             end
         end
@@ -1023,65 +1103,64 @@ ugui.standard_styler = {
         end
 
         if should_visualize_selection then
-            BreitbandGraphics.fill_rectangle({
-                    x = selection_start_x,
-                    y = control.rectangle.y,
-                    width = selection_end_x - selection_start_x,
-                    height = caret_height,
-                },
-                ugui.standard_styler.params.textbox.selection)
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect({
+                x = selection_start_x,
+                y = control.rectangle.y,
+                width = selection_end_x - selection_start_x,
+                height = caret_height,
+            }))
+            p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.selection))
         end
-
-        BreitbandGraphics.draw_text2({
-            text = scrolled_text,
-            rectangle = text_rect,
-            color = ugui.standard_styler.params.textbox.text[visual_state],
-            align_x = BreitbandGraphics.alignment.start,
-            align_y = BreitbandGraphics.alignment.start,
-            font_name = ugui.standard_styler.params.font_name,
-            font_size = ugui.standard_styler.params.font_size,
-            aliased = not ugui.standard_styler.params.cleartype,
+        p:begin_path()
+        p:text(scrolled_text, ugui.internal.rect_to_painter_rect(text_rect), {
+            family = ugui.standard_styler.params.font_name,
+            size = ugui.standard_styler.params.font_size,
+            weight = 400,
+            slant = 'normal',
+            align_x = 'left',
+            align_y = 'top',
+            antialiased = ugui.standard_styler.params.cleartype,
+            overflow = 'visible',
+            clip = false,
         })
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.text[visual_state]))
 
         if should_visualize_selection then
-            BreitbandGraphics.push_clip({
+            p:save()
+            p:clip(ugui.internal.rect_to_painter_rect({
                 x = selection_start_x,
                 y = control.rectangle.y,
                 width = selection_end_x - selection_start_x,
                 height = control.rectangle.height,
-            })
+            }))
 
-            BreitbandGraphics.draw_text2({
-                text = scrolled_text,
-                rectangle = text_rect,
-                color = BreitbandGraphics.invert_color(ugui.standard_styler.params.textbox.text[visual_state]),
-                align_x = BreitbandGraphics.alignment.start,
-                align_y = BreitbandGraphics.alignment.start,
-                font_name = ugui.standard_styler.params.font_name,
-                font_size = ugui.standard_styler.params.font_size,
-                aliased = not ugui.standard_styler.params.cleartype,
+            p:begin_path()
+            p:text(scrolled_text, ugui.internal.rect_to_painter_rect(text_rect), {
+                family = ugui.standard_styler.params.font_name,
+                size = ugui.standard_styler.params.font_size,
+                weight = 400,
+                slant = 'normal',
+                align_x = 'left',
+                align_y = 'top',
+                antialiased = ugui.standard_styler.params.cleartype,
+                overflow = 'visible',
+                clip = false,
             })
+            p:fill(ugui.internal.color_source_to_painter_color(ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])))
 
-            BreitbandGraphics.pop_clip()
+            p:restore()
         end
 
 
         local caret_blink_elapsed = os.clock() - (data.caret_blink_start or 0)
         if visual_state == ugui.visual_states.active and math.floor(caret_blink_elapsed * 2) % 2 == 0 and not should_visualize_selection then
-            BreitbandGraphics.draw_line({
-                x = caret_x,
-                y = control.rectangle.y + 3,
-            }, {
-                x = caret_x,
-                y = control.rectangle.y + caret_height - 3,
-            }, {
-                r = 0,
-                g = 0,
-                b = 0,
-            }, 1)
+            p:begin_path()
+            p:line(caret_x, control.rectangle.y + 3, caret_x, control.rectangle.y + caret_height - 3)
+            p:stroke(ugui.internal.color_source_to_painter_color({r = 0, g = 0, b = 0}), {width = 1})
         end
 
-        BreitbandGraphics.pop_clip()
+        p:restore()
     end,
 
     ---Draws a Joystick with the specified parameters.
@@ -1127,10 +1206,13 @@ ugui.standard_styler = {
             }
         end
 
-        BreitbandGraphics.fill_rectangle(BreitbandGraphics.inflate_rectangle(track_rectangle, 1),
-            ugui.standard_styler.params.trackbar.border[visual_state])
-        BreitbandGraphics.fill_rectangle(track_rectangle,
-            ugui.standard_styler.params.trackbar.back[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(track_rectangle, 1)))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.border[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(track_rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.back[visual_state]))
     end,
 
     ---Draws a Trackbar's thumb with the specified parameters.
@@ -1162,8 +1244,10 @@ ugui.standard_styler = {
                 height = effective_bar_height,
             }
         end
-        BreitbandGraphics.fill_rectangle(head_rectangle,
-            ugui.standard_styler.params.trackbar.thumb[visual_state])
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(head_rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.thumb[visual_state]))
     end,
 
     ---Draws a Trackbar with the specified parameters.
@@ -1209,7 +1293,7 @@ ugui.standard_styler = {
             height = control.rectangle.height,
         }
 
-        ugui.standard_styler.draw_rich_text(text_rect, BreitbandGraphics.alignment.start, nil, selected_item, text_color,
+        ugui.standard_styler.draw_rich_text(text_rect, ugui.alignment.start, nil, selected_item, text_color,
             visual_state, control.plaintext)
         ugui.standard_styler.draw_icon({
             x = control.rectangle.x + control.rectangle.width - ugui.standard_styler.params.icon_size -
@@ -1234,8 +1318,10 @@ ugui.standard_styler = {
         local max_width = 0
         if control.horizontal_scroll == true then
             for _, value in pairs(control.items) do
-                local width = BreitbandGraphics.get_text_size(value, ugui.standard_styler.params.font_size,
-                    ugui.standard_styler.params.font_name).width
+                local width = painter.measure_text(value, {
+                    family = ugui.standard_styler.params.font_name,
+                    size = ugui.standard_styler.params.font_size,
+                }).w
 
                 if width > max_width then
                     max_width = width

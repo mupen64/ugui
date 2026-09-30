@@ -6,11 +6,11 @@
 
 ---@class Label : Control
 ---@field public text RichText The text.
----@field public color Color The color of the text.
+---@field public color UguiRGBA8 The color of the text.
 ---@field public font_size number? The font size of the text. If `nil`, the default font size is used.
 ---@field public font_name string? The font family of the text. If `nil`, the default font family is used.
----@field public align_x Alignment? The text's horizontal alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
----@field public align_y Alignment? The text's vertical alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
+---@field public align_x UguiAlignment? The text's horizontal alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
+---@field public align_y UguiAlignment? The text's vertical alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
 ---@field public wrap boolean? Whether the text wraps at the control rectangle's edges. If `nil`, false is assumed.
 ---@field public clip boolean? Whether the text is clipped to the control rectangle. If `nil`, false is assumed.
 ---@field public fit boolean? Whether the text is scaled to fit the control rectangle. If `nil`, false is assumed.
@@ -47,12 +47,13 @@ ugui.registry.label = {
     ---@param control Label
     draw = function(control)
         if control.clip then
-            BreitbandGraphics.push_clip(control.rectangle)
+            ugui.internal.painter:save()
+            ugui.internal.painter:clip(ugui.internal.rect_to_painter_rect(control.rectangle))
         end
         local visual_state = ugui.get_visual_state(control)
         ugui.standard_styler.draw_rich_text(control.rectangle, control.align_x, control.align_y, control.text, control.color, visual_state, control.plaintext, control.font_name, control.font_size, control.wrap, control.fit)
         if control.clip then
-            BreitbandGraphics.pop_clip()
+            ugui.internal.painter:restore()
         end
     end,
 }

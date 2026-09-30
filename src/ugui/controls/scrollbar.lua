@@ -73,7 +73,7 @@ ugui.registry.scrollbar = {
         local data = ugui.internal.control_data[control.uid]
         local is_horizontal = control.rectangle.width > control.rectangle.height
 
-        ---@type Rectangle
+        ---@type UguiRect
         local thumb_rectangle
 
         if is_horizontal then
