@@ -97,20 +97,23 @@ emu.atpaint(function()
     })
     text = ugui.textbox({
         uid = UID.TextInput,
-        rectangle = {x = 20, y = 20, width = 100, height = 20},
+        rectangle = {x = 20, y = 20, width = 200, height = 40},
         text = text,
+        styler_mixin = {font_size = 24},
     })
     text = ugui.textbox({
         uid = UID.CenterAlignedTextInput,
-        rectangle = {x = 20, y = 45, width = 100, height = 20},
+        rectangle = {x = 20, y = 65, width = 200, height = 40},
         text = text,
         text_x_align = ugui.alignment.center,
+        styler_mixin = {font_size = 24},
     })
     text = ugui.textbox({
         uid = UID.EndAlignedTextInput,
-        rectangle = {x = 20, y = 70, width = 100, height = 20},
+        rectangle = {x = 20, y = 110, width = 200, height = 40},
         text = text,
         text_x_align = ugui.alignment['end'],
+        styler_mixin = {font_size = 24},
     })
     position = ugui.joystick({
         uid = UID.LeftJoystick,
