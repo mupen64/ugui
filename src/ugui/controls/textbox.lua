@@ -6,6 +6,7 @@
 
 ---@class TextBox : Control
 ---@field public text string The text contained in the textbox.
+---@field public text_x_align Alignment? The text's horizontal alignment. Defaults to `alignment.start`.
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
 ---A textbox which can be edited.
 
@@ -56,6 +57,8 @@ ugui.registry.textbox = {
     ---@param control TextBox
     validate = function(control)
         ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+        ugui.internal.assert(type(control.text_x_align) == 'number' or control.text_x_align == nil,
+            'expected text_x_align to be number or nil')
         ugui.internal.assert(control.history_size == nil or
             (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
             'expected history_size to be a non-negative integer or nil')
@@ -93,7 +96,24 @@ ugui.registry.textbox = {
         data.text = control.text
         local previous_caret_index = data.caret_index
 
-        local index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset, ugui.internal.environment.mouse_position.x - control.rectangle.x)
+        local padding_x = ugui.standard_styler.params.textbox.padding.x
+        local visible_width = math.max(0, control.rectangle.width - padding_x * 2)
+        local text_width = BreitbandGraphics.get_text_size(
+            data.text:sub(math.max(1, data.scroll_offset)),
+            ugui.standard_styler.params.font_size,
+            ugui.standard_styler.params.font_name
+        ).width
+        local text_x_align = control.text_x_align or BreitbandGraphics.alignment.start
+        local text_x_align_offset = 0
+        if text_width < visible_width then
+            if text_x_align == BreitbandGraphics.alignment.center then
+                text_x_align_offset = (visible_width - text_width) / 2
+            elseif text_x_align == BreitbandGraphics.alignment['end'] then
+                text_x_align_offset = visible_width - text_width
+            end
+        end
+        local index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset,
+            ugui.internal.environment.mouse_position.x - control.rectangle.x - text_x_align_offset)
 
         local double_clicked = ugui.internal.doubleclicked_control == control.uid
         local triple_clicked = ugui.internal.tripleclicked_control == control.uid

@@ -977,8 +977,23 @@ ugui.standard_styler = {
             and data.selection_start ~= data.selection_end
             and ugui.internal.keyboard_captured_control == control.uid
 
+        local padding_x = ugui.standard_styler.params.textbox.padding.x
+        local available_width = math.max(0, control.rectangle.width - padding_x * 2)
+        local text_width = BreitbandGraphics.get_text_size(
+            scrolled_text,
+            ugui.standard_styler.params.font_size,
+            ugui.standard_styler.params.font_name
+        ).width
+        local text_x_align_offset = 0
+        if text_width < available_width then
+            if control.text_x_align == BreitbandGraphics.alignment.center then
+                text_x_align_offset = (available_width - text_width) / 2
+            elseif control.text_x_align == BreitbandGraphics.alignment['end'] then
+                text_x_align_offset = available_width - text_width
+            end
+        end
         local text_rect = {
-            x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x,
+            x = control.rectangle.x + padding_x + text_x_align_offset,
             y = control.rectangle.y,
             width = 9999,
             height = control.rectangle.height,

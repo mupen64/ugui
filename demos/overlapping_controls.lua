@@ -14,6 +14,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         BottomButton = enum_next(ugui.registry.button.uids()),
         CheckedToggleButton = enum_next(ugui.registry.toggle_button.uids()),
         TextInput = enum_next(ugui.registry.textbox.uids()),
+        CenterAlignedTextInput = enum_next(ugui.registry.textbox.uids()),
+        EndAlignedTextInput = enum_next(ugui.registry.textbox.uids()),
         LeftJoystick = enum_next(ugui.registry.joystick.uids()),
         MainListbox = enum_next(ugui.registry.listbox.uids()),
         VerticalScrollbar = enum_next(ugui.registry.scrollbar.uids()),
@@ -93,6 +95,18 @@ emu.atpaint(function()
         uid = UID.TextInput,
         rectangle = {x = 20, y = 20, width = 100, height = 20},
         text = text,
+    })
+    text = ugui.textbox({
+        uid = UID.CenterAlignedTextInput,
+        rectangle = {x = 20, y = 45, width = 100, height = 20},
+        text = text,
+        text_x_align = BreitbandGraphics.alignment.center,
+    })
+    text = ugui.textbox({
+        uid = UID.EndAlignedTextInput,
+        rectangle = {x = 20, y = 70, width = 100, height = 20},
+        text = text,
+        text_x_align = BreitbandGraphics.alignment['end'],
     })
     position = ugui.joystick({
         uid = UID.LeftJoystick,
