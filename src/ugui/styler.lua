@@ -1051,7 +1051,6 @@ ugui.standard_styler = {
         ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
         local p = ugui.internal.painter
         p:save()
-        p:clip(ugui.internal.rect_to_painter_rect(control.rectangle))
 
         local should_visualize_selection =
             control.is_enabled ~= false
@@ -1060,12 +1059,18 @@ ugui.standard_styler = {
 
         local padding_x = ugui.standard_styler.params.textbox.padding.x
         local available_width = math.max(0, control.rectangle.width - padding_x * 2)
+        p:clip(ugui.internal.rect_to_painter_rect({
+            x = control.rectangle.x + padding_x,
+            y = control.rectangle.y,
+            width = available_width,
+            height = control.rectangle.height,
+        }))
         local text_width = painter.measure_text(scrolled_text, {
             family = ugui.standard_styler.params.font_name,
             size = ugui.standard_styler.params.font_size,
         }).w
         local text_x_align_offset = 0
-        if text_width < available_width then
+        if data.scroll_offset == 1 and text_width < available_width then
             if control.text_x_align == ugui.alignment.center then
                 text_x_align_offset = (available_width - text_width) / 2
             elseif control.text_x_align == ugui.alignment['end'] then
