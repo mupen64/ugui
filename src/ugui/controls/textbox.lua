@@ -99,17 +99,22 @@ ugui.registry.textbox = {
         local triple_clicked = ugui.internal.tripleclicked_control == control.uid
 
         if triple_clicked then
+            data.selection_mode = 'all'
             data.selection_start = 1
             data.selection_end = #data.text + 1
             data.caret_index = data.selection_end
             data.last_changed_anchor = 'selection_end'
         elseif double_clicked then
             local word_start, word_end = surrounding_word_index(data.text, index_at_mouse)
+            data.selection_mode = 'word'
+            data.selection_word_start = word_start
+            data.selection_word_end = word_end
             data.selection_start = word_start
             data.selection_end = word_end
             data.caret_index = word_end
             data.last_changed_anchor = 'selection_end'
         elseif ugui.internal.clicked_control == control.uid then
+            data.selection_mode = 'character'
             if ugui.internal.environment.shift then
                 local anchor = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
                 data.selection_start = anchor
@@ -129,8 +134,25 @@ ugui.registry.textbox = {
         local mouse_down_position = ugui.internal.mouse_down_position
         local mouse_moved_since_press = mouse_position.x ~= mouse_down_position.x or
             mouse_position.y ~= mouse_down_position.y
-        if ugui.internal.mouse_captured_control == control.uid and mouse_moved_since_press then
-            data.selection_end = index_at_mouse
+        if ugui.internal.mouse_captured_control == control.uid and mouse_moved_since_press and
+            data.selection_mode ~= 'all' then
+            if data.selection_mode == 'word' then
+                if index_at_mouse < data.selection_word_start then
+                    local word_start = surrounding_word_index(data.text, index_at_mouse + 1)
+                    data.selection_start = data.selection_word_end
+                    data.selection_end = word_start
+                elseif index_at_mouse > data.selection_word_end then
+                    local _, word_end = surrounding_word_index(data.text, index_at_mouse)
+                    data.selection_start = data.selection_word_start
+                    data.selection_end = word_end
+                else
+                    data.selection_start = data.selection_word_start
+                    data.selection_end = data.selection_word_end
+                end
+                data.caret_index = data.selection_end
+            else
+                data.selection_end = index_at_mouse
+            end
             data.last_changed_anchor = 'selection_end'
         end
 
