@@ -43,6 +43,7 @@
 
 - **ext** Fixed `draw_list_item` passing wrong data to `draw_rich_text`.
 - **ext** Fixed `draw_icon` having the wrong path passed into them.
+- **textbox** Fixed one frame of unintended rendering delay
 
 ### ⚠️ Breaking changes and migration
 

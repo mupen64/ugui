@@ -1040,8 +1040,8 @@ ugui.standard_styler = {
     draw_textbox = function(control)
         local data = ugui.internal.control_data[control.uid]
         local visual_state = ugui.get_visual_state(control)
-        local text = control.text
-        local scrolled_text = control.text:sub(data.scroll_offset)
+        local text<const> = data.text
+        local scrolled_text<const> = text:sub(data.scroll_offset)
 
         -- Special case: if we're capturing the keyboard, we consider ourselves "active"
         if ugui.internal.keyboard_captured_control == control.uid then
