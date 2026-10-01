@@ -60,5 +60,6 @@ ugui.button = function(control)
         color = text_color,
         text = control.text,
     })
+
     return result.primary, result.meta
 end

@@ -1004,32 +1004,6 @@ ugui.standard_styler = {
         ugui.standard_styler.draw_raised_frame(control, visual_state)
     end,
 
-    ---Draws a CarrouselButton with the specified parameters.
-    ---@param control CarrouselButton The control table.
-    draw_carrousel_button = function(control)
-        local text = control.items and control.items[control.selected_index] or ''
-        local visual_state = ugui.get_visual_state(control)
-        local text_color = ugui.standard_styler.params.button.text[visual_state]
-
-        ugui.standard_styler.draw_raised_frame(control, visual_state)
-        ugui.standard_styler.draw_rich_text(control.rectangle, ugui.alignment.center, ugui.alignment.center, text, text_color, visual_state)
-
-        -- draw the arrows
-        ugui.standard_styler.draw_icon({
-            x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x,
-            y = control.rectangle.y,
-            width = ugui.standard_styler.params.icon_size,
-            height = control.rectangle.height,
-        }, ugui.standard_styler.params.button.text[visual_state], visual_state, 'arrow_left')
-        ugui.standard_styler.draw_icon({
-            x = control.rectangle.x + control.rectangle.width - ugui.standard_styler.params.textbox.padding.x -
-                ugui.standard_styler.params.icon_size,
-            y = control.rectangle.y,
-            width = ugui.standard_styler.params.icon_size,
-            height = control.rectangle.height,
-        }, ugui.standard_styler.params.button.text[visual_state], visual_state, 'arrow_right')
-    end,
-
     ---Draws a TextBox with the specified parameters.
     ---@param control TextBox The control table.
     draw_textbox = function(control)
