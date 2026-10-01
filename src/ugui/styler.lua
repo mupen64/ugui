@@ -994,36 +994,25 @@ ugui.standard_styler = {
             control.plaintext)
     end,
 
-    ---Draws a Button with the specified parameters.
-    ---@param control Button The control table.
-    draw_button = function(control)
-        local visual_state = ugui.get_visual_state(control)
-
-        -- NOTE: Avoids duplicating code for ToggleButton in this implementation by putting it here
-        ---@diagnostic disable-next-line: undefined-field
-        if control.is_checked and control.is_enabled ~= false then
-            visual_state = ugui.visual_states.active
-        end
-
-        ugui.standard_styler.draw_raised_frame(control, visual_state)
-        ugui.standard_styler.draw_rich_text(control.rectangle, nil, nil, control.text,
-            ugui.standard_styler.params.button.text[visual_state], visual_state, control.plaintext)
-    end,
-
     ---Draws a ToggleButton with the specified parameters.
     ---@param control ToggleButton The control table.
     draw_togglebutton = function(control)
-        ugui.standard_styler.draw_button(control)
+        local visual_state = ugui.get_visual_state(control)
+        if control.is_checked and control.is_enabled ~= false then
+            visual_state = ugui.visual_states.active
+        end
+        ugui.standard_styler.draw_raised_frame(control, visual_state)
     end,
 
     ---Draws a CarrouselButton with the specified parameters.
     ---@param control CarrouselButton The control table.
     draw_carrousel_button = function(control)
-        -- add a "fake" text field
-        control.text = control.items and control.items[control.selected_index] or ''
-        ugui.standard_styler.draw_button(control)
-
+        local text = control.items and control.items[control.selected_index] or ''
         local visual_state = ugui.get_visual_state(control)
+        local text_color = ugui.standard_styler.params.button.text[visual_state]
+
+        ugui.standard_styler.draw_raised_frame(control, visual_state)
+        ugui.standard_styler.draw_rich_text(control.rectangle, ugui.alignment.center, ugui.alignment.center, text, text_color, visual_state)
 
         -- draw the arrows
         ugui.standard_styler.draw_icon({
