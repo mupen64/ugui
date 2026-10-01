@@ -184,6 +184,7 @@ ugui.standard_styler = {
         },
         scrollbar = {
             thickness = 17,
+            minimum_thumb_size = 8,
             back = {
                 [1] = ugui.color_source_to_rgba8('#F0F0F0'),
                 [2] = ugui.color_source_to_rgba8('#F0F0F0'),

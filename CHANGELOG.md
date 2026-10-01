@@ -25,6 +25,7 @@
 - **textbox** Added horizontal scrolling.
 - **numberbox** Added support for variable-width fonts.
 - **scrollbar** Added Shift+Click to jump scroll directly to the mouse.
+- **scrollbar** Added line-based scrolling support.
 - **nineslice** Added typed nineslice styles.
 - **styler** Made default icons nicer.
 - **breitbandgraphics** Added `draw_image2`.
@@ -98,6 +99,38 @@ If you were pulling it in only for ugui, but not using it directly, you can remo
 ```diff
 -BreitbandGraphics = dofile(folder .. 'breitbandgraphics-amalgamated.lua')
 ```
+
+#### Scrollbar line-based scrolling
+
+`scrollbar.value` and `scrollbar.ratio` are deprecated. To adopt line-based scrolling, replace them with all three new properties:
+
+- `unit`: The current zero-based scroll offset.
+- `units`: The total content size.
+- `unit_size`: The visible page size, in the same units as `units`.
+
+Use consistent units, such as pixels, lines, or characters. `units` and `unit_size` must be positive integers. `unit` is an integer clamped to `0..max(units - unit_size, 0)`. `ugui.scrollbar` returns the new integer offset instead of a normalized value when using these properties.
+
+For 1000 pixels of content in a 200-pixel viewport:
+
+```diff
+-local value = 0
++local unit = 0
+
+-value = ugui.scrollbar({
++unit = ugui.scrollbar({
+     uid = 1,
+     rectangle = {x = 0, y = 0, width = 17, height = 200},
+-    value = value,
+-    ratio = 0.2,
++    unit = unit,
++    units = 1000,
++    unit_size = 200,
+ })
+```
+
+To migrate a saved normalized value, use `math.floor(value * math.max(units - unit_size, 0) + 0.5)`. Listbox users don't need to change their control properties.
+
+Mouse behavior changes apply to both APIs: clicking the track scrolls by one page instead of starting a drag, holding repeats, and Shift+Click centers the thumb under the mouse and starts dragging.
 
 #### Other adoption notes
 
