@@ -12,13 +12,10 @@ jobs:
   release:
     name: Create Stable Release
     runs-on: codeberg-tiny
-    permissions:
-      contents: write
-      actions: read
 
     steps:
       - name: Checkout main
-        uses: actions/checkout@v4
+        uses: https://data.forgejo.org/actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
@@ -30,24 +27,23 @@ jobs:
             exit 1
           fi
 
-      - name: Download build artifact from latest main run
-        uses: dawidd6/action-download-artifact@v6
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: main.yml
-          branch: main
-          name: build
-          path: ./release-artifact
+      - name: Build release artifacts
+        run: |
+          python3 build.py
 
+      - name: Prepare release artifacts
+        run: |
+          mkdir -p release-artifact
+          cp build/ugui-amalgamated.lua release-artifact/
+          cp build/breitbandgraphics-amalgamated.lua release-artifact/
 
       - name: Create stable release
-        uses: softprops/action-gh-release@v2
+        uses: https://data.forgejo.org/actions/forgejo-release@v2.13.4
         with:
-          tag_name: ${{ inputs.version }}
-          name: ${{ inputs.version }}
-          body: "See the [changelog](https://codeberg.org/mupen64/ugui/src/branch/main/CHANGELOG.md) for release notes."
+          direction: upload
+          tag: ${{ inputs.version }}
+          title: ${{ inputs.version }}
+          release-notes: "See the [changelog](https://codeberg.org/mupen64/ugui/src/branch/main/CHANGELOG.md) for release notes."
+          release-dir: ./release-artifact
           prerelease: false
-          draft: true
-          files: |
-            ./release-artifact/ugui-amalgamated.lua
-            ./release-artifact/breitbandgraphics-amalgamated.lua
+          token: ${{ forge.token }}
