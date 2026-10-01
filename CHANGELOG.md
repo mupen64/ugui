@@ -2,7 +2,7 @@
 
 ### ✨ Features
 
-- **core** Added global GUI scaling support (via `Environment.scale` in `ugui.begin_frame`)
+- **core** Added global GUI scaling support (via `Environment.scale` in `ugui.begin_frame`).
 - **core** Added per-control `fill`, `stroke`, `stroke_style`, and `border_radius` properties, as well as `background` support with various image properties.
 - **core** Added `ControlRegistryEntry.uids()` to retrieve the number of UID slots reserved by a control instance.
 - **core** Added `mouse_events` to `Environment`.
@@ -15,26 +15,26 @@
 - **spinner** Materialized as a real control.
 - **tabcontrol** Materialized as a real control.
 - **listbox** Improved scrolling and selection behavior.
-- **textbox** Improved Ctrl+Backspace behavior
-- **textbox** Added delete key support
-- **textbox** Improved navigation (Shift+Click, Shift+arrow keys)
-- **textbox** Added undo/redo
-- **textbox** Added double and triple click selection extending
-- **textbox** Made caret blink reset when typing
-- **textbox** Added `text_x_align`
-- **textbox** Added horizontal scrolling
-- **numberbox** Added support for variable-width fonts
-- **scrollbar** Added Shift+Click to jump scroll directly to the mouse
+- **textbox** Improved Ctrl+Backspace behavior.
+- **textbox** Added delete key support.
+- **textbox** Improved navigation (Shift+Click, Shift+arrow keys).
+- **textbox** Added undo/redo.
+- **textbox** Added double and triple click selection extending.
+- **textbox** Made caret blink reset when typing.
+- **textbox** Added `text_x_align`.
+- **textbox** Added horizontal scrolling.
+- **numberbox** Added support for variable-width fonts.
+- **scrollbar** Added Shift+Click to jump scroll directly to the mouse.
 - **nineslice** Added typed nineslice styles.
-- **styler** Nicer default icons.
+- **styler** Made default icons nicer.
 - **breitbandgraphics** Added `draw_image2`.
 
 ### ⚡ Performance
 
 - **core** Optimized rich text parsing.
-- **core** Optimized scene sorting
-- **core** Optimized event dispatching
-- **core** Optimized UID checks
+- **core** Optimized scene sorting.
+- **core** Optimized event dispatching.
+- **core** Optimized UID checks.
 - **styler** Optimized rich text rendering.
 - **styler** Removed unnecessary text measurement in `draw_list_item`.
 - **styler** Changed `draw_carrousel_button` to avoid deep cloning.
@@ -45,7 +45,7 @@
 
 - **ext** Fixed `draw_list_item` passing wrong data to `draw_rich_text`.
 - **ext** Fixed `draw_icon` having the wrong path passed into them.
-- **textbox** Fixed one frame of unintended rendering delay
+- **textbox** Fixed one frame of unintended rendering delay.
 
 ### ⚠️ Breaking changes and migration
 
