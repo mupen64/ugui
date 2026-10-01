@@ -23,6 +23,7 @@
 - **textbox** Made caret blink reset when typing
 - **textbox** Added `text_x_align`
 - **textbox** Added horizontal scrolling
+- **numberbox** Added support for variable-width fonts
 - **scrollbar** Added Shift+Click to jump scroll directly to the mouse
 - **nineslice** Added typed nineslice styles.
 - **styler** Nicer default icons.

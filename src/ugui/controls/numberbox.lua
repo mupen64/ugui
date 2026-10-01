@@ -183,12 +183,17 @@ ugui.registry.numberbox = {
             size = font_size,
         }).w
 
+        local char_width = painter.measure_text(text:sub(data.caret_index, data.caret_index), {
+            family = font_name,
+            size = font_size,
+        }).w
+
         local left = control.rectangle.width / 2 - full_width / 2
 
         local selected_char_rect = {
             x = control.rectangle.x + left + text_width_up_to_caret,
             y = control.rectangle.y,
-            width = font_size / 2,
+            width = char_width,
             height = control.rectangle.height,
         }
 

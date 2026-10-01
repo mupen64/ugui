@@ -206,6 +206,9 @@ emu.atpaint(function()
         rectangle = {x = 350, y = 50, width = 160, height = 23},
         value = num,
         places = 4,
+        styler_mixin = {
+            monospace_font_name = 'Wingdings'
+        }
     })
     p:begin_path()
     p:text(tostring(num), {x = 515, y = 50, w = 999, h = 23}, {
