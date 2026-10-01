@@ -8,9 +8,19 @@
 ---@field public is_checked boolean? Whether the button is checked. If nil, the ToggleButton is considered unchecked.
 ---A button which can be toggled on and off.
 
+local function toggle_button_get_uids()
+    local n = 1
+
+    local label<const> = n
+    n = n + ugui.registry.label.uids()
+
+    return {total = n, label = label}
+end
+local toggle_button_uids<const> = toggle_button_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.toggle_button = {
-    uids = function() return 1 end,
+    uids = function() return toggle_button_uids.total end,
     ---@param control ToggleButton
     validate = function(control)
         ugui.registry.button.validate(control)
@@ -38,7 +48,11 @@ ugui.registry.toggle_button = {
     end,
     ---@param control ToggleButton
     draw = function(control)
-        ugui.standard_styler.draw_togglebutton(control)
+        local visual_state = ugui.get_visual_state(control)
+        if control.is_checked and control.is_enabled ~= false then
+            visual_state = ugui.visual_states.active
+        end
+        ugui.standard_styler.draw_raised_frame(control, visual_state)
     end,
 }
 
@@ -47,5 +61,18 @@ ugui.registry.toggle_button = {
 ---@return boolean, Meta # The new check state.
 ugui.toggle_button = function(control)
     local result = ugui.control(control, 'toggle_button')
+
+    local visual_state = ugui.get_visual_state(control)
+    if control.is_checked and control.is_enabled ~= false then
+        visual_state = ugui.visual_states.active
+    end
+    local text_color = ugui.color_source_to_rgba8(ugui.standard_styler.params.button.text[visual_state])
+    ugui.label({
+        uid = control.uid + toggle_button_uids.label,
+        rectangle = control.rectangle,
+        color = text_color,
+        text = control.text,
+    })
+
     return result.primary, result.meta
 end

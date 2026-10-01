@@ -994,16 +994,6 @@ ugui.standard_styler = {
             control.plaintext)
     end,
 
-    ---Draws a ToggleButton with the specified parameters.
-    ---@param control ToggleButton The control table.
-    draw_togglebutton = function(control)
-        local visual_state = ugui.get_visual_state(control)
-        if control.is_checked and control.is_enabled ~= false then
-            visual_state = ugui.visual_states.active
-        end
-        ugui.standard_styler.draw_raised_frame(control, visual_state)
-    end,
-
     ---Draws a TextBox with the specified parameters.
     ---@param control TextBox The control table.
     draw_textbox = function(control)
