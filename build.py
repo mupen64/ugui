@@ -6,11 +6,6 @@ import sys
 import threading
 from pathlib import Path
 
-from watchdog.events import (
-    FileSystemEventHandler,
-)
-from watchdog.observers import Observer
-
 ENCODING = "utf-8"
 SEPARATOR_WIDTH = 60
 
@@ -107,6 +102,11 @@ def run_all_jobs(exit_on_error: bool = True) -> None:
 
 
 def watch() -> None:
+    from watchdog.events import (
+        FileSystemEventHandler,
+    )
+    from watchdog.observers import Observer
+
     path_to_jobs: dict[Path, list[tuple[list[Path], Path]]] = {}
     for job in JOBS:
         in_paths, _ = job
