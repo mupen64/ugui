@@ -58,9 +58,6 @@ ugui.registry.spinner = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control Spinner
-    draw = function(control)
-    end,
 }
 
 ---Places a Spinner.

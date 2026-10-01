@@ -44,9 +44,6 @@ ugui.registry.tabcontrol = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control TabControl
-    draw = function(control)
-    end,
 }
 
 ---Places a TabControl.

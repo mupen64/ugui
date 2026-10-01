@@ -6,11 +6,11 @@
 
 ---@class ControlRegistryEntry
 ---@field public uids fun(control: Control?): integer Gets the amount of UID slots reserved by an instance of this control type. Most controls don't require the `control` parameter, but some do and will assert it is not `nil`. If a control doesn't require an instance, the returned value is static across the program's lifetime.
----@field public validate fun(control: Control) Verifies that a control instance matches the desired type.
+---@field public validate (fun(control: Control))? Verifies that a control instance matches the desired type.
 ---@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `draw`.
 ---@field public added fun(control: Control, data: any)? Notifies about a control being added to a scene.
 ---@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
----@field public draw fun(control: Control) Draws the control.
+---@field public draw (fun(control: Control))? Draws the control.
 ---@field public hittestable (fun(control: Control): boolean)? A function returning whether a control instance of this type should participate in hit-testing. If `nil`, the instance-level `hittestable` field is used. If both are `nil`, the control is hittestable.
 ---Represents an entry in the control registry.
 
@@ -400,7 +400,9 @@ ugui.end_frame = function()
         local draw_start = os.clock()
 
         draw_control_background(control)
-        entry.draw(control)
+        if entry.draw then
+            entry.draw(control)
+        end
         draw_control_stroke(control)
 
         ugui.internal.record_control_draw_time(control.uid, draw_start)
@@ -480,7 +482,9 @@ ugui.control = function(control, type)
         end
     end
 
-    registry_entry.validate(control)
+    if registry_entry.validate then
+        registry_entry.validate(control)
+    end
 
     -- Run logic pass immediately for the current frame so callers receive an up-to-date value instead of the previous frame's result.
     return_value = registry_entry.logic(control, ugui.internal.control_data[control.uid])

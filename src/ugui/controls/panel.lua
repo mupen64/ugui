@@ -12,9 +12,6 @@ ugui.registry.panel = {
     uids = function() return 1 end,
     hittestable = function() return false end,
     ---@param control Panel
-    validate = function(control)
-    end,
-    ---@param control Panel
     ---@return ControlReturnValue
     logic = function(control, data)
         return {
@@ -23,9 +20,6 @@ ugui.registry.panel = {
                 signal_change = ugui.signal_change_states.none,
             },
         }
-    end,
-    ---@param control Panel
-    draw = function(control)
     end,
 }
 
