@@ -102,6 +102,7 @@ ugui.spinner = function(control)
         uid = textbox_uid,
         rectangle = textbox_rect,
         is_enabled = control.is_enabled,
+        opacity = control.opacity,
         text = tostring(value),
     })
 
@@ -123,6 +124,7 @@ ugui.spinner = function(control)
         if ugui.button({
                 uid = button_1_uid,
                 is_enabled = not (value == control.minimum_value),
+                opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size * 2,
                     y = control.rectangle.y,
@@ -138,6 +140,7 @@ ugui.spinner = function(control)
         if ugui.button({
                 uid = button_2_uid,
                 is_enabled = not (value == control.maximum_value),
+                opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size,
                     y = control.rectangle.y,
@@ -153,6 +156,7 @@ ugui.spinner = function(control)
         if ugui.button({
                 uid = button_1_uid,
                 is_enabled = not (value == control.maximum_value),
+                opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size * 2,
                     y = control.rectangle.y,
@@ -168,6 +172,7 @@ ugui.spinner = function(control)
         if ugui.button({
                 uid = button_2_uid,
                 is_enabled = not (value == control.minimum_value),
+                opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size * 2,
                     y = control.rectangle.y + control.rectangle.height / 2,

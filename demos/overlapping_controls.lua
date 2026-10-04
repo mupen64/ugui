@@ -126,6 +126,7 @@ emu.atpaint(function()
         rectangle = {x = 20, y = 300, width = 120, height = 200},
         items = items,
         selected_index = index,
+        opacity = math.sin(os.clock()) + 1
     })
     value = ugui.scrollbar({
         uid = UID.VerticalScrollbar,

@@ -399,11 +399,14 @@ ugui.end_frame = function()
 
         local draw_start = os.clock()
 
+        current_painter:save()
+        current_painter:set_alpha(control.opacity or 1)
         draw_control_background(control)
         if entry.draw then
             entry.draw(control)
         end
         draw_control_stroke(control)
+        current_painter:restore()
 
         ugui.internal.record_control_draw_time(control.uid, draw_start)
 

@@ -110,6 +110,7 @@ ugui.combobox = function(control)
                 height = control.rectangle.height,
             },
             is_enabled = control.is_enabled,
+            opacity = control.opacity,
             text = current_text,
         })
 
@@ -122,6 +123,7 @@ ugui.combobox = function(control)
                     height = control.rectangle.height,
                 },
                 is_enabled = control.is_enabled,
+                opacity = control.opacity,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             }) then
             data.open = not data.open
@@ -193,6 +195,7 @@ ugui.combobox = function(control)
             items = items_to_show,
             selected_index = data.selected_index,
             plaintext = control.plaintext,
+            opacity = control.opacity,
             z_index = math.maxinteger,
         }
         data.selected_index = ugui.listbox(listbox)
