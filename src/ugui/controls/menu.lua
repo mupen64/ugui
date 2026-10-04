@@ -115,8 +115,9 @@ ugui.registry.menu = {
 
 ---Places a Menu.
 ---@param control Menu The control table.
+---@param fn fun()? A callback whose placed controls become children of the menu.
 ---@return MenuResult, Meta # The menu result.
-ugui.menu = function(control)
+ugui.menu = function(control, fn)
     control.z_index = control.z_index or 1000
 
     -- We adjust the dimensions with what should fit the content
@@ -132,23 +133,29 @@ ugui.menu = function(control)
         ugui.standard_styler.params.menu_item.right_padding
     control.rectangle.height = #control.items * ugui.standard_styler.params.menu_item.height
 
-    -- Overflow avoidance: shift the X/Y position to avoid going out of bounds
-    if control.rectangle.x + control.rectangle.width > ugui.internal.environment.window_size.x then
-        -- If the menu has a parent and there's an overflow on the X axis, try snaking out of the situation by moving left of the menu
-        if control.parent_rectangle then
-            control.rectangle.x = control.parent_rectangle.x - control.rectangle.width +
+    -- Overflow avoidance: shift the X/Y position to avoid going out of bounds.
+    local render_rect = ugui.internal.compute_render_rect(control)
+    local parent_offset_x = render_rect.x - control.rectangle.x
+    local parent_offset_y = render_rect.y - control.rectangle.y
+    if render_rect.x + render_rect.width > ugui.internal.environment.window_size.x then
+        -- If the menu has a parent and there's an overflow on the X axis, try snaking out of the situation by moving left of the menu.
+        local parent_rectangle = rawget(control, '_parent_rectangle')
+        if parent_rectangle then
+            render_rect.x = parent_rectangle.x - control.rectangle.width +
                 ugui.standard_styler.params.menu.overlap_size
         else
-            control.rectangle.x = control.rectangle.x -
-                (control.rectangle.x + control.rectangle.width - ugui.internal.environment.window_size.x)
+            render_rect.x = render_rect.x -
+                (render_rect.x + render_rect.width - ugui.internal.environment.window_size.x)
         end
+        control.rectangle.x = render_rect.x - parent_offset_x
     end
-    if control.rectangle.y + control.rectangle.height > ugui.internal.environment.window_size.y then
-        control.rectangle.y = control.rectangle.y -
-            (control.rectangle.y + control.rectangle.height - ugui.internal.environment.window_size.y)
+    if render_rect.y + render_rect.height > ugui.internal.environment.window_size.y then
+        render_rect.y = render_rect.y -
+            (render_rect.y + render_rect.height - ugui.internal.environment.window_size.y)
+        control.rectangle.y = render_rect.y - parent_offset_y
     end
 
-    local result = ugui.control(control, 'menu')
+    local result = ugui.control(control, 'menu', fn)
     local data = ugui.internal.control_data[control.uid]
 
     -- Show child menu if there's any hovered one
@@ -157,7 +164,7 @@ ugui.menu = function(control)
         local item = control.items[i]
 
         if item.items and item.enabled ~= false then
-            local submenu_result = ugui.menu({
+            local submenu_control = {
                 uid = control.uid + 1,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - ugui.standard_styler.params.menu.overlap_size,
@@ -168,8 +175,9 @@ ugui.menu = function(control)
                 items = item.items,
                 opacity = control.opacity,
                 z_index = (control.z_index or 0) + 1,
-                parent_rectangle = ugui.internal.deep_clone(control.rectangle),
-            })
+            }
+            rawset(submenu_control, '_parent_rectangle', ugui.internal.deep_clone(data.render_rect))
+            local submenu_result = ugui.menu(submenu_control)
 
             if submenu_result.item then
                 result.dismissed = false

@@ -37,8 +37,9 @@ ugui.registry.button = {
 
 ---Places a Button.
 ---@param control Button The control table.
+---@param fn fun()? A callback whose placed controls become children of the button.
 ---@return boolean, Meta # Whether the button has been pressed.
-ugui.button = function(control)
-    local result = ugui.control(control, 'button')
+ugui.button = function(control, fn)
+    local result = ugui.control(control, 'button', fn)
     return result.primary, result.meta
 end

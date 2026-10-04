@@ -102,9 +102,10 @@ ugui.registry.scrollbar = {
 
 ---Places a ScrollBar.
 ---@param control ScrollBar The control table.
+---@param fn fun()? A callback whose placed controls become children of the scrollbar.
 ---@return number, Meta # The new value.
-ugui.scrollbar = function(control)
-    local result = ugui.control(control, 'scrollbar')
+ugui.scrollbar = function(control, fn)
+    local result = ugui.control(control, 'scrollbar', fn)
     ---@cast result ControlReturnValue
     return result.primary, result.meta
 end

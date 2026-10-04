@@ -192,8 +192,9 @@ ugui.registry.listbox = {
 
 ---Places a ListBox.
 ---@param control ListBox The control table.
+---@param fn fun()? A callback whose placed controls become children of the listbox.
 ---@return integer, Meta # The new selected index.
-ugui.listbox = function(control)
+ugui.listbox = function(control, fn)
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     local x_overflow = content_bounds.width > control.rectangle.width
     local y_overflow = content_bounds.height > control.rectangle.height
@@ -206,7 +207,7 @@ ugui.listbox = function(control)
         control.rectangle.width = control.rectangle.width - ugui.standard_styler.params.scrollbar.thickness
     end
 
-    local result = ugui.control(control, 'listbox')
+    local result = ugui.control(control, 'listbox', fn)
     local data = ugui.internal.control_data[control.uid]
 
     local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1

@@ -67,8 +67,9 @@ ugui.registry.joystick = {
 
 ---Places a Joystick.
 ---@param control Joystick The control table.
+---@param fn fun()? A callback whose placed controls become children of the joystick.
 ---@return UguiVector2, Meta
-ugui.joystick = function(control)
-    local result = ugui.control(control, 'joystick')
+ugui.joystick = function(control, fn)
+    local result = ugui.control(control, 'joystick', fn)
     return result.primary, result.meta
 end

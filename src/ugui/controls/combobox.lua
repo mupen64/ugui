@@ -85,9 +85,10 @@ ugui.registry.combobox = {
 ---
 ---When preview_change is set, `meta.signal_change == ugui.signal_change_states.ended` may be used to determine when the combobox was closed to confirm the new selection.
 ---@param control ComboBox The control table.
+---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
-ugui.combobox = function(control)
-    local result = ugui.control(control, 'combobox')
+ugui.combobox = function(control, fn)
+    local result = ugui.control(control, 'combobox', fn)
     local data = ugui.internal.control_data[control.uid]
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
@@ -169,14 +170,15 @@ ugui.combobox = function(control)
 
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({items = items_to_show})
 
+        local render_rect = data.render_rect
         local width = control.rectangle.width
-        if control.rectangle.x + width > ugui.internal.environment.window_size.x then
-            width = ugui.internal.environment.window_size.x - control.rectangle.x
+        if render_rect.x + width > ugui.internal.environment.window_size.x then
+            width = ugui.internal.environment.window_size.x - render_rect.x
         end
 
         local height = content_bounds.height
-        if control.rectangle.y + height > ugui.internal.environment.window_size.y then
-            height = ugui.internal.environment.window_size.y - control.rectangle.y -
+        if render_rect.y + height > ugui.internal.environment.window_size.y then
+            height = ugui.internal.environment.window_size.y - render_rect.y -
                 ugui.standard_styler.params.listbox_item.height * 2
         end
 

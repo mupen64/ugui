@@ -43,6 +43,11 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         SecondaryCombobox = enum_next(ugui.registry.combobox.uids()),
         ShortListbox = enum_next(ugui.registry.listbox.uids()),
         LongListbox = enum_next(ugui.registry.listbox.uids()),
+        MovingPanel = enum_next(ugui.registry.panel.uids()),
+        MovingLabel = enum_next(ugui.registry.label.uids()),
+        MovingButton = enum_next(ugui.registry.button.uids()),
+        MovingButtonLabel = enum_next(ugui.registry.label.uids()),
+        MovingInnerButton = enum_next(ugui.registry.button.uids()),
     }
 end)
 
@@ -60,7 +65,7 @@ local nineslice_image = assert(painter.load_image(path_root .. 'res\\ninesliced.
 local black = {r = 0, g = 0, b = 0}
 
 for i = 1, 100, 1 do
-    items[#items + 1] = 'Item ' .. i
+    items[#items + 1] = 'Item ' .. i .. ' - abcdefghijkl'
 end
 
 emu.atpaint(function()
@@ -126,7 +131,7 @@ emu.atpaint(function()
         rectangle = {x = 20, y = 300, width = 120, height = 200},
         items = items,
         selected_index = index,
-        opacity = math.sin(os.clock()) + 1
+        opacity = math.sin(os.clock()) + 1,
     })
     value = ugui.scrollbar({
         uid = UID.VerticalScrollbar,
@@ -195,6 +200,48 @@ emu.atpaint(function()
         stroke_style = {width = 3, join = 'round'},
         border_radius = {x = 12, y = 12},
     })
+
+    local moving_x = 20 + (math.sin(os.clock()) + 1) * 160
+    local moving_y = 610
+    ugui.panel({
+        uid = UID.MovingPanel,
+        rectangle = {x = moving_x, y = moving_y, width = 160, height = 58},
+        fill = {r = 225, g = 239, b = 255},
+        stroke = {r = 45, g = 100, b = 175},
+        stroke_style = {width = 2},
+        border_radius = {x = 8, y = 8},
+    }, function()
+        ugui.label({
+            uid = UID.MovingLabel,
+            rectangle = {x = 8, y = 16, width = 62, height = 26},
+            text = string.format('x: %.0f', moving_x),
+            color = black,
+            hittestable = false,
+        })
+        if ugui.button({
+                uid = UID.MovingButton,
+                rectangle = {x = 78, y = 14, width = 72, height = 30},
+                text = '',
+                clip_children = true,
+            }, function()
+            ugui.label({
+                uid = UID.MovingButtonLabel,
+                rectangle = {x = 4, y = 3, width = 30, height = 24},
+                text = 'in',
+                color = black,
+                hittestable = false,
+            })
+            if ugui.button({
+                    uid = UID.MovingInnerButton,
+                    rectangle = {x = 38, y = -20, width = 30, height = 48},
+                    text = '+',
+                }) then
+                print('Nested child button clicked')
+            end
+        end) then
+            print('Nested moving button clicked')
+        end
+    end)
     index = ugui.carrousel_button({
         uid = UID.CarouselButton,
         rectangle = {x = 380, y = 300, width = 160, height = 23},

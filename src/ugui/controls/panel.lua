@@ -25,8 +25,9 @@ ugui.registry.panel = {
 
 ---Places a Panel.
 ---@param control Panel The control table.
+---@param fn fun()? A callback whose placed controls become children of the panel.
 ---@return nil, Meta # Nothing.
-ugui.panel = function(control)
-    local result = ugui.control(control, 'panel')
+ugui.panel = function(control, fn)
+    local result = ugui.control(control, 'panel', fn)
     return result.primary, result.meta
 end

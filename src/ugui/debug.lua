@@ -157,22 +157,21 @@ ugui.internal.draw_debug_overlay = function()
     p:fill(ugui.internal.color_source_to_painter_color('#000000'))
 
     local execution_entries = {}
-    for i = 1, #ugui.internal.scene, 1 do
-        local entry = ugui.internal.scene[i]
-        local execution_time = ugui.internal.control_execution_times[entry.control.uid] or 0
-        local draw_time = ugui.internal.control_draw_times[entry.control.uid] or 0
+    ugui.internal.foreach_scene_node(function(node)
+        local execution_time = ugui.internal.control_execution_times[node.control.uid] or 0
+        local draw_time = ugui.internal.control_draw_times[node.control.uid] or 0
         execution_entries[#execution_entries + 1] = {
-            uid = entry.control.uid,
+            uid = node.control.uid,
             max_time = math.max(execution_time, draw_time),
             text = string.format(
                 '%s (%d) - %.2fms - %.2fms',
-                entry.type,
-                entry.control.uid,
+                node.type,
+                node.control.uid,
                 execution_time * 1000,
                 draw_time * 1000
             ),
         }
-    end
+    end)
 
     table.sort(execution_entries, function(a, b)
         if a.max_time == b.max_time then

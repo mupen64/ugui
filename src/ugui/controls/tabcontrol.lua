@@ -48,14 +48,16 @@ ugui.registry.tabcontrol = {
 
 ---Places a TabControl.
 ---@param control TabControl The control table.
+---@param fn fun()? A callback whose placed controls become children of the tabcontrol.
 ---@return TabControlResult, Meta # The result.
-ugui.tabcontrol = function(control)
-    local result = ugui.control(control, 'tabcontrol')
+ugui.tabcontrol = function(control, fn)
+    local result = ugui.control(control, 'tabcontrol', fn)
     local data = ugui.internal.control_data[control.uid]
 
     if ugui.standard_styler.params.tabcontrol.draw_frame then
         local clone = ugui.internal.deep_clone(control)
         clone.items = {}
+        clone.rectangle = data.render_rect
         ugui.standard_styler.draw_list(clone, clone.rectangle)
     end
 

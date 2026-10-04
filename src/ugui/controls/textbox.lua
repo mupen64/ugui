@@ -498,8 +498,9 @@ ugui.registry.textbox = {
 
 ---Places a TextBox.
 ---@param control TextBox The control table.
+---@param fn fun()? A callback whose placed controls become children of the textbox.
 ---@return string, Meta # The new text.
-ugui.textbox = function(control)
-    local result<const> = ugui.control(control, 'textbox')
+ugui.textbox = function(control, fn)
+    local result<const> = ugui.control(control, 'textbox', fn)
     return result.primary, result.meta
 end

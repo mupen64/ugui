@@ -3,6 +3,7 @@
 ### ✨ Features
 
 - Added `opacity` property to `Control`.
+- Added control nesting support.
 
 ### ⚡ Performance
 
@@ -12,9 +13,19 @@ TBD
 
 TBD
 
-### ⚠️ Breaking changes and migration
+### ⛔ Breaking changes
 
 TBD
+
+### 💡 Tips
+
+#### Control nesting
+
+Controls can now be nested, with child controls being positioned relative to their parents.
+
+Many UI patterns benefit from establishing a hierarchy, so you'll want to check and introduce hierarchies where appropriate.
+
+You can configure clipping behavior with `Control.clip_children`.
 
 # 4.0.0
 

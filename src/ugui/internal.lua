@@ -4,15 +4,29 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@alias SceneEntry { control: Control, type: ControlType, order: integer }
+---@class SceneNode
+---@field public control Control
+---@field public type ControlType
+---@field public parent SceneNode|SceneRoot
+---@field public children SceneNode[]
+---@field public order integer
+
+---@class SceneRoot
+---@field public children SceneNode[]
 
 ---@class ControlTypeState
 ---@field public type ControlType The type last used with this UID.
 ---@field public frame integer The most recent frame in which this UID was placed.
 
 ugui.internal = {
-    ---@type SceneEntry[]
-    scene = {},
+    ---@type SceneRoot
+    scene_root = {children = {}},
+
+    ---@type (SceneNode|SceneRoot)?
+    current_parent = nil,
+
+    ---@type integer
+    scene_node_order = 0,
 
     ---@type Painter
     painter = nil,
@@ -20,7 +34,7 @@ ugui.internal = {
     ---@type table<UID, ControlTypeState>
     control_types = {},
 
-    ---@type SceneEntry[]
+    ---@type SceneNode[]
     pending_added = {},
 
     ---@type integer
@@ -106,17 +120,6 @@ ugui.internal = {
     ---@type table<string, PainterImage>
     image_cache = {},
 
-    ---Sorts controls stably in the scene by their Z-index.
-    sort_scene = function()
-        table.sort(ugui.internal.scene, function(a, b)
-            local a_z_index = a.control.z_index or 0
-            local b_z_index = b.control.z_index or 0
-            if a_z_index == b_z_index then
-                return a.order < b.order
-            end
-            return a_z_index < b_z_index
-        end)
-    end,
 
     ---Dispatches events related to controls in the scene.
     dispatch_events = function()
@@ -166,7 +169,12 @@ ugui.internal = {
         if control.is_enabled == false then
             return false
         end
-        if not ugui.internal.point_in_rect(point, control.rectangle) then
+        local node = ugui.internal.find_node(control.uid)
+        if node then
+            if not ugui.internal.is_point_inside_scene_node(point, node) then
+                return false
+            end
+        elseif not ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(control)) then
             return false
         end
         if point.x < 0 or point.x > ugui.internal.environment.window_size.x
@@ -290,14 +298,17 @@ ugui.internal = {
         end
 
         -- Find hovered control
-        for _, entry in pairs(ugui.internal.scene) do
-            if entry.control.uid == ugui.internal.hovered_control then
-                ugui.standard_styler.draw_tooltip(entry.control, {
-                    x = ugui.internal.environment.mouse_position.x,
-                    y = ugui.internal.environment.mouse_position.y,
-                })
+        ugui.internal.foreach_scene_node(function(node)
+            if node.control.uid == ugui.internal.hovered_control then
+                ugui.internal.with_render_rect(node.control, function()
+                    ugui.standard_styler.draw_tooltip(node.control, {
+                        x = ugui.internal.environment.mouse_position.x,
+                        y = ugui.internal.environment.mouse_position.y,
+                    })
+                end)
+                return false
             end
-        end
+        end)
     end,
 
     ---Parses rich text into content segments.
@@ -365,30 +376,14 @@ ugui.internal = {
         ---@type Control?
         local tripleclicked_control = nil
 
-        ---@type SceneEntry?
-        local mouse_captured_control = nil
-        for i = 1, #ugui.internal.scene, 1 do
-            local entry = ugui.internal.scene[i]
-            if entry.control.uid == ugui.internal.mouse_captured_control then
-                mouse_captured_control = entry
-            end
-        end
-
-        ---@type SceneEntry?
-        local keyboard_captured_control = nil
-        for i = 1, #ugui.internal.scene, 1 do
-            local entry = ugui.internal.scene[i]
-            if entry.control.uid == ugui.internal.keyboard_captured_control then
-                keyboard_captured_control = entry
-            end
-        end
+        local mouse_captured_control = ugui.internal.find_node(ugui.internal.mouse_captured_control)
+        local keyboard_captured_control = ugui.internal.find_node(ugui.internal.keyboard_captured_control)
 
 
         local prev_hovered_control = ugui.internal.hovered_control
         ugui.internal.hovered_control = nil
 
-        for i = #ugui.internal.scene, 1, -1 do
-            local entry = ugui.internal.scene[i]
+        ugui.internal.foreach_scene_node(function(entry)
             local control = entry.control
             local registry_entry = ugui.registry[entry.type]
 
@@ -397,7 +392,7 @@ ugui.internal = {
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
                 if ugui.internal.is_mouse_just_down() then
-                    if ugui.internal.point_in_rect(ugui.internal.mouse_down_position, control.rectangle) then
+                    if ugui.internal.is_point_inside_scene_node(ugui.internal.mouse_down_position, entry) then
                         clicked_control = control
                         keyboard_captured_control = entry
                         mouse_captured_control = entry
@@ -407,7 +402,7 @@ ugui.internal = {
 
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
-                if ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, control.rectangle) then
+                if ugui.internal.is_point_inside_scene_node(ugui.internal.environment.mouse_position, entry) then
                     ugui.internal.hovered_control = control.uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
@@ -415,7 +410,7 @@ ugui.internal = {
                     end
                 end
             end
-        end
+        end, true)
 
         -- Clear the mouse captured control if we released the mouse
         if not ugui.internal.environment.is_primary_down then
@@ -442,8 +437,7 @@ ugui.internal = {
         for _, mouse_event in ipairs(ugui.internal.environment.mouse_events) do
             local target
             if mouse_event.double_click or mouse_event.triple_click then
-                for i = #ugui.internal.scene, 1, -1 do
-                    local entry = ugui.internal.scene[i]
+                ugui.internal.foreach_scene_node(function(entry)
                     local effective_hittestable = ugui.internal.compute_prop(
                         entry.control,
                         ugui.registry[entry.type],
@@ -451,11 +445,11 @@ ugui.internal = {
                         function() return true end
                     )
                     if effective_hittestable and entry.control.is_enabled ~= false and
-                        ugui.internal.point_in_rect({x = mouse_event.x, y = mouse_event.y}, entry.control.rectangle) then
+                        ugui.internal.is_point_inside_scene_node({x = mouse_event.x, y = mouse_event.y}, entry) then
                         target = entry.control
-                        break
+                        return false
                     end
-                end
+                end, true)
             end
             if mouse_event.double_click and target then
                 doubleclicked_control = target
@@ -466,13 +460,13 @@ ugui.internal = {
         end
 
         -- Clear hovered control if it's disabled
-        for i = 1, #ugui.internal.scene, 1 do
-            local control = ugui.internal.scene[i].control
+        ugui.internal.foreach_scene_node(function(node)
+            local control = node.control
             if control.uid == ugui.internal.hovered_control
                 and control.is_enabled == false then
                 ugui.internal.hovered_control = nil
             end
-        end
+        end)
 
         -- Clear mouse captured control if it's disabled
         if mouse_captured_control and mouse_captured_control.control.is_enabled == false then

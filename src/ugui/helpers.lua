@@ -308,6 +308,196 @@ ugui.internal.remap = function(value, from1, to1, from2, to2)
     return (value - from1) / (to1 - from1) * (to2 - from2) + from2
 end
 
+---Traverses a scene tree depth-first.
+---@param node SceneNode
+---@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
+---@param reverse boolean? Traverse in reverse draw order.
+---@return boolean completed Whether the traversal completed without being stopped.
+ugui.internal.foreach_node = function(node, callback, reverse)
+    if reverse then
+        for i = #node.children, 1, -1 do
+            if not ugui.internal.foreach_node(node.children[i], callback, reverse) then
+                return false
+            end
+        end
+        return callback(node) ~= false
+    end
+
+    if callback(node) == false then
+        return false
+    end
+    for _, child in ipairs(node.children) do
+        if not ugui.internal.foreach_node(child, callback, false) then
+            return false
+        end
+    end
+    return true
+end
+
+---Traverses all nodes in the current scene, excluding the virtual root.
+---@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
+---@param reverse boolean? Traverse in reverse draw order.
+---@return boolean completed Whether the traversal completed without being stopped.
+ugui.internal.foreach_scene_node = function(callback, reverse)
+    local children = ugui.internal.scene_root.children
+    if reverse then
+        for i = #children, 1, -1 do
+            if not ugui.internal.foreach_node(children[i], callback, true) then
+                return false
+            end
+        end
+    else
+        for _, child in ipairs(children) do
+            if not ugui.internal.foreach_node(child, callback, false) then
+                return false
+            end
+        end
+    end
+    return true
+end
+
+---Finds a scene node by the UID of its control.
+---@param uid UID?
+---@return SceneNode?
+ugui.internal.find_node = function(uid)
+    if uid == nil then
+        return nil
+    end
+    local found
+    ugui.internal.foreach_scene_node(function(node)
+        if node.control.uid == uid then
+            found = node
+            return false
+        end
+    end)
+    return found
+end
+
+---Checks whether a point is inside every clipping ancestor of a node.
+---@param point UguiVector2
+---@param node SceneNode
+---@return boolean
+ugui.internal.is_point_inside_clip_ancestors = function(point, node)
+    local ancestor = node.parent
+    while ancestor and ancestor ~= ugui.internal.scene_root do
+        local control = ancestor.control
+        if control.clip_children and not ugui.internal.point_in_rect(
+                point,
+                ugui.internal.get_render_rect(control)
+            ) then
+            return false
+        end
+        ancestor = ancestor.parent
+    end
+    return true
+end
+
+---Checks a scene node's own bounds and all clipping ancestor bounds.
+---@param point UguiVector2
+---@param node SceneNode
+---@return boolean
+ugui.internal.is_point_inside_scene_node = function(point, node)
+    return ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(node.control))
+        and ugui.internal.is_point_inside_clip_ancestors(point, node)
+end
+
+---Recursively sorts each set of siblings by Z-index while preserving placement order for ties.
+---@param node SceneNode|SceneRoot
+ugui.internal.sort_scene_tree = function(node)
+    for _, child in ipairs(node.children) do
+        ugui.internal.sort_scene_tree(child)
+    end
+    table.sort(node.children, function(a, b)
+        local a_z_index = a.control.z_index or 0
+        local b_z_index = b.control.z_index or 0
+        if a_z_index == b_z_index then
+            return a.order < b.order
+        end
+        return a_z_index < b_z_index
+    end)
+end
+
+---Sorts each level of the scene tree by Z-index.
+ugui.internal.sort_scene = function()
+    ugui.internal.sort_scene_tree(ugui.internal.scene_root)
+end
+
+local function render_rectangle_from_parent(rectangle, parent_rectangle)
+    return {
+        x = parent_rectangle.x + rectangle.x,
+        y = parent_rectangle.y + rectangle.y,
+        width = rectangle.width,
+        height = rectangle.height,
+    }
+end
+
+local function get_parent_render_rectangle(parent)
+    if parent == nil or parent == ugui.internal.scene_root then
+        return {x = 0, y = 0, width = 0, height = 0}
+    end
+    return ugui.internal.control_data[parent.control.uid].render_rect
+end
+
+---Computes a control's absolute rectangle using its current parent.
+---@param control Control
+---@return UguiRect
+ugui.internal.compute_render_rect = function(control)
+    local parent = ugui.internal.current_parent
+    return render_rectangle_from_parent(control.rectangle, get_parent_render_rectangle(parent))
+end
+
+---Gets the computed absolute rectangle of a placed control.
+---@param control Control
+---@return UguiRect
+ugui.internal.get_render_rect = function(control)
+    local data = ugui.internal.control_data[control.uid]
+    return data and data.render_rect or control.rectangle
+end
+
+---Recomputes a placed node and its descendants after a local rectangle changes.
+---@param control Control
+ugui.internal.update_render_rect = function(control)
+    local node = ugui.internal.find_node(control.uid)
+    if not node then
+        return
+    end
+
+    local function update_node(current_node, parent_rectangle)
+        local current_control = current_node.control
+        local render_rect = render_rectangle_from_parent(
+            current_control.rectangle,
+            parent_rectangle
+        )
+        ugui.internal.control_data[current_control.uid].render_rect = render_rect
+        for _, child in ipairs(current_node.children) do
+            update_node(child, render_rect)
+        end
+    end
+
+    update_node(node, get_parent_render_rectangle(node.parent))
+end
+
+---Runs a callback with the control's absolute rectangle exposed as `control.rectangle`.
+---@param control Control
+---@param callback fun(): any
+---@return any
+ugui.internal.with_render_rect = function(control, callback)
+    local original_rectangle = control.rectangle
+    local render_rect = ugui.internal.get_render_rect(control)
+    control.rectangle = {
+        x = render_rect.x,
+        y = render_rect.y,
+        width = render_rect.width,
+        height = render_rect.height,
+    }
+    local ok, result = pcall(callback)
+    control.rectangle = original_rectangle
+    if not ok then
+        error(result, 0)
+    end
+    return result
+end
+
 ---Limits a value to a range.
 ---@param value number The value.
 ---@param min number The lower bound.

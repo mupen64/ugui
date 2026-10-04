@@ -211,6 +211,10 @@ ugui.begin_frame = function(environment)
     if ugui.internal.is_mouse_just_down() then
         ugui.internal.mouse_down_position = ugui.internal.environment.mouse_position
     end
+
+    ugui.internal.scene_root.children = {}
+    ugui.internal.current_parent = ugui.internal.scene_root
+    ugui.internal.scene_node_order = 0
 end
 
 --- Ends the current frame.
@@ -389,30 +393,48 @@ ugui.end_frame = function()
         )
     end
 
-    for i = 1, #ugui.internal.scene, 1 do
-        local control = ugui.internal.scene[i].control
-        local type = ugui.internal.scene[i].type
+    ---@param node SceneNode
+    local function draw_scene_node(node)
+        local control = node.control
+        local entry = ugui.registry[node.type]
 
-        local entry = ugui.registry[type]
+        ugui.internal.with_render_rect(control, function()
+            local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
-        local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
+            local draw_start = os.clock()
 
-        local draw_start = os.clock()
+            current_painter:save()
+            current_painter:set_alpha(control.opacity or 1)
+            draw_control_background(control)
+            if entry.draw then
+                entry.draw(control)
+            end
+            draw_control_stroke(control)
+            current_painter:restore()
 
-        current_painter:save()
-        current_painter:set_alpha(control.opacity or 1)
-        draw_control_background(control)
-        if entry.draw then
-            entry.draw(control)
+            ugui.internal.record_control_draw_time(control.uid, draw_start)
+
+            revert_styler_mixin()
+
+            ugui.internal.draw_debug_control_state(control)
+        end)
+
+        if control.clip_children then
+            current_painter:save()
+            current_painter:clip(ugui.internal.rect_to_painter_rect(ugui.internal.get_render_rect(control)))
         end
-        draw_control_stroke(control)
-        current_painter:restore()
 
-        ugui.internal.record_control_draw_time(control.uid, draw_start)
+        for _, child in ipairs(node.children) do
+            draw_scene_node(child)
+        end
 
-        revert_styler_mixin()
+        if control.clip_children then
+            current_painter:restore()
+        end
+    end
 
-        ugui.internal.draw_debug_control_state(control)
+    for _, node in ipairs(ugui.internal.scene_root.children) do
+        draw_scene_node(node)
     end
 
     ugui.internal.tooltip()
@@ -422,7 +444,8 @@ ugui.end_frame = function()
     current_painter:restore()
 
 
-    ugui.internal.scene = {}
+    ugui.internal.scene_root.children = {}
+    ugui.internal.current_parent = nil
     ugui.internal.last_control_rectangle = nil
 
     local frame_end_time = os.clock()
@@ -435,11 +458,13 @@ end
 ---Places a Control of the specified type.
 ---@param control Control The control.
 ---@param type ControlType | "" The control's type. If the type is `""`, no control will be placed, but the control data entry will be initialized.
----@return ControlReturnValue # The control's return value, or `nil` if the type is `""`.
-ugui.control = function(control, type)
-    local function init_control_data(uid)
+---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
+---@return ControlReturnValue? # The control's return value, or `nil` if the type is `""`.
+ugui.control = function(control, type, fn)
+    local function init_control_data(uid, render_rect)
         ugui.internal.control_data[uid] = {
             signal_change = ugui.signal_change_states.none,
+            render_rect = render_rect or {x = 0, y = 0, width = 0, height = 0},
         }
     end
 
@@ -458,19 +483,28 @@ ugui.control = function(control, type)
 
     local execution_start = os.clock()
     local return_value
-
+    local render_rect = ugui.internal.compute_render_rect(control)
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
-    -- If the control has only just been added, we run its setup.
-    if ugui.internal.control_data[control.uid] == nil then
-        init_control_data(control.uid)
+    local is_new_control = ugui.internal.control_data[control.uid] == nil
+    if is_new_control then
+        init_control_data(control.uid, render_rect)
+    else
+        ugui.internal.control_data[control.uid].render_rect = render_rect
+    end
 
-        if registry_entry.setup then
-            registry_entry.setup(control, ugui.internal.control_data[control.uid])
-        end
+    local control_data = ugui.internal.control_data[control.uid]
+    if is_new_control and registry_entry.setup then
+        ugui.internal.with_render_rect(control, function()
+            registry_entry.setup(control, control_data)
+        end)
+    end
 
-        -- Run logic once to stabilize the return value for the first state
-        return_value = registry_entry.logic(control, ugui.internal.control_data[control.uid])
+    -- Run logic once to stabilize the return value for the first state.
+    if is_new_control then
+        return_value = ugui.internal.with_render_rect(control, function()
+            return registry_entry.logic(control, control_data)
+        end)
     end
 
     local stored_control_type = ugui.internal.control_types[control.uid]
@@ -490,26 +524,42 @@ ugui.control = function(control, type)
     end
 
     -- Run logic pass immediately for the current frame so callers receive an up-to-date value instead of the previous frame's result.
-    return_value = registry_entry.logic(control, ugui.internal.control_data[control.uid])
+    return_value = ugui.internal.with_render_rect(control, function()
+        return registry_entry.logic(control, control_data)
+    end)
 
     ugui.internal.record_control_execution_time(control.uid, execution_start)
 
-    local scene_entry = {
+    ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
+    local scene_node = {
         control = control,
         type = type,
-        order = #ugui.internal.scene + 1,
+        parent = ugui.internal.current_parent or ugui.internal.scene_root,
+        children = {},
+        order = ugui.internal.scene_node_order,
     }
-    ugui.internal.scene[#ugui.internal.scene + 1] = scene_entry
+    local parent_node = scene_node.parent
+    parent_node.children[#parent_node.children + 1] = scene_node
     ugui.internal.control_types[control.uid] = {
         type = type,
         frame = ugui.internal.frame_index,
     }
 
     if (not stored_control_type or stored_control_type.frame ~= ugui.internal.frame_index - 1) and registry_entry.added then
-        ugui.internal.pending_added[#ugui.internal.pending_added + 1] = scene_entry
+        ugui.internal.pending_added[#ugui.internal.pending_added + 1] = scene_node
     end
 
     revert_styler_mixin()
+
+    if fn then
+        local previous_parent = ugui.internal.current_parent
+        ugui.internal.current_parent = scene_node
+        local ok, error_message = pcall(fn)
+        ugui.internal.current_parent = previous_parent
+        if not ok then
+            error(error_message, 0)
+        end
+    end
 
     return return_value
 end
