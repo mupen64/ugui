@@ -1,3 +1,21 @@
+# Unreleased
+
+### ✨ Features
+
+- Added `opacity` property to `Control`.
+
+### ⚡ Performance
+
+TBD
+
+### 🐞 Bugfixes
+
+TBD
+
+### ⚠️ Breaking changes and migration
+
+TBD
+
 # 4.0.0
 
 ### ✨ Features
