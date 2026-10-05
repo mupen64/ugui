@@ -101,7 +101,7 @@ ugui.registry = {}
 ---@param control Control The control.
 ---@return VisualState # The control's visual state.
 ugui.get_visual_state = function(control)
-    if control.is_enabled == false then
+    if not ugui.internal.is_control_enabled(control) then
         return ugui.visual_states.disabled
     end
 
@@ -396,9 +396,10 @@ ugui.end_frame = function()
     local function draw_scene_node(node)
         local control = node.control
         local entry = ugui.registry[node.type]
+        local revert_styler_mixin
 
         ugui.internal.with_render_rect(control, function()
-            local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
+            revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
             local draw_start = os.clock()
 
@@ -412,8 +413,6 @@ ugui.end_frame = function()
             current_painter:restore()
 
             ugui.internal.record_control_draw_time(control.uid, draw_start)
-
-            revert_styler_mixin()
 
             ugui.internal.draw_debug_control_state(control)
         end)
@@ -430,6 +429,8 @@ ugui.end_frame = function()
         if control.clip_children then
             current_painter:restore()
         end
+
+        revert_styler_mixin()
     end
 
     for _, node in ipairs(ugui.internal.scene_root.children) do

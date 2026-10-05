@@ -32,6 +32,8 @@ Many UI patterns benefit from establishing a hierarchy, so you'll want to check 
 
 You can configure clipping behavior with `Control.clip_children`.
 
+Some properties on `Control` are now inherited, read the API definition for more details.
+
 #### Control types
 
 The valid set of control types is no longer defined by ugui (cf. removal of `ugui.control` and `ControlType`).

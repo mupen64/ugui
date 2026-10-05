@@ -41,10 +41,10 @@
 
 ---@class Control
 ---@field public uid UID The unique identifier of the control.
----@field public styler_mixin any? An optional styler mixin table which can override specific styler parameters for this control.
+---@field public styler_mixin any? An optional styler mixin table which can override specific styler parameters for this control. Inherited by children.
 ---@field public rectangle UguiRect The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
----@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled.
+---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip string? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public plaintext boolean? Whether the control's text content is drawn as plain text without rich rendering.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.

@@ -47,7 +47,7 @@ ugui.registry.combobox = {
     ---@param control ComboBox
     ---@return ControlReturnValue
     logic = function(control, data)
-        if control.is_enabled == false then
+        if not ugui.internal.is_control_enabled(control) then
             data.open = false
         end
 
@@ -99,6 +99,7 @@ ugui.combobox = function(control, fn)
 
     local button_size<const> = 30
 
+
     if control.editable then
         local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         local current_text = (data.search_text or control.items[selected_index]) or ''
@@ -110,7 +111,7 @@ ugui.combobox = function(control, fn)
                 width = control.rectangle.width - button_size,
                 height = control.rectangle.height,
             },
-            is_enabled = control.is_enabled,
+            is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             text = current_text,
         })
@@ -123,7 +124,7 @@ ugui.combobox = function(control, fn)
                     width = button_size,
                     height = control.rectangle.height,
                 },
-                is_enabled = control.is_enabled,
+                is_enabled = ugui.internal.is_control_enabled(control),
                 opacity = control.opacity,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             }) then

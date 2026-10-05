@@ -10,6 +10,7 @@
 ---@field public parent SceneNode|SceneRoot
 ---@field public children SceneNode[]
 ---@field public order integer
+---@field public is_enabled boolean The control's effective enabled state, including its ancestors.
 
 ---@class SceneRoot
 ---@field public children SceneNode[]
@@ -161,12 +162,29 @@ ugui.internal = {
         return ugui.internal.environment._scroll_delta.y < 0
     end,
 
+    ---Checks whether the control is enabled, including its enabled ancestors.
+    ---@param control Control A control.
+    ---@return boolean # Whether the control is effectively enabled.
+    is_control_enabled = function(control)
+        if control.is_enabled == false then
+            return false
+        end
+
+        local node = ugui.internal.find_node(control.uid)
+        if node then
+            return node.is_enabled ~= false
+        end
+
+        local parent = ugui.internal.current_parent
+        return parent == nil or parent == ugui.internal.scene_root or parent.is_enabled ~= false
+    end,
+
     ---Checks whether the specified point lies inside the control's bounds, considering special cases such as the enabled state, hittest-free and offscreen regions.
     ---@param point UguiVector2 A point.
     ---@param control Control A control.
     ---@return boolean # Whether the point lies inside the control.
     is_point_inside_control = function(point, control)
-        if control.is_enabled == false then
+        if not ugui.internal.is_control_enabled(control) then
             return false
         end
         local node = ugui.internal.find_node(control.uid)
@@ -379,6 +397,12 @@ ugui.internal = {
         local mouse_captured_control = ugui.internal.find_node(ugui.internal.mouse_captured_control)
         local keyboard_captured_control = ugui.internal.find_node(ugui.internal.keyboard_captured_control)
 
+        if mouse_captured_control and not mouse_captured_control.is_enabled then
+            mouse_captured_control = nil
+        end
+        if keyboard_captured_control and not keyboard_captured_control.is_enabled then
+            keyboard_captured_control = nil
+        end
 
         local prev_hovered_control = ugui.internal.hovered_control
         ugui.internal.hovered_control = nil
@@ -423,8 +447,11 @@ ugui.internal = {
         end
 
         -- If the clicked control is disabled, we clear it now at the end of input processing, effectively "swallowing" the click.
-        if clicked_control and clicked_control.is_enabled == false then
-            clicked_control = nil
+        if clicked_control then
+            local clicked_node = ugui.internal.find_node(clicked_control.uid)
+            if clicked_node and not clicked_node.is_enabled then
+                clicked_control = nil
+            end
         end
 
         -- If we click outside of any control, we reset mouse and keyboard capture.
@@ -444,9 +471,11 @@ ugui.internal = {
                         'hittestable',
                         function() return true end
                     )
-                    if effective_hittestable and entry.control.is_enabled ~= false and
+                    if effective_hittestable and
                         ugui.internal.is_point_inside_scene_node({x = mouse_event.x, y = mouse_event.y}, entry) then
-                        target = entry.control
+                        if entry.is_enabled then
+                            target = entry.control
+                        end
                         return false
                     end
                 end, true)
@@ -463,18 +492,18 @@ ugui.internal = {
         ugui.internal.foreach_scene_node(function(node)
             local control = node.control
             if control.uid == ugui.internal.hovered_control
-                and control.is_enabled == false then
+                and not node.is_enabled then
                 ugui.internal.hovered_control = nil
             end
         end)
 
         -- Clear mouse captured control if it's disabled
-        if mouse_captured_control and mouse_captured_control.control.is_enabled == false then
+        if mouse_captured_control and not mouse_captured_control.is_enabled then
             mouse_captured_control = nil
         end
 
         -- Clear keyboard captured control if it's disabled
-        if keyboard_captured_control and keyboard_captured_control.control.is_enabled == false then
+        if keyboard_captured_control and not keyboard_captured_control.is_enabled then
             keyboard_captured_control = nil
         end
 
@@ -492,7 +521,7 @@ ugui.internal = {
 ---@param type string The control's type. If the type is `""`, no control will be placed, but the control data entry will be initialized.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@return ControlReturnValue? # The control's return value, or `nil` if the type is `""`.
-ugui.internal.control = function(control, type, fn)
+local control_impl = function(control, type, fn)
     local function init_control_data(uid, render_rect)
         ugui.internal.control_data[uid] = {
             signal_change = ugui.signal_change_states.none,
@@ -562,14 +591,16 @@ ugui.internal.control = function(control, type, fn)
     ugui.internal.record_control_execution_time(control.uid, execution_start)
 
     ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
+    local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
     local scene_node = {
         control = control,
         type = type,
-        parent = ugui.internal.current_parent or ugui.internal.scene_root,
+        parent = parent_node,
         children = {},
         order = ugui.internal.scene_node_order,
+        is_enabled = control.is_enabled ~= false
+            and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),
     }
-    local parent_node = scene_node.parent
     parent_node.children[#parent_node.children + 1] = scene_node
     ugui.internal.control_types[control.uid] = {
         type = type,
@@ -580,17 +611,20 @@ ugui.internal.control = function(control, type, fn)
         ugui.internal.pending_added[#ugui.internal.pending_added + 1] = scene_node
     end
 
-    revert_styler_mixin()
-
     if fn then
         local previous_parent = ugui.internal.current_parent
         ugui.internal.current_parent = scene_node
         local ok, error_message = pcall(fn)
         ugui.internal.current_parent = previous_parent
         if not ok then
+            revert_styler_mixin()
             error(error_message, 0)
         end
     end
 
+    revert_styler_mixin()
+
     return return_value
 end
+
+ugui.internal.control = control_impl

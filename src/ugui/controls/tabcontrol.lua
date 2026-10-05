@@ -83,7 +83,7 @@ ugui.tabcontrol = function(control, fn)
 
         local _, meta = ugui.toggle_button({
             uid = current_uid,
-            is_enabled = control.is_enabled,
+            is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             rectangle = {
                 x = control.rectangle.x + x,

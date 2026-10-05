@@ -48,6 +48,10 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         MovingButton = enum_next(ugui.registry.button.uids()),
         MovingButtonLabel = enum_next(ugui.registry.label.uids()),
         MovingInnerButton = enum_next(ugui.registry.button.uids()),
+        EnableTestPanel = enum_next(ugui.registry.panel.uids()),
+        EnableTestOuterButton = enum_next(ugui.registry.button.uids()),
+        EnableTestInnerButton = enum_next(ugui.registry.button.uids()),
+        EnableTestToggleButton = enum_next(ugui.registry.button.uids()),
     }
 end)
 
@@ -63,6 +67,7 @@ local background_painter_image = assert(painter.load_image(path_root .. '..\\ass
 local broadband_image = assert(painter.load_image(path_root .. '..\\assets\\breitbandgraphics.png'))
 local nineslice_image = assert(painter.load_image(path_root .. 'res\\ninesliced.png'))
 local black = {r = 0, g = 0, b = 0}
+local enable_test_outer_button = true
 
 for i = 1, 100, 1 do
     items[#items + 1] = 'Item ' .. i .. ' - abcdefghijkl'
@@ -224,22 +229,58 @@ emu.atpaint(function()
                 text = '',
                 clip_children = true,
             }, function()
-            ugui.label({
-                uid = UID.MovingButtonLabel,
-                rectangle = {x = 4, y = 3, width = 30, height = 24},
-                text = 'in',
-                color = black,
-                hittestable = false,
-            })
-            if ugui.button({
-                    uid = UID.MovingInnerButton,
-                    rectangle = {x = 38, y = -20, width = 30, height = 48},
-                    text = '+',
-                }) then
-                print('Nested child button clicked')
-            end
-        end) then
+                ugui.label({
+                    uid = UID.MovingButtonLabel,
+                    rectangle = {x = 4, y = 3, width = 30, height = 24},
+                    text = 'in',
+                    color = black,
+                    hittestable = false,
+                })
+                if ugui.button({
+                        uid = UID.MovingInnerButton,
+                        rectangle = {x = 38, y = -20, width = 30, height = 48},
+                        text = '+',
+                    }) then
+                    print('Nested child button clicked')
+                end
+            end) then
             print('Nested moving button clicked')
+        end
+    end)
+    ugui.panel({
+        uid = UID.EnableTestPanel,
+        rectangle = {x = 250, y = 610, width = 360, height = 76},
+        fill = {r = 245, g = 245, b = 230},
+        stroke = {r = 100, g = 100, b = 70},
+        stroke_style = {width = 2},
+        border_radius = {x = 8, y = 8},
+        styler_mixin = {
+            font_size = 20
+        }
+    }, function()
+        if ugui.button({
+                uid = UID.EnableTestOuterButton,
+                rectangle = {x = 10, y = 13, width = 170, height = 50},
+                text = 'Outer button',
+                is_enabled = enable_test_outer_button,
+            }, function()
+                if ugui.button({
+                        uid = UID.EnableTestInnerButton,
+                        rectangle = {x = 12, y = 10, width = 145, height = 30},
+                        text = 'Nested button',
+                    }) then
+                    print('Nested button clicked')
+                end
+            end) then
+            print('Outer button clicked')
+        end
+
+        if ugui.button({
+                uid = UID.EnableTestToggleButton,
+                rectangle = {x = 190, y = 23, width = 155, height = 30},
+                text = enable_test_outer_button and 'Disable outer' or 'Enable outer',
+            }) then
+            enable_test_outer_button = not enable_test_outer_button
         end
     end)
     index = ugui.carrousel_button({
@@ -255,8 +296,8 @@ emu.atpaint(function()
         value = num,
         places = 4,
         styler_mixin = {
-            monospace_font_name = 'Wingdings'
-        }
+            monospace_font_name = 'Wingdings',
+        },
     })
     p:begin_path()
     p:text(tostring(num), {x = 515, y = 50, w = 999, h = 23}, {

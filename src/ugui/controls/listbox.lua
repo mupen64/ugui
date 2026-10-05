@@ -216,7 +216,7 @@ ugui.listbox = function(control, fn)
     if x_overflow then
         data.scroll_x = ugui.scrollbar({
             uid = scrollbar_1_uid,
-            is_enabled = control.is_enabled,
+            is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             rectangle = {
                 x = control.rectangle.x,
@@ -233,7 +233,7 @@ ugui.listbox = function(control, fn)
     if y_overflow then
         data.scroll_y = ugui.scrollbar({
             uid = scrollbar_2_uid,
-            is_enabled = control.is_enabled,
+            is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             rectangle = {
                 x = control.rectangle.x + control.rectangle.width,

@@ -102,7 +102,7 @@ ugui.spinner = function(control, fn)
     local new_text = ugui.textbox({
         uid = textbox_uid,
         rectangle = textbox_rect,
-        is_enabled = control.is_enabled,
+        is_enabled = ugui.internal.is_control_enabled(control),
         opacity = control.opacity,
         text = tostring(value),
     })
@@ -112,7 +112,7 @@ ugui.spinner = function(control, fn)
         value = clamp_value(new_number)
     end
 
-    if control.is_enabled ~= false
+    if ugui.internal.is_control_enabled(control)
         and (ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, textbox_rect)
             or ugui.internal.mouse_captured_control == textbox_uid)
     then
@@ -124,7 +124,7 @@ ugui.spinner = function(control, fn)
     if control.is_horizontal then
         if ugui.button({
                 uid = button_1_uid,
-                is_enabled = not (value == control.minimum_value),
+                is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.minimum_value),
                 opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size * 2,
@@ -140,7 +140,7 @@ ugui.spinner = function(control, fn)
 
         if ugui.button({
                 uid = button_2_uid,
-                is_enabled = not (value == control.maximum_value),
+                is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.maximum_value),
                 opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size,
@@ -156,7 +156,7 @@ ugui.spinner = function(control, fn)
     else
         if ugui.button({
                 uid = button_1_uid,
-                is_enabled = not (value == control.maximum_value),
+                is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.maximum_value),
                 opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size * 2,
@@ -172,7 +172,7 @@ ugui.spinner = function(control, fn)
 
         if ugui.button({
                 uid = button_2_uid,
-                is_enabled = not (value == control.minimum_value),
+                is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.minimum_value),
                 opacity = control.opacity,
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size * 2,
