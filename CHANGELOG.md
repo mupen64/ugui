@@ -21,7 +21,6 @@ TBD
 
 If you need dynamic runtime lookup, write your own map of type strings to control functions.
 
-
 ### 💡 Tips
 
 #### Control nesting
@@ -39,6 +38,32 @@ Some properties on `Control` are now inherited, read the API definition for more
 The valid set of control types is no longer defined by ugui (cf. removal of `ugui.control` and `ControlType`).
 
 Adding controls of arbitrary type to the registry is now fully supported, but note that this part of the public API is more volatile.
+
+#### `tabcontrol` content
+
+Thanks to the new control nesting, you can now display `tabcontrol` content simply by providing it with a child callback:
+
+```lua
+local result = ugui.tabcontrol({
+    uid = ...,
+    rectangle = ...,
+    items = ...,
+    selected_index = ...,
+}, function()
+    ugui.panel({
+        uid = ...,
+        rectangle = {
+            x = 0,
+            y = 0,
+            width = 100,
+            height = 100,
+        },
+        fill = '#FF00FF55',
+    })
+end)
+```
+
+Note that there is no way to determine the available dimensions for the content, as `result` is not available inside the callback.
 
 # 4.0.0
 

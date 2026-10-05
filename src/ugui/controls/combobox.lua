@@ -22,7 +22,20 @@ local function combobox_get_uids()
     local listbox<const> = n
     n = n + ugui.registry.listbox.uids()
 
-    return {total = n, textbox = textbox, button = button, listbox = listbox}
+    local label_text<const> = n
+    n = n + ugui.registry.label.uids()
+
+    local label_icon<const> = n
+    n = n + ugui.registry.label.uids()
+
+    return {
+        total = n,
+        textbox = textbox,
+        button = button,
+        listbox = listbox,
+        label_text = label_text,
+        label_icon = label_icon,
+    }
 end
 local combobox_uids<const> = combobox_get_uids()
 
@@ -88,16 +101,65 @@ ugui.registry.combobox = {
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
 ugui.combobox = function(control, fn)
-    local result = ugui.internal.control(control, 'combobox', fn)
-    local data = ugui.internal.control_data[control.uid]
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button
     local listbox_uid<const> = control.uid + combobox_uids.listbox
+    local label_text_uid<const> = control.uid + combobox_uids.label_text
+    local label_icon_uid<const> = control.uid + combobox_uids.label_icon
 
     local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
 
     local button_size<const> = 30
+    local result = ugui.internal.control(control, 'combobox', function()
+        local visual_state = ugui.get_visual_state(control)
+        local data = ugui.internal.control_data[control.uid]
+        if data.open and control.is_enabled ~= false then
+            visual_state = ugui.visual_states.active
+        end
+        local text_color = ugui.standard_styler.params.button.text[visual_state]
+        local selected_index = data.selected_index
+        if selected_index ~= nil and data.filtered_to_original then
+            selected_index = data.filtered_to_original[selected_index] or selected_index
+        end
+        local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
+        local padding = ugui.standard_styler.params.textbox.padding.x
+        local icon_size = ugui.standard_styler.params.icon_size
+
+        ugui.label({
+            uid = label_text_uid,
+            rectangle = {
+                x = padding * 2,
+                y = 0,
+                width = math.max(0, control.rectangle.width - icon_size - padding * 4),
+                height = control.rectangle.height,
+            },
+            text = selected_text,
+            color = text_color,
+            plaintext = control.plaintext,
+            align_x = ugui.alignment.start,
+            wrap = false,
+            clip = true,
+        })
+        ugui.label({
+            uid = label_icon_uid,
+            rectangle = {
+                x = control.rectangle.width - icon_size - padding * 2,
+                y = 0,
+                width = icon_size,
+                height = control.rectangle.height,
+            },
+            text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
+            color = text_color,
+            align_x = ugui.alignment.center,
+            wrap = false,
+            clip = true,
+        })
+        if fn then
+            fn()
+        end
+    end)
+    local data = ugui.internal.control_data[control.uid]
 
 
     if control.editable then

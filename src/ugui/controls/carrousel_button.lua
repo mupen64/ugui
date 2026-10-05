@@ -10,9 +10,25 @@
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
+local function carrousel_button_get_uids()
+    local n = 1
+
+    local label_left<const> = n
+    n = n + ugui.registry.label.uids()
+
+    local label_text<const> = n
+    n = n + ugui.registry.label.uids()
+
+    local label_right<const> = n
+    n = n + ugui.registry.label.uids()
+
+    return {total = n, label_left = label_left, label_text = label_text, label_right = label_right}
+end
+local carrousel_button_uids<const> = carrousel_button_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.carrousel_button = {
-    uids = function() return 1 end,
+    uids = function() return carrousel_button_uids.total end,
     ---@param control CarrouselButton
     validate = function(control)
         ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
@@ -39,6 +55,7 @@ ugui.registry.carrousel_button = {
         end
 
         local selected_index = (control.items and ugui.internal.clamp(data.selected_index, 1, #control.items) or nil)
+        data.selected_index = selected_index
 
         data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
             selected_index ~= control.selected_index)
@@ -52,7 +69,8 @@ ugui.registry.carrousel_button = {
     end,
     ---@param control CarrouselButton
     draw = function(control)
-        ugui.standard_styler.draw_carrousel_button(control)
+        local visual_state = ugui.get_visual_state(control)
+        ugui.standard_styler.draw_raised_frame(control, visual_state)
     end,
 }
 
@@ -61,6 +79,62 @@ ugui.registry.carrousel_button = {
 ---@param fn fun()? A callback whose placed controls become children of the control.
 ---@return integer, Meta # The new selected index.
 ugui.carrousel_button = function(control, fn)
-    local result = ugui.internal.control(control, 'carrousel_button', fn)
+
+    local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
+    local label_text_uid<const> = control.uid + carrousel_button_uids.label_text
+    local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
+
+    local result = ugui.internal.control(control, 'carrousel_button', function()
+        local visual_state = ugui.get_visual_state(control)
+        local color = ugui.standard_styler.params.button.text[visual_state]
+        local icon_size = ugui.standard_styler.params.icon_size
+        local padding = ugui.standard_styler.params.textbox.padding.x
+        local height = control.rectangle.height
+        local data = ugui.internal.control_data[control.uid]
+
+        ugui.label({
+            uid = label_left_uid,
+            rectangle = {x = padding, y = 0, width = icon_size, height = height},
+            text = '[icon:arrow_left]',
+            color = color,
+            wrap = false,
+            clip = true,
+        })
+
+        ugui.label({
+            uid = label_text_uid,
+            rectangle = {
+                x = padding + icon_size,
+                y = 0,
+                width = math.max(0, control.rectangle.width - (padding + icon_size) * 2),
+                height = height,
+            },
+            text = data.selected_index and control.items[data.selected_index] or '',
+            color = color,
+            plaintext = control.plaintext,
+            wrap = false,
+            clip = true,
+        })
+
+        ugui.label({
+            uid = label_right_uid,
+            rectangle = {
+                x = control.rectangle.width - padding - icon_size,
+                y = 0,
+                width = icon_size,
+                height = height,
+            },
+            text = '[icon:arrow_right]',
+            color = color,
+            wrap = false,
+            clip = true,
+        })
+
+        if fn then
+            fn()
+        end
+    end)
+    ---@cast result ControlReturnValue
+
     return result.primary, result.meta
 end

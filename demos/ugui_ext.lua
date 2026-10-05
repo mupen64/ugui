@@ -12,6 +12,7 @@ local UID = UIDProvider.allocate_once('UguiExtDemo', function(enum_next)
         SpinnerControl = enum_next(ugui.registry.spinner.uids()),
         TabControl = enum_next(1024),
         NumberInput = enum_next(ugui.registry.numberbox.uids()),
+        Panel = enum_next(ugui.registry.panel.uids()),
     }
 end)
 
@@ -44,9 +45,21 @@ emu.atpaint(function()
             'ABC',
             'DEFGHI',
             'JKL',
+            'DEFGHI',
         },
         selected_index = selected_index,
-    })
+    }, function()
+        ugui.panel({
+            uid = UID.Panel,
+            rectangle = {
+                x = 0,
+                y = 0,
+                width = 100,
+                height = 100,
+            },
+            fill = '#FF00FF55',
+        })
+    end)
 
     value = ugui.numberbox({
         uid = UID.NumberInput,
@@ -63,4 +76,14 @@ emu.atpaint(function()
     selected_index = result.selected_index
 
     end_frame()
+
+    local p = painter.current()
+    p:begin_path()
+    p:rect({
+        x = result.rectangle.x,
+        y = result.rectangle.y,
+        w = result.rectangle.width,
+        h = result.rectangle.height,
+    })
+    p:fill('#FF000055')
 end)

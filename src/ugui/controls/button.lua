@@ -8,9 +8,20 @@
 ---@field public text RichText The text displayed on the button.
 ---A button which can be clicked.
 
+local function button_get_uids()
+    local n = 1
+
+    local label<const> = n
+    n = n + ugui.registry.label.uids()
+
+
+    return {total = n, label = label}
+end
+local button_uids<const> = button_get_uids()
+
 ---@type ControlRegistryEntry
 ugui.registry.button = {
-    uids = function() return 1 end,
+    uids = function() return button_uids.total end,
     ---@param control Button
     validate = function(control)
         ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
@@ -40,6 +51,20 @@ ugui.registry.button = {
 ---@param fn fun()? A callback whose placed controls become children of the button.
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
-    local result = ugui.internal.control(control, 'button', fn)
+    local result = ugui.internal.control(control, 'button', function()
+        local visual_state = ugui.get_visual_state(control)
+        ugui.label({
+            uid = control.uid + button_uids.label,
+            text = control.text,
+            color = ugui.standard_styler.params.button.text[visual_state],
+            rectangle = {x = 0, y = 0, width = control.rectangle.width, height = control.rectangle.height},
+            wrap = false,
+            clip = true,
+        })
+        if fn then
+            fn()
+        end
+    end)
+
     return result.primary, result.meta
 end
