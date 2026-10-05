@@ -207,7 +207,7 @@ ugui.listbox = function(control, fn)
         control.rectangle.width = control.rectangle.width - ugui.standard_styler.params.scrollbar.thickness
     end
 
-    local result = ugui.control(control, 'listbox', fn)
+    local result = ugui.internal.control(control, 'listbox', fn)
     local data = ugui.internal.control_data[control.uid]
 
     local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1

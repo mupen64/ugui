@@ -15,7 +15,12 @@ TBD
 
 ### ⛔ Breaking changes
 
-TBD
+#### `ugui.control` and `ControlType` removed
+
+`ugui.control` and the `ControlType` type have been removed; use the specific control functions (e.g. `ugui.button` or `ugui.label`) instead.
+
+If you need dynamic runtime lookup, write your own map of type strings to control functions.
+
 
 ### 💡 Tips
 
@@ -26,6 +31,12 @@ Controls can now be nested, with child controls being positioned relative to the
 Many UI patterns benefit from establishing a hierarchy, so you'll want to check and introduce hierarchies where appropriate.
 
 You can configure clipping behavior with `Control.clip_children`.
+
+#### Control types
+
+The valid set of control types is no longer defined by ugui (cf. removal of `ugui.control` and `ControlType`).
+
+Adding controls of arbitrary type to the registry is now fully supported, but note that this part of the public API is more volatile.
 
 # 4.0.0
 

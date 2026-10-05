@@ -65,7 +65,7 @@ ugui.registry.spinner = {
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
 ---@return number, Meta # The new value.
 ugui.spinner = function(control, fn)
-    local result = ugui.control(control, 'spinner', fn)
+    local result = ugui.internal.control(control, 'spinner', fn)
     local data = ugui.internal.control_data[control.uid]
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox

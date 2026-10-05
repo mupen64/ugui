@@ -40,6 +40,6 @@ ugui.registry.button = {
 ---@param fn fun()? A callback whose placed controls become children of the button.
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
-    local result = ugui.control(control, 'button', fn)
+    local result = ugui.internal.control(control, 'button', fn)
     return result.primary, result.meta
 end

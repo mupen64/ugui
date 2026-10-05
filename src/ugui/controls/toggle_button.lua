@@ -47,6 +47,6 @@ ugui.registry.toggle_button = {
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
 ---@return boolean, Meta # The new check state.
 ugui.toggle_button = function(control, fn)
-    local result = ugui.control(control, 'toggle_button', fn)
+    local result = ugui.internal.control(control, 'toggle_button', fn)
     return result.primary, result.meta
 end

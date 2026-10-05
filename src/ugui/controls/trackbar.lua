@@ -50,6 +50,6 @@ ugui.registry.trackbar = {
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
-    local result = ugui.control(control, 'trackbar', fn)
+    local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

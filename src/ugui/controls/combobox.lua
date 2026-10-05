@@ -88,7 +88,7 @@ ugui.registry.combobox = {
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
 ugui.combobox = function(control, fn)
-    local result = ugui.control(control, 'combobox', fn)
+    local result = ugui.internal.control(control, 'combobox', fn)
     local data = ugui.internal.control_data[control.uid]
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox

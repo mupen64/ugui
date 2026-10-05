@@ -155,7 +155,7 @@ ugui.menu = function(control, fn)
         control.rectangle.y = render_rect.y - parent_offset_y
     end
 
-    local result = ugui.control(control, 'menu', fn)
+    local result = ugui.internal.control(control, 'menu', fn)
     local data = ugui.internal.control_data[control.uid]
 
     -- Show child menu if there's any hovered one

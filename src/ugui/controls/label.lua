@@ -63,6 +63,6 @@ ugui.registry.label = {
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 ugui.label = function(control, fn)
-    local result = ugui.control(control, 'label', fn)
+    local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta
 end

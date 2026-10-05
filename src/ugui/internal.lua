@@ -6,7 +6,7 @@
 
 ---@class SceneNode
 ---@field public control Control
----@field public type ControlType
+---@field public type string
 ---@field public parent SceneNode|SceneRoot
 ---@field public children SceneNode[]
 ---@field public order integer
@@ -14,8 +14,8 @@
 ---@class SceneRoot
 ---@field public children SceneNode[]
 
----@class ControlTypeState
----@field public type ControlType The type last used with this UID.
+---@class ControlState
+---@field public type string The type last used with this UID.
 ---@field public frame integer The most recent frame in which this UID was placed.
 
 ugui.internal = {
@@ -31,7 +31,7 @@ ugui.internal = {
     ---@type Painter
     painter = nil,
 
-    ---@type table<UID, ControlTypeState>
+    ---@type table<UID, ControlState>
     control_types = {},
 
     ---@type SceneNode[]
@@ -486,3 +486,111 @@ ugui.internal = {
         ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control.uid or nil
     end,
 }
+
+---Places a control internally.
+---@param control Control The control.
+---@param type string The control's type. If the type is `""`, no control will be placed, but the control data entry will be initialized.
+---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
+---@return ControlReturnValue? # The control's return value, or `nil` if the type is `""`.
+ugui.internal.control = function(control, type, fn)
+    local function init_control_data(uid, render_rect)
+        ugui.internal.control_data[uid] = {
+            signal_change = ugui.signal_change_states.none,
+            render_rect = render_rect or {x = 0, y = 0, width = 0, height = 0},
+        }
+    end
+
+    if type == '' then
+        init_control_data(control.uid)
+        return nil
+    end
+
+    ---@type ControlRegistryEntry?
+    local registry_entry = ugui.registry[type]
+
+    if registry_entry == nil then
+        error(string.format("Unknown control type '%s'", type))
+    end
+
+    local execution_start = os.clock()
+    local return_value
+    local render_rect = ugui.internal.compute_render_rect(control)
+    local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
+
+    local is_new_control = ugui.internal.control_data[control.uid] == nil
+    if is_new_control then
+        init_control_data(control.uid, render_rect)
+    else
+        ugui.internal.control_data[control.uid].render_rect = render_rect
+    end
+
+    local control_data = ugui.internal.control_data[control.uid]
+    if is_new_control and registry_entry.setup then
+        ugui.internal.with_render_rect(control, function()
+            registry_entry.setup(control, control_data)
+        end)
+    end
+
+    -- Run logic once to stabilize the return value for the first state.
+    if is_new_control then
+        return_value = ugui.internal.with_render_rect(control, function()
+            return registry_entry.logic(control, control_data)
+        end)
+    end
+
+    local stored_control_type = ugui.internal.control_types[control.uid]
+    if stored_control_type then
+        if stored_control_type.frame == ugui.internal.frame_index then
+            error(string.format(
+                'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
+                control.uid))
+        elseif stored_control_type.type ~= type then
+            error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
+                stored_control_type.type, type))
+        end
+    end
+
+    if registry_entry.validate then
+        registry_entry.validate(control)
+    end
+
+    -- Run logic pass immediately for the current frame so callers receive an up-to-date value instead of the previous frame's result.
+    return_value = ugui.internal.with_render_rect(control, function()
+        return registry_entry.logic(control, control_data)
+    end)
+
+    ugui.internal.record_control_execution_time(control.uid, execution_start)
+
+    ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
+    local scene_node = {
+        control = control,
+        type = type,
+        parent = ugui.internal.current_parent or ugui.internal.scene_root,
+        children = {},
+        order = ugui.internal.scene_node_order,
+    }
+    local parent_node = scene_node.parent
+    parent_node.children[#parent_node.children + 1] = scene_node
+    ugui.internal.control_types[control.uid] = {
+        type = type,
+        frame = ugui.internal.frame_index,
+    }
+
+    if (not stored_control_type or stored_control_type.frame ~= ugui.internal.frame_index - 1) and registry_entry.added then
+        ugui.internal.pending_added[#ugui.internal.pending_added + 1] = scene_node
+    end
+
+    revert_styler_mixin()
+
+    if fn then
+        local previous_parent = ugui.internal.current_parent
+        ugui.internal.current_parent = scene_node
+        local ok, error_message = pcall(fn)
+        ugui.internal.current_parent = previous_parent
+        if not ok then
+            error(error_message, 0)
+        end
+    end
+
+    return return_value
+end

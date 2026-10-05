@@ -28,6 +28,6 @@ ugui.registry.panel = {
 ---@param fn fun()? A callback whose placed controls become children of the panel.
 ---@return nil, Meta # Nothing.
 ugui.panel = function(control, fn)
-    local result = ugui.control(control, 'panel', fn)
+    local result = ugui.internal.control(control, 'panel', fn)
     return result.primary, result.meta
 end

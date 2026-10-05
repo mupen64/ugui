@@ -219,7 +219,7 @@ ugui.registry.numberbox = {
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
 ---@return integer, Meta # The new value.
 ugui.numberbox = function(control, fn)
-    local _ = ugui.control(control, 'numberbox', fn)
+    local _ = ugui.internal.control(control, 'numberbox', fn)
     local data = ugui.internal.control_data[control.uid]
 
     if control.show_negative then

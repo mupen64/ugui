@@ -51,7 +51,7 @@ ugui.registry.tabcontrol = {
 ---@param fn fun()? A callback whose placed controls become children of the tabcontrol.
 ---@return TabControlResult, Meta # The result.
 ugui.tabcontrol = function(control, fn)
-    local result = ugui.control(control, 'tabcontrol', fn)
+    local result = ugui.internal.control(control, 'tabcontrol', fn)
     local data = ugui.internal.control_data[control.uid]
 
     if ugui.standard_styler.params.tabcontrol.draw_frame then
