@@ -47,20 +47,26 @@ end
 local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
 
-    local prev_rect = ugui.internal.deep_clone(control.rectangle)
+    local render_rect = control.render_rect
+    local rectangle = {
+        x = render_rect.x,
+        y = render_rect.y,
+        width = render_rect.width,
+        height = render_rect.height,
+    }
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local x_overflow = content_bounds.width > control.rectangle.width
-    local y_overflow = content_bounds.height > control.rectangle.height
+    local x_overflow = content_bounds.width > rectangle.width
+    local y_overflow = content_bounds.height > rectangle.height
 
     if x_overflow then
-        control.rectangle.height = control.rectangle.height - ugui.standard_styler.params.scrollbar.thickness
+        rectangle.height = rectangle.height - ugui.standard_styler.params.scrollbar.thickness
     end
     if y_overflow then
-        control.rectangle.width = control.rectangle.width - ugui.standard_styler.params.scrollbar.thickness
+        rectangle.width = rectangle.width - ugui.standard_styler.params.scrollbar.thickness
     end
 
     local one_item_scroll_y<const> = 1 / #control.items
-    local items_per_page<const> = math.floor(control.rectangle.height / ugui.standard_styler.params.listbox_item.height)
+    local items_per_page<const> = math.floor(rectangle.height / ugui.standard_styler.params.listbox_item.height)
 
     -- FIXME: This is pretty weird... we should have a mechanism at the ugui core level for this
     local can_mouse_scroll = false
@@ -73,7 +79,7 @@ local function listbox_get_return_value(control, data)
 
     local function index_from_y(y)
         return math.ceil((y + (data.scroll_y *
-                ((ugui.standard_styler.params.listbox_item.height * #control.items) - control.rectangle.height))) /
+                ((ugui.standard_styler.params.listbox_item.height * #control.items) - rectangle.height))) /
             ugui.standard_styler.params.listbox_item.height)
     end
 
@@ -83,7 +89,7 @@ local function listbox_get_return_value(control, data)
         end
 
         local item_height = ugui.standard_styler.params.listbox_item.height
-        local scroll_range = (item_height * #control.items) - control.rectangle.height
+        local scroll_range = (item_height * #control.items) - rectangle.height
 
         if scroll_range <= 0 then
             return
@@ -91,23 +97,23 @@ local function listbox_get_return_value(control, data)
 
         local scroll_offset_px = data.scroll_y * scroll_range
         local first_visible = math.floor(scroll_offset_px / item_height) + 1
-        local last_visible = math.floor((scroll_offset_px + control.rectangle.height) / item_height)
+        local last_visible = math.floor((scroll_offset_px + rectangle.height) / item_height)
 
         if data.selected_index < first_visible then
             data.scroll_y = (data.selected_index - 1) * item_height / scroll_range
         elseif data.selected_index > last_visible then
-            data.scroll_y = (data.selected_index * item_height - control.rectangle.height) / scroll_range
+            data.scroll_y = (data.selected_index * item_height - rectangle.height) / scroll_range
         end
     end
 
     if ugui.internal.mouse_captured_control == control.uid then
-        local relative_y = ugui.internal.environment.mouse_position.y - control.rectangle.y
+        local relative_y = ugui.internal.environment.mouse_position.y - rectangle.y
         local new_index = index_from_y(relative_y)
         data.selected_index = new_index
 
         local overshoot = nil
-        if relative_y > control.rectangle.height then
-            overshoot = relative_y - control.rectangle.height
+        if relative_y > rectangle.height then
+            overshoot = relative_y - rectangle.height
         end
         if relative_y < 0 then
             overshoot = relative_y
@@ -162,7 +168,6 @@ local function listbox_get_return_value(control, data)
         end
     end
 
-
     data.scroll_y = ugui.internal.clamp(data.scroll_y, 0, 1)
     if not y_overflow then
         data.scroll_y = 0
@@ -170,8 +175,6 @@ local function listbox_get_return_value(control, data)
     if data.selected_index ~= nil then
         data.selected_index = ugui.internal.clamp(data.selected_index, 1, #control.items)
     end
-
-    control.rectangle = prev_rect
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.selected_index ~= data.selected_index)

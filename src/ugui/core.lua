@@ -236,11 +236,12 @@ ugui.end_frame = function()
     local function begin_control_rectangle_path(control)
         current_painter:begin_path()
 
+        local render_rectangle = control.render_rect
         local rectangle = {
-            x = control.rectangle.x,
-            y = control.rectangle.y,
-            w = control.rectangle.width,
-            h = control.rectangle.height,
+            x = render_rectangle.x,
+            y = render_rectangle.y,
+            w = render_rectangle.width,
+            h = render_rectangle.height,
         }
 
         if control.border_radius then
@@ -252,7 +253,7 @@ ugui.end_frame = function()
 
     ---@param control Control
     local function draw_control_background(control)
-        local rectangle = control.rectangle
+        local rectangle = control.render_rect
         local fill_color = control.fill
 
         if fill_color then
@@ -392,25 +393,23 @@ ugui.end_frame = function()
         local control = node.control
         local revert_styler_mixin
 
-        ugui.internal.with_render_rect(control, function()
-            revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
+        revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
-            local draw_start = ugui.DEBUG and os.clock()
+        local draw_start = ugui.DEBUG and os.clock()
 
-            current_painter:save()
-            current_painter:set_alpha(control.opacity or 1)
-            draw_control_background(control)
-            if control.draw then
-                control.draw(control)
-            end
-            draw_control_stroke(control)
-            current_painter:restore()
+        current_painter:save()
+        current_painter:set_alpha(control.opacity or 1)
+        draw_control_background(control)
+        if control.draw then
+            control.draw(control)
+        end
+        draw_control_stroke(control)
+        current_painter:restore()
 
-            if draw_start then
-                ugui.internal.record_control_draw_time(control.uid, draw_start)
-                ugui.internal.draw_debug_control_state(control)
-            end
-        end)
+        if draw_start then
+            ugui.internal.record_control_draw_time(control.uid, draw_start)
+            ugui.internal.draw_debug_control_state(control)
+        end
 
         if control.clip_children then
             current_painter:save()

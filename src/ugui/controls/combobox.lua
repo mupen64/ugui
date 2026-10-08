@@ -236,7 +236,7 @@ ugui.combobox = function(control, fn)
 
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({items = items_to_show})
 
-        local render_rect = data.render_rect
+        local render_rect = control.render_rect
         local width = control.rectangle.width
         if render_rect.x + width > ugui.internal.environment.window_size.x then
             width = ugui.internal.environment.window_size.x - render_rect.x

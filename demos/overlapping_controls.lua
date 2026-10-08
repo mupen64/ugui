@@ -145,7 +145,7 @@ emu.atpaint(function()
             text = 'What fun!',
             draw = function(control)
                 local p = painter.current()
-                local rect = control.rectangle
+                local rect = control.render_rect
                 local state = ugui.get_visual_state(control)
                 local pressed = state == ugui.visual_states.active
                 local scale = pressed and 0.96 or state == ugui.visual_states.hovered and 1.02 or 1

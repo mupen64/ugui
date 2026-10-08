@@ -38,7 +38,7 @@ end
 local label_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     ugui.standard_styler.draw_rich_text({
-        rectangle = assert(control.render_rect),
+        rectangle = control.render_rect,
         align_x = control.align_x,
         align_y = control.align_y,
         text = control.text,

@@ -34,6 +34,7 @@ end
 ---@param data any
 ---@return ControlReturnValue
 local function numberbox_get_return_value(control, data)
+    local rectangle = control.render_rect
     local prev_value_negative = control.value < 0
     data.value = math.abs(control.value)
 
@@ -55,7 +56,7 @@ local function numberbox_get_return_value(control, data)
                 size = font_size,
             }).w
 
-            local left = control.rectangle.width / 2 - full_width / 2
+            local left = rectangle.width / 2 - full_width / 2
             positions[#positions + 1] = width + left
         end
 
@@ -74,7 +75,7 @@ local function numberbox_get_return_value(control, data)
 
     if ugui.internal.clicked_control == control.uid then
         data.caret_index = get_caret_index_at_relative_x(ugui.internal.environment.mouse_position.x -
-            control.rectangle.x)
+            rectangle.x)
     end
 
     if ugui.internal.keyboard_captured_control == control.uid then
@@ -143,6 +144,7 @@ end
 
 local numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
+    local rectangle = control.render_rect
     local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
     local font_name = ugui.standard_styler.params.monospace_font_name
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
@@ -152,9 +154,9 @@ local numberbox_draw = function(control)
     if ugui.internal.keyboard_captured_control == control.uid then
         visual_state = ugui.visual_states.active
     end
-    ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
+    ugui.standard_styler.draw_edit_frame(control, rectangle, visual_state)
 
-    local rectangle = ugui.internal.rect_to_painter_rect(control.rectangle)
+    local painter_rectangle = ugui.internal.rect_to_painter_rect(rectangle)
     local text_style = {
         family = font_name,
         size = font_size,
@@ -168,7 +170,7 @@ local numberbox_draw = function(control)
     }
 
     p:begin_path()
-    p:text(text, rectangle, text_style)
+    p:text(text, painter_rectangle, text_style)
     local text_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.textbox.text[visual_state])
     p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
 
@@ -187,13 +189,13 @@ local numberbox_draw = function(control)
         size = font_size,
     }).w
 
-    local left = control.rectangle.width / 2 - full_width / 2
+    local left = rectangle.width / 2 - full_width / 2
 
     local selected_char_rect = {
-        x = control.rectangle.x + left + text_width_up_to_caret,
-        y = control.rectangle.y,
+        x = rectangle.x + left + text_width_up_to_caret,
+        y = rectangle.y,
         width = char_width,
-        height = control.rectangle.height,
+        height = rectangle.height,
     }
 
     if ugui.internal.keyboard_captured_control == control.uid then
@@ -205,7 +207,7 @@ local numberbox_draw = function(control)
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
         p:begin_path()
-        p:text(text, rectangle, text_style)
+        p:text(text, painter_rectangle, text_style)
         local inverted_text_color = ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])
         p:fill(ugui.internal.rgbaf_to_painter_color(inverted_text_color))
         p:restore()

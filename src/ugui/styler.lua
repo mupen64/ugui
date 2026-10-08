@@ -685,12 +685,13 @@ ugui.standard_styler = {
     ---@param control Control The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
+        local rectangle = control.render_rect
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(control.rectangle))
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(control.rectangle, -1)))
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.back[visual_state]))
     end,
 
@@ -700,10 +701,10 @@ ugui.standard_styler = {
     draw_edit_frame = function(control, rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(control.rectangle))
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(control.rectangle, -1)))
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.back[visual_state]))
     end,
 
@@ -794,9 +795,10 @@ ugui.standard_styler = {
     ---@param thumb_rectangle UguiRect The scrollbar thumb's bounds.
     draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
+        local rectangle = control.render_rect
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(control.rectangle))
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.back[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
@@ -844,7 +846,7 @@ ugui.standard_styler = {
 
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
         -- item y position:
-        -- y = (20 * (i - 1)) - (scroll_y * ((20 * #control.items) - control.rectangle.height))
+        -- y = (20 * (i - 1)) - (scroll_y * ((20 * #control.items) - rectangle.height))
         local scroll_x = data.scroll_x and data.scroll_x or 0
         local scroll_y = data.scroll_y and data.scroll_y or 0
 
@@ -881,7 +883,7 @@ ugui.standard_styler = {
             ugui.standard_styler.draw_list_item(control, control.items[i], {
                 x = rectangle.x - x_offset,
                 y = rectangle.y + y_offset,
-                width = math.max(content_bounds.width, control.rectangle.width),
+                width = math.max(content_bounds.width, rectangle.width),
                 height = ugui.standard_styler.params.listbox_item.height,
             }, item_visual_state)
         end
@@ -1080,18 +1082,19 @@ ugui.standard_styler = {
         local visual_state = ugui.get_visual_state(control)
 
         -- draw the arrows
+        local rectangle = control.render_rect
         ugui.standard_styler.draw_icon({
-            x = control.rectangle.x + ugui.standard_styler.params.textbox.padding.x,
-            y = control.rectangle.y,
+            x = rectangle.x + ugui.standard_styler.params.textbox.padding.x,
+            y = rectangle.y,
             width = ugui.standard_styler.params.icon_size,
-            height = control.rectangle.height,
+            height = rectangle.height,
         }, ugui.standard_styler.params.button.text[visual_state], visual_state, 'arrow_left')
         ugui.standard_styler.draw_icon({
-            x = control.rectangle.x + control.rectangle.width - ugui.standard_styler.params.textbox.padding.x -
+            x = rectangle.x + rectangle.width - ugui.standard_styler.params.textbox.padding.x -
                 ugui.standard_styler.params.icon_size,
-            y = control.rectangle.y,
+            y = rectangle.y,
             width = ugui.standard_styler.params.icon_size,
-            height = control.rectangle.height,
+            height = rectangle.height,
         }, ugui.standard_styler.params.button.text[visual_state], visual_state, 'arrow_right')
     end,
 
@@ -1099,6 +1102,7 @@ ugui.standard_styler = {
     ---@param control TextBox The control table.
     draw_textbox = function(control)
         local data = ugui.internal.control_data[control.uid]
+        local rectangle = control.render_rect
         local visual_state = ugui.get_visual_state(control)
         local text<const> = data.text
         local scroll_offset = data.scroll_offset
@@ -1111,7 +1115,7 @@ ugui.standard_styler = {
             visual_state = ugui.visual_states.active
         end
 
-        ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
+        ugui.standard_styler.draw_edit_frame(control, rectangle, visual_state)
         local p = ugui.internal.painter
         p:save()
 
@@ -1121,13 +1125,13 @@ ugui.standard_styler = {
             and keyboard_captured
 
         local padding_x = ugui.standard_styler.params.textbox.padding.x
-        local text_x = control.rectangle.x + padding_x
-        local available_width = math.max(0, control.rectangle.width - padding_x * 2)
+        local text_x = rectangle.x + padding_x
+        local available_width = math.max(0, rectangle.width - padding_x * 2)
         p:clip(ugui.internal.rect_to_painter_rect({
             x = text_x,
-            y = control.rectangle.y,
+            y = rectangle.y,
             width = available_width,
-            height = control.rectangle.height,
+            height = rectangle.height,
         }))
         local text_style = {
             family = ugui.standard_styler.params.font_name,
@@ -1144,9 +1148,9 @@ ugui.standard_styler = {
         end
         local text_rect = ugui.internal.rect_to_painter_rect({
             x = text_x,
-            y = control.rectangle.y,
+            y = rectangle.y,
             width = 9999,
-            height = control.rectangle.height,
+            height = rectangle.height,
         })
         local draw_text_style = {
             family = text_style.family,
@@ -1189,7 +1193,7 @@ ugui.standard_styler = {
             p:begin_path()
             p:rect(ugui.internal.rect_to_painter_rect({
                 x = selection_start_x,
-                y = control.rectangle.y,
+                y = rectangle.y,
                 width = selection_width,
                 height = caret_height,
             }))
@@ -1203,9 +1207,9 @@ ugui.standard_styler = {
             p:save()
             p:clip(ugui.internal.rect_to_painter_rect({
                 x = selection_start_x,
-                y = control.rectangle.y,
+                y = rectangle.y,
                 width = selection_width,
-                height = control.rectangle.height,
+                height = rectangle.height,
             }))
 
             p:begin_path()
@@ -1217,7 +1221,7 @@ ugui.standard_styler = {
 
         if should_draw_caret then
             p:begin_path()
-            p:line(caret_x, control.rectangle.y + 3, caret_x, control.rectangle.y + caret_height - 3)
+            p:line(caret_x, rectangle.y + 3, caret_x, rectangle.y + caret_height - 3)
             p:stroke(ugui.internal.color_source_to_painter_color({r = 0, g = 0, b = 0}), {width = 1})
         end
 
@@ -1227,6 +1231,7 @@ ugui.standard_styler = {
     ---Draws a Joystick with the specified parameters.
     ---@param control Joystick The control table.
     draw_joystick = function(control)
+        local rectangle = control.render_rect
         local visual_state = ugui.get_visual_state(control)
         local x = control.position and control.position.x or 0
         local y = control.position and control.position.y or 0
@@ -1238,31 +1243,32 @@ ugui.standard_styler = {
         end
 
         ugui.standard_styler.draw_raised_frame(control, visual_state)
-        ugui.standard_styler.draw_joystick_inner(control.rectangle, visual_state, {
+        ugui.standard_styler.draw_joystick_inner(rectangle, visual_state, {
             x = ugui.internal.remap(ugui.internal.clamp(x, -128, 128), -128, 128,
-                control.rectangle.x, control.rectangle.x + control.rectangle.width),
+                rectangle.x, rectangle.x + rectangle.width),
             y = ugui.internal.remap(ugui.internal.clamp(y, -128, 128), -128, 128,
-                control.rectangle.y, control.rectangle.y + control.rectangle.height),
+                rectangle.y, rectangle.y + rectangle.height),
             r = ugui.internal.remap(ugui.internal.clamp(mag, 0, 128), 0, 128, 0,
-                math.min(control.rectangle.width, control.rectangle.height)),
+                math.min(rectangle.width, rectangle.height)),
         })
     end,
     draw_track = function(control, visual_state, is_horizontal)
+        local rectangle = control.render_rect
         local track_rectangle = {}
         if not is_horizontal then
             track_rectangle = {
-                x = control.rectangle.x + control.rectangle.width / 2 -
+                x = rectangle.x + rectangle.width / 2 -
                     ugui.standard_styler.params.trackbar.track_thickness / 2,
-                y = control.rectangle.y,
+                y = rectangle.y,
                 width = ugui.standard_styler.params.trackbar.track_thickness,
-                height = control.rectangle.height,
+                height = rectangle.height,
             }
         else
             track_rectangle = {
-                x = control.rectangle.x,
-                y = control.rectangle.y + control.rectangle.height / 2 -
+                x = rectangle.x,
+                y = rectangle.y + rectangle.height / 2 -
                     ugui.standard_styler.params.trackbar.track_thickness / 2,
-                width = control.rectangle.width,
+                width = rectangle.width,
                 height = ugui.standard_styler.params.trackbar.track_thickness,
             }
         end
@@ -1282,24 +1288,25 @@ ugui.standard_styler = {
     ---@param is_horizontal boolean Whether the trackbar is horizontal.
     ---@param value number The trackbar's value.
     draw_thumb = function(control, visual_state, is_horizontal, value)
+        local rectangle = control.render_rect
         local head_rectangle = {}
         local effective_bar_height = math.min(
-            (is_horizontal and control.rectangle.height or control.rectangle.width) * 2,
+            (is_horizontal and rectangle.height or rectangle.width) * 2,
             ugui.standard_styler.params.trackbar.bar_height)
         if not is_horizontal then
             head_rectangle = {
-                x = control.rectangle.x + control.rectangle.width / 2 -
+                x = rectangle.x + rectangle.width / 2 -
                     effective_bar_height / 2,
-                y = control.rectangle.y + (value * control.rectangle.height) -
+                y = rectangle.y + (value * rectangle.height) -
                     ugui.standard_styler.params.trackbar.bar_width / 2,
                 width = effective_bar_height,
                 height = ugui.standard_styler.params.trackbar.bar_width,
             }
         else
             head_rectangle = {
-                x = control.rectangle.x + (value * control.rectangle.width) -
+                x = rectangle.x + (value * rectangle.width) -
                     ugui.standard_styler.params.trackbar.bar_width / 2,
-                y = control.rectangle.y + control.rectangle.height / 2 -
+                y = rectangle.y + rectangle.height / 2 -
                     effective_bar_height / 2,
                 width = ugui.standard_styler.params.trackbar.bar_width,
                 height = effective_bar_height,
@@ -1314,6 +1321,7 @@ ugui.standard_styler = {
     ---Draws a Trackbar with the specified parameters.
     ---@param control Trackbar The control table.
     draw_trackbar = function(control)
+        local rectangle = control.render_rect
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
 
@@ -1321,7 +1329,7 @@ ugui.standard_styler = {
             visual_state = ugui.visual_states.active
         end
 
-        local is_horizontal = control.rectangle.width > control.rectangle.height
+        local is_horizontal = rectangle.width > rectangle.height
 
         ugui.standard_styler.draw_track(control, visual_state, is_horizontal)
         ugui.standard_styler.draw_thumb(control, visual_state, is_horizontal, data.value)
@@ -1343,7 +1351,7 @@ ugui.standard_styler = {
     ---Draws a ListBox with the specified parameters.
     ---@param control ListBox The control table.
     draw_listbox = function(control)
-        ugui.standard_styler.draw_list(control, control.rectangle)
+        ugui.standard_styler.draw_list(control, control.render_rect)
     end,
 
     ---Gets the desired bounds of a listbox's content.

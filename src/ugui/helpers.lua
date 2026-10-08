@@ -449,7 +449,7 @@ local function get_parent_render_rectangle(parent)
     if parent == nil or parent == ugui.internal.scene_root then
         return {x = 0, y = 0, width = 0, height = 0}
     end
-    return ugui.internal.control_data[parent.control.uid].render_rect
+    return assert(parent.control.render_rect)
 end
 
 ---Computes a control's absolute rectangle using its current parent.
@@ -464,8 +464,7 @@ end
 ---@param control Control
 ---@return UguiRect
 ugui.internal.get_render_rect = function(control)
-    local data = ugui.internal.control_data[control.uid]
-    return data and data.render_rect or control.rectangle
+    return control.render_rect or control.rectangle
 end
 
 ---Recomputes a placed node and its descendants after a local rectangle changes.
@@ -482,7 +481,7 @@ ugui.internal.update_render_rect = function(control)
             current_control.rectangle,
             parent_rectangle
         )
-        ugui.internal.control_data[current_control.uid].render_rect = render_rect
+        current_control.render_rect = render_rect
         for i = 1, #current_node.children do
             update_node(current_node.children[i], render_rect)
         end
@@ -491,26 +490,6 @@ ugui.internal.update_render_rect = function(control)
     update_node(node, get_parent_render_rectangle(node.parent))
 end
 
----Runs a callback with the control's absolute rectangle exposed as `control.rectangle`.
----@param control Control
----@param callback fun(): any
----@return any
-ugui.internal.with_render_rect = function(control, callback)
-    local original_rectangle = control.rectangle
-    local render_rect = ugui.internal.get_render_rect(control)
-    control.rectangle = {
-        x = render_rect.x,
-        y = render_rect.y,
-        width = render_rect.width,
-        height = render_rect.height,
-    }
-    local ok, result = pcall(callback)
-    control.rectangle = original_rectangle
-    if not ok then
-        error(result, 0)
-    end
-    return result
-end
 
 ---Limits a value to a range.
 ---@param value number The value.

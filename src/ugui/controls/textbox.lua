@@ -88,11 +88,12 @@ end
 ---@param data any
 ---@return ControlReturnValue
 local function textbox_get_return_value(control, data)
+    local rectangle = control.render_rect
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
     local padding_x<const> = ugui.standard_styler.params.textbox.padding.x
-    local visible_width<const> = math.max(0, control.rectangle.width - padding_x * 2)
+    local visible_width<const> = math.max(0, rectangle.width - padding_x * 2)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
     local font_name<const> = ugui.standard_styler.params.font_name
     local font_size<const> = ugui.standard_styler.params.font_size
@@ -145,13 +146,13 @@ local function textbox_get_return_value(control, data)
 
     data.scroll_offset = ugui.internal.clamp(data.scroll_offset, 1, #data.text + 1)
 
-    local outside_left<const> = mouse_position.x < control.rectangle.x
-    local outside_right<const> = mouse_position.x > control.rectangle.x + control.rectangle.width
+    local outside_left<const> = mouse_position.x < rectangle.x
+    local outside_right<const> = mouse_position.x > rectangle.x + rectangle.width
     if dragging and (outside_left or outside_right) then
         local now<const> = os.clock()
         if now >= (data.next_drag_scroll_time or 0) then
-            local distance<const> = outside_left and (control.rectangle.x - mouse_position.x) or
-                (mouse_position.x - control.rectangle.x - control.rectangle.width)
+            local distance<const> = outside_left and (rectangle.x - mouse_position.x) or
+                (mouse_position.x - rectangle.x - rectangle.width)
             local step<const> = math.min(10, 1 + math.floor(distance / math.max(1, text_style.size)))
             if outside_left then
                 data.scroll_offset = math.max(1, data.scroll_offset - step)
@@ -180,11 +181,11 @@ local function textbox_get_return_value(control, data)
         end
         local mouse_x = mouse_position.x
         if dragging then
-            mouse_x = ugui.internal.clamp(mouse_x, control.rectangle.x + padding_x,
-                control.rectangle.x + padding_x + visible_width)
+            mouse_x = ugui.internal.clamp(mouse_x, rectangle.x + padding_x,
+                rectangle.x + padding_x + visible_width)
         end
         index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset,
-            mouse_x - control.rectangle.x - text_x_align_offset)
+            mouse_x - rectangle.x - text_x_align_offset)
     end
 
     if triple_clicked then

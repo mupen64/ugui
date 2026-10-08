@@ -427,12 +427,13 @@ ugui.internal.draw_debug_control_state = function(control)
     end
 
     local p = ugui.internal.painter
+    local render_rect = control.render_rect
     if ugui.internal.keyboard_captured_control == control.uid then
         local rectangle = {
-            x = control.rectangle.x - 4,
-            y = control.rectangle.y - 4,
-            width = control.rectangle.width + 8,
-            height = control.rectangle.height + 8,
+            x = render_rect.x - 4,
+            y = render_rect.y - 4,
+            width = render_rect.width + 8,
+            height = render_rect.height + 8,
         }
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -440,10 +441,10 @@ ugui.internal.draw_debug_control_state = function(control)
     end
     if ugui.internal.mouse_captured_control == control.uid then
         local rectangle = {
-            x = control.rectangle.x - 8,
-            y = control.rectangle.y - 8,
-            width = control.rectangle.width + 16,
-            height = control.rectangle.height + 16,
+            x = render_rect.x - 8,
+            y = render_rect.y - 8,
+            width = render_rect.width + 16,
+            height = render_rect.height + 16,
         }
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))

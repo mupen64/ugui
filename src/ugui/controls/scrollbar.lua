@@ -20,17 +20,18 @@ end
 ---@return ControlReturnValue
 local function scrollbar_get_return_value(control, data)
     data.value = control.value
+    local rectangle = control.render_rect
 
-    local is_horizontal = control.rectangle.width > control.rectangle.height
+    local is_horizontal = rectangle.width > rectangle.height
 
     local thumb_size = is_horizontal
-        and control.rectangle.width * control.ratio
-        or control.rectangle.height * control.ratio
+        and rectangle.width * control.ratio
+        or rectangle.height * control.ratio
 
     if ugui.internal.clicked_control == control.uid and ugui.internal.environment.shift then
         local mouse_pos = ugui.internal.environment.mouse_position
-        local current_pos = is_horizontal and (mouse_pos.x - control.rectangle.x) or (mouse_pos.y - control.rectangle.y)
-        local track_length = (is_horizontal and control.rectangle.width or control.rectangle.height) - thumb_size
+        local current_pos = is_horizontal and (mouse_pos.x - rectangle.x) or (mouse_pos.y - rectangle.y)
+        local track_length = (is_horizontal and rectangle.width or rectangle.height) - thumb_size
         data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
     else
         if ugui.internal.mouse_captured_control == control.uid then
@@ -39,16 +40,17 @@ local function scrollbar_get_return_value(control, data)
 
             if data.drag_offset == nil then
                 if is_horizontal then
-                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.width - thumb_size)
-                    data.drag_offset = mouse_down.x - (control.rectangle.x + thumb_start)
+                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, rectangle.width - thumb_size)
+                    data.drag_offset = mouse_down.x - (rectangle.x + thumb_start)
                 else
-                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.height - thumb_size)
-                    data.drag_offset = mouse_down.y - (control.rectangle.y + thumb_start)
+                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, rectangle.height - thumb_size)
+                    data.drag_offset = mouse_down.y - (rectangle.y + thumb_start)
                 end
             end
 
-            local current_pos = is_horizontal and (mouse_pos.x - control.rectangle.x - data.drag_offset) or (mouse_pos.y - control.rectangle.y - data.drag_offset)
-            local track_length = (is_horizontal and control.rectangle.width or control.rectangle.height) - thumb_size
+            local current_pos = is_horizontal and (mouse_pos.x - rectangle.x - data.drag_offset)
+                or (mouse_pos.y - rectangle.y - data.drag_offset)
+            local track_length = (is_horizontal and rectangle.width or rectangle.height) - thumb_size
 
             data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
         else
@@ -67,27 +69,28 @@ end
 
 local scrollbar_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
-    local is_horizontal = control.rectangle.width > control.rectangle.height
+    local rectangle = control.render_rect
+    local is_horizontal = rectangle.width > rectangle.height
 
     ---@type UguiRect
     local thumb_rectangle
 
     if is_horizontal then
-        local scrollbar_width = control.rectangle.width * control.ratio
-        local scrollbar_x = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.width - scrollbar_width)
+        local scrollbar_width = rectangle.width * control.ratio
+        local scrollbar_x = ugui.internal.remap(data.value, 0, 1, 0, rectangle.width - scrollbar_width)
         thumb_rectangle = {
-            x = control.rectangle.x + scrollbar_x,
-            y = control.rectangle.y,
+            x = rectangle.x + scrollbar_x,
+            y = rectangle.y,
             width = scrollbar_width,
-            height = control.rectangle.height,
+            height = rectangle.height,
         }
     else
-        local scrollbar_height = control.rectangle.height * control.ratio
-        local scrollbar_y = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.height - scrollbar_height)
+        local scrollbar_height = rectangle.height * control.ratio
+        local scrollbar_y = ugui.internal.remap(data.value, 0, 1, 0, rectangle.height - scrollbar_height)
         thumb_rectangle = {
-            x = control.rectangle.x,
-            y = control.rectangle.y + scrollbar_y,
-            width = control.rectangle.width,
+            x = rectangle.x,
+            y = rectangle.y + scrollbar_y,
+            width = rectangle.width,
             height = scrollbar_height,
         }
     end

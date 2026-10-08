@@ -111,8 +111,8 @@ ugui.tabcontrol = function(control, fn)
     if ugui.standard_styler.params.tabcontrol.draw_frame then
         local clone = ugui.internal.deep_clone(control)
         clone.items = {}
-        clone.rectangle = data.render_rect
-        ugui.standard_styler.draw_list(clone, clone.rectangle)
+        clone.render_rect = control.render_rect
+        ugui.standard_styler.draw_list(clone, clone.render_rect)
     end
 
     data.selected_index = selected_index

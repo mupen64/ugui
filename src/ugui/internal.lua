@@ -340,12 +340,10 @@ ugui.internal = {
 
         local hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
         if hovered_node then
-            ugui.internal.with_render_rect(hovered_node.control, function()
-                ugui.standard_styler.draw_tooltip(hovered_node.control, {
-                    x = ugui.internal.environment.mouse_position.x,
-                    y = ugui.internal.environment.mouse_position.y,
-                })
-            end)
+            ugui.standard_styler.draw_tooltip(hovered_node.control, {
+                x = ugui.internal.environment.mouse_position.x,
+                y = ugui.internal.environment.mouse_position.y,
+            })
         end
     end,
 
@@ -529,30 +527,24 @@ local control_impl = function(control, control_type, fn, initialize_data)
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
     local render_rect = ugui.internal.compute_render_rect(control)
+    control.render_rect = render_rect
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
     local is_new_control = ugui.internal.control_data[control.uid] == nil
     if is_new_control then
         ugui.internal.control_data[control.uid] = {
             signal_change = ugui.signal_change_states.none,
-            render_rect = render_rect or {x = 0, y = 0, width = 0, height = 0},
         }
-    else
-        ugui.internal.control_data[control.uid].render_rect = render_rect
     end
 
     local control_data = ugui.internal.control_data[control.uid]
     if is_new_control and initialize_data then
-        ugui.internal.with_render_rect(control, function()
-            initialize_data(control, control_data)
-        end)
+        initialize_data(control, control_data)
     end
 
     -- Run the control callback once to stabilize the return value for the first state.
     if is_new_control then
-        return_value = ugui.internal.with_render_rect(control, function()
-            return get_return_value(control, control_data)
-        end)
+        return_value = get_return_value(control, control_data)
     end
 
     local stored_control_type = ugui.internal.control_types[control.uid]
@@ -568,9 +560,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     -- Run the control callback immediately so callers receive an up-to-date value instead of the previous frame's result.
-    return_value = ugui.internal.with_render_rect(control, function()
-        return get_return_value(control, control_data)
-    end)
+    return_value = get_return_value(control, control_data)
 
     if execution_start then
         ugui.internal.record_control_execution_time(control.uid, execution_start)

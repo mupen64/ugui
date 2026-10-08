@@ -44,6 +44,7 @@ end
 ---@param data any
 ---@return ControlReturnValue
 local function menu_get_return_value(control, data)
+    local rectangle = control.render_rect
     local function reset_hovered_index_for_all_child_menus(uid, items)
         if ugui.internal.control_data[uid] then
             ugui.internal.control_data[uid].hovered_index = nil
@@ -72,14 +73,14 @@ local function menu_get_return_value(control, data)
         data.dismissed = 2
     end
 
-    if ugui.internal.is_mouse_just_down() and not ugui.internal.point_in_rect(ugui.internal.mouse_down_position, control.rectangle) then
+    if ugui.internal.is_mouse_just_down() and not ugui.internal.point_in_rect(ugui.internal.mouse_down_position, rectangle) then
         data.dismissed = 1
     end
 
     if ugui.internal.hovered_control == control.uid then
         reset_hovered_index_for_all_child_menus(control.uid, control.items)
 
-        local i = math.floor((ugui.internal.environment.mouse_position.y - control.rectangle.y) /
+        local i = math.floor((ugui.internal.environment.mouse_position.y - rectangle.y) /
             ugui.standard_styler.params.menu_item.height) + 1
         data.hovered_index = ugui.internal.clamp(i, 1, #control.items)
     end
@@ -109,7 +110,7 @@ end
 
 
 local menu_draw = function(control)
-    ugui.standard_styler.draw_menu(control, control.rectangle)
+    ugui.standard_styler.draw_menu(control, control.render_rect)
 end
 
 ---Places a Menu.
@@ -179,7 +180,7 @@ ugui.menu = function(control, fn)
                 opacity = control.opacity,
                 z_index = (control.z_index or 0) + 1,
             }
-            rawset(submenu_control, '_parent_rectangle', ugui.internal.deep_clone(data.render_rect))
+            rawset(submenu_control, '_parent_rectangle', ugui.internal.deep_clone(control.render_rect))
             local submenu_result = ugui.menu(submenu_control)
 
             if submenu_result.item then
