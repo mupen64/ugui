@@ -35,15 +35,21 @@ ugui.registry.label = {
 }
 
 local label_draw = function(control)
-    if control.clip then
-        ugui.internal.painter:save()
-        ugui.internal.painter:clip(ugui.internal.rect_to_painter_rect(control.rectangle))
-    end
     local visual_state = ugui.get_visual_state(control)
-    ugui.standard_styler.draw_rich_text(control.rectangle, control.align_x, control.align_y, control.text, control.color, visual_state, control.plaintext, control.font_name, control.font_size, control.wrap, control.fit)
-    if control.clip then
-        ugui.internal.painter:restore()
-    end
+    ugui.standard_styler.draw_rich_text(
+        control.rectangle,
+        control.align_x,
+        control.align_y,
+        control.text,
+        control.color,
+        visual_state,
+        control.plaintext,
+        control.font_name,
+        control.font_size,
+        control.wrap,
+        control.fit,
+        control.clip
+    )
 end
 
 ---Places a Label.

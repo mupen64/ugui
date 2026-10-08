@@ -409,11 +409,19 @@ ugui.standard_styler = {
     ---@param font_size number? The font size to use for the text. If nil, the default is assumed.
     ---@param wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
     ---@param fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
-    draw_rich_text = function(rectangle, align_x, align_y, text, color, visual_state, plaintext, font_name, font_size, wrap, fit)
+    ---@param clip boolean? Whether the rich text is clipped to the rectangle. If nil, false is assumed.
+    draw_rich_text = function(rectangle, align_x, align_y, text, color, visual_state, plaintext, font_name, font_size, wrap, fit, clip)
         align_x = align_x or ugui.alignment.center
         align_y = align_y or ugui.alignment.center
         font_name = font_name or ugui.standard_styler.params.font_name
         font_size = font_size or ugui.standard_styler.params.font_size
+
+        local clip_painter
+        if clip then
+            clip_painter = ugui.internal.painter
+            clip_painter:save()
+            clip_painter:clip(ugui.internal.rect_to_painter_rect(rectangle))
+        end
 
         -- Fast-ish path: explicit plaintext.
         if plaintext then
@@ -480,6 +488,9 @@ ugui.standard_styler = {
                 clip = false,
             })
             p:fill(ugui.internal.color_source_to_painter_color(color))
+            if clip_painter then
+                clip_painter:restore()
+            end
             return
         end
 
@@ -522,6 +533,9 @@ ugui.standard_styler = {
                     clip = false,
                 })
                 p:fill(ugui.internal.color_source_to_painter_color(color))
+                if clip_painter then
+                    clip_painter:restore()
+                end
                 return
             end
 
@@ -555,6 +569,9 @@ ugui.standard_styler = {
                 clip = true,
             })
             p:fill(ugui.internal.color_source_to_painter_color(color))
+            if clip_painter then
+                clip_painter:restore()
+            end
             return
         end
 
@@ -634,6 +651,9 @@ ugui.standard_styler = {
                 })
                 p:fill(ugui.internal.color_source_to_painter_color(color))
             end
+        end
+        if clip_painter then
+            clip_painter:restore()
         end
     end,
 
