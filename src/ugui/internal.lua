@@ -521,13 +521,6 @@ ugui.internal = {
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
 
-    local function init_control_data(uid, render_rect)
-        ugui.internal.control_data[uid] = {
-            signal_change = ugui.signal_change_states.none,
-            render_rect = render_rect or {x = 0, y = 0, width = 0, height = 0},
-        }
-    end
-
     local get_return_value = control.get_return_value
     if get_return_value == nil then
         error(string.format("Control type '%s' has no get_return_value function", control_type))
@@ -540,7 +533,10 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     local is_new_control = ugui.internal.control_data[control.uid] == nil
     if is_new_control then
-        init_control_data(control.uid, render_rect)
+        ugui.internal.control_data[control.uid] = {
+            signal_change = ugui.signal_change_states.none,
+            render_rect = render_rect or {x = 0, y = 0, width = 0, height = 0},
+        }
     else
         ugui.internal.control_data[control.uid].render_rect = render_rect
     end
