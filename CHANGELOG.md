@@ -54,19 +54,9 @@ If you need to implement control validation, do it in the control's placement fu
 
 Control logic is now provided by the per-instance `Control.get_return_value` callback instead of `ControlRegistryEntry.logic`.
 
+**`ControlRegistryEntry.draw` moved to `Control.draw`**
 
-```lua
-ugui.my_control = function(control, fn)
-    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    -- ...
-end
-```
-
-#### `ControlRegistryEntry.draw` moved to `Control.draw`
-
-`ControlRegistryEntry.draw` has been moved out of the control prototype in the registry and into the instance. This only affects API consumers who implement their own controls or override drawing.
-
-This means you can now customize drawing on a control-by-control basis without trampolines, and it also works towards the goal of control composability.
+Draw control graphics in the `Control.draw` callback instead.
 
 ### 💡 Tips
 
