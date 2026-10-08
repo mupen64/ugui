@@ -21,6 +21,19 @@ TBD
 
 If you need dynamic runtime lookup, write your own map of type strings to control functions.
 
+#### `ControlRegistryEntry.validate` removed
+
+`ControlRegistryEntry.validate` has been removed. This only affects API consumers who implement their own controls.
+
+If you need to implement control validation, do it in the control's placement function, e.g.:
+
+```lua
+ugui.my_control = function(control, fn)
+    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+    -- ...
+end
+```
+
 ### 💡 Tips
 
 #### Control nesting

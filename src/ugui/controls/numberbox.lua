@@ -24,13 +24,6 @@ local numberbox_uids<const> = numberbox_get_uids()
 ugui.registry.numberbox = {
     uids = function() return numberbox_uids.total end,
     ---@param control NumberBox
-    validate = function(control)
-        ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
-        ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
-        ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
-            'expected show_negative to be boolean or nil')
-    end,
-    ---@param control NumberBox
     setup = function(control, data)
         data.caret_index = 1
     end,
@@ -219,6 +212,10 @@ ugui.registry.numberbox = {
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
 ---@return integer, Meta # The new value.
 ugui.numberbox = function(control, fn)
+    ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
+    ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
+    ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
+        'expected show_negative to be boolean or nil')
     local _ = ugui.internal.control(control, 'numberbox', fn)
     local data = ugui.internal.control_data[control.uid]
 

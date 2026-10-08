@@ -55,15 +55,6 @@ end
 ugui.registry.textbox = {
     uids = function() return 1 end,
     ---@param control TextBox
-    validate = function(control)
-        ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-        ugui.internal.assert(type(control.text_x_align) == 'number' or control.text_x_align == nil,
-            'expected text_x_align to be number or nil')
-        ugui.internal.assert(control.history_size == nil or
-            (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
-            'expected history_size to be a non-negative integer or nil')
-    end,
-    ---@param control TextBox
     setup = function(control, data)
         if data.caret_index == nil then
             data.caret_index = 1
@@ -501,6 +492,12 @@ ugui.registry.textbox = {
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
 ---@return string, Meta # The new text.
 ugui.textbox = function(control, fn)
+    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+    ugui.internal.assert(type(control.text_x_align) == 'number' or control.text_x_align == nil,
+        'expected text_x_align to be number or nil')
+    ugui.internal.assert(control.history_size == nil or
+        (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
+        'expected history_size to be a non-negative integer or nil')
     local result<const> = ugui.internal.control(control, 'textbox', fn)
     return result.primary, result.meta
 end

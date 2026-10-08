@@ -25,11 +25,6 @@ ugui.registry.tabcontrol = {
     uids = tabcontrol_get_uids,
     hittestable = nil,
     ---@param control TabControl
-    validate = function(control)
-        ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-        ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    end,
-    ---@param control TabControl
     setup = function(control, data)
         data.scroll_x = 0
         data.scroll_y = 0
@@ -51,6 +46,8 @@ ugui.registry.tabcontrol = {
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
 ---@return TabControlResult, Meta # The result.
 ugui.tabcontrol = function(control, fn)
+    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+    ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     local selected_index = control.selected_index
     local content_rectangle
     local current_uid = control.uid + 1

@@ -30,14 +30,6 @@ local listbox_uids<const> = listbox_get_uids()
 ugui.registry.listbox = {
     uids = function() return listbox_uids.total end,
     ---@param control ListBox
-    validate = function(control)
-        ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-        ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
-            'expected selected_index to be number or nil')
-        ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
-            'expected horizontal_scroll to be boolean or nil')
-    end,
-    ---@param control ListBox
     setup = function(control, data)
         if data.scroll_x == nil then
             data.scroll_x = 0
@@ -195,6 +187,11 @@ ugui.registry.listbox = {
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
 ---@return integer, Meta # The new selected index.
 ugui.listbox = function(control, fn)
+    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+    ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
+        'expected selected_index to be number or nil')
+    ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
+        'expected horizontal_scroll to be boolean or nil')
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     local x_overflow = content_bounds.width > control.rectangle.width
     local y_overflow = content_bounds.height > control.rectangle.height

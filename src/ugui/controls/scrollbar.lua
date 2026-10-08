@@ -13,11 +13,6 @@
 ugui.registry.scrollbar = {
     uids = function() return 1 end,
     ---@param control ScrollBar
-    validate = function(control)
-        ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
-        ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
-    end,
-    ---@param control ScrollBar
     setup = function(control, data)
         data.drag_offset = nil
     end,
@@ -105,6 +100,8 @@ ugui.registry.scrollbar = {
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
 ---@return number, Meta # The new value.
 ugui.scrollbar = function(control, fn)
+    ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
+    ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
     local result = ugui.internal.control(control, 'scrollbar', fn)
     ---@cast result ControlReturnValue
     return result.primary, result.meta

@@ -12,10 +12,6 @@
 ugui.registry.trackbar = {
     uids = function() return 1 end,
     ---@param control Trackbar
-    validate = function(control)
-        ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
-    end,
-    ---@param control Trackbar
     ---@return ControlReturnValue
     logic = function(control, data)
         data.value = control.value
@@ -50,6 +46,7 @@ ugui.registry.trackbar = {
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
+    ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

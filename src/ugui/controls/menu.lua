@@ -36,10 +36,6 @@ ugui.registry.menu = {
         return 1 + max_depth(control.items)
     end,
     ---@param control Menu
-    validate = function(control)
-        ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    end,
-    ---@param control Menu
     setup = function(control, data)
         data.dismissed = 0
     end,
@@ -118,6 +114,7 @@ ugui.registry.menu = {
 ---@param fn fun()? A callback whose placed controls become children of the menu.
 ---@return MenuResult, Meta # The menu result.
 ugui.menu = function(control, fn)
+    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     control.z_index = control.z_index or 1000
 
     -- We adjust the dimensions with what should fit the content

@@ -579,10 +579,6 @@ local control_impl = function(control, type, fn)
         end
     end
 
-    if registry_entry.validate then
-        registry_entry.validate(control)
-    end
-
     -- Run logic pass immediately for the current frame so callers receive an up-to-date value instead of the previous frame's result.
     return_value = ugui.internal.with_render_rect(control, function()
         return registry_entry.logic(control, control_data)

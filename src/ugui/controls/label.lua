@@ -23,18 +23,6 @@ ugui.registry.label = {
         return false
     end,
     ---@param control Label
-    validate = function(control)
-        ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-        ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')
-        ugui.internal.assert(type(control.font_size) == 'number' or control.font_size == nil, 'expected font_size to be number or nil')
-        ugui.internal.assert(type(control.font_name) == 'string' or control.font_name == nil, 'expected font_name to be string or nil')
-        ugui.internal.assert(type(control.align_x) == 'number' or control.align_x == nil, 'expected align_x to be number or nil')
-        ugui.internal.assert(type(control.align_y) == 'number' or control.align_y == nil, 'expected align_y to be number or nil')
-        ugui.internal.assert(type(control.wrap) == 'boolean' or control.wrap == nil, 'expected wrap to be boolean or nil')
-        ugui.internal.assert(type(control.clip) == 'boolean' or control.clip == nil, 'expected clip to be boolean or nil')
-        ugui.internal.assert(type(control.fit) == 'boolean' or control.fit == nil, 'expected fit to be boolean or nil')
-    end,
-    ---@param control Label
     ---@return ControlReturnValue
     logic = function(control, data)
         return {
@@ -63,6 +51,15 @@ ugui.registry.label = {
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 ugui.label = function(control, fn)
+    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+    ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')
+    ugui.internal.assert(type(control.font_size) == 'number' or control.font_size == nil, 'expected font_size to be number or nil')
+    ugui.internal.assert(type(control.font_name) == 'string' or control.font_name == nil, 'expected font_name to be string or nil')
+    ugui.internal.assert(type(control.align_x) == 'number' or control.align_x == nil, 'expected align_x to be number or nil')
+    ugui.internal.assert(type(control.align_y) == 'number' or control.align_y == nil, 'expected align_y to be number or nil')
+    ugui.internal.assert(type(control.wrap) == 'boolean' or control.wrap == nil, 'expected wrap to be boolean or nil')
+    ugui.internal.assert(type(control.clip) == 'boolean' or control.clip == nil, 'expected clip to be boolean or nil')
+    ugui.internal.assert(type(control.fit) == 'boolean' or control.fit == nil, 'expected fit to be boolean or nil')
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta
 end

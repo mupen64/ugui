@@ -14,18 +14,6 @@
 ---@type ControlRegistryEntry
 ugui.registry.joystick = {
     uids = function() return 1 end,
-    ---@param control Joystick
-    validate = function(control)
-        ugui.internal.assert(type(control.position) == 'table', 'expected position to be table')
-        ugui.internal.assert(type(control.position.x) == 'number', 'expected position.x to be number')
-        ugui.internal.assert(type(control.position.y) == 'number', 'expected position.y to be number')
-        ugui.internal.assert(type(control.mag) == 'nil' or type(control.mag) == 'number',
-            'expected mag to be nil or number')
-        ugui.internal.assert(type(control.x_snap) == 'nil' or type(control.x_snap) == 'number',
-            'expected x_snap to be nil or number')
-        ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
-            'expected y_snap to be nil or number')
-    end,
     setup = function(control, data)
         if data.signal_change == nil then
             data.signal_change = ugui.signal_change_states.none
@@ -70,6 +58,15 @@ ugui.registry.joystick = {
 ---@param fn fun()? A callback whose placed controls become children of the joystick.
 ---@return UguiVector2, Meta
 ugui.joystick = function(control, fn)
+    ugui.internal.assert(type(control.position) == 'table', 'expected position to be table')
+    ugui.internal.assert(type(control.position.x) == 'number', 'expected position.x to be number')
+    ugui.internal.assert(type(control.position.y) == 'number', 'expected position.y to be number')
+    ugui.internal.assert(type(control.mag) == 'nil' or type(control.mag) == 'number',
+        'expected mag to be nil or number')
+    ugui.internal.assert(type(control.x_snap) == 'nil' or type(control.x_snap) == 'number',
+        'expected x_snap to be nil or number')
+    ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
+        'expected y_snap to be nil or number')
     local result = ugui.internal.control(control, 'joystick', fn)
     return result.primary, result.meta
 end

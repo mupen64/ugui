@@ -44,12 +44,6 @@ ugui.registry.combobox = {
     uids = function() return combobox_uids.total end,
     hittestable = nil,
     ---@param control ComboBox
-    validate = function(control)
-        ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-        ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
-            'expected selected_index to be number or nil')
-    end,
-    ---@param control ComboBox
     setup = function(control, data)
         data.open = false
         data.was_open = false
@@ -101,6 +95,9 @@ ugui.registry.combobox = {
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
 ugui.combobox = function(control, fn)
+    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+    ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
+        'expected selected_index to be number or nil')
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button

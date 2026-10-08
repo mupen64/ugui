@@ -30,11 +30,6 @@ local carrousel_button_uids<const> = carrousel_button_get_uids()
 ugui.registry.carrousel_button = {
     uids = function() return carrousel_button_uids.total end,
     ---@param control CarrouselButton
-    validate = function(control)
-        ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
-        ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    end,
-    ---@param control CarrouselButton
     ---@return ControlReturnValue
     logic = function(control, data)
         data.selected_index = control.selected_index
@@ -79,6 +74,8 @@ ugui.registry.carrousel_button = {
 ---@param fn fun()? A callback whose placed controls become children of the control.
 ---@return integer, Meta # The new selected index.
 ugui.carrousel_button = function(control, fn)
+    ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
+    ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text

@@ -23,10 +23,6 @@ local button_uids<const> = button_get_uids()
 ugui.registry.button = {
     uids = function() return button_uids.total end,
     ---@param control Button
-    validate = function(control)
-        ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    end,
-    ---@param control Button
     ---@return ControlReturnValue
     logic = function(control, data)
         local pressed = ugui.internal.clicked_control == control.uid
@@ -51,6 +47,7 @@ ugui.registry.button = {
 ---@param fn fun()? A callback whose placed controls become children of the button.
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
+    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
         ugui.label({

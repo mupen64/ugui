@@ -22,11 +22,6 @@ local toggle_button_uids<const> = toggle_button_get_uids()
 ugui.registry.toggle_button = {
     uids = function() return toggle_button_uids.total end,
     ---@param control ToggleButton
-    validate = function(control)
-        ugui.registry.button.validate(control)
-        ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
-    end,
-    ---@param control ToggleButton
     ---@return ControlReturnValue
     logic = function(control, data)
         data.is_checked = control.is_checked
@@ -57,6 +52,8 @@ ugui.registry.toggle_button = {
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
 ---@return boolean, Meta # The new check state.
 ugui.toggle_button = function(control, fn)
+    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+    ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if control.is_checked and control.is_enabled ~= false then

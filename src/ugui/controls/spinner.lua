@@ -33,19 +33,6 @@ ugui.registry.spinner = {
     uids = function() return spinner_uids.total end,
     hittestable = nil,
     ---@param control Spinner
-    validate = function(control)
-        ugui.internal.assert(type(control.value) == 'number' or type(control.value) == 'nil',
-            'expected value to be number or nil')
-        ugui.internal.assert(type(control.increment) == 'number' or type(control.increment) == 'nil',
-            'expected increment to be number or nil')
-        ugui.internal.assert(type(control.minimum_value) == 'number' or type(control.minimum_value) == 'nil',
-            'expected minimum_value to be number or nil')
-        ugui.internal.assert(type(control.maximum_value) == 'number' or type(control.maximum_value) == 'nil',
-            'expected maximum_value to be number or nil')
-        ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
-            'expected is_horizontal to be boolean or nil')
-    end,
-    ---@param control Spinner
     setup = function(control, data)
         data.value = control.value or 0
     end,
@@ -65,6 +52,16 @@ ugui.registry.spinner = {
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
 ---@return number, Meta # The new value.
 ugui.spinner = function(control, fn)
+    ugui.internal.assert(type(control.value) == 'number' or type(control.value) == 'nil',
+        'expected value to be number or nil')
+    ugui.internal.assert(type(control.increment) == 'number' or type(control.increment) == 'nil',
+        'expected increment to be number or nil')
+    ugui.internal.assert(type(control.minimum_value) == 'number' or type(control.minimum_value) == 'nil',
+        'expected minimum_value to be number or nil')
+    ugui.internal.assert(type(control.maximum_value) == 'number' or type(control.maximum_value) == 'nil',
+        'expected maximum_value to be number or nil')
+    ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
+        'expected is_horizontal to be boolean or nil')
     local result = ugui.internal.control(control, 'spinner', fn)
     local data = ugui.internal.control_data[control.uid]
 
