@@ -363,14 +363,7 @@ ugui.internal.find_node = function(uid)
     if uid == nil then
         return nil
     end
-    local found
-    ugui.internal.foreach_scene_node(function(node)
-        if node.control.uid == uid then
-            found = node
-            return false
-        end
-    end)
-    return found
+    return ugui.internal.scene_nodes_by_uid[uid]
 end
 
 ---Checks whether a point is inside every clipping ancestor of a node.

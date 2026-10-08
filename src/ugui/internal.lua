@@ -23,6 +23,10 @@ ugui.internal = {
     ---@type SceneRoot
     scene_root = {children = {}},
 
+    ---@type table<UID, SceneNode>
+    ---Current scene nodes indexed by their control UID.
+    scene_nodes_by_uid = {},
+
     ---@type (SceneNode|SceneRoot)?
     current_parent = nil,
 
@@ -591,6 +595,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
             and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),
     }
     parent_node.children[#parent_node.children + 1] = scene_node
+    ugui.internal.scene_nodes_by_uid[control.uid] = scene_node
     ugui.internal.control_types[control.uid] = {
         type = control_type,
         frame = ugui.internal.frame_index,

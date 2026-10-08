@@ -456,6 +456,7 @@ ugui.end_frame = function()
 
 
     ugui.internal.scene_root.children = {}
+    ugui.internal.scene_nodes_by_uid = {}
     ugui.internal.current_parent = nil
     ugui.internal.last_control_rectangle = nil
 
