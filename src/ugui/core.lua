@@ -124,6 +124,10 @@ ugui.begin_frame = function(environment)
     ugui.internal.frame_in_progress = true
     ugui.internal.frame_index = ugui.internal.frame_index + 1
     ugui.internal.frame_start_time = os.clock()
+    if ugui.DEBUG then
+        ugui.internal.control_execution_times = {}
+        ugui.internal.control_draw_times = {}
+    end
 
     if not environment.window_size then
         -- Assume unbounded window size if user is too lazy to provide one
@@ -209,13 +213,26 @@ ugui.end_frame = function()
             "Tried to call end_frame() while a frame wasn't already in progress. Start a frame with begin_frame() before ending an in-progress one.")
     end
 
+    if ugui.DEBUG then
+        ugui.internal.add_debug_overlay_controls()
+    end
+
     -- 1. Z-Sorting pass
+    local section_start = ugui.DEBUG and os.clock()
     ugui.internal.sort_scene()
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Scene sorting', os.clock() - section_start)
+    end
 
     -- 2. Input processing pass
+    section_start = ugui.DEBUG and os.clock()
     ugui.internal.do_input_processing()
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Input processing', os.clock() - section_start)
+    end
 
     -- 3. Rendering pass
+    section_start = ugui.DEBUG and os.clock()
     local current_painter = painter.current()
     current_painter:save()
     current_painter:scale(ugui.internal.scale, ugui.internal.scale)
@@ -383,7 +400,7 @@ ugui.end_frame = function()
         ugui.internal.with_render_rect(control, function()
             revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
-            local draw_start = os.clock()
+            local draw_start = ugui.DEBUG and os.clock()
 
             current_painter:save()
             current_painter:set_alpha(control.opacity or 1)
@@ -394,9 +411,10 @@ ugui.end_frame = function()
             draw_control_stroke(control)
             current_painter:restore()
 
-            ugui.internal.record_control_draw_time(control.uid, draw_start)
-
-            ugui.internal.draw_debug_control_state(control)
+            if draw_start then
+                ugui.internal.record_control_draw_time(control.uid, draw_start)
+                ugui.internal.draw_debug_control_state(control)
+            end
         end)
 
         if control.clip_children then
@@ -418,10 +436,21 @@ ugui.end_frame = function()
     for _, node in ipairs(ugui.internal.scene_root.children) do
         draw_scene_node(node)
     end
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Rendering', os.clock() - section_start)
+    end
 
+    section_start = ugui.DEBUG and os.clock()
     ugui.internal.tooltip()
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Tooltip', os.clock() - section_start)
+    end
 
-    ugui.internal.draw_debug_overlay()
+    if ugui.DEBUG then
+        section_start = os.clock()
+        ugui.internal.draw_debug_overlay()
+        ugui.internal.record_debug_end_frame_time('Debug overlay', os.clock() - section_start)
+    end
 
     current_painter:restore()
 
@@ -432,7 +461,9 @@ ugui.end_frame = function()
 
     local frame_end_time = os.clock()
     ugui.internal.delta_time = frame_end_time - ugui.internal.frame_start_time
-    ugui.internal.update_debug_frame_time(frame_end_time)
+    if ugui.DEBUG then
+        ugui.internal.update_debug_frame_time(frame_end_time)
+    end
     ugui.internal.painter = nil
     ugui.internal.frame_in_progress = false
 end

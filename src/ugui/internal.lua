@@ -111,6 +111,41 @@ ugui.internal = {
     ---Average frame duration over the most recent second, in seconds.
     average_frame_time = 0,
 
+    ---@type { t: number, sections: table<string, number> }[]
+    ---Recent end_frame section durations used by the debug overlay.
+    debug_end_frame_times = {},
+
+    ---@type table<string, number>
+    ---Current end_frame section durations, in seconds.
+    debug_end_frame_sample = {},
+
+    ---@type table<string, number>
+    ---Smoothed one-second rolling averages of end_frame section durations, in seconds.
+    average_debug_end_frame_times = {},
+
+    ---@type { t: number, controls: table<UID, { execution_time: number, draw_time: number }> }[]
+    ---Recent control timing samples used by the debug overlay.
+    debug_control_time_samples = {},
+
+    ---@type table<UID, { execution_time: number, draw_time: number }>
+    ---Smoothed one-second rolling averages of per-control timings, in seconds.
+    average_debug_control_times = {},
+
+    ---The timestamp of the most recent debug timing smoothing update.
+    debug_timing_average_updated_at = nil,
+
+    ---The section selected in the debug timing pie, or nil for the Internals overview.
+    debug_timing_view = nil,
+
+    ---Whether debug control timing charts aggregate controls by type instead of UID.
+    debug_control_time_group_by_type = true,
+
+    ---Whether the debug timing panel is minimized.
+    debug_panel_collapsed = false,
+
+    ---UIDs reserved for the debug panel's scene controls.
+    debug_overlay_control_uids = nil,
+
     ---@type table<string, integer>
     ---Cache of nineslice drawings. Only used after calling `ugui.apply_nineslice`.
     nineslice_draw_cache = {},
@@ -497,7 +532,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
         error(string.format("Control type '%s' has no get_return_value function", control_type))
     end
 
-    local execution_start = os.clock()
+    local execution_start = ugui.DEBUG and os.clock()
     local return_value
     local render_rect = ugui.internal.compute_render_rect(control)
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
@@ -540,7 +575,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
         return get_return_value(control, control_data)
     end)
 
-    ugui.internal.record_control_execution_time(control.uid, execution_start)
+    if execution_start then
+        ugui.internal.record_control_execution_time(control.uid, execution_start)
+    end
 
     ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root

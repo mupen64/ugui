@@ -4,6 +4,7 @@
 
 - Added `opacity` property to `Control`.
 - Added control nesting support.
+- Improved the debug view (`ugui.DEBUG`)
 - Added per-control instance drawing customization.
 
 ### ⚡ Performance
