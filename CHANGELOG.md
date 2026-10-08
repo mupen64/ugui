@@ -101,6 +101,12 @@ The valid set of control types is no longer defined by ugui (cf. removal of `ugu
 
 Adding controls of arbitrary type to the registry is now fully supported, but note that this part of the public API is more volatile.
 
+#### Context menus
+
+Context menus are now supported natively using `Control.context_menu`.
+
+If you were reimplementing them by hiding/showing menus based on mouse clicks, you can remove that in favor of the built-in functionality.
+
 #### `tabcontrol` content
 
 Thanks to the new control nesting, you can now display `tabcontrol` content simply by providing it with a child callback:
