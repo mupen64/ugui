@@ -308,15 +308,56 @@ ugui.internal.remap = function(value, from1, to1, from2, to2)
     return (value - from1) / (to1 - from1) * (to2 - from2) + from2
 end
 
+---Returns scene children in stable z-index order without reordering the placement array.
+---@param node SceneNode|SceneRoot
+---@return SceneNode[]
+ugui.internal.get_sorted_scene_children = function(node)
+    if not node.sorted_children then
+        local children = node.children
+        local sorted = true
+        for i = 2, #children do
+            local previous = children[i - 1]
+            local current = children[i]
+            local previous_z_index = previous.control.z_index or 0
+            local current_z_index = current.control.z_index or 0
+            if current_z_index < previous_z_index
+                or (current_z_index == previous_z_index and current.order < previous.order) then
+                sorted = false
+                break
+            end
+        end
+
+        if sorted then
+            node.sorted_children = children
+        else
+            local sorted_children = {}
+            for i, child in ipairs(children) do
+                sorted_children[i] = child
+            end
+            table.sort(sorted_children, function(a, b)
+                local a_z_index = a.control.z_index or 0
+                local b_z_index = b.control.z_index or 0
+                if a_z_index == b_z_index then
+                    return a.order < b.order
+                end
+                return a_z_index < b_z_index
+            end)
+            node.sorted_children = sorted_children
+        end
+    end
+    return node.sorted_children
+end
+
 ---Traverses a scene tree depth-first.
 ---@param node SceneNode
 ---@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 ugui.internal.foreach_node = function(node, callback, reverse)
+    local children = ugui.internal.get_sorted_scene_children(node)
     if reverse then
-        for i = #node.children, 1, -1 do
-            if not ugui.internal.foreach_node(node.children[i], callback, reverse) then
+        for i = #children, 1, -1 do
+            if not ugui.internal.foreach_node(children[i], callback, reverse) then
                 return false
             end
         end
@@ -326,7 +367,7 @@ ugui.internal.foreach_node = function(node, callback, reverse)
     if callback(node) == false then
         return false
     end
-    for _, child in ipairs(node.children) do
+    for _, child in ipairs(children) do
         if not ugui.internal.foreach_node(child, callback, false) then
             return false
         end
@@ -339,7 +380,7 @@ end
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 ugui.internal.foreach_scene_node = function(callback, reverse)
-    local children = ugui.internal.scene_root.children
+    local children = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
     if reverse then
         for i = #children, 1, -1 do
             if not ugui.internal.foreach_node(children[i], callback, true) then
@@ -394,26 +435,6 @@ ugui.internal.is_point_inside_scene_node = function(point, node)
         and ugui.internal.is_point_inside_clip_ancestors(point, node)
 end
 
----Recursively sorts each set of siblings by Z-index while preserving placement order for ties.
----@param node SceneNode|SceneRoot
-ugui.internal.sort_scene_tree = function(node)
-    for _, child in ipairs(node.children) do
-        ugui.internal.sort_scene_tree(child)
-    end
-    table.sort(node.children, function(a, b)
-        local a_z_index = a.control.z_index or 0
-        local b_z_index = b.control.z_index or 0
-        if a_z_index == b_z_index then
-            return a.order < b.order
-        end
-        return a_z_index < b_z_index
-    end)
-end
-
----Sorts each level of the scene tree by Z-index.
-ugui.internal.sort_scene = function()
-    ugui.internal.sort_scene_tree(ugui.internal.scene_root)
-end
 
 local function render_rectangle_from_parent(rectangle, parent_rectangle)
     return {

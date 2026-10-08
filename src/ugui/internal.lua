@@ -9,11 +9,13 @@
 ---@field public type string
 ---@field public parent SceneNode|SceneRoot
 ---@field public children SceneNode[]
+---@field public sorted_children SceneNode[]?
 ---@field public order integer
 ---@field public is_enabled boolean The control's effective enabled state, including its ancestors.
 
 ---@class SceneRoot
 ---@field public children SceneNode[]
+---@field public sorted_children SceneNode[]?
 
 ---@class ControlState
 ---@field public type string The type last used with this UID.
@@ -589,6 +591,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
             and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),
     }
     parent_node.children[#parent_node.children + 1] = scene_node
+    parent_node.sorted_children = nil
     ugui.internal.scene_nodes_by_uid[control.uid] = scene_node
     ugui.internal.control_types[control.uid] = {
         type = control_type,

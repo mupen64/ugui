@@ -202,6 +202,7 @@ ugui.begin_frame = function(environment)
     end
 
     ugui.internal.scene_root.children = {}
+    ugui.internal.scene_root.sorted_children = nil
     ugui.internal.current_parent = ugui.internal.scene_root
     ugui.internal.scene_node_order = 0
 end
@@ -217,21 +218,14 @@ ugui.end_frame = function()
         ugui.internal.add_debug_overlay_controls()
     end
 
-    -- 1. Z-Sorting pass
+    -- 1. Input processing pass
     local section_start = ugui.DEBUG and os.clock()
-    ugui.internal.sort_scene()
-    if section_start then
-        ugui.internal.record_debug_end_frame_time('Scene sorting', os.clock() - section_start)
-    end
-
-    -- 2. Input processing pass
-    section_start = ugui.DEBUG and os.clock()
     ugui.internal.do_input_processing()
     if section_start then
         ugui.internal.record_debug_end_frame_time('Input processing', os.clock() - section_start)
     end
 
-    -- 3. Rendering pass
+    -- 2. Rendering pass
     section_start = ugui.DEBUG and os.clock()
     local current_painter = painter.current()
     current_painter:save()
@@ -422,7 +416,7 @@ ugui.end_frame = function()
             current_painter:clip(ugui.internal.rect_to_painter_rect(ugui.internal.get_render_rect(control)))
         end
 
-        for _, child in ipairs(node.children) do
+        for _, child in ipairs(ugui.internal.get_sorted_scene_children(node)) do
             draw_scene_node(child)
         end
 
@@ -433,7 +427,7 @@ ugui.end_frame = function()
         revert_styler_mixin()
     end
 
-    for _, node in ipairs(ugui.internal.scene_root.children) do
+    for _, node in ipairs(ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)) do
         draw_scene_node(node)
     end
     if section_start then
@@ -456,6 +450,7 @@ ugui.end_frame = function()
 
 
     ugui.internal.scene_root.children = {}
+    ugui.internal.scene_root.sorted_children = nil
     ugui.internal.scene_nodes_by_uid = {}
     ugui.internal.current_parent = nil
     ugui.internal.last_control_rectangle = nil
