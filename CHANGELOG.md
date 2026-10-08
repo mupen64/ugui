@@ -1,4 +1,4 @@
-# 5.0.0 (unreleased)
+# next (unreleased)
 
 ### ✨ Features
 
