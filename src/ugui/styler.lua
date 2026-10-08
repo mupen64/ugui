@@ -1223,52 +1223,55 @@ ugui.standard_styler = {
     draw_colorpicker = function(control, square, band, hue, hue_color, saturation, value, band_position)
         local p = ugui.internal.painter
         local square_painter_rect = ugui.internal.rect_to_painter_rect(square)
-        local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
-        local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
 
-        p:begin_path()
-        p:rect(band_painter_rect)
-        p:fill({
-            type = 'linear_gradient',
-            x0 = band_is_horizontal and band.x or band.x + band.width / 2,
-            y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
-            x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
-            y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
-            stops = {
-                {offset = 0, color = '#FF0000'},
-                {offset = 1 / 6, color = '#FFFF00'},
-                {offset = 2 / 6, color = '#00FF00'},
-                {offset = 3 / 6, color = '#00FFFF'},
-                {offset = 4 / 6, color = '#0000FF'},
-                {offset = 5 / 6, color = '#FF00FF'},
-                {offset = 1, color = '#FF0000'},
-            },
-        })
+        if band.width > 0 and band.height > 0 then
+            local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
+            local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
 
-        local hue_marker = band_is_horizontal
-            and band.x + hue * band.width
-            or band.y + hue * band.height
-        p:save()
-        p:clip(band_painter_rect)
-        p:begin_path()
-        if band_is_horizontal then
-            p:line(hue_marker, band.y, hue_marker, band.y + band.height)
-        else
-            p:line(band.x, hue_marker, band.x + band.width, hue_marker)
+            p:begin_path()
+            p:rect(band_painter_rect)
+            p:fill({
+                type = 'linear_gradient',
+                x0 = band_is_horizontal and band.x or band.x + band.width / 2,
+                y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
+                x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
+                y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
+                stops = {
+                    {offset = 0, color = '#FF0000'},
+                    {offset = 1 / 6, color = '#FFFF00'},
+                    {offset = 2 / 6, color = '#00FF00'},
+                    {offset = 3 / 6, color = '#00FFFF'},
+                    {offset = 4 / 6, color = '#0000FF'},
+                    {offset = 5 / 6, color = '#FF00FF'},
+                    {offset = 1, color = '#FF0000'},
+                },
+            })
+
+            local hue_marker = band_is_horizontal
+                and band.x + hue * band.width
+                or band.y + hue * band.height
+            p:save()
+            p:clip(band_painter_rect)
+            p:begin_path()
+            if band_is_horizontal then
+                p:line(hue_marker, band.y, hue_marker, band.y + band.height)
+            else
+                p:line(band.x, hue_marker, band.x + band.width, hue_marker)
+            end
+            p:stroke('#000000', {width = 3})
+            p:begin_path()
+            if band_is_horizontal then
+                p:line(hue_marker, band.y, hue_marker, band.y + band.height)
+            else
+                p:line(band.x, hue_marker, band.x + band.width, hue_marker)
+            end
+            p:stroke('#FFFFFFFF', {width = 1})
+            p:restore()
+
+            p:begin_path()
+            p:rect(band_painter_rect)
+            p:stroke('#000000', {width = 1})
         end
-        p:stroke('#000000', {width = 3})
-        p:begin_path()
-        if band_is_horizontal then
-            p:line(hue_marker, band.y, hue_marker, band.y + band.height)
-        else
-            p:line(band.x, hue_marker, band.x + band.width, hue_marker)
-        end
-        p:stroke('#FFFFFFFF', {width = 1})
-        p:restore()
-
-        p:begin_path()
-        p:rect(band_painter_rect)
-        p:stroke('#000000', {width = 1})
 
         p:begin_path()
         p:rect(square_painter_rect)
@@ -1367,46 +1370,48 @@ ugui.standard_styler = {
             },
         })
 
-        local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
-        local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
-        local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
-        local dark_color = {r = 0, g = 0, b = 0, a = 1}
-        p:begin_path()
-        p:rect(band_painter_rect)
-        p:fill({
-            type = 'linear_gradient',
-            x0 = band_is_horizontal and band.x or band.x + band.width / 2,
-            y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
-            x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
-            y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
-            stops = band_is_horizontal
-                and {{offset = 0, color = dark_color}, {offset = 1, color = value_color}}
-                or {{offset = 0, color = value_color}, {offset = 1, color = dark_color}},
-        })
+        if band.width > 0 and band.height > 0 then
+            local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
+            local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
+            local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
+            local dark_color = {r = 0, g = 0, b = 0, a = 1}
+            p:begin_path()
+            p:rect(band_painter_rect)
+            p:fill({
+                type = 'linear_gradient',
+                x0 = band_is_horizontal and band.x or band.x + band.width / 2,
+                y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
+                x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
+                y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
+                stops = band_is_horizontal
+                    and {{offset = 0, color = dark_color}, {offset = 1, color = value_color}}
+                    or {{offset = 0, color = value_color}, {offset = 1, color = dark_color}},
+            })
 
-        local value_marker = band_is_horizontal
-            and band.x + value * band.width
-            or band.y + (1 - value) * band.height
-        p:save()
-        p:clip(band_painter_rect)
-        p:begin_path()
-        if band_is_horizontal then
-            p:line(value_marker, band.y, value_marker, band.y + band.height)
-        else
-            p:line(band.x, value_marker, band.x + band.width, value_marker)
+            local value_marker = band_is_horizontal
+                and band.x + value * band.width
+                or band.y + (1 - value) * band.height
+            p:save()
+            p:clip(band_painter_rect)
+            p:begin_path()
+            if band_is_horizontal then
+                p:line(value_marker, band.y, value_marker, band.y + band.height)
+            else
+                p:line(band.x, value_marker, band.x + band.width, value_marker)
+            end
+            p:stroke('#000000', {width = 3})
+            p:begin_path()
+            if band_is_horizontal then
+                p:line(value_marker, band.y, value_marker, band.y + band.height)
+            else
+                p:line(band.x, value_marker, band.x + band.width, value_marker)
+            end
+            p:stroke('#FFFFFFFF', {width = 1})
+            p:restore()
+            p:begin_path()
+            p:rect(band_painter_rect)
+            p:stroke('#000000', {width = 1})
         end
-        p:stroke('#000000', {width = 3})
-        p:begin_path()
-        if band_is_horizontal then
-            p:line(value_marker, band.y, value_marker, band.y + band.height)
-        else
-            p:line(band.x, value_marker, band.x + band.width, value_marker)
-        end
-        p:stroke('#FFFFFFFF', {width = 1})
-        p:restore()
-        p:begin_path()
-        p:rect(band_painter_rect)
-        p:stroke('#000000', {width = 1})
 
         local marker_x = center_x + math.cos(hue * 2 * math.pi) * saturation * radius
         local marker_y = center_y + math.sin(hue * 2 * math.pi) * saturation * radius

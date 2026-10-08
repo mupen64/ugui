@@ -7,7 +7,7 @@
 ---@class ColorPicker : UguiControl
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape "square"|"circle"? The picker shape. Defaults to "square".
----@field public band_position "right"|"top"|"left"|"bottom"? Where the hue/value band is placed. Defaults to "right".
+---@field public band_position "right"|"top"|"left"|"bottom"|"none"? Where the hue/value band is placed. Defaults to "right".
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
 ---Gets the number of UID slots reserved by a ColorPicker.
@@ -16,7 +16,7 @@ ugui.colorpicker_uids = function()
     return 1
 end
 
-local valid_band_positions = {right = true, top = true, left = true, bottom = true}
+local valid_band_positions = {right = true, top = true, left = true, bottom = true, none = true}
 local valid_shapes = {square = true, circle = true}
 
 ---@param rectangle UguiRect
@@ -25,6 +25,13 @@ local valid_shapes = {square = true, circle = true}
 ---@return UguiRect band
 local function colorpicker_get_geometry(rectangle, band_position)
     local shortest_side = math.min(rectangle.width, rectangle.height)
+    if band_position == 'none' then
+        local x = rectangle.x + (rectangle.width - shortest_side) / 2
+        local y = rectangle.y + (rectangle.height - shortest_side) / 2
+        return {x = x, y = y, width = shortest_side, height = shortest_side},
+            {x = x + shortest_side / 2, y = y + shortest_side / 2, width = 0, height = 0}
+    end
+
     local band_thickness = math.min(16, shortest_side * 0.12)
     local gap = math.min(4, shortest_side * 0.04)
     local picker_side
@@ -66,7 +73,8 @@ local function colorpicker_hittest(control, point)
     end
 
     local circle, band = colorpicker_get_geometry(rectangle, control.band_position or 'right')
-    return ugui.internal.point_in_circle(point, circle) or ugui.internal.point_in_rect(point, band)
+    return ugui.internal.point_in_circle(point, circle) or
+        (band.width > 0 and band.height > 0 and ugui.internal.point_in_rect(point, band))
 end
 
 ---@param control ColorPicker
@@ -149,10 +157,11 @@ local function colorpicker_get_return_value(control, data)
         ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'circle' or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
         ugui.internal.point_in_circle(mouse_position, square))
-    local band_is_active = ugui.internal.mouse_captured_control == control.uid and
+    local band_is_active = band.width > 0 and band.height > 0 and (
+        ugui.internal.mouse_captured_control == control.uid and
         (data.drag_mode == 'band' or data.drag_mode == 'value') or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
-        ugui.internal.point_in_rect(mouse_position, band)
+        ugui.internal.point_in_rect(mouse_position, band))
 
     if ugui.internal.keyboard_captured_control == control.uid then
         for i = 1, #ugui.internal.environment.key_events do
@@ -321,7 +330,7 @@ ugui.colorpicker = function(control, fn)
         'expected shape to be nil, square, or circle')
     ugui.internal.assert(control.band_position == nil or
         (type(control.band_position) == 'string' and valid_band_positions[control.band_position]),
-        'expected band_position to be nil, right, top, left, or bottom')
+        'expected band_position to be nil, right, top, left, bottom, or none')
 
     control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or colorpicker_draw

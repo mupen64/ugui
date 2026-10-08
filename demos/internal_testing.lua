@@ -20,10 +20,10 @@ local UID = UIDProvider.allocate_once('InternalTestingDemo', function(enum_next)
         BottomRightCombobox = enum_next(ugui.combobox_uids()),
         TopItemsCombobox = enum_next(ugui.combobox_uids()),
         ColorPicker = enum_next(ugui.colorpicker_uids()),
+        CircleColorPicker = enum_next(ugui.colorpicker_uids()),
         ColorPickerPreviewPanel = enum_next(ugui.panel_uids()),
         ColorPickerBackgroundButton = enum_next(ugui.button_uids()),
         CycleColorBandPositionButton = enum_next(ugui.button_uids()),
-        ToggleColorPickerShapeButton = enum_next(ugui.button_uids()),
         OverlapButtonA = enum_next(ugui.button_uids()),
         OverlapButtonB = enum_next(ugui.button_uids()),
         SwapOverlapZIndexButton = enum_next(ugui.button_uids()),
@@ -40,9 +40,8 @@ local selected_index = 1
 local selected_index_2 = 1
 local text = 'a'
 local picked_color = {r = 0, g = 0.5, b = 1, a = 1}
-local band_positions = {'right', 'bottom', 'left', 'top'}
+local band_positions = {'right', 'bottom', 'left', 'top', 'none'}
 local band_position_index = 1
-local colorpicker_shape = 'square'
 local menu_open = false
 local overlap_buttons_swapped = false
 local menu_items = {
@@ -312,7 +311,7 @@ emu.atpaint(function()
 
     if ugui.button({
             uid = UID.ColorPickerBackgroundButton,
-            rectangle = {x = 515, y = 75, width = 170, height = 170},
+            rectangle = {x = 500, y = 65, width = 360, height = 180},
             text = '',
             z_index = -1,
         }) then
@@ -324,30 +323,28 @@ emu.atpaint(function()
         rectangle = {x = 520, y = 80, width = 160, height = 160},
         color = picked_color,
         band_position = band_positions[band_position_index],
-        shape = colorpicker_shape,
+    })
+
+    picked_color = ugui.colorpicker({
+        uid = UID.CircleColorPicker,
+        rectangle = {x = 690, y = 80, width = 160, height = 160},
+        color = picked_color,
+        shape = 'circle',
+        band_position = band_positions[band_position_index],
     })
 
     ugui.panel({
         uid = UID.ColorPickerPreviewPanel,
-        rectangle = {x = 690, y = 80, width = 80, height = 160},
+        rectangle = {x = 520, y = 280, width = 330, height = 60},
         fill = picked_color,
     })
 
     if ugui.button({
             uid = UID.CycleColorBandPositionButton,
-            rectangle = {x = 520, y = 250, width = 250, height = 20},
-            text = string.format('%s band: %s', colorpicker_shape == 'circle' and 'Value' or 'Hue',
-                band_positions[band_position_index]),
+            rectangle = {x = 520, y = 250, width = 330, height = 20},
+            text = string.format('Band position: %s', band_positions[band_position_index]),
         }) then
         band_position_index = band_position_index % #band_positions + 1
-    end
-
-    if ugui.button({
-            uid = UID.ToggleColorPickerShapeButton,
-            rectangle = {x = 520, y = 275, width = 250, height = 20},
-            text = string.format('Picker shape: %s', colorpicker_shape),
-        }) then
-        colorpicker_shape = colorpicker_shape == 'square' and 'circle' or 'square'
     end
 
     end_frame()
