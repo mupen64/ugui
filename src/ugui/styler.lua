@@ -4,6 +4,20 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
+---@class UguiDrawRichTextParams
+---@field rectangle UguiRect The rich text's bounds.
+---@field align_x UguiAlignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
+---@field align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
+---@field text RichText The rich text.
+---@field color UguiRGBA8 The rich text's color. If a rich text segment contains a color, it is used instead.
+---@field visual_state VisualState The visual state for rich icons.
+---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
+---@field font_name string? The font name to use for the text. If nil, the default is assumed.
+---@field font_size number? The font size to use for the text. If nil, the default is assumed.
+---@field wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
+---@field fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
+---@field clip boolean? Whether the rich text is clipped to the rectangle. If nil, false is assumed.
+
 --- The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
 
@@ -398,19 +412,21 @@ ugui.standard_styler = {
     end,
 
     ---Draws rich text with the specified parameters.
-    ---@param rectangle UguiRect The rich text's bounds.
-    ---@param align_x UguiAlignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
-    ---@param align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
-    ---@param text RichText The rich text.
-    ---@param color UguiRGBA8 The rich text's color. If a rich text segment contains a color, it is used instead.
-    ---@param visual_state VisualState The visual state for rich icons.
-    ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
-    ---@param font_name string? The font name to use for the text. If nil, the default is assumed.
-    ---@param font_size number? The font size to use for the text. If nil, the default is assumed.
-    ---@param wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
-    ---@param fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
-    ---@param clip boolean? Whether the rich text is clipped to the rectangle. If nil, false is assumed.
-    draw_rich_text = function(rectangle, align_x, align_y, text, color, visual_state, plaintext, font_name, font_size, wrap, fit, clip)
+    ---@param params UguiDrawRichTextParams
+    draw_rich_text = function(params)
+        local rectangle = params.rectangle
+        local align_x = params.align_x
+        local align_y = params.align_y
+        local text = params.text
+        local color = params.color
+        local visual_state = params.visual_state
+        local plaintext = params.plaintext
+        local font_name = params.font_name
+        local font_size = params.font_size
+        local wrap = params.wrap
+        local fit = params.fit
+        local clip = params.clip
+
         align_x = align_x or ugui.alignment.center
         align_y = align_y or ugui.alignment.center
         font_name = font_name or ugui.standard_styler.params.font_name
@@ -807,8 +823,14 @@ ugui.standard_styler = {
             width = rectangle.width - 4,
             height = rectangle.height,
         }
-        ugui.standard_styler.draw_rich_text(rect, ugui.alignment.start, nil, item,
-            ugui.standard_styler.params.listbox_item.text[visual_state], visual_state, control.plaintext)
+        ugui.standard_styler.draw_rich_text({
+            rectangle = rect,
+            align_x = ugui.alignment.start,
+            text = item,
+            color = ugui.standard_styler.params.listbox_item.text[visual_state],
+            visual_state = visual_state,
+            plaintext = control.plaintext,
+        })
     end,
 
     ---Draws a list with the specified parameters.
@@ -837,7 +859,7 @@ ugui.standard_styler = {
         index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
         index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
 
-        local x_offset = math.max((content_bounds.width - control.rectangle.width) * scroll_x, 0)
+        local x_offset = math.max((content_bounds.width - rectangle.width) * scroll_x, 0)
 
         local p = ugui.internal.painter
         p:save()
@@ -1018,9 +1040,14 @@ ugui.standard_styler = {
             rectangle.width = 99999
         end
 
-        ugui.standard_styler.draw_rich_text(rectangle, ugui.alignment.start, nil, text,
-            ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal], ugui.visual_states.normal,
-            control.plaintext)
+        ugui.standard_styler.draw_rich_text({
+            rectangle = rectangle,
+            align_x = ugui.alignment.start,
+            text = text,
+            color = ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal],
+            visual_state = ugui.visual_states.normal,
+            plaintext = control.plaintext,
+        })
     end,
 
     ---Draws a Button with the specified parameters.

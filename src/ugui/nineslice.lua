@@ -176,14 +176,20 @@ ugui.apply_nineslice = function(style)
             height = rectangle.height,
         }
 
-        ugui.standard_styler.draw_rich_text(text_rect, ugui.alignment.start, nil, item,
-            ugui.standard_styler.params.listbox_item.text[visual_state], visual_state, control.plaintext)
+        ugui.standard_styler.draw_rich_text({
+            rectangle = text_rect,
+            align_x = ugui.alignment.start,
+            text = item,
+            color = ugui.standard_styler.params.listbox_item.text[visual_state],
+            visual_state = visual_state,
+            plaintext = control.plaintext,
+        })
     end
 
     ugui.standard_styler.draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
 
-        _nineslice_draw_image(style.path, control.rectangle, style.scrollbar_rail, nil, 'nearest', nil, false)
+        _nineslice_draw_image(style.path, assert(control.render_rect), style.scrollbar_rail, nil, 'nearest', nil, false)
 
         _nineslice_draw_image(style.path, thumb_rectangle, style.scrollbar_thumb.states[visual_state].source,
             style.scrollbar_thumb.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)

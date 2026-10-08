@@ -26,14 +26,14 @@ emu.atpaint(function()
             frame
         )
 
-        ugui.standard_styler.draw_rich_text(
-            rectangle,
-            'left',
-            'top',
-            text,
-            {r = 0, g = 0, b = 0},
-            ugui.visual_states.normal
-        )
+        ugui.standard_styler.draw_rich_text({
+            rectangle = rectangle,
+            align_x = 'left',
+            align_y = 'top',
+            text = text,
+            color = {r = 0, g = 0, b = 0},
+            visual_state = ugui.visual_states.normal,
+        })
     end
 
     end_frame()

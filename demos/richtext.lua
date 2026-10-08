@@ -92,7 +92,15 @@ emu.atpaint(function()
     p:begin_path()
     p:rect({x = rect.x, y = rect.y, w = rect.width, h = rect.height})
     p:stroke('#FF0000', {width = 2})
-    ugui.standard_styler.draw_rich_text(rect, align_x, align_y, '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:textbox.selection]', {r = 0, g = 0, b = 0}, ugui.visual_states.normal, plaintext)
+    ugui.standard_styler.draw_rich_text({
+        rectangle = rect,
+        align_x = align_x,
+        align_y = align_y,
+        text = '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:textbox.selection]',
+        color = {r = 0, g = 0, b = 0},
+        visual_state = ugui.visual_states.normal,
+        plaintext = plaintext,
+    })
 
     local time = os.clock()
     local fit_width = 80 + 280 * (0.5 + 0.5 * math.sin(time * 1.7 + math.sin(time * 0.31)))

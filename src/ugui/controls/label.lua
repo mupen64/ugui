@@ -37,20 +37,20 @@ end
 
 local label_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
-    ugui.standard_styler.draw_rich_text(
-        control.rectangle,
-        control.align_x,
-        control.align_y,
-        control.text,
-        control.color,
-        visual_state,
-        control.plaintext,
-        control.font_name,
-        control.font_size,
-        control.wrap,
-        control.fit,
-        control.clip
-    )
+    ugui.standard_styler.draw_rich_text({
+        rectangle = assert(control.render_rect),
+        align_x = control.align_x,
+        align_y = control.align_y,
+        text = control.text,
+        color = control.color,
+        visual_state = visual_state,
+        plaintext = control.plaintext,
+        font_name = control.font_name,
+        font_size = control.font_size,
+        wrap = control.wrap,
+        fit = control.fit,
+        clip = control.clip,
+    })
 end
 
 ---Places a Label.

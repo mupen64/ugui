@@ -17,6 +17,22 @@ TBD
 
 ### ⛔ Breaking changes
 
+#### `standard_styler.draw_rich_text` now takes a parameter table
+
+`ugui.standard_styler.draw_rich_text` now accepts a single table instead of positional arguments. Move each argument into the matching named field (`rectangle`, `align_x`, `align_y`, `text`, `color`, `visual_state`, `plaintext`, `font_name`, `font_size`, `wrap`, `fit`, or `clip`). For example:
+
+```diff
+-ugui.standard_styler.draw_rich_text(rectangle, align_x, align_y, text, color, visual_state)
++ugui.standard_styler.draw_rich_text({
++    rectangle = rectangle,
++    align_x = align_x,
++    align_y = align_y,
++    text = text,
++    color = color,
++    visual_state = visual_state,
++})
+```
+
 #### `ControlRegistryEntry.uids` moved to `ugui.<type>_uids`
 
 UID counts are now exposed through control-specific helpers, such as `ugui.button_uids()` instead of registry entries.
