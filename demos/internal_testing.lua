@@ -19,6 +19,9 @@ local UID = UIDProvider.allocate_once('InternalTestingDemo', function(enum_next)
         TopRightCombobox = enum_next(ugui.combobox_uids()),
         BottomRightCombobox = enum_next(ugui.combobox_uids()),
         TopItemsCombobox = enum_next(ugui.combobox_uids()),
+        OverlapButtonA = enum_next(ugui.button_uids()),
+        OverlapButtonB = enum_next(ugui.button_uids()),
+        SwapOverlapZIndexButton = enum_next(ugui.button_uids()),
     }
 end)
 
@@ -32,6 +35,7 @@ local selected_index = 1
 local selected_index_2 = 1
 local text = 'a'
 local menu_open = false
+local overlap_buttons_swapped = false
 local menu_items = {
     {
         text = 'Normal item',
@@ -221,6 +225,32 @@ emu.atpaint(function()
         },
         text = text,
     })
+
+    local overlap_button_a_z_index = overlap_buttons_swapped and 1 or 0
+    local overlap_button_b_z_index = overlap_buttons_swapped and 0 or 1
+    if ugui.button({
+            uid = UID.SwapOverlapZIndexButton,
+            rectangle = {x = 160, y = 175, width = 135, height = 24},
+            text = 'Swap z-index order',
+        }) then
+        overlap_buttons_swapped = not overlap_buttons_swapped
+    end
+    if ugui.button({
+            uid = UID.OverlapButtonA,
+            rectangle = {x = 160, y = 210, width = 110, height = 52},
+            text = string.format('A: z=%d', overlap_button_a_z_index),
+            z_index = overlap_button_a_z_index,
+        }) then
+        print('Overlap button A clicked')
+    end
+    if ugui.button({
+            uid = UID.OverlapButtonB,
+            rectangle = {x = 185, y = 230, width = 110, height = 52},
+            text = string.format('B: z=%d', overlap_button_b_z_index),
+            z_index = overlap_button_b_z_index,
+        }) then
+        print('Overlap button B clicked')
+    end
 
     if ugui.button({
             uid = UID.BottomRightButton,
