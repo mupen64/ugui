@@ -159,32 +159,8 @@ emu.atpaint(function()
         selected_index = selected_index,
     })
 
-    if menu_open then
-        local result = ugui.menu({
-            uid = UID.ContextMenu,
-            rectangle = {
-                x = 50,
-                y = 76,
-            },
-            items = menu_items,
-            z_index = 1,
-        })
-
-        if result.dismissed then
-            menu_open = false
-        end
-
-        if result.item ~= nil then
-            menu_open = false
-            text = result.item.text
-            if result.item.checked ~= nil then
-                result.item.checked = not result.item.checked
-            end
-            print('Chose ' .. result.item.text)
-        end
-    end
-
-    if ugui.button({
+    local _, meta =
+        ugui.button({
             uid = UID.OpenMenuButton,
             rectangle = {
                 x = 5,
@@ -193,8 +169,18 @@ emu.atpaint(function()
                 height = 20,
             },
             text = text,
-        }) then
-        menu_open = true
+            context_menu = menu_items,
+        })
+
+    if meta.context_menu_result then
+        local result = meta.context_menu_result
+        if result.item ~= nil then
+            text = result.item.text
+            if result.item.checked ~= nil then
+                result.item.checked = not result.item.checked
+            end
+            print('Chose ' .. result.item.text)
+        end
     end
 
     selected_index_2 = ugui.listbox({

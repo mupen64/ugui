@@ -48,6 +48,19 @@ ugui.internal = {
     ---Map of control UIDs to their data.
     control_data = {},
 
+    ---@type { owner_uid: UID, items: MenuItem[], position: UguiVector2, opened_frame: integer }?
+    ---The single currently open control context menu.
+    context_menu_state = nil,
+
+    ---Whether the current context-menu owner has been placed in this frame.
+    context_menu_owner_seen = false,
+
+    ---Whether the internal control with UID -1 is being placed for a context menu.
+    context_menu_placing = false,
+
+    ---Reserved UID for the global context menu control.
+    context_menu_uid = -1,
+
     ---@type table<UID, number>
     ---Execution time, in seconds, accumulated for each control during the current frame.
     control_execution_times = {},
@@ -437,6 +450,42 @@ ugui.internal = {
             end
         end, true)
 
+        -- Context menu.
+        for i = 1, #ugui.internal.environment.mouse_events do
+            local mouse_event = ugui.internal.environment.mouse_events[i]
+            if mouse_event.button == 1 and mouse_event.pressed then
+                local point = {
+                    x = mouse_event.x / ugui.internal.scale,
+                    y = mouse_event.y / ugui.internal.scale,
+                }
+                local target_node
+                ugui.internal.foreach_scene_node(function(entry)
+                    if entry.control.hittestable ~= false and ugui.internal.hittest_node(point, entry) then
+                        target_node = entry
+                        return false
+                    end
+                end, true)
+
+                local target = target_node and target_node.control
+                if target and target_node.is_enabled and type(target.context_menu) == 'table'
+                    and #target.context_menu > 0 and target.uid ~= ugui.internal.context_menu_uid then
+                    ugui.internal.context_menu_state = {
+                        owner_uid = target.uid,
+                        items = target.context_menu,
+                        position = point,
+                        opened_frame = ugui.internal.frame_index,
+                    }
+                    local menu_data = ugui.internal.control_data[ugui.internal.context_menu_uid]
+                    if menu_data then
+                        menu_data.dismissed = 0
+                        menu_data.hovered_path = {}
+                    end
+                else
+                    ugui.internal.context_menu_state = nil
+                end
+            end
+        end
+
         -- Clear the mouse captured control if we released the mouse
         if not ugui.internal.environment.is_primary_down then
             mouse_captured_control = nil
@@ -507,6 +556,12 @@ ugui.internal = {
         ugui.internal.clicked_control = clicked_control and clicked_control.uid or nil
         ugui.internal.doubleclicked_control = doubleclicked_control and doubleclicked_control.uid or nil
         ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control.uid or nil
+
+        local context_menu_state = ugui.internal.context_menu_state
+        if context_menu_state and context_menu_state.opened_frame < ugui.internal.frame_index
+            and not ugui.internal.context_menu_owner_seen then
+            ugui.internal.context_menu_state = nil
+        end
     end,
 }
 
@@ -518,6 +573,9 @@ ugui.internal = {
 ---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
+    if control.uid == ugui.internal.context_menu_uid and not ugui.internal.context_menu_placing then
+        error('UID -1 is reserved for the global context menu.', 2)
+    end
 
     local get_return_value = control.get_return_value
     if get_return_value == nil then
@@ -593,6 +651,40 @@ local control_impl = function(control, control_type, fn, initialize_data)
         if not ok then
             revert_styler_mixin()
             error(error_message, 0)
+        end
+    end
+
+    local context_menu_state = ugui.internal.context_menu_state
+    if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
+        and context_menu_state.owner_uid == control.uid then
+        local items = control.context_menu
+        if not ugui.internal.is_control_enabled(control) or type(items) ~= 'table' or #items == 0 then
+            ugui.internal.context_menu_state = nil
+        else
+            ugui.internal.context_menu_owner_seen = true
+            local previous_parent = ugui.internal.current_parent
+            ugui.internal.current_parent = ugui.internal.scene_root
+            ugui.internal.context_menu_placing = true
+            local ok, menu_result = pcall(ugui.menu, {
+                uid = ugui.internal.context_menu_uid,
+                rectangle = {
+                    x = context_menu_state.position.x,
+                    y = context_menu_state.position.y,
+                },
+                items = items,
+                z_index = math.huge,
+            })
+            ugui.internal.context_menu_placing = false
+            ugui.internal.current_parent = previous_parent
+            if not ok then
+                revert_styler_mixin()
+                error(menu_result, 0)
+            end
+
+            return_value.meta.context_menu_result = menu_result
+            if menu_result.item ~= nil or menu_result.dismissed then
+                ugui.internal.context_menu_state = nil
+            end
         end
     end
 

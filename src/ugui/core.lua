@@ -7,6 +7,7 @@
 
 ---@alias UID number
 ---Unique identifier for a control. Must be unique within a frame.
+--- UID `-1` is reserved for the global context menu.
 
 ---@class Environment
 ---@field public mouse_position { x: number, y: number } The mouse position.
@@ -38,6 +39,7 @@
 
 ---@class Meta
 ---@field public signal_change SignalChangeState The change state of the control's primary signal.
+---@field public context_menu_result MenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
 ---Additional information about a placed control.
 
 ---@alias ControlReturnValue { primary: any, meta: Meta }
@@ -123,6 +125,7 @@ ugui.begin_frame = function(environment)
 
     ugui.internal.frame_in_progress = true
     ugui.internal.frame_index = ugui.internal.frame_index + 1
+    ugui.internal.context_menu_owner_seen = false
     ugui.internal.frame_start_time = os.clock()
     if ugui.DEBUG then
         ugui.internal.control_execution_times = {}

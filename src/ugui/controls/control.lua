@@ -50,6 +50,7 @@
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip string? The control's tooltip. If nil, no tooltip will be shown.
+---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
 ---@field public plaintext boolean? Whether the control's text content is drawn as plain text without rich rendering.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
 ---@field public opacity number? The control's opacity, normally in [0, 1]. Defaults to 1.
