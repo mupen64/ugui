@@ -25,23 +25,22 @@ ugui.button_uids = function()
     return button_uids.total
 end
 
----@type ControlRegistryEntry
-ugui.registry.button = {
-    ---@param control Button
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        local pressed = ugui.internal.clicked_control == control.uid
+---@param control Button
+---@param data any
+---@return ControlReturnValue
+local function button_get_return_value(control, data)
+    local pressed = ugui.internal.clicked_control == control.uid
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
 
-        return {
-            primary = pressed,
-            meta = {
-                signal_change = data.signal_change,
-            },
-        }
-    end,
-}
+    return {
+        primary = pressed,
+        meta = {
+            signal_change = data.signal_change,
+        },
+    }
+end
+
 
 local button_draw = function(control)
     ugui.standard_styler.draw_button(control)
@@ -54,6 +53,7 @@ end
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control.draw = control.draw or button_draw
+    control.get_return_value = control.get_return_value or button_get_return_value
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
         ugui.label({

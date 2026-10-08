@@ -38,18 +38,17 @@ local function initialize_spinner_data(control, data)
     data.value = control.value or 0
 end
 
----@type ControlRegistryEntry
-ugui.registry.spinner = {
-    ---@param control Spinner
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.value = control.value or 0
-        return {
-            primary = data.value,
-            meta = {signal_change = data.signal_change},
-        }
-    end,
-}
+---@param control Spinner
+---@param data any
+---@return ControlReturnValue
+local function spinner_get_return_value(control, data)
+    data.value = control.value or 0
+    return {
+        primary = data.value,
+        meta = {signal_change = data.signal_change},
+    }
+end
+
 
 ---Places a Spinner.
 ---@param control Spinner The control table.
@@ -66,6 +65,7 @@ ugui.spinner = function(control, fn)
         'expected maximum_value to be number or nil')
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
+    control.get_return_value = control.get_return_value or spinner_get_return_value
     local result = ugui.internal.control(control, 'spinner', fn, initialize_spinner_data)
     local data = ugui.internal.control_data[control.uid]
 

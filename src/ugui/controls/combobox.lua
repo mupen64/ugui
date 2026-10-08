@@ -53,39 +53,38 @@ local function initialize_combobox_data(control, data)
     data.search_text = nil
 end
 
----@type ControlRegistryEntry
-ugui.registry.combobox = {
-    ---@param control ComboBox
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        if not ugui.internal.is_control_enabled(control) then
-            data.open = false
-        end
+---@param control ComboBox
+---@param data any
+---@return ControlReturnValue
+local function combobox_get_return_value(control, data)
+    if not ugui.internal.is_control_enabled(control) then
+        data.open = false
+    end
 
-        -- Only toggle on click if NOT editable (editable mode handles this via the button)
-        if not control.editable and ugui.internal.clicked_control == control.uid then
-            data.open = not data.open
-        end
+    -- Only toggle on click if NOT editable (editable mode handles this via the button)
+    if not control.editable and ugui.internal.clicked_control == control.uid then
+        data.open = not data.open
+    end
 
-        local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
+    local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
 
-        local signal_change = control.selected_index ~= selected_index
-            and (data.open
-                and (data.was_open and ugui.signal_change_states.ongoing or ugui.signal_change_states.started)
-                or (data.was_open and ugui.signal_change_states.ended or ugui.signal_change_states.none))
-            or ugui.signal_change_states.none
+    local signal_change = control.selected_index ~= selected_index
+        and (data.open
+            and (data.was_open and ugui.signal_change_states.ongoing or ugui.signal_change_states.started)
+            or (data.was_open and ugui.signal_change_states.ended or ugui.signal_change_states.none))
+        or ugui.signal_change_states.none
 
-        if signal_change == ugui.signal_change_states.ended then
-            data.searching = false
-            data.search_text = nil
-        end
-        data.was_open = data.open
-        return {
-            primary = selected_index,
-            meta = {signal_change = signal_change},
-        }
-    end,
-}
+    if signal_change == ugui.signal_change_states.ended then
+        data.searching = false
+        data.search_text = nil
+    end
+    data.was_open = data.open
+    return {
+        primary = selected_index,
+        meta = {signal_change = signal_change},
+    }
+end
+
 
 local combobox_draw = function(control)
     ugui.standard_styler.draw_combobox(control)
@@ -113,6 +112,7 @@ ugui.combobox = function(control, fn)
     local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
 
     local button_size<const> = 30
+    control.get_return_value = control.get_return_value or combobox_get_return_value
     local result = ugui.internal.control(control, 'combobox', function()
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]

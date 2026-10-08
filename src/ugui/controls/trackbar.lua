@@ -14,33 +14,32 @@ ugui.trackbar_uids = function()
     return 1
 end
 
----@type ControlRegistryEntry
-ugui.registry.trackbar = {
-    ---@param control Trackbar
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.value = control.value
+---@param control Trackbar
+---@param data any
+---@return ControlReturnValue
+local function trackbar_get_return_value(control, data)
+    data.value = control.value
 
-        if ugui.internal.mouse_captured_control == control.uid then
-            if control.rectangle.width > control.rectangle.height then
-                data.value = (ugui.internal.environment.mouse_position.x - control.rectangle.x) / control.rectangle
-                    .width
-            else
-                data.value = (ugui.internal.environment.mouse_position.y - control.rectangle.y) /
-                    control.rectangle.height
-            end
+    if ugui.internal.mouse_captured_control == control.uid then
+        if control.rectangle.width > control.rectangle.height then
+            data.value = (ugui.internal.environment.mouse_position.x - control.rectangle.x) / control.rectangle
+                .width
+        else
+            data.value = (ugui.internal.environment.mouse_position.y - control.rectangle.y) /
+                control.rectangle.height
         end
+    end
 
-        data.value = ugui.internal.clamp(data.value, 0, 1)
+    data.value = ugui.internal.clamp(data.value, 0, 1)
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-        return {
-            primary = data.value,
-            meta = { signal_change = data.signal_change },
-        }
-    end,
-}
+    return {
+        primary = data.value,
+        meta = { signal_change = data.signal_change },
+    }
+end
+
 
 local trackbar_draw = function(control)
     ugui.standard_styler.draw_trackbar(control)
@@ -53,6 +52,7 @@ end
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control.draw = control.draw or trackbar_draw
+    control.get_return_value = control.get_return_value or trackbar_get_return_value
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

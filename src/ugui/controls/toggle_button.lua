@@ -24,29 +24,28 @@ ugui.toggle_button_uids = function()
     return toggle_button_uids.total
 end
 
----@type ControlRegistryEntry
-ugui.registry.toggle_button = {
-    ---@param control ToggleButton
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.is_checked = control.is_checked
+---@param control ToggleButton
+---@param data any
+---@return ControlReturnValue
+local function toggle_button_get_return_value(control, data)
+    data.is_checked = control.is_checked
 
-        local pressed = ugui.internal.clicked_control == control.uid
+    local pressed = ugui.internal.clicked_control == control.uid
 
-        if pressed then
-            data.is_checked = not data.is_checked
-        end
+    if pressed then
+        data.is_checked = not data.is_checked
+    end
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
 
-        return {
-            primary = data.is_checked,
-            meta = {
-                signal_change = data.signal_change,
-            },
-        }
-    end,
-}
+    return {
+        primary = data.is_checked,
+        meta = {
+            signal_change = data.signal_change,
+        },
+    }
+end
+
 
 local toggle_button_draw = function(control)
     ugui.standard_styler.draw_button(control)
@@ -60,6 +59,7 @@ ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control.draw = control.draw or toggle_button_draw
+    control.get_return_value = control.get_return_value or toggle_button_get_return_value
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if control.is_checked and control.is_enabled ~= false then

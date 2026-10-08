@@ -13,19 +13,18 @@ ugui.panel_uids = function()
     return 1
 end
 
----@type ControlRegistryEntry
-ugui.registry.panel = {
-    ---@param control Panel
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        return {
-            primary = nil,
-            meta = {
-                signal_change = ugui.signal_change_states.none,
-            },
-        }
-    end,
-}
+---@param control Panel
+---@param data any
+---@return ControlReturnValue
+local function panel_get_return_value(control, data)
+    return {
+        primary = nil,
+        meta = {
+            signal_change = ugui.signal_change_states.none,
+        },
+    }
+end
+
 
 ---Places a Panel.
 ---@param control Panel The control table.
@@ -35,6 +34,7 @@ ugui.panel = function(control, fn)
     if control.hittestable == nil then
         control.hittestable = false
     end
+    control.get_return_value = control.get_return_value or panel_get_return_value
     local result = ugui.internal.control(control, 'panel', fn)
     return result.primary, result.meta
 end

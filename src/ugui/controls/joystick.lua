@@ -17,38 +17,36 @@ ugui.joystick_uids = function()
     return 1
 end
 
----@type ControlRegistryEntry
-ugui.registry.joystick = {
+---@param control Joystick
+---@param data any
+---@return ControlReturnValue
+local function joystick_get_return_value(control, data)
+    data.position = {x = control.position.x, y = control.position.y}
 
-    ---@param control Joystick
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.position = {x = control.position.x, y = control.position.y}
-
-        if ugui.internal.mouse_captured_control == control.uid then
-            data.position.x = ugui.internal.clamp(
-                ugui.internal.remap(ugui.internal.environment.mouse_position.x - control.rectangle.x, 0,
-                    control.rectangle.width, -128, 128), -128, 128)
-            data.position.y = ugui.internal.clamp(
-                ugui.internal.remap(ugui.internal.environment.mouse_position.y - control.rectangle.y, 0,
-                    control.rectangle.height, -128, 128), -128, 128)
-            if control.x_snap and data.position.x > -control.x_snap and data.position.x < control.x_snap then
-                data.position.x = 0
-            end
-            if control.y_snap and data.position.y > -control.y_snap and data.position.y < control.y_snap then
-                data.position.y = 0
-            end
+    if ugui.internal.mouse_captured_control == control.uid then
+        data.position.x = ugui.internal.clamp(
+            ugui.internal.remap(ugui.internal.environment.mouse_position.x - control.rectangle.x, 0,
+                control.rectangle.width, -128, 128), -128, 128)
+        data.position.y = ugui.internal.clamp(
+            ugui.internal.remap(ugui.internal.environment.mouse_position.y - control.rectangle.y, 0,
+                control.rectangle.height, -128, 128), -128, 128)
+        if control.x_snap and data.position.x > -control.x_snap and data.position.x < control.x_snap then
+            data.position.x = 0
         end
+        if control.y_snap and data.position.y > -control.y_snap and data.position.y < control.y_snap then
+            data.position.y = 0
+        end
+    end
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
-            control.position.x ~= data.position.x or control.position.y ~= data.position.y)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
+        control.position.x ~= data.position.x or control.position.y ~= data.position.y)
 
-        return {
-            primary = data.position,
-            meta = {signal_change = data.signal_change},
-        }
-    end,
-}
+    return {
+        primary = data.position,
+        meta = {signal_change = data.signal_change},
+    }
+end
+
 
 local joystick_draw = function(control)
     ugui.standard_styler.draw_joystick(control)
@@ -69,6 +67,7 @@ ugui.joystick = function(control, fn)
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
     control.draw = control.draw or joystick_draw
+    control.get_return_value = control.get_return_value or joystick_get_return_value
     local result = ugui.internal.control(control, 'joystick', fn)
     return result.primary, result.meta
 end

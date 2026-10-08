@@ -28,29 +28,32 @@ Dynamic UID counts, such as `ugui.menu_uids(control)` and `ugui.tabcontrol_uids(
 
 If you need dynamic runtime lookup, write your own map of type strings to control functions.
 
-#### `ControlRegistryEntry.setup` moved to control placement (control authors only)
+#### Control registry removed (control authors only)
 
-`ControlRegistryEntry.setup` has been removed. This only affects API consumers who implement their own controls.
+The control registry has been removed. Controls are now implemented using custom placement functions with per-instance callbacks.
+
+This only affects API consumers who implement their own controls.
+
+**`ControlRegistryEntry.setup` moved to control placement**
 
 Use the fourth argument to `ugui.internal.control` in the contro's placement function instead.
 
-#### `ControlRegistryEntry.hittestable` removed (control authors only)
-
-`ControlRegistryEntry.hittestable` has been removed. This only affects API consumers who implement their own controls.
+**`ControlRegistryEntry.hittestable` removed**
 
 Apply the default value in the control's placement function instead.
 
-#### `ControlRegistryEntry.added` removed (control authors only)
-
-`ControlRegistryEntry.added` has been removed. This only affects API consumers who implement their own controls.
+**`ControlRegistryEntry.added` removed**
 
 There is no built-in alternative to this API. Try to write controls in a way that doesn't require this kind of lifecycle notification.
 
-#### `ControlRegistryEntry.validate` removed (control authors only)
-
-`ControlRegistryEntry.validate` has been removed. This only affects API consumers who implement their own controls.
+**`ControlRegistryEntry.validate` removed**
 
 If you need to implement control validation, do it in the control's placement function, e.g.:
+
+**`ControlRegistryEntry.logic` moved to `Control.get_return_value`**
+
+Control logic is now provided by the per-instance `Control.get_return_value` callback instead of `ControlRegistryEntry.logic`.
+
 
 ```lua
 ugui.my_control = function(control, fn)

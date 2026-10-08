@@ -15,57 +15,55 @@ ugui.scrollbar_uids = function()
     return 1
 end
 
----@type ControlRegistryEntry
-ugui.registry.scrollbar = {
+---@param control ScrollBar
+---@param data any
+---@return ControlReturnValue
+local function scrollbar_get_return_value(control, data)
+    data.value = control.value
 
-    ---@param control ScrollBar
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.value = control.value
+    local is_horizontal = control.rectangle.width > control.rectangle.height
 
-        local is_horizontal = control.rectangle.width > control.rectangle.height
+    local thumb_size = is_horizontal
+        and control.rectangle.width * control.ratio
+        or control.rectangle.height * control.ratio
 
-        local thumb_size = is_horizontal
-            and control.rectangle.width * control.ratio
-            or control.rectangle.height * control.ratio
-
-        if ugui.internal.clicked_control == control.uid and ugui.internal.environment.shift then
+    if ugui.internal.clicked_control == control.uid and ugui.internal.environment.shift then
+        local mouse_pos = ugui.internal.environment.mouse_position
+        local current_pos = is_horizontal and (mouse_pos.x - control.rectangle.x) or (mouse_pos.y - control.rectangle.y)
+        local track_length = (is_horizontal and control.rectangle.width or control.rectangle.height) - thumb_size
+        data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
+    else
+        if ugui.internal.mouse_captured_control == control.uid then
             local mouse_pos = ugui.internal.environment.mouse_position
-            local current_pos = is_horizontal and (mouse_pos.x - control.rectangle.x) or (mouse_pos.y - control.rectangle.y)
+            local mouse_down = ugui.internal.mouse_down_position
+
+            if data.drag_offset == nil then
+                if is_horizontal then
+                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.width - thumb_size)
+                    data.drag_offset = mouse_down.x - (control.rectangle.x + thumb_start)
+                else
+                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.height - thumb_size)
+                    data.drag_offset = mouse_down.y - (control.rectangle.y + thumb_start)
+                end
+            end
+
+            local current_pos = is_horizontal and (mouse_pos.x - control.rectangle.x - data.drag_offset) or (mouse_pos.y - control.rectangle.y - data.drag_offset)
             local track_length = (is_horizontal and control.rectangle.width or control.rectangle.height) - thumb_size
+
             data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
         else
-            if ugui.internal.mouse_captured_control == control.uid then
-                local mouse_pos = ugui.internal.environment.mouse_position
-                local mouse_down = ugui.internal.mouse_down_position
-
-                if data.drag_offset == nil then
-                    if is_horizontal then
-                        local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.width - thumb_size)
-                        data.drag_offset = mouse_down.x - (control.rectangle.x + thumb_start)
-                    else
-                        local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.height - thumb_size)
-                        data.drag_offset = mouse_down.y - (control.rectangle.y + thumb_start)
-                    end
-                end
-
-                local current_pos = is_horizontal and (mouse_pos.x - control.rectangle.x - data.drag_offset) or (mouse_pos.y - control.rectangle.y - data.drag_offset)
-                local track_length = (is_horizontal and control.rectangle.width or control.rectangle.height) - thumb_size
-
-                data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
-            else
-                data.drag_offset = nil
-            end
+            data.drag_offset = nil
         end
+    end
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-        return {
-            primary = data.value,
-            meta = {signal_change = data.signal_change},
-        }
-    end,
-}
+    return {
+        primary = data.value,
+        meta = {signal_change = data.signal_change},
+    }
+end
+
 
 local scrollbar_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
@@ -105,6 +103,7 @@ ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
     control.draw = control.draw or scrollbar_draw
+    control.get_return_value = control.get_return_value or scrollbar_get_return_value
     local result = ugui.internal.control(control, 'scrollbar', fn)
     ---@cast result ControlReturnValue
     return result.primary, result.meta

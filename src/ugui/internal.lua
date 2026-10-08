@@ -478,11 +478,11 @@ ugui.internal = {
 
 ---Places a control internally.
 ---@param control Control The control.
----@param type string The control's type. If the type is `""`, no control will be placed, but the control data entry will be initialized.
+---@param control_type string The control's type. If empty, no control will be placed, but the control data entry will be initialized.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@param initialize_data fun(control: Control, data: any)? Initializes control-specific data on first placement.
 ---@return ControlReturnValue? # The control's return value, or `nil` if the type is `""`.
-local control_impl = function(control, type, fn, initialize_data)
+local control_impl = function(control, control_type, fn, initialize_data)
     local function init_control_data(uid, render_rect)
         ugui.internal.control_data[uid] = {
             signal_change = ugui.signal_change_states.none,
@@ -490,16 +490,15 @@ local control_impl = function(control, type, fn, initialize_data)
         }
     end
 
-    if type == '' then
+    if control_type == '' then
         init_control_data(control.uid)
         return nil
     end
 
-    ---@type ControlRegistryEntry?
-    local registry_entry = ugui.registry[type]
 
-    if registry_entry == nil then
-        error(string.format("Unknown control type '%s'", type))
+    local get_return_value = control.get_return_value
+    if get_return_value == nil then
+        error(string.format("Control type '%s' has no get_return_value function", control_type))
     end
 
     local execution_start = os.clock()
@@ -521,10 +520,10 @@ local control_impl = function(control, type, fn, initialize_data)
         end)
     end
 
-    -- Run logic once to stabilize the return value for the first state.
+    -- Run the control callback once to stabilize the return value for the first state.
     if is_new_control then
         return_value = ugui.internal.with_render_rect(control, function()
-            return registry_entry.logic(control, control_data)
+            return get_return_value(control, control_data)
         end)
     end
 
@@ -534,15 +533,15 @@ local control_impl = function(control, type, fn, initialize_data)
             error(string.format(
                 'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
                 control.uid))
-        elseif stored_control_type.type ~= type then
+        elseif stored_control_type.type ~= control_type then
             error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
-                stored_control_type.type, type))
+                stored_control_type.type, control_type))
         end
     end
 
-    -- Run logic pass immediately for the current frame so callers receive an up-to-date value instead of the previous frame's result.
+    -- Run the control callback immediately so callers receive an up-to-date value instead of the previous frame's result.
     return_value = ugui.internal.with_render_rect(control, function()
-        return registry_entry.logic(control, control_data)
+        return get_return_value(control, control_data)
     end)
 
     ugui.internal.record_control_execution_time(control.uid, execution_start)
@@ -551,7 +550,7 @@ local control_impl = function(control, type, fn, initialize_data)
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
     local scene_node = {
         control = control,
-        type = type,
+        type = control_type,
         parent = parent_node,
         children = {},
         order = ugui.internal.scene_node_order,
@@ -560,7 +559,7 @@ local control_impl = function(control, type, fn, initialize_data)
     }
     parent_node.children[#parent_node.children + 1] = scene_node
     ugui.internal.control_types[control.uid] = {
-        type = type,
+        type = control_type,
         frame = ugui.internal.frame_index,
     }
 

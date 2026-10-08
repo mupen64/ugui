@@ -32,42 +32,41 @@ ugui.carrousel_button_uids = function()
     return carrousel_button_uids.total
 end
 
----@type ControlRegistryEntry
-ugui.registry.carrousel_button = {
-    ---@param control CarrouselButton
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.selected_index = control.selected_index
+---@param control CarrouselButton
+---@param data any
+---@return ControlReturnValue
+local function carrousel_button_get_return_value(control, data)
+    data.selected_index = control.selected_index
 
-        if ugui.internal.clicked_control == control.uid then
-            local relative_x = ugui.internal.environment.mouse_position.x - control.rectangle.x
-            if relative_x > control.rectangle.width / 2 then
-                data.selected_index = data.selected_index + 1
-                if data.selected_index > #control.items then
-                    data.selected_index = 1
-                end
-            else
-                data.selected_index = data.selected_index - 1
-                if data.selected_index < 1 then
-                    data.selected_index = #control.items
-                end
+    if ugui.internal.clicked_control == control.uid then
+        local relative_x = ugui.internal.environment.mouse_position.x - control.rectangle.x
+        if relative_x > control.rectangle.width / 2 then
+            data.selected_index = data.selected_index + 1
+            if data.selected_index > #control.items then
+                data.selected_index = 1
+            end
+        else
+            data.selected_index = data.selected_index - 1
+            if data.selected_index < 1 then
+                data.selected_index = #control.items
             end
         end
+    end
 
-        local selected_index = (control.items and ugui.internal.clamp(data.selected_index, 1, #control.items) or nil)
-        data.selected_index = selected_index
+    local selected_index = (control.items and ugui.internal.clamp(data.selected_index, 1, #control.items) or nil)
+    data.selected_index = selected_index
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
-            selected_index ~= control.selected_index)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
+        selected_index ~= control.selected_index)
 
-        return {
-            primary = selected_index,
-            meta = {
-                signal_change = data.signal_change,
-            },
-        }
-    end,
-}
+    return {
+        primary = selected_index,
+        meta = {
+            signal_change = data.signal_change,
+        },
+    }
+end
+
 
 local carrousel_button_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
@@ -87,6 +86,7 @@ ugui.carrousel_button = function(control, fn)
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text
     local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
 
+    control.get_return_value = control.get_return_value or carrousel_button_get_return_value
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
         local color = ugui.standard_styler.params.button.text[visual_state]

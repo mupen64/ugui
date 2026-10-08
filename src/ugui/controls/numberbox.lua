@@ -30,116 +30,115 @@ local function initialize_numberbox_data(control, data)
     data.caret_index = 1
 end
 
----@type ControlRegistryEntry
-ugui.registry.numberbox = {
-    ---@param control NumberBox
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        local prev_value_negative = control.value < 0
-        data.value = math.abs(control.value)
+---@param control NumberBox
+---@param data any
+---@return ControlReturnValue
+local function numberbox_get_return_value(control, data)
+    local prev_value_negative = control.value < 0
+    data.value = math.abs(control.value)
 
-        local function get_caret_index_at_relative_x(x)
-            local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
-            local font_name = ugui.standard_styler.params.monospace_font_name
-            local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
+    local function get_caret_index_at_relative_x(x)
+        local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
+        local font_name = ugui.standard_styler.params.monospace_font_name
+        local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
 
-            -- award for most painful basic geometry
-            local full_width = painter.measure_text(text, {
+        -- award for most painful basic geometry
+        local full_width = painter.measure_text(text, {
+            family = font_name,
+            size = font_size,
+        }).w
+
+        local positions = {}
+        for i = 1, #text, 1 do
+            local width = painter.measure_text(text:sub(1, i), {
                 family = font_name,
                 size = font_size,
             }).w
 
-            local positions = {}
-            for i = 1, #text, 1 do
-                local width = painter.measure_text(text:sub(1, i), {
-                    family = font_name,
-                    size = font_size,
-                }).w
+            local left = control.rectangle.width / 2 - full_width / 2
+            positions[#positions + 1] = width + left
+        end
 
-                local left = control.rectangle.width / 2 - full_width / 2
-                positions[#positions + 1] = width + left
+        for i = #positions, 1, -1 do
+            if x > positions[i] then
+                return ugui.internal.clamp(i + 1, 1, #positions)
             end
+        end
+        return 1
+    end
 
-            for i = #positions, 1, -1 do
-                if x > positions[i] then
-                    return ugui.internal.clamp(i + 1, 1, #positions)
+    local function increment_digit(index, value)
+        data.value = ugui.internal.set_digit(data.value, control.places,
+            ugui.internal.get_digit(data.value, control.places, index) + value, index)
+    end
+
+    if ugui.internal.clicked_control == control.uid then
+        data.caret_index = get_caret_index_at_relative_x(ugui.internal.environment.mouse_position.x -
+            control.rectangle.x)
+    end
+
+    if ugui.internal.keyboard_captured_control == control.uid then
+        -- handle number key press
+        for _, e in ipairs(ugui.internal.environment.key_events) do
+            if e.keycode2 and e.pressed then
+                if e.keycode2 == Mupen.keycode.SDLK_LEFT then
+                    data.caret_index = data.caret_index - 1
+                end
+                if e.keycode2 == Mupen.keycode.SDLK_RIGHT then
+                    data.caret_index = data.caret_index + 1
+                end
+                if e.keycode2 == Mupen.keycode.SDLK_UP then
+                    increment_digit(data.caret_index, 1)
+                end
+                if e.keycode2 == Mupen.keycode.SDLK_DOWN then
+                    increment_digit(data.caret_index, -1)
+                end
+                if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl then
+                    local digit = ugui.internal.get_digit(data.value, control.places, data.caret_index)
+                    clipboard.set('text', tostring(digit))
                 end
             end
-            return 1
-        end
-
-        local function increment_digit(index, value)
-            data.value = ugui.internal.set_digit(data.value, control.places,
-                ugui.internal.get_digit(data.value, control.places, index) + value, index)
-        end
-
-        if ugui.internal.clicked_control == control.uid then
-            data.caret_index = get_caret_index_at_relative_x(ugui.internal.environment.mouse_position.x -
-                control.rectangle.x)
-        end
-
-        if ugui.internal.keyboard_captured_control == control.uid then
-            -- handle number key press
-            for _, e in ipairs(ugui.internal.environment.key_events) do
-                if e.keycode2 and e.pressed then
-                    if e.keycode2 == Mupen.keycode.SDLK_LEFT then
-                        data.caret_index = data.caret_index - 1
-                    end
-                    if e.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                        data.caret_index = data.caret_index + 1
-                    end
-                    if e.keycode2 == Mupen.keycode.SDLK_UP then
-                        increment_digit(data.caret_index, 1)
-                    end
-                    if e.keycode2 == Mupen.keycode.SDLK_DOWN then
-                        increment_digit(data.caret_index, -1)
-                    end
-                    if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl then
-                        local digit = ugui.internal.get_digit(data.value, control.places, data.caret_index)
-                        clipboard.set('text', tostring(digit))
-                    end
+            if e.text then
+                -- accept only digit characters for insertion/paste
+                local digits = e.text:match('^%d+$')
+                if not digits then
+                    goto continue
                 end
-                if e.text then
-                    -- accept only digit characters for insertion/paste
-                    local digits = e.text:match('^%d+$')
-                    if not digits then
-                        goto continue
-                    end
 
-                    -- clamp/truncate so caret_index + #digits - 1 does not exceed control.places
-                    local max_digits = control.places - data.caret_index + 1
-                    if max_digits <= 0 then
-                        goto continue
-                    end
-                    if #digits > max_digits then
-                        digits = digits:sub(1, max_digits)
-                    end
-
-                    data.value = ugui.internal.set_digit_range(data.value, control.places, digits, data.caret_index)
-                    data.caret_index = data.caret_index + #digits
+                -- clamp/truncate so caret_index + #digits - 1 does not exceed control.places
+                local max_digits = control.places - data.caret_index + 1
+                if max_digits <= 0 then
+                    goto continue
                 end
-                ::continue::
-            end
+                if #digits > max_digits then
+                    digits = digits:sub(1, max_digits)
+                end
 
-            if ugui.internal.environment._scroll_delta.y ~= 0 then
-                increment_digit(data.caret_index, ugui.internal.environment._scroll_delta.y)
+                data.value = ugui.internal.set_digit_range(data.value, control.places, digits, data.caret_index)
+                data.caret_index = data.caret_index + #digits
             end
+            ::continue::
         end
 
-        data.caret_index = ugui.internal.clamp(data.caret_index, 1, control.places)
-
-        if prev_value_negative then
-            data.value = -math.abs(data.value)
+        if ugui.internal.environment._scroll_delta.y ~= 0 then
+            increment_digit(data.caret_index, ugui.internal.environment._scroll_delta.y)
         end
+    end
 
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
+    data.caret_index = ugui.internal.clamp(data.caret_index, 1, control.places)
 
-        return {
-            primary = data.value,
-            meta = {signal_change = data.signal_change},
-        }
-    end,
-}
+    if prev_value_negative then
+        data.value = -math.abs(data.value)
+    end
+
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
+
+    return {
+        primary = data.value,
+        meta = {signal_change = data.signal_change},
+    }
+end
+
 
 local numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
@@ -222,6 +221,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
         'expected show_negative to be boolean or nil')
     control.draw = control.draw or numberbox_draw
+    control.get_return_value = control.get_return_value or numberbox_get_return_value
     local _ = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
     local data = ugui.internal.control_data[control.uid]
 

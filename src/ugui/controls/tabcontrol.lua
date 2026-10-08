@@ -27,18 +27,17 @@ local function initialize_tabcontrol_data(control, data)
     data.selected_index = control.selected_index
 end
 
----@type ControlRegistryEntry
-ugui.registry.tabcontrol = {
-    ---@param control TabControl
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        data.selected_index = control.selected_index
-        return {
-            primary = data.selected_index,
-            meta = {signal_change = data.signal_change},
-        }
-    end,
-}
+---@param control TabControl
+---@param data any
+---@return ControlReturnValue
+local function tabcontrol_get_return_value(control, data)
+    data.selected_index = control.selected_index
+    return {
+        primary = data.selected_index,
+        meta = {signal_change = data.signal_change},
+    }
+end
+
 
 ---Places a TabControl.
 ---@param control TabControl The control table.
@@ -51,6 +50,7 @@ ugui.tabcontrol = function(control, fn)
     local content_rectangle
     local current_uid = control.uid + 1
 
+    control.get_return_value = control.get_return_value or tabcontrol_get_return_value
     ugui.internal.control(control, 'tabcontrol', function()
         local x = 0
         local y = 0

@@ -4,10 +4,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ControlRegistryEntry
----@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
----Represents an entry in the control registry.
-
 
 ---@alias UID number
 ---Unique identifier for a control. Must be unique within a frame.
@@ -86,8 +82,6 @@ ugui.alignment = {
     stretch = 4,
 }
 
----@type { [string]: ControlRegistryEntry }
-ugui.registry = {}
 
 ---Gets the basic visual state of a control.
 ---@param control Control The control.

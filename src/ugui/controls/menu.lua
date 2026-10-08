@@ -39,73 +39,72 @@ local function initialize_menu_data(control, data)
     data.dismissed = 0
 end
 
----@type ControlRegistryEntry
-ugui.registry.menu = {
-    ---@param control Menu
-    ---@return ControlReturnValue
-    logic = function(control, data)
-        local function reset_hovered_index_for_all_child_menus(uid, items)
-            if ugui.internal.control_data[uid] then
-                ugui.internal.control_data[uid].hovered_index = nil
-            end
-            for _, item in pairs(items) do
-                if item.items then
-                    reset_hovered_index_for_all_child_menus(uid + 1, item.items)
-                end
+---@param control Menu
+---@param data any
+---@return ControlReturnValue
+local function menu_get_return_value(control, data)
+    local function reset_hovered_index_for_all_child_menus(uid, items)
+        if ugui.internal.control_data[uid] then
+            ugui.internal.control_data[uid].hovered_index = nil
+        end
+        for _, item in pairs(items) do
+            if item.items then
+                reset_hovered_index_for_all_child_menus(uid + 1, item.items)
             end
         end
+    end
 
-        local result = {
-            item = nil,
-            dismissed = false,
-        }
+    local result = {
+        item = nil,
+        dismissed = false,
+    }
 
-        -- We want to delay returning the dismissed state by a frame because we don't get to handle inputs otherwise,
-        -- so we turn the dismissed flag into a tristate.
-        if data.dismissed == 2 then
-            data.dismissed = 0
-            result.dismissed = true
+    -- We want to delay returning the dismissed state by a frame because we don't get to handle inputs otherwise,
+    -- so we turn the dismissed flag into a tristate.
+    if data.dismissed == 2 then
+        data.dismissed = 0
+        result.dismissed = true
+    end
+
+    if data.dismissed == 1 then
+        data.dismissed = 2
+    end
+
+    if ugui.internal.is_mouse_just_down() and not ugui.internal.point_in_rect(ugui.internal.mouse_down_position, control.rectangle) then
+        data.dismissed = 1
+    end
+
+    if ugui.internal.hovered_control == control.uid then
+        reset_hovered_index_for_all_child_menus(control.uid, control.items)
+
+        local i = math.floor((ugui.internal.environment.mouse_position.y - control.rectangle.y) /
+            ugui.standard_styler.params.menu_item.height) + 1
+        data.hovered_index = ugui.internal.clamp(i, 1, #control.items)
+    end
+
+    if ugui.internal.clicked_control == control.uid then
+        local item = control.items[data.hovered_index]
+
+        -- Only child-less items can be clicked
+        if item.enabled ~= false and (item.items == nil or #item.items == 0) then
+            result.item = item
         end
+    end
 
-        if data.dismissed == 1 then
-            data.dismissed = 2
-        end
+    if result.dismissed or result.item then
+        reset_hovered_index_for_all_child_menus(control.uid, control.items)
+    end
 
-        if ugui.internal.is_mouse_just_down() and not ugui.internal.point_in_rect(ugui.internal.mouse_down_position, control.rectangle) then
-            data.dismissed = 1
-        end
+    -- FIXME: Cursed flag... does this make sense?
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
+        result.item ~= nil or result.dismissed)
 
-        if ugui.internal.hovered_control == control.uid then
-            reset_hovered_index_for_all_child_menus(control.uid, control.items)
+    return {
+        primary = result,
+        meta = { signal_change = data.signal_change },
+    }
+end
 
-            local i = math.floor((ugui.internal.environment.mouse_position.y - control.rectangle.y) /
-                ugui.standard_styler.params.menu_item.height) + 1
-            data.hovered_index = ugui.internal.clamp(i, 1, #control.items)
-        end
-
-        if ugui.internal.clicked_control == control.uid then
-            local item = control.items[data.hovered_index]
-
-            -- Only child-less items can be clicked
-            if item.enabled ~= false and (item.items == nil or #item.items == 0) then
-                result.item = item
-            end
-        end
-
-        if result.dismissed or result.item then
-            reset_hovered_index_for_all_child_menus(control.uid, control.items)
-        end
-
-        -- FIXME: Cursed flag... does this make sense?
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
-            result.item ~= nil or result.dismissed)
-
-        return {
-            primary = result,
-            meta = { signal_change = data.signal_change },
-        }
-    end,
-}
 
 local menu_draw = function(control)
     ugui.standard_styler.draw_menu(control, control.rectangle)
@@ -155,6 +154,7 @@ ugui.menu = function(control, fn)
         control.rectangle.y = render_rect.y - parent_offset_y
     end
 
+    control.get_return_value = control.get_return_value or menu_get_return_value
     local result = ugui.internal.control(control, 'menu', fn, initialize_menu_data)
     local data = ugui.internal.control_data[control.uid]
 
