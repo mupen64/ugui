@@ -19,22 +19,13 @@ end
 local valid_hue_bar_positions = {right = true, top = true, left = true, bottom = true}
 local valid_shapes = {square = true, circle = true}
 
----@param point UguiVector2
----@param circle UguiRect
----@return boolean
-local function point_in_circle(point, circle)
-    local radius = circle.width / 2
-    local dx = point.x - (circle.x + radius)
-    local dy = point.y - (circle.y + radius)
-    return dx * dx + dy * dy <= radius * radius
-end
 
 ---@param rectangle UguiRect
 ---@param shape string
 ---@param hue_bar_position string
 ---@return UguiRect square
 ---@return UguiRect hue_bar
-local function get_picker_geometry(rectangle, shape, hue_bar_position)
+local function colorpicker_get_geometry(rectangle, shape, hue_bar_position)
     local shortest_side = math.min(rectangle.width, rectangle.height)
     if shape == 'circle' then
         local x = rectangle.x + (rectangle.width - shortest_side) / 2
@@ -82,8 +73,8 @@ local function colorpicker_hittest(control, point)
         return ugui.internal.point_in_rect(point, rectangle)
     end
 
-    local circle = get_picker_geometry(rectangle, 'circle', control.hue_bar_position or 'right')
-    return point_in_circle(point, circle)
+    local circle = colorpicker_get_geometry(rectangle, 'circle', control.hue_bar_position or 'right')
+    return ugui.internal.point_in_circle(point, circle)
 end
 
 ---@param control ColorPicker
@@ -95,13 +86,13 @@ local function colorpicker_get_return_value(control, data)
     local color = ugui.internal.copy_color(input_color)
     local shape = control.shape or 'square'
     local hue_bar_position = control.hue_bar_position or 'right'
-    local square, hue_bar = get_picker_geometry(control.render_rect, shape, hue_bar_position)
+    local square, hue_bar = colorpicker_get_geometry(control.render_rect, shape, hue_bar_position)
 
     local selection_changed = false
     if ugui.internal.clicked_control == control.uid then
         local mouse_down_position = ugui.internal.mouse_down_position
         if shape == 'circle' then
-            data.drag_mode = square.width > 0 and point_in_circle(mouse_down_position, square) and 'circle' or nil
+            data.drag_mode = square.width > 0 and ugui.internal.point_in_circle(mouse_down_position, square) and 'circle' or nil
         elseif square.width > 0 and ugui.internal.point_in_rect(mouse_down_position, square) then
             data.drag_mode = 'square'
         elseif hue_bar.width > 0 and ugui.internal.point_in_rect(mouse_down_position, hue_bar) then
@@ -149,7 +140,7 @@ local function colorpicker_get_return_value(control, data)
     local circle_is_active = shape == 'circle' and (
         ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'circle' or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
-        point_in_circle(mouse_position, square))
+        ugui.internal.point_in_circle(mouse_position, square))
     local hue_is_active = shape == 'square' and (
         ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'hue' or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
@@ -272,7 +263,7 @@ local colorpicker_draw = function(control)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
     local hue_bar_position = control.hue_bar_position or 'right'
-    local square, hue_bar = get_picker_geometry(control.render_rect, shape, hue_bar_position)
+    local square, hue_bar = colorpicker_get_geometry(control.render_rect, shape, hue_bar_position)
 
     if shape == 'circle' then
         ugui.standard_styler.draw_colorpicker_circle(control, square, hue, saturation, value)

@@ -212,6 +212,16 @@ ugui.internal.point_in_rect = function(point, rect)
         point.y >= rect.y and point.y <= rect.y + rect.height
 end
 
+---@param point UguiVector2
+---@param circle UguiRect
+---@return boolean inside
+ugui.internal.point_in_circle = function(point, circle)
+    local radius = circle.width / 2
+    local dx = point.x - (circle.x + radius)
+    local dy = point.y - (circle.y + radius)
+    return dx * dx + dy * dy <= radius * radius
+end
+
 ---Asserts that the specified condition is true, printing the stacktrace if it's false.
 ---@param condition boolean
 ---@param message string
