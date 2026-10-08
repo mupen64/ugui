@@ -336,18 +336,15 @@ ugui.internal = {
             return
         end
 
-        -- Find hovered control
-        ugui.internal.foreach_scene_node(function(node)
-            if node.control.uid == ugui.internal.hovered_control then
-                ugui.internal.with_render_rect(node.control, function()
-                    ugui.standard_styler.draw_tooltip(node.control, {
-                        x = ugui.internal.environment.mouse_position.x,
-                        y = ugui.internal.environment.mouse_position.y,
-                    })
-                end)
-                return false
-            end
-        end)
+        local hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
+        if hovered_node then
+            ugui.internal.with_render_rect(hovered_node.control, function()
+                ugui.standard_styler.draw_tooltip(hovered_node.control, {
+                    x = ugui.internal.environment.mouse_position.x,
+                    y = ugui.internal.environment.mouse_position.y,
+                })
+            end)
+        end
     end,
 
     ---Parses rich text into content segments.
@@ -488,13 +485,10 @@ ugui.internal = {
         end
 
         -- Clear hovered control if it's disabled
-        ugui.internal.foreach_scene_node(function(node)
-            local control = node.control
-            if control.uid == ugui.internal.hovered_control
-                and not node.is_enabled then
-                ugui.internal.hovered_control = nil
-            end
-        end)
+        local hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
+        if hovered_node and not hovered_node.is_enabled then
+            ugui.internal.hovered_control = nil
+        end
 
         -- Clear mouse captured control if it's disabled
         if mouse_captured_control and not mouse_captured_control.is_enabled then
