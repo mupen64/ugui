@@ -124,6 +124,73 @@ ugui.internal.rgbaf_to_painter_color = function(color)
     }
 end
 
+---Converts an RGBA float color to HSV components.
+---@param color UguiRGBAF
+---@return number hue
+---@return number saturation
+---@return number value
+ugui.internal.rgbaf_to_hsv = function(color)
+    local max_channel = math.max(color.r, color.g, color.b)
+    local min_channel = math.min(color.r, color.g, color.b)
+    local delta = max_channel - min_channel
+    local hue = 0
+
+    if delta > 0 then
+        if max_channel == color.r then
+            hue = ((color.g - color.b) / delta) % 6
+        elseif max_channel == color.g then
+            hue = (color.b - color.r) / delta + 2
+        else
+            hue = (color.r - color.g) / delta + 4
+        end
+        hue = hue / 6
+    end
+
+    local saturation = max_channel == 0 and 0 or delta / max_channel
+    return hue, saturation, max_channel
+end
+
+---Converts HSV components to an RGBA float color without alpha.
+---@param hue number
+---@param saturation number
+---@param value number
+---@return UguiRGBAF
+ugui.internal.hsv_to_rgbaf = function(hue, saturation, value)
+    local sector = (hue % 1) * 6
+    local chroma = value * saturation
+    local secondary = chroma * (1 - math.abs(sector % 2 - 1))
+    local offset = value - chroma
+    local r, g, b
+
+    if sector < 1 then
+        r, g, b = chroma, secondary, 0
+    elseif sector < 2 then
+        r, g, b = secondary, chroma, 0
+    elseif sector < 3 then
+        r, g, b = 0, chroma, secondary
+    elseif sector < 4 then
+        r, g, b = 0, secondary, chroma
+    elseif sector < 5 then
+        r, g, b = secondary, 0, chroma
+    else
+        r, g, b = chroma, 0, secondary
+    end
+
+    return {r = r + offset, g = g + offset, b = b + offset}
+end
+
+---Copies an RGBA float color and defaults its alpha to 1.
+---@param color UguiRGBAF
+---@return UguiRGBAF
+ugui.internal.copy_color = function(color)
+    return {
+        r = color.r,
+        g = color.g,
+        b = color.b,
+        a = color.a or 1,
+    }
+end
+
 ---Inflates a rectangle around its center by the specified amount.
 ---@param rectangle UguiRect The rectangle.
 ---@param amount number The amount to inflate the rectangle by.

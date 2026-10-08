@@ -39,6 +39,8 @@ Read the [demo scripts](demos/) for usage examples.
 - `carrousel_button`
 - `combobox`
   - Editable mode with search functionality
+- `colorpicker`
+  - Square saturation/value field with an adjustable hue band
 - `joystick`
 - `label`
   - Rich text

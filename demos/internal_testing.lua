@@ -19,6 +19,9 @@ local UID = UIDProvider.allocate_once('InternalTestingDemo', function(enum_next)
         TopRightCombobox = enum_next(ugui.combobox_uids()),
         BottomRightCombobox = enum_next(ugui.combobox_uids()),
         TopItemsCombobox = enum_next(ugui.combobox_uids()),
+        ColorPicker = enum_next(ugui.colorpicker_uids()),
+        ColorPickerPreviewPanel = enum_next(ugui.panel_uids()),
+        CycleHueBarPositionButton = enum_next(ugui.button_uids()),
         OverlapButtonA = enum_next(ugui.button_uids()),
         OverlapButtonB = enum_next(ugui.button_uids()),
         SwapOverlapZIndexButton = enum_next(ugui.button_uids()),
@@ -34,6 +37,9 @@ local initial_size = wgui.info()
 local selected_index = 1
 local selected_index_2 = 1
 local text = 'a'
+local picked_color = {r = 0, g = 0.5, b = 1, a = 1}
+local hue_bar_positions = {'right', 'bottom', 'left', 'top'}
+local hue_bar_position_index = 1
 local menu_open = false
 local overlap_buttons_swapped = false
 local menu_items = {
@@ -300,6 +306,27 @@ emu.atpaint(function()
         items = {'A', 'B', 'C'},
         selected_index = 1,
     })
+
+    picked_color = ugui.colorpicker({
+        uid = UID.ColorPicker,
+        rectangle = {x = 520, y = 80, width = 160, height = 160},
+        color = picked_color,
+        hue_bar_position = hue_bar_positions[hue_bar_position_index],
+    })
+
+    ugui.panel({
+        uid = UID.ColorPickerPreviewPanel,
+        rectangle = {x = 690, y = 80, width = 80, height = 160},
+        fill = picked_color,
+    })
+
+    if ugui.button({
+            uid = UID.CycleHueBarPositionButton,
+            rectangle = {x = 520, y = 250, width = 250, height = 20},
+            text = string.format('Hue bar: %s', hue_bar_positions[hue_bar_position_index]),
+        }) then
+        hue_bar_position_index = hue_bar_position_index % #hue_bar_positions + 1
+    end
 
     end_frame()
 end)

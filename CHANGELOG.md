@@ -6,6 +6,7 @@
 - Added control nesting support.
 - Improved the debug view (`ugui.DEBUG`)
 - Added per-control instance drawing customization.
+- Added the `colorpicker` control.
 
 ### ⚡ Performance
 

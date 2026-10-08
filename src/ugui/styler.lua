@@ -1211,6 +1211,114 @@ ugui.standard_styler = {
         ugui.standard_styler.draw_thumb(control, visual_state, is_horizontal, data.value)
     end,
 
+    ---Draws a square saturation/value color picker with its hue band.
+    ---@param control ColorPicker The control table.
+    ---@param square UguiRect The square saturation/value field.
+    ---@param hue_bar UguiRect The hue band's bounds.
+    ---@param hue number The selected hue in the range 0-1.
+    ---@param hue_color UguiRGBAF The fully saturated color for the selected hue.
+    ---@param saturation number The selected saturation in the range 0-1.
+    ---@param value number The selected value in the range 0-1.
+    ---@param hue_bar_position string The side of the square occupied by the hue band.
+    draw_colorpicker = function(control, square, hue_bar, hue, hue_color, saturation, value, hue_bar_position)
+        local p = ugui.internal.painter
+        local square_painter_rect = ugui.internal.rect_to_painter_rect(square)
+        local hue_bar_painter_rect = ugui.internal.rect_to_painter_rect(hue_bar)
+        local hue_is_horizontal = hue_bar_position == 'top' or hue_bar_position == 'bottom'
+
+        p:begin_path()
+        p:rect(hue_bar_painter_rect)
+        p:fill({
+            type = 'linear_gradient',
+            x0 = hue_is_horizontal and hue_bar.x or hue_bar.x + hue_bar.width / 2,
+            y0 = hue_is_horizontal and hue_bar.y + hue_bar.height / 2 or hue_bar.y,
+            x1 = hue_is_horizontal and hue_bar.x + hue_bar.width or hue_bar.x + hue_bar.width / 2,
+            y1 = hue_is_horizontal and hue_bar.y + hue_bar.height / 2 or hue_bar.y + hue_bar.height,
+            stops = {
+                {offset = 0, color = '#FF0000'},
+                {offset = 1 / 6, color = '#FFFF00'},
+                {offset = 2 / 6, color = '#00FF00'},
+                {offset = 3 / 6, color = '#00FFFF'},
+                {offset = 4 / 6, color = '#0000FF'},
+                {offset = 5 / 6, color = '#FF00FF'},
+                {offset = 1, color = '#FF0000'},
+            },
+        })
+
+        local hue_marker = hue_is_horizontal
+            and hue_bar.x + hue * hue_bar.width
+            or hue_bar.y + hue * hue_bar.height
+        p:save()
+        p:clip(hue_bar_painter_rect)
+        p:begin_path()
+        if hue_is_horizontal then
+            p:line(hue_marker, hue_bar.y, hue_marker, hue_bar.y + hue_bar.height)
+        else
+            p:line(hue_bar.x, hue_marker, hue_bar.x + hue_bar.width, hue_marker)
+        end
+        p:stroke('#000000', {width = 3})
+        p:begin_path()
+        if hue_is_horizontal then
+            p:line(hue_marker, hue_bar.y, hue_marker, hue_bar.y + hue_bar.height)
+        else
+            p:line(hue_bar.x, hue_marker, hue_bar.x + hue_bar.width, hue_marker)
+        end
+        p:stroke('#FFFFFFFF', {width = 1})
+        p:restore()
+
+        p:begin_path()
+        p:rect(hue_bar_painter_rect)
+        p:stroke('#000000', {width = 1})
+
+        p:begin_path()
+        p:rect(square_painter_rect)
+        p:fill(ugui.internal.rgbaf_to_painter_color(hue_color))
+
+        p:begin_path()
+        p:rect(square_painter_rect)
+        p:fill({
+            type = 'linear_gradient',
+            x0 = square.x,
+            y0 = square.y,
+            x1 = square.x + square.width,
+            y1 = square.y,
+            stops = {
+                {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
+                {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
+            },
+        })
+
+        p:begin_path()
+        p:rect(square_painter_rect)
+        p:fill({
+            type = 'linear_gradient',
+            x0 = square.x,
+            y0 = square.y,
+            x1 = square.x,
+            y1 = square.y + square.height,
+            stops = {
+                {offset = 0, color = {r = 0, g = 0, b = 0, a = 0}},
+                {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}},
+            },
+        })
+
+        local marker_x = square.x + saturation * square.width
+        local marker_y = square.y + (1 - value) * square.height
+        p:save()
+        p:clip(square_painter_rect)
+        p:begin_path()
+        p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
+        p:stroke('#000000', {width = 2})
+        p:begin_path()
+        p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
+        p:stroke('#FFFFFFFF', {width = 1})
+        p:restore()
+
+        p:begin_path()
+        p:rect(square_painter_rect)
+        p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
+    end,
+
     ---Draws a ComboBox with the specified parameters.
     ---@param control ComboBox The control table.
     draw_combobox = function(control)
