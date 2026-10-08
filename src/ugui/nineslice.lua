@@ -183,6 +183,7 @@ ugui.apply_nineslice = function(style)
             color = ugui.standard_styler.params.listbox_item.text[visual_state],
             visual_state = visual_state,
             plaintext = control.plaintext,
+            wrap = false,
         })
     end
 

@@ -100,6 +100,7 @@ emu.atpaint(function()
         color = {r = 0, g = 0, b = 0},
         visual_state = ugui.visual_states.normal,
         plaintext = plaintext,
+        wrap = true,
     })
 
     local time = os.clock()

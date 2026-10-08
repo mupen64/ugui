@@ -439,150 +439,25 @@ ugui.standard_styler = {
             clip_painter:clip(ugui.internal.rect_to_painter_rect(rectangle))
         end
 
-        -- Fast-ish path: explicit plaintext.
-        if plaintext then
-            if wrap then
-                local wrapped_lines = {}
-                for line in (text .. '\n'):gmatch('(.-)\n') do
-                    local current_line = ''
-                    for word in line:gmatch('%S+%s*') do
-                        local candidate = current_line .. word
-                        local size = painter.measure_text(candidate, {family = font_name, size = font_size})
-                        if current_line ~= '' and size.w > rectangle.width then
-                            wrapped_lines[#wrapped_lines + 1] = current_line
-                            current_line = word
-                        else
-                            current_line = candidate
-                        end
-                    end
-                    wrapped_lines[#wrapped_lines + 1] = current_line
-                end
-                text = table.concat(wrapped_lines, '\n')
-            end
-            local text_x, text_y = rectangle.x, rectangle.y
-            local text_width, text_height = rectangle.width, rectangle.height
-            local text_align_x, text_align_y = align_x, align_y
-            if fit then
-                local metrics = painter.measure_text(text, {family = font_name, size = font_size})
-                if metrics.w > text_width then
-                    font_size = font_size / math.max(0.01, metrics.w / text_width)
-                end
-                if metrics.h > text_height then
-                    font_size = font_size / math.max(0.01, metrics.h / text_height)
-                end
-                metrics = painter.measure_text(text, {family = font_name, size = font_size})
-                if text_align_x == ugui.alignment.center or text_align_x == ugui.alignment.stretch then
-                    text_x = text_x + text_width / 2 - metrics.w / 2
-                elseif text_align_x == ugui.alignment['end'] then
-                    text_x = text_x + text_width - metrics.w
-                end
-                if text_align_y == ugui.alignment.center or text_align_y == ugui.alignment.stretch then
-                    text_y = text_y + text_height / 2 - metrics.h / 2
-                elseif text_align_y == ugui.alignment['end'] then
-                    text_y = text_y + text_height - metrics.h
-                end
-                text_width = metrics.w + 1
-                text_height = metrics.h + 1
-                text_align_x = ugui.alignment.start
-                text_align_y = ugui.alignment.start
-            end
-
+        -- Plain text does not need rich-text parsing, whether forced or inferred from the content.
+        if plaintext or text:find('[', 1, true) == nil then
             local p = ugui.internal.painter
             p:begin_path()
-            p:text(text, {x = text_x, y = text_y, w = text_width, h = text_height}, {
+            p:text(text, ugui.internal.rect_to_painter_rect(rectangle), {
                 family = font_name,
                 size = font_size,
                 weight = 400,
                 slant = 'normal',
-                align_x = text_align_x == ugui.alignment.center and 'center' or
-                    text_align_x == ugui.alignment['end'] and 'right' or
-                    text_align_x == ugui.alignment.stretch and 'justify' or 'left',
-                align_y = text_align_y == ugui.alignment.center and 'center' or
-                    text_align_y == ugui.alignment['end'] and 'bottom' or 'top',
+                fit = fit or false,
+                wrap = wrap and 'word' or 'none',
+                align_x = align_x == ugui.alignment.center and 'center' or
+                    align_x == ugui.alignment['end'] and 'right' or
+                    align_x == ugui.alignment.stretch and 'justify' or 'left',
+                align_y = align_y == ugui.alignment.center and 'center' or
+                    align_y == ugui.alignment['end'] and 'bottom' or 'top',
                 antialiased = ugui.standard_styler.params.cleartype,
                 overflow = 'visible',
                 clip = false,
-            })
-            p:fill(ugui.internal.color_source_to_painter_color(color))
-            if clip_painter then
-                clip_painter:restore()
-            end
-            return
-        end
-
-        -- Fast-ish path: no rich text.
-        -- COMPAT: We intentionally retain a bug here that makes text rendering not be constrained by `rectangle`.
-        if text:find('[', 1, true) == nil then
-            if fit then
-                local metrics = painter.measure_text(text, {family = font_name, size = font_size})
-                if metrics.w > rectangle.width then
-                    font_size = font_size / math.max(0.01, metrics.w / rectangle.width)
-                end
-                if metrics.h > rectangle.height then
-                    font_size = font_size / math.max(0.01, metrics.h / rectangle.height)
-                end
-                metrics = painter.measure_text(text, {family = font_name, size = font_size})
-
-                local text_x, text_y = rectangle.x, rectangle.y
-                if align_x == ugui.alignment.center or align_x == ugui.alignment.stretch then
-                    text_x = text_x + rectangle.width / 2 - metrics.w / 2
-                elseif align_x == ugui.alignment['end'] then
-                    text_x = text_x + rectangle.width - metrics.w
-                end
-                if align_y == ugui.alignment.center or align_y == ugui.alignment.stretch then
-                    text_y = text_y + rectangle.height / 2 - metrics.h / 2
-                elseif align_y == ugui.alignment['end'] then
-                    text_y = text_y + rectangle.height - metrics.h
-                end
-
-                local p = ugui.internal.painter
-                p:begin_path()
-                p:text(text, {x = text_x, y = text_y, w = metrics.w + 1, h = metrics.h + 1}, {
-                    family = font_name,
-                    size = font_size,
-                    weight = 400,
-                    slant = 'normal',
-                    align_x = 'left',
-                    align_y = 'top',
-                    antialiased = ugui.standard_styler.params.cleartype,
-                    overflow = 'visible',
-                    clip = false,
-                })
-                p:fill(ugui.internal.color_source_to_painter_color(color))
-                if clip_painter then
-                    clip_painter:restore()
-                end
-                return
-            end
-
-            local size = painter.measure_text(text, {family = font_name, size = font_size})
-            local text_x = rectangle.x
-            local text_y = rectangle.y
-
-            if align_x == ugui.alignment.center then
-                text_x = text_x + (rectangle.width - size.w) / 2
-            elseif align_x == ugui.alignment['end'] then
-                text_x = text_x + rectangle.width - size.w
-            end
-
-            if align_y == ugui.alignment.center then
-                text_y = text_y + rectangle.height / 2 - size.h / 2
-            elseif align_y == ugui.alignment['end'] then
-                text_y = text_y + rectangle.height - size.h
-            end
-
-            local p = ugui.internal.painter
-            p:begin_path()
-            p:text(text, {x = text_x, y = text_y - 1, w = size.w + 1, h = size.h + 1}, {
-                family = font_name,
-                size = font_size,
-                weight = 400,
-                slant = 'normal',
-                align_x = 'left',
-                align_y = 'top',
-                antialiased = ugui.standard_styler.params.cleartype,
-                overflow = 'clip',
-                clip = true,
             })
             p:fill(ugui.internal.color_source_to_painter_color(color))
             if clip_painter then
@@ -832,6 +707,7 @@ ugui.standard_styler = {
             color = ugui.standard_styler.params.listbox_item.text[visual_state],
             visual_state = visual_state,
             plaintext = control.plaintext,
+            wrap = false,
         })
     end,
 

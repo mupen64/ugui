@@ -9,7 +9,7 @@
 
 ### ⚡ Performance
 
-TBD
+- Improved rich text drawing performance
 
 ### 🐞 Bugfixes
 
