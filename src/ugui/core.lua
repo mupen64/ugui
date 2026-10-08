@@ -7,7 +7,6 @@
 ---@class ControlRegistryEntry
 ---@field public uids fun(control: Control?): integer Gets the amount of UID slots reserved by an instance of this control type. Most controls don't require the `control` parameter, but some do and will assert it is not `nil`. If a control doesn't require an instance, the returned value is static across the program's lifetime.
 ---@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `Control.draw`.
----@field public added fun(control: Control, data: any)? Notifies about a control being added to a scene.
 ---@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
 ---@field public hittestable (fun(control: Control): boolean)? A function returning whether a control instance of this type should participate in hit-testing. If `nil`, the instance-level `hittestable` field is used. If both are `nil`, the control is hittestable.
 ---Represents an entry in the control registry.
@@ -227,10 +226,7 @@ ugui.end_frame = function()
     -- 2. Input processing pass
     ugui.internal.do_input_processing()
 
-    -- 3. Event dispatching pass
-    ugui.internal.dispatch_events()
-
-    -- 4. Rendering pass
+    -- 3. Rendering pass
     local current_painter = painter.current()
     current_painter:save()
     current_painter:scale(ugui.internal.scale, ugui.internal.scale)

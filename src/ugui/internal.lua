@@ -35,9 +35,6 @@ ugui.internal = {
     ---@type table<UID, ControlState>
     control_types = {},
 
-    ---@type SceneNode[]
-    pending_added = {},
-
     ---@type integer
     frame_index = 0,
 
@@ -120,21 +117,6 @@ ugui.internal = {
 
     ---@type table<string, PainterImage>
     image_cache = {},
-
-
-    ---Dispatches events related to controls in the scene.
-    dispatch_events = function()
-        local pending_added = ugui.internal.pending_added
-        ugui.internal.pending_added = {}
-
-        for _, value in ipairs(pending_added) do
-            local registry_entry = ugui.registry[value.type]
-            if registry_entry.added then
-                registry_entry.added(value.control, ugui.internal.control_data[value.control.uid])
-            end
-        end
-    end,
-
 
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
@@ -602,10 +584,6 @@ local control_impl = function(control, type, fn)
         type = type,
         frame = ugui.internal.frame_index,
     }
-
-    if (not stored_control_type or stored_control_type.frame ~= ugui.internal.frame_index - 1) and registry_entry.added then
-        ugui.internal.pending_added[#ugui.internal.pending_added + 1] = scene_node
-    end
 
     if fn then
         local previous_parent = ugui.internal.current_parent

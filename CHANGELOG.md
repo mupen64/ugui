@@ -22,6 +22,12 @@ TBD
 
 If you need dynamic runtime lookup, write your own map of type strings to control functions.
 
+#### `ControlRegistryEntry.added` removed
+
+`ControlRegistryEntry.added` has been removed. This only affects API consumers who implement their own controls.
+
+There is no built-in alternative to this API. Try to write controls in a way that doesn't require this kind of lifecycle notification.
+
 #### `ControlRegistryEntry.validate` removed
 
 `ControlRegistryEntry.validate` has been removed. This only affects API consumers who implement their own controls.
