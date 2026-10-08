@@ -1319,6 +1319,69 @@ ugui.standard_styler = {
         p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
     end,
 
+    ---Draws a hue/saturation color wheel.
+    ---@param control ColorPicker The control table.
+    ---@param circle UguiRect The square bounds of the color wheel.
+    ---@param hue number The selected hue in the range 0-1.
+    ---@param saturation number The selected saturation in the range 0-1.
+    ---@param value number The fixed value in the range 0-1.
+    draw_colorpicker_circle = function(control, circle, hue, saturation, value)
+        local p = ugui.internal.painter
+        local painter_rect = ugui.internal.rect_to_painter_rect(circle)
+        local center_x = circle.x + circle.width / 2
+        local center_y = circle.y + circle.height / 2
+        local radius = circle.width / 2
+        local segment_count = 120
+        local angle_step = 2 * math.pi / segment_count
+
+        for i = 0, segment_count - 1 do
+            local angle_start = i * angle_step - 0.003
+            local angle_end = (i + 1) * angle_step + 0.003
+            local start_x = center_x + math.cos(angle_start) * radius
+            local start_y = center_y + math.sin(angle_start) * radius
+            local end_x = center_x + math.cos(angle_end) * radius
+            local end_y = center_y + math.sin(angle_end) * radius
+
+            p:begin_path()
+            p:move_to(center_x, center_y)
+            p:line_to(start_x, start_y)
+            p:line_to(end_x, end_y)
+            p:close_path()
+            p:fill(ugui.internal.rgbaf_to_painter_color(
+                ugui.internal.hsv_to_rgbaf((i + 0.5) / segment_count, 1, value)))
+        end
+
+        p:begin_path()
+        p:rect(painter_rect)
+        p:fill({
+            type = 'radial_gradient',
+            center_x = center_x,
+            center_y = center_y,
+            radius_x = radius,
+            radius_y = radius,
+            stops = {
+                {offset = 0, color = {r = value, g = value, b = value, a = 1}},
+                {offset = 1, color = {r = value, g = value, b = value, a = 0}},
+            },
+        })
+
+        local marker_x = center_x + math.cos(hue * 2 * math.pi) * saturation * radius
+        local marker_y = center_y + math.sin(hue * 2 * math.pi) * saturation * radius
+        p:save()
+        p:clip(painter_rect)
+        p:begin_path()
+        p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
+        p:stroke('#000000', {width = 2})
+        p:begin_path()
+        p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
+        p:stroke('#FFFFFFFF', {width = 1})
+        p:restore()
+
+        p:begin_path()
+        p:circle(painter_rect)
+        p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
+    end,
+
     ---Draws a ComboBox with the specified parameters.
     ---@param control ComboBox The control table.
     draw_combobox = function(control)

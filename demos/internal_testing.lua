@@ -21,7 +21,9 @@ local UID = UIDProvider.allocate_once('InternalTestingDemo', function(enum_next)
         TopItemsCombobox = enum_next(ugui.combobox_uids()),
         ColorPicker = enum_next(ugui.colorpicker_uids()),
         ColorPickerPreviewPanel = enum_next(ugui.panel_uids()),
+        ColorPickerBackgroundButton = enum_next(ugui.button_uids()),
         CycleHueBarPositionButton = enum_next(ugui.button_uids()),
+        ToggleColorPickerShapeButton = enum_next(ugui.button_uids()),
         OverlapButtonA = enum_next(ugui.button_uids()),
         OverlapButtonB = enum_next(ugui.button_uids()),
         SwapOverlapZIndexButton = enum_next(ugui.button_uids()),
@@ -40,6 +42,7 @@ local text = 'a'
 local picked_color = {r = 0, g = 0.5, b = 1, a = 1}
 local hue_bar_positions = {'right', 'bottom', 'left', 'top'}
 local hue_bar_position_index = 1
+local colorpicker_shape = 'square'
 local menu_open = false
 local overlap_buttons_swapped = false
 local menu_items = {
@@ -307,11 +310,21 @@ emu.atpaint(function()
         selected_index = 1,
     })
 
+    if ugui.button({
+            uid = UID.ColorPickerBackgroundButton,
+            rectangle = {x = 515, y = 75, width = 170, height = 170},
+            text = '',
+            z_index = -1,
+        }) then
+        print('Background color picker button clicked')
+    end
+
     picked_color = ugui.colorpicker({
         uid = UID.ColorPicker,
         rectangle = {x = 520, y = 80, width = 160, height = 160},
         color = picked_color,
         hue_bar_position = hue_bar_positions[hue_bar_position_index],
+        shape = colorpicker_shape,
     })
 
     ugui.panel({
@@ -326,6 +339,14 @@ emu.atpaint(function()
             text = string.format('Hue bar: %s', hue_bar_positions[hue_bar_position_index]),
         }) then
         hue_bar_position_index = hue_bar_position_index % #hue_bar_positions + 1
+    end
+
+    if ugui.button({
+            uid = UID.ToggleColorPickerShapeButton,
+            rectangle = {x = 520, y = 275, width = 250, height = 20},
+            text = string.format('Picker shape: %s', colorpicker_shape),
+        }) then
+        colorpicker_shape = colorpicker_shape == 'square' and 'circle' or 'square'
     end
 
     end_frame()
