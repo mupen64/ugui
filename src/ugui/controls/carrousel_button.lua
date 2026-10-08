@@ -62,12 +62,12 @@ ugui.registry.carrousel_button = {
             },
         }
     end,
-    ---@param control CarrouselButton
-    draw = function(control)
-        local visual_state = ugui.get_visual_state(control)
-        ugui.standard_styler.draw_raised_frame(control, visual_state)
-    end,
 }
+
+local carrousel_button_draw = function(control)
+    local visual_state = ugui.get_visual_state(control)
+    ugui.standard_styler.draw_raised_frame(control, visual_state)
+end
 
 ---Places a CarrouselButton.
 ---@param control CarrouselButton The control table.
@@ -76,6 +76,7 @@ ugui.registry.carrousel_button = {
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
+    control.draw = control.draw or carrousel_button_draw
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text

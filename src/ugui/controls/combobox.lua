@@ -81,11 +81,11 @@ ugui.registry.combobox = {
             meta = {signal_change = signal_change},
         }
     end,
-    ---@param control ComboBox
-    draw = function(control)
-        ugui.standard_styler.draw_combobox(control)
-    end,
 }
+
+local combobox_draw = function(control)
+    ugui.standard_styler.draw_combobox(control)
+end
 
 
 ---Places a ComboBox.
@@ -98,6 +98,7 @@ ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
+    control.draw = control.draw or combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button

@@ -481,11 +481,11 @@ ugui.registry.textbox = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control TextBox
-    draw = function(control)
-        ugui.standard_styler.draw_textbox(control)
-    end,
 }
+
+local textbox_draw = function(control)
+    ugui.standard_styler.draw_textbox(control)
+end
 
 ---Places a TextBox.
 ---@param control TextBox The control table.
@@ -498,6 +498,7 @@ ugui.textbox = function(control, fn)
     ugui.internal.assert(control.history_size == nil or
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
+    control.draw = control.draw or textbox_draw
     local result<const> = ugui.internal.control(control, 'textbox', fn)
     return result.primary, result.meta
 end

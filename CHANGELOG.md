@@ -4,6 +4,7 @@
 
 - Added `opacity` property to `Control`.
 - Added control nesting support.
+- Added per-control instance drawing customization.
 
 ### ⚡ Performance
 
@@ -33,6 +34,12 @@ ugui.my_control = function(control, fn)
     -- ...
 end
 ```
+
+#### `ControlRegistryEntry.draw` moved to `Control.draw`
+
+`ControlRegistryEntry.draw` has been moved out of the control prototype in the registry and into the instance. This only affects API consumers who implement their own controls or override drawing.
+
+This means you can now customize drawing on a control-by-control basis without trampolines, and it also works towards the goal of control composability.
 
 ### 💡 Tips
 

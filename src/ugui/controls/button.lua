@@ -36,11 +36,11 @@ ugui.registry.button = {
             },
         }
     end,
-    ---@param control Button
-    draw = function(control)
-        ugui.standard_styler.draw_button(control)
-    end,
 }
+
+local button_draw = function(control)
+    ugui.standard_styler.draw_button(control)
+end
 
 ---Places a Button.
 ---@param control Button The control table.
@@ -48,6 +48,7 @@ ugui.registry.button = {
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
+    control.draw = control.draw or button_draw
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
         ugui.label({

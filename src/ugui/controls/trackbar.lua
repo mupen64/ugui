@@ -35,11 +35,11 @@ ugui.registry.trackbar = {
             meta = { signal_change = data.signal_change },
         }
     end,
-    ---@param control Trackbar
-    draw = function(control)
-        ugui.standard_styler.draw_trackbar(control)
-    end,
 }
+
+local trackbar_draw = function(control)
+    ugui.standard_styler.draw_trackbar(control)
+end
 
 ---Places a Trackbar.
 ---@param control Trackbar The control table.
@@ -47,6 +47,7 @@ ugui.registry.trackbar = {
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
+    control.draw = control.draw or trackbar_draw
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

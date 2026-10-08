@@ -176,11 +176,11 @@ ugui.registry.listbox = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control ListBox
-    draw = function(control)
-        ugui.standard_styler.draw_listbox(control)
-    end,
 }
+
+local listbox_draw = function(control)
+    ugui.standard_styler.draw_listbox(control)
+end
 
 ---Places a ListBox.
 ---@param control ListBox The control table.
@@ -192,6 +192,7 @@ ugui.listbox = function(control, fn)
         'expected selected_index to be number or nil')
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
+    control.draw = control.draw or listbox_draw
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     local x_overflow = content_bounds.width > control.rectangle.width
     local y_overflow = content_bounds.height > control.rectangle.height

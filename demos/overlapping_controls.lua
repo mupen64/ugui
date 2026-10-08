@@ -18,6 +18,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemo', function(enum_n
         EndAlignedTextInput = enum_next(ugui.registry.textbox.uids()),
         LeftJoystick = enum_next(ugui.registry.joystick.uids()),
         MainListbox = enum_next(ugui.registry.listbox.uids()),
+        CustomDrawButton = enum_next(ugui.registry.button.uids()),
         VerticalScrollbar = enum_next(ugui.registry.scrollbar.uids()),
         HorizontalScrollbar = enum_next(ugui.registry.scrollbar.uids()),
         MainCombobox = enum_next(ugui.registry.combobox.uids()),
@@ -138,6 +139,53 @@ emu.atpaint(function()
         selected_index = index,
         opacity = math.sin(os.clock()) + 1,
     })
+    if ugui.button({
+            uid = UID.CustomDrawButton,
+            rectangle = {x = 20, y = 515, width = 180, height = 70},
+            text = 'What fun!',
+            draw = function(control)
+                local p = painter.current()
+                local rect = control.rectangle
+                local state = ugui.get_visual_state(control)
+                local pressed = state == ugui.visual_states.active
+                local scale = pressed and 0.96 or state == ugui.visual_states.hovered and 1.02 or 1
+
+                p:save()
+                p:translate(rect.x + rect.width / 2, rect.y + rect.height / 2)
+                p:scale(scale, scale)
+                p:translate(-(rect.x + rect.width / 2), -(rect.y + rect.height / 2))
+
+                p:begin_path()
+                p:round_rect({x = rect.x, y = rect.y + 5, w = rect.width, h = rect.height}, 14)
+                p:fill('#29205B')
+
+                p:begin_path()
+                p:round_rect({x = rect.x, y = rect.y, w = rect.width, h = rect.height - 5}, 14)
+                p:fill({
+                    type = 'linear_gradient',
+                    x0 = rect.x,
+                    y0 = rect.y,
+                    x1 = rect.x + rect.width,
+                    y1 = rect.y + rect.height,
+                    stops = {
+                        {offset = 0, color = '#FF4FA3'},
+                        {offset = 0.52, color = '#8B5CF6'},
+                        {offset = 1, color = '#20D9D2'},
+                    },
+                })
+                p:stroke(state == ugui.visual_states.hovered and '#FFFFFF' or '#FFD5F0', {width = 2})
+
+                p:begin_path()
+                p:circle({x = rect.x + 15, y = rect.y + 15, w = 9, h = 9})
+                p:fill('#FFF176')
+                p:begin_path()
+                p:circle({x = rect.x + rect.width - 25, y = rect.y + 22, w = 13, h = 13})
+                p:fill('#8BFFF4')
+                p:restore()
+            end,
+        }) then
+        print('Custom-drawn button clicked')
+    end
     value = ugui.scrollbar({
         uid = UID.VerticalScrollbar,
         rectangle = {x = 230, y = 10, width = 20, height = 300},

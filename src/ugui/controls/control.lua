@@ -41,6 +41,7 @@
 
 ---@class Control
 ---@field public uid UID The unique identifier of the control.
+---@field public draw (fun(control: Control))? Draws the control.
 ---@field public styler_mixin any? An optional styler mixin table which can override specific styler parameters for this control. Inherited by children.
 ---@field public rectangle UguiRect The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.

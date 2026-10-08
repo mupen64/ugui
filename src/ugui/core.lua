@@ -6,10 +6,9 @@
 
 ---@class ControlRegistryEntry
 ---@field public uids fun(control: Control?): integer Gets the amount of UID slots reserved by an instance of this control type. Most controls don't require the `control` parameter, but some do and will assert it is not `nil`. If a control doesn't require an instance, the returned value is static across the program's lifetime.
----@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `draw`.
+---@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `Control.draw`.
 ---@field public added fun(control: Control, data: any)? Notifies about a control being added to a scene.
 ---@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
----@field public draw (fun(control: Control))? Draws the control.
 ---@field public hittestable (fun(control: Control): boolean)? A function returning whether a control instance of this type should participate in hit-testing. If `nil`, the instance-level `hittestable` field is used. If both are `nil`, the control is hittestable.
 ---Represents an entry in the control registry.
 
@@ -394,7 +393,6 @@ ugui.end_frame = function()
     ---@param node SceneNode
     local function draw_scene_node(node)
         local control = node.control
-        local entry = ugui.registry[node.type]
         local revert_styler_mixin
 
         ugui.internal.with_render_rect(control, function()
@@ -405,8 +403,8 @@ ugui.end_frame = function()
             current_painter:save()
             current_painter:set_alpha(control.opacity or 1)
             draw_control_background(control)
-            if entry.draw then
-                entry.draw(control)
+            if control.draw then
+                control.draw(control)
             end
             draw_control_stroke(control)
             current_painter:restore()

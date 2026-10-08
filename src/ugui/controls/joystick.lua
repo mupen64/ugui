@@ -47,11 +47,11 @@ ugui.registry.joystick = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control Joystick
-    draw = function(control)
-        ugui.standard_styler.draw_joystick(control)
-    end,
 }
+
+local joystick_draw = function(control)
+    ugui.standard_styler.draw_joystick(control)
+end
 
 ---Places a Joystick.
 ---@param control Joystick The control table.
@@ -67,6 +67,7 @@ ugui.joystick = function(control, fn)
         'expected x_snap to be nil or number')
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
+    control.draw = control.draw or joystick_draw
     local result = ugui.internal.control(control, 'joystick', fn)
     return result.primary, result.meta
 end

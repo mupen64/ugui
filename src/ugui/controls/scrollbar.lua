@@ -63,37 +63,37 @@ ugui.registry.scrollbar = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control ScrollBar
-    draw = function(control)
-        local data = ugui.internal.control_data[control.uid]
-        local is_horizontal = control.rectangle.width > control.rectangle.height
-
-        ---@type UguiRect
-        local thumb_rectangle
-
-        if is_horizontal then
-            local scrollbar_width = control.rectangle.width * control.ratio
-            local scrollbar_x = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.width - scrollbar_width)
-            thumb_rectangle = {
-                x = control.rectangle.x + scrollbar_x,
-                y = control.rectangle.y,
-                width = scrollbar_width,
-                height = control.rectangle.height,
-            }
-        else
-            local scrollbar_height = control.rectangle.height * control.ratio
-            local scrollbar_y = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.height - scrollbar_height)
-            thumb_rectangle = {
-                x = control.rectangle.x,
-                y = control.rectangle.y + scrollbar_y,
-                width = control.rectangle.width,
-                height = scrollbar_height,
-            }
-        end
-
-        ugui.standard_styler.draw_scrollbar(control, thumb_rectangle)
-    end,
 }
+
+local scrollbar_draw = function(control)
+    local data = ugui.internal.control_data[control.uid]
+    local is_horizontal = control.rectangle.width > control.rectangle.height
+
+    ---@type UguiRect
+    local thumb_rectangle
+
+    if is_horizontal then
+        local scrollbar_width = control.rectangle.width * control.ratio
+        local scrollbar_x = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.width - scrollbar_width)
+        thumb_rectangle = {
+            x = control.rectangle.x + scrollbar_x,
+            y = control.rectangle.y,
+            width = scrollbar_width,
+            height = control.rectangle.height,
+        }
+    else
+        local scrollbar_height = control.rectangle.height * control.ratio
+        local scrollbar_y = ugui.internal.remap(data.value, 0, 1, 0, control.rectangle.height - scrollbar_height)
+        thumb_rectangle = {
+            x = control.rectangle.x,
+            y = control.rectangle.y + scrollbar_y,
+            width = control.rectangle.width,
+            height = scrollbar_height,
+        }
+    end
+
+    ugui.standard_styler.draw_scrollbar(control, thumb_rectangle)
+end
 
 ---Places a ScrollBar.
 ---@param control ScrollBar The control table.
@@ -102,6 +102,7 @@ ugui.registry.scrollbar = {
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
+    control.draw = control.draw or scrollbar_draw
     local result = ugui.internal.control(control, 'scrollbar', fn)
     ---@cast result ControlReturnValue
     return result.primary, result.meta

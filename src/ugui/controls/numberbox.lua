@@ -134,78 +134,78 @@ ugui.registry.numberbox = {
             meta = {signal_change = data.signal_change},
         }
     end,
-    ---@param control NumberBox
-    draw = function(control)
-        local data = ugui.internal.control_data[control.uid]
-        local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
-        local font_name = ugui.standard_styler.params.monospace_font_name
-        local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
-        local p = ugui.internal.painter
+}
 
-        local visual_state = ugui.get_visual_state(control)
-        if ugui.internal.keyboard_captured_control == control.uid then
-            visual_state = ugui.visual_states.active
-        end
-        ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
+local numberbox_draw = function(control)
+    local data = ugui.internal.control_data[control.uid]
+    local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
+    local font_name = ugui.standard_styler.params.monospace_font_name
+    local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
+    local p = ugui.internal.painter
 
-        local rectangle = ugui.internal.rect_to_painter_rect(control.rectangle)
-        local text_style = {
-            family = font_name,
-            size = font_size,
-            weight = 400,
-            slant = 'normal',
-            align_x = 'center',
-            align_y = 'center',
-            antialiased = ugui.standard_styler.params.cleartype,
-            overflow = 'visible',
-            clip = false,
-        }
+    local visual_state = ugui.get_visual_state(control)
+    if ugui.internal.keyboard_captured_control == control.uid then
+        visual_state = ugui.visual_states.active
+    end
+    ugui.standard_styler.draw_edit_frame(control, control.rectangle, visual_state)
 
+    local rectangle = ugui.internal.rect_to_painter_rect(control.rectangle)
+    local text_style = {
+        family = font_name,
+        size = font_size,
+        weight = 400,
+        slant = 'normal',
+        align_x = 'center',
+        align_y = 'center',
+        antialiased = ugui.standard_styler.params.cleartype,
+        overflow = 'visible',
+        clip = false,
+    }
+
+    p:begin_path()
+    p:text(text, rectangle, text_style)
+    local text_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.textbox.text[visual_state])
+    p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
+
+    local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), {
+        family = font_name,
+        size = font_size,
+    }).w
+
+    local full_width = painter.measure_text(text, {
+        family = font_name,
+        size = font_size,
+    }).w
+
+    local char_width = painter.measure_text(text:sub(data.caret_index, data.caret_index), {
+        family = font_name,
+        size = font_size,
+    }).w
+
+    local left = control.rectangle.width / 2 - full_width / 2
+
+    local selected_char_rect = {
+        x = control.rectangle.x + left + text_width_up_to_caret,
+        y = control.rectangle.y,
+        width = char_width,
+        height = control.rectangle.height,
+    }
+
+    if ugui.internal.keyboard_captured_control == control.uid then
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
+        local selection_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.numberbox.selection)
+        p:fill(ugui.internal.rgbaf_to_painter_color(selection_color))
+
+        p:save()
+        p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
         p:begin_path()
         p:text(text, rectangle, text_style)
-        local text_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.textbox.text[visual_state])
-        p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
-
-        local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), {
-            family = font_name,
-            size = font_size,
-        }).w
-
-        local full_width = painter.measure_text(text, {
-            family = font_name,
-            size = font_size,
-        }).w
-
-        local char_width = painter.measure_text(text:sub(data.caret_index, data.caret_index), {
-            family = font_name,
-            size = font_size,
-        }).w
-
-        local left = control.rectangle.width / 2 - full_width / 2
-
-        local selected_char_rect = {
-            x = control.rectangle.x + left + text_width_up_to_caret,
-            y = control.rectangle.y,
-            width = char_width,
-            height = control.rectangle.height,
-        }
-
-        if ugui.internal.keyboard_captured_control == control.uid then
-            p:begin_path()
-            p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
-            local selection_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.numberbox.selection)
-            p:fill(ugui.internal.rgbaf_to_painter_color(selection_color))
-
-            p:save()
-            p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
-            p:begin_path()
-            p:text(text, rectangle, text_style)
-            local inverted_text_color = ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])
-            p:fill(ugui.internal.rgbaf_to_painter_color(inverted_text_color))
-            p:restore()
-        end
-    end,
-}
+        local inverted_text_color = ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])
+        p:fill(ugui.internal.rgbaf_to_painter_color(inverted_text_color))
+        p:restore()
+    end
+end
 
 ---Places a NumberBox.
 ---@param control NumberBox The control table.
@@ -216,6 +216,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
     ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
         'expected show_negative to be boolean or nil')
+    control.draw = control.draw or numberbox_draw
     local _ = ugui.internal.control(control, 'numberbox', fn)
     local data = ugui.internal.control_data[control.uid]
 

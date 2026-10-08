@@ -41,11 +41,11 @@ ugui.registry.toggle_button = {
             },
         }
     end,
-    ---@param control ToggleButton
-    draw = function(control)
-        ugui.standard_styler.draw_button(control)
-    end,
 }
+
+local toggle_button_draw = function(control)
+    ugui.standard_styler.draw_button(control)
+end
 
 ---Places a ToggleButton.
 ---@param control ToggleButton The control table.
@@ -54,6 +54,7 @@ ugui.registry.toggle_button = {
 ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
+    control.draw = control.draw or toggle_button_draw
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if control.is_checked and control.is_enabled ~= false then

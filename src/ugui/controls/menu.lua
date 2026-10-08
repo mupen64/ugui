@@ -103,11 +103,11 @@ ugui.registry.menu = {
             meta = { signal_change = data.signal_change },
         }
     end,
-    ---@param control Menu
-    draw = function(control)
-        ugui.standard_styler.draw_menu(control, control.rectangle)
-    end,
 }
+
+local menu_draw = function(control)
+    ugui.standard_styler.draw_menu(control, control.rectangle)
+end
 
 ---Places a Menu.
 ---@param control Menu The control table.
@@ -129,6 +129,7 @@ ugui.menu = function(control, fn)
     control.rectangle.width = max_text_width + ugui.standard_styler.params.menu_item.left_padding +
         ugui.standard_styler.params.menu_item.right_padding
     control.rectangle.height = #control.items * ugui.standard_styler.params.menu_item.height
+    control.draw = control.draw or menu_draw
 
     -- Overflow avoidance: shift the X/Y position to avoid going out of bounds.
     local render_rect = ugui.internal.compute_render_rect(control)
