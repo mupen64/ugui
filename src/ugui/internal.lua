@@ -351,21 +351,6 @@ ugui.internal = {
         return segments
     end,
 
-    ---Computes the effective value of a control property, respecting instance-level
-    ---overrides, registry-level defaults, and a fallback default.
-    ---@param control Control
-    ---@param registry_entry ControlRegistryEntry
-    ---@param prop_name string
-    ---@param get_default fun(): any
-    ---@return any
-    compute_prop = function(control, registry_entry, prop_name, get_default)
-        if control[prop_name] ~= nil then
-            return control[prop_name]
-        elseif registry_entry[prop_name] ~= nil then
-            return registry_entry[prop_name](control)
-        end
-        return get_default()
-    end,
 
     ---Does core input processing work, such as control capture/hover/click state management.
     do_input_processing = function()
@@ -391,9 +376,7 @@ ugui.internal = {
 
         ugui.internal.foreach_scene_node(function(entry)
             local control = entry.control
-            local registry_entry = ugui.registry[entry.type]
-
-            local effective_hittestable = ugui.internal.compute_prop(control, registry_entry, 'hittestable', function() return true end)
+        local effective_hittestable = control.hittestable ~= false
 
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
@@ -447,12 +430,7 @@ ugui.internal = {
             local target
             if mouse_event.double_click or mouse_event.triple_click then
                 ugui.internal.foreach_scene_node(function(entry)
-                    local effective_hittestable = ugui.internal.compute_prop(
-                        entry.control,
-                        ugui.registry[entry.type],
-                        'hittestable',
-                        function() return true end
-                    )
+                    local effective_hittestable = entry.control.hittestable ~= false
                     if effective_hittestable and
                         ugui.internal.is_point_inside_scene_node({x = mouse_event.x, y = mouse_event.y}, entry) then
                         if entry.is_enabled then

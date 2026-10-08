@@ -19,9 +19,6 @@
 ---@type ControlRegistryEntry
 ugui.registry.label = {
     uids = function() return 1 end,
-    hittestable = function(control)
-        return false
-    end,
     ---@param control Label
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -66,6 +63,9 @@ ugui.label = function(control, fn)
     ugui.internal.assert(type(control.wrap) == 'boolean' or control.wrap == nil, 'expected wrap to be boolean or nil')
     ugui.internal.assert(type(control.clip) == 'boolean' or control.clip == nil, 'expected clip to be boolean or nil')
     ugui.internal.assert(type(control.fit) == 'boolean' or control.fit == nil, 'expected fit to be boolean or nil')
+    if control.hittestable == nil then
+        control.hittestable = false
+    end
     control.draw = control.draw or label_draw
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta

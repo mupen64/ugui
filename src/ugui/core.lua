@@ -8,11 +8,8 @@
 ---@field public uids fun(control: Control?): integer Gets the amount of UID slots reserved by an instance of this control type. Most controls don't require the `control` parameter, but some do and will assert it is not `nil`. If a control doesn't require an instance, the returned value is static across the program's lifetime.
 ---@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `Control.draw`.
 ---@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
----@field public hittestable (fun(control: Control): boolean)? A function returning whether a control instance of this type should participate in hit-testing. If `nil`, the instance-level `hittestable` field is used. If both are `nil`, the control is hittestable.
 ---Represents an entry in the control registry.
 
----@class Control
----@field public hittestable boolean? Whether this control instance participates in hit-testing. Overrides the registry-level `hittestable` function if specified. Defaults to `true` if neither this nor the registry function is set.
 
 ---@alias UID number
 ---Unique identifier for a control. Must be unique within a frame.

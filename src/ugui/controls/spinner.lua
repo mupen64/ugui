@@ -31,7 +31,6 @@ local spinner_uids<const> = spinner_get_uids()
 ---@type ControlRegistryEntry
 ugui.registry.spinner = {
     uids = function() return spinner_uids.total end,
-    hittestable = nil,
     ---@param control Spinner
     setup = function(control, data)
         data.value = control.value or 0

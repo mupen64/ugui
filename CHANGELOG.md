@@ -22,6 +22,12 @@ TBD
 
 If you need dynamic runtime lookup, write your own map of type strings to control functions.
 
+#### `ControlRegistryEntry.hittestable` removed
+
+`ControlRegistryEntry.hittestable` has been removed. This only affects API consumers who implement their own controls.
+
+Apply the default value in the control's placement function instead.
+
 #### `ControlRegistryEntry.added` removed
 
 `ControlRegistryEntry.added` has been removed. This only affects API consumers who implement their own controls.

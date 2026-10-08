@@ -23,7 +23,6 @@ end
 ---@type ControlRegistryEntry
 ugui.registry.tabcontrol = {
     uids = tabcontrol_get_uids,
-    hittestable = nil,
     ---@param control TabControl
     setup = function(control, data)
         data.scroll_x = 0

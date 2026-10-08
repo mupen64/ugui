@@ -42,7 +42,6 @@ local combobox_uids<const> = combobox_get_uids()
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
     uids = function() return combobox_uids.total end,
-    hittestable = nil,
     ---@param control ComboBox
     setup = function(control, data)
         data.open = false
