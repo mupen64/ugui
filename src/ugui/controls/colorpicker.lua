@@ -74,6 +74,19 @@ local function get_picker_geometry(rectangle, shape, hue_bar_position)
 end
 
 ---@param control ColorPicker
+---@param point UguiVector2
+---@return boolean
+local function colorpicker_hittest(control, point)
+    local rectangle = control.render_rect
+    if (control.shape or 'square') ~= 'circle' then
+        return ugui.internal.point_in_rect(point, rectangle)
+    end
+
+    local circle = get_picker_geometry(rectangle, 'circle', control.hue_bar_position or 'right')
+    return point_in_circle(point, circle)
+end
+
+---@param control ColorPicker
 ---@param data any
 ---@return ControlReturnValue
 local function colorpicker_get_return_value(control, data)
@@ -291,6 +304,7 @@ ugui.colorpicker = function(control, fn)
         (type(control.hue_bar_position) == 'string' and valid_hue_bar_positions[control.hue_bar_position]),
         'expected hue_bar_position to be nil, right, top, left, or bottom')
 
+    control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or colorpicker_draw
     control.get_return_value = control.get_return_value or colorpicker_get_return_value
     local result = ugui.internal.control(control, 'colorpicker', fn)
