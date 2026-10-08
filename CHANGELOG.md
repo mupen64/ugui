@@ -8,6 +8,7 @@
 - Added per-control instance drawing customization.
 - Added the `colorpicker` control.
 - Added user-defined hittesting support.
+- Changed `menu` to only require one UID slot
 
 ### ⚡ Performance
 

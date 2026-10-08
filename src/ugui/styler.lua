@@ -839,9 +839,13 @@ ugui.standard_styler = {
     ---Draws a menu with the specified parameters.
     ---@param control Menu The menu control.
     ---@param rectangle UguiRect The control's bounds.
-    draw_menu = function(control, rectangle)
+    ---@param hovered_index integer? The item to highlight for this menu level.
+    draw_menu = function(control, rectangle, hovered_index)
         local visual_state = ugui.get_visual_state(control)
         ugui.standard_styler.draw_menu_frame(rectangle, visual_state)
+        if hovered_index == nil then
+            hovered_index = ugui.internal.control_data[control.uid].hovered_index
+        end
 
         local y = rectangle.y
 
@@ -855,7 +859,7 @@ ugui.standard_styler = {
             }, -1)
 
             local visual_state = ugui.visual_states.normal
-            if ugui.internal.control_data[control.uid].hovered_index and ugui.internal.control_data[control.uid].hovered_index == i then
+            if hovered_index == i then
                 visual_state = ugui.visual_states.hovered
             end
             if item.enabled == false then
