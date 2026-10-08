@@ -1336,39 +1336,54 @@ ugui.standard_styler = {
         local center_x = circle.x + circle.width / 2
         local center_y = circle.y + circle.height / 2
         local radius = circle.width / 2
-        local segment_count = 120
-        local angle_step = 2 * math.pi / segment_count
+        if circle.width > 0 and circle.height > 0 then
+            local image_width = 256
+            local image_height = 256
+            local image = ugui.internal.colorpicker_circle_image
+            if not image then
+                image = painter.new_image(image_width, image_height)
+                image:paint(function(wheel_painter)
+                    local wheel_center_x = image_width / 2
+                    local wheel_center_y = image_height / 2
+                    local wheel_radius = image_width / 2
+                    local segment_count = 120
+                    local angle_step = 2 * math.pi / segment_count
+                    local overlap = angle_step / 2
 
-        for i = 0, segment_count - 1 do
-            local angle_start = i * angle_step - 0.003
-            local angle_end = (i + 1) * angle_step + 0.003
-            local start_x = center_x + math.cos(angle_start) * radius
-            local start_y = center_y + math.sin(angle_start) * radius
-            local end_x = center_x + math.cos(angle_end) * radius
-            local end_y = center_y + math.sin(angle_end) * radius
+                    for i = 0, segment_count - 1 do
+                        local angle_start = i * angle_step - overlap
+                        local angle_end = (i + 1) * angle_step + overlap
+                        wheel_painter:begin_path()
+                        wheel_painter:move_to(wheel_center_x, wheel_center_y)
+                        wheel_painter:arc(wheel_center_x, wheel_center_y, wheel_radius,
+                            angle_start, angle_end)
+                        wheel_painter:close_path()
+                        wheel_painter:fill(ugui.internal.rgbaf_to_painter_color(
+                            ugui.internal.hsv_to_rgbaf((i + 0.5) / segment_count, 1, 1)))
+                    end
 
-            p:begin_path()
-            p:move_to(center_x, center_y)
-            p:line_to(start_x, start_y)
-            p:line_to(end_x, end_y)
-            p:close_path()
-            p:fill(ugui.internal.rgbaf_to_painter_color(
-                ugui.internal.hsv_to_rgbaf((i + 0.5) / segment_count, 1, value)))
+                    wheel_painter:begin_path()
+                    wheel_painter:rect({x = 0, y = 0, w = image_width, h = image_height})
+                    wheel_painter:fill({
+                        type = 'radial_gradient',
+                        center_x = wheel_center_x,
+                        center_y = wheel_center_y,
+                        radius_x = wheel_radius,
+                        radius_y = wheel_radius,
+                        stops = {
+                            {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
+                            {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
+                        },
+                    })
+                end)
+                ugui.internal.colorpicker_circle_image = image
+            end
+
+            p:image(image, painter_rect, {
+                sampling = 'linear',
+                tint = {r = value, g = value, b = value, a = 1},
+            })
         end
-
-        p:begin_path()
-        p:rect(painter_rect)
-        p:fill({
-            type = 'radial_gradient',
-            center_x = center_x,
-            center_y = center_y,
-            radius_x = radius,
-            radius_y = radius,
-            stops = {
-                {offset = 0, color = {r = value, g = value, b = value, a = 1}},
-                {offset = 1, color = {r = value, g = value, b = value, a = 0}},
-            },
-        })
 
         if band.width > 0 and band.height > 0 then
             local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
@@ -1400,12 +1415,6 @@ ugui.standard_styler = {
                 p:line(band.x, value_marker, band.x + band.width, value_marker)
             end
             p:stroke('#000000', {width = 3})
-            p:begin_path()
-            if band_is_horizontal then
-                p:line(value_marker, band.y, value_marker, band.y + band.height)
-            else
-                p:line(band.x, value_marker, band.x + band.width, value_marker)
-            end
             p:stroke('#FFFFFFFF', {width = 1})
             p:restore()
             p:begin_path()

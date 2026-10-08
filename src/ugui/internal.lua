@@ -159,6 +159,10 @@ ugui.internal = {
     ---@type table<string, PainterImage>
     image_cache = {},
 
+    ---@type PainterImage?
+    ---A full-brightness 256x256 color wheel, shared by all controls.
+    colorpicker_circle_image = nil,
+
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
         local value = ugui.internal.environment.is_primary_down and
