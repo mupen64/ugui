@@ -123,7 +123,8 @@ local function listbox_get_return_value(control, data)
     end
 
     if ugui.internal.keyboard_captured_control == control.uid then
-        for _, e in ipairs(ugui.internal.environment.key_events) do
+        for i = 1, #ugui.internal.environment.key_events do
+            local e = ugui.internal.environment.key_events[i]
             if not e.keycode2 or not e.pressed then
                 goto continue
             end

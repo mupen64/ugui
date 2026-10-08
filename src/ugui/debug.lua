@@ -37,7 +37,8 @@ ugui.internal.update_debug_scale = function(environment)
     end
 
     local scale = ugui.internal.debug_scale or environment.scale or 1
-    for _, e in ipairs(environment.key_events) do
+    for i = 1, #environment.key_events do
+        local e = environment.key_events[i]
         if e.pressed and not e['repeat'] then
             if e.ctrl then
                 if e.keycode2 == Mupen.keycode.SDLK_UP then
@@ -315,7 +316,8 @@ ugui.internal.update_debug_frame_time = function(current_time)
         end
 
         local section_totals = {}
-        for _, sample in ipairs(ugui.internal.debug_end_frame_times) do
+        for i = 1, #ugui.internal.debug_end_frame_times do
+            local sample = ugui.internal.debug_end_frame_times[i]
             for section, duration in pairs(sample.sections) do
                 section_totals[section] = (section_totals[section] or 0) + duration
             end
@@ -364,7 +366,8 @@ ugui.internal.update_debug_frame_time = function(current_time)
         end
 
         local control_totals = {}
-        for _, sample in ipairs(ugui.internal.debug_control_time_samples) do
+        for i = 1, #ugui.internal.debug_control_time_samples do
+            local sample = ugui.internal.debug_control_time_samples[i]
             for uid, control in pairs(sample.controls) do
                 local total = control_totals[uid]
                 if not total then
@@ -487,26 +490,29 @@ ugui.internal.draw_debug_overlay = function()
     local breakdown_entries = control_entries
     if group_by_type then
         local grouped_entries = {}
-        for _, entry in ipairs(control_entries) do
-            local grouped_entry = grouped_entries[entry.type]
-            if not grouped_entry then
+        local grouped_entry_indices = {}
+        for i = 1, #control_entries do
+            local entry = control_entries[i]
+            local grouped_entry_index = grouped_entry_indices[entry.type]
+            local grouped_entry
+            if grouped_entry_index then
+                grouped_entry = grouped_entries[grouped_entry_index]
+            else
                 grouped_entry = {
                     type = entry.type,
                     control_count = 0,
                     execution_time = 0,
                     draw_time = 0,
                 }
-                grouped_entries[entry.type] = grouped_entry
+                grouped_entries[#grouped_entries + 1] = grouped_entry
+                grouped_entry_indices[entry.type] = #grouped_entries
             end
             grouped_entry.control_count = grouped_entry.control_count + 1
             grouped_entry.execution_time = grouped_entry.execution_time + entry.execution_time
             grouped_entry.draw_time = grouped_entry.draw_time + entry.draw_time
         end
 
-        breakdown_entries = {}
-        for _, entry in pairs(grouped_entries) do
-            breakdown_entries[#breakdown_entries + 1] = entry
-        end
+        breakdown_entries = grouped_entries
     end
 
     local palette = {
@@ -544,7 +550,8 @@ ugui.internal.draw_debug_overlay = function()
     local function draw_debug_pie_chart(metric, title, center_x, source_entries, title_rectangle, title_align)
         local entries = {}
         local total_time = 0
-        for _, entry in ipairs(source_entries) do
+        for i = 1, #source_entries do
+            local entry = source_entries[i]
             local value = entry[metric]
             if value > 0 then
                 entries[#entries + 1] = entry
@@ -595,7 +602,8 @@ ugui.internal.draw_debug_overlay = function()
         local angle_from_start = (math.atan2(mouse_dy, mouse_dx) + math.pi / 2) % (2 * math.pi)
         local elapsed_angle = 0
 
-        for _, entry in ipairs(entries) do
+        for i = 1, #entries do
+            local entry = entries[i]
             local sweep = entry[metric] / total_time * 2 * math.pi
             local end_angle = start_angle + sweep
             p:begin_path()
@@ -643,8 +651,8 @@ ugui.internal.draw_debug_overlay = function()
 
     local internal_entries = {}
     local logic_total = 0
-    for _, entry in ipairs(control_entries) do
-        logic_total = logic_total + entry.execution_time
+    for i = 1, #control_entries do
+        logic_total = logic_total + control_entries[i].execution_time
     end
     for section, duration in pairs(ugui.internal.average_debug_end_frame_times) do
         internal_entries[#internal_entries + 1] = {
@@ -694,8 +702,8 @@ ugui.internal.draw_debug_overlay = function()
     if hovered_slice then
         local hovered_time = hovered_slice[hovered_metric_key]
         local hovered_share = 0
-        for _, entry in ipairs(chart_entries) do
-            hovered_share = hovered_share + entry[hovered_metric_key]
+        for i = 1, #chart_entries do
+            hovered_share = hovered_share + chart_entries[i][hovered_metric_key]
         end
         local percentage = hovered_share > 0 and hovered_time / hovered_share * 100 or 0
         local tooltip_text

@@ -25,7 +25,8 @@
 ugui.menu_uids = function(control)
     local function max_depth(items)
         local depth = 0
-        for _, item in ipairs(items) do
+        for i = 1, #items do
+            local item = items[i]
             if item.items and #item.items > 0 then
                 depth = math.max(depth, max_depth(item.items) + 1)
             end
@@ -47,7 +48,8 @@ local function menu_get_return_value(control, data)
         if ugui.internal.control_data[uid] then
             ugui.internal.control_data[uid].hovered_index = nil
         end
-        for _, item in pairs(items) do
+        for i = 1, #items do
+            local item = items[i]
             if item.items then
                 reset_hovered_index_for_all_child_menus(uid + 1, item.items)
             end
@@ -120,7 +122,8 @@ ugui.menu = function(control, fn)
 
     -- We adjust the dimensions with what should fit the content
     local max_text_width = 0
-    for _, item in pairs(control.items) do
+    for i = 1, #control.items do
+        local item = control.items[i]
         local size = painter.measure_text(item.text, { family = ugui.standard_styler.params.font_name, size = ugui.standard_styler.params.font_size})
         if size.w > max_text_width then
             max_text_width = size.w

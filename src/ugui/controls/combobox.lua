@@ -216,7 +216,8 @@ ugui.combobox = function(control, fn)
                 ---@type integer[]
                 data.filtered_to_original = {}
 
-                for i, item in ipairs(control.items) do
+                for i = 1, #control.items do
+                    local item = control.items[i]
                     if item:lower():find(data.search_text:lower(), 1, true) then
                         table.insert(data.filtered_items, item)
                         local filtered_index = #data.filtered_items
@@ -275,7 +276,8 @@ ugui.combobox = function(control, fn)
             and ugui.internal.keyboard_captured_control >= control.uid
             and ugui.internal.keyboard_captured_control <= highest_owned_uid
         then
-            for _, e in ipairs(ugui.internal.environment.key_events) do
+            for i = 1, #ugui.internal.environment.key_events do
+                local e = ugui.internal.environment.key_events[i]
                 if e.keycode2 == Mupen.keycode.SDLK_RETURN and e.pressed then
                     enter_pressed = true
                     break

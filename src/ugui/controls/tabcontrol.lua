@@ -55,7 +55,8 @@ ugui.tabcontrol = function(control, fn)
         local x = 0
         local y = 0
 
-        for i, item in ipairs(control.items) do
+        for i = 1, #control.items do
+            local item = control.items[i]
             local width = ugui.standard_styler.compute_rich_text(
                 item,
                 control.plaintext,

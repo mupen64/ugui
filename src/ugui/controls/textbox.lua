@@ -242,7 +242,8 @@ local function textbox_get_return_value(control, data)
 
     -- If we're capturing the keyboard, we process all the key presses.
     if ugui.internal.keyboard_captured_control == control.uid then
-        for _, e in ipairs(ugui.internal.environment.key_events) do
+        for i = 1, #ugui.internal.environment.key_events do
+            local e = ugui.internal.environment.key_events[i]
             local before_edit<const> = {
                 text = data.text,
                 caret_index = data.caret_index,

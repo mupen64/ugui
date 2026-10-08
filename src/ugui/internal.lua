@@ -464,7 +464,8 @@ ugui.internal = {
         end
 
         -- Resolve double- and triple-click events against the topmost hit-testable control.
-        for _, mouse_event in ipairs(ugui.internal.environment.mouse_events) do
+        for i = 1, #ugui.internal.environment.mouse_events do
+            local mouse_event = ugui.internal.environment.mouse_events[i]
             local target
             if mouse_event.double_click or mouse_event.triple_click then
                 ugui.internal.foreach_scene_node(function(entry)

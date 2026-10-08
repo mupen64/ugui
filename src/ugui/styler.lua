@@ -585,7 +585,8 @@ ugui.standard_styler = {
             if scale < 1 then
                 font_size = font_size * scale
                 total_width = total_width * scale
-                for _, data in pairs(segment_data) do
+                for i = 1, #segment_data do
+                    local data = segment_data[i]
                     data.rectangle.x = data.rectangle.x * scale
                     data.rectangle.width = data.rectangle.width * scale
                     data.rectangle.height = data.rectangle.height * scale
@@ -595,37 +596,44 @@ ugui.standard_styler = {
 
         -- 2. Translate all segments to match the specified alignments
         if align_x == ugui.alignment.start then
-            for _, data in pairs(segment_data) do
+            for i = 1, #segment_data do
+                local data = segment_data[i]
                 data.rectangle.x = data.rectangle.x + rectangle.x
             end
         elseif align_x == ugui.alignment.center then
             local x_offset = rectangle.x + (rectangle.width - total_width) / 2
-            for _, data in pairs(segment_data) do
+            for i = 1, #segment_data do
+                local data = segment_data[i]
                 data.rectangle.x = data.rectangle.x + x_offset
             end
         elseif align_x == ugui.alignment['end'] then
             local x_offset = rectangle.x + rectangle.width - total_width
-            for _, data in pairs(segment_data) do
+            for i = 1, #segment_data do
+                local data = segment_data[i]
                 data.rectangle.x = data.rectangle.x + x_offset
             end
         end
 
         if align_y == ugui.alignment.start then
-            for _, data in pairs(segment_data) do
+            for i = 1, #segment_data do
+                local data = segment_data[i]
                 data.rectangle.y = data.rectangle.y + rectangle.y
             end
         elseif align_y == ugui.alignment.center then
-            for _, data in pairs(segment_data) do
+            for i = 1, #segment_data do
+                local data = segment_data[i]
                 data.rectangle.y = data.rectangle.y + rectangle.y + rectangle.height / 2 - data.rectangle.height / 2
             end
         elseif align_y == ugui.alignment['end'] then
-            for _, data in pairs(segment_data) do
+            for i = 1, #segment_data do
+                local data = segment_data[i]
                 data.rectangle.y = data.rectangle.y + rectangle.y + rectangle.height - data.rectangle.height
             end
         end
 
         -- 3. Draw the segments
-        for _, data in pairs(segment_data) do
+        for i = 1, #segment_data do
+            local data = segment_data[i]
             if data.segment.type == 'icon' then
                 ugui.standard_styler.draw_icon(data.rectangle, data.segment.color or color, visual_state,
                     data.segment.value)
@@ -937,7 +945,8 @@ ugui.standard_styler = {
 
         local y = rectangle.y
 
-        for i, item in pairs(control.items) do
+        for i = 1, #control.items do
+            local item = control.items[i]
             local rectangle = ugui.internal.inflate_rect({
                 x = rectangle.x,
                 y = y,
@@ -1317,7 +1326,8 @@ ugui.standard_styler = {
         -- Since horizontal content bounds measuring is expensive, we only do this if explicitly enabled.
         local max_width = 0
         if control.horizontal_scroll == true then
-            for _, value in pairs(control.items) do
+            for i = 1, #control.items do
+                local value = control.items[i]
                 local width = painter.measure_text(value, {
                     family = ugui.standard_styler.params.font_name,
                     size = ugui.standard_styler.params.font_size,

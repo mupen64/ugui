@@ -159,7 +159,8 @@ ugui.begin_frame = function(environment)
 
     -- Replace paste operations with synthetic type events.
     local clipboard_text
-    for i, e in ipairs(environment.key_events) do
+    for i = 1, #environment.key_events do
+        local e = environment.key_events[i]
         if e.pressed and e.keycode2 == Mupen.keycode.SDLK_V and e.ctrl then
             if not clipboard_text then
                 clipboard_text = clipboard.get('text')
@@ -416,8 +417,9 @@ ugui.end_frame = function()
             current_painter:clip(ugui.internal.rect_to_painter_rect(ugui.internal.get_render_rect(control)))
         end
 
-        for _, child in ipairs(ugui.internal.get_sorted_scene_children(node)) do
-            draw_scene_node(child)
+        local children = ugui.internal.get_sorted_scene_children(node)
+        for i = 1, #children do
+            draw_scene_node(children[i])
         end
 
         if control.clip_children then
@@ -427,8 +429,9 @@ ugui.end_frame = function()
         revert_styler_mixin()
     end
 
-    for _, node in ipairs(ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)) do
-        draw_scene_node(node)
+    local scene_nodes = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
+    for i = 1, #scene_nodes do
+        draw_scene_node(scene_nodes[i])
     end
     if section_start then
         ugui.internal.record_debug_end_frame_time('Rendering', os.clock() - section_start)

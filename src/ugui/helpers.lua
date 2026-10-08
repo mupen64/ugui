@@ -331,8 +331,8 @@ ugui.internal.get_sorted_scene_children = function(node)
             node.sorted_children = children
         else
             local sorted_children = {}
-            for i, child in ipairs(children) do
-                sorted_children[i] = child
+            for i = 1, #children do
+                sorted_children[i] = children[i]
             end
             table.sort(sorted_children, function(a, b)
                 local a_z_index = a.control.z_index or 0
@@ -367,8 +367,8 @@ ugui.internal.foreach_node = function(node, callback, reverse)
     if callback(node) == false then
         return false
     end
-    for _, child in ipairs(children) do
-        if not ugui.internal.foreach_node(child, callback, false) then
+    for i = 1, #children do
+        if not ugui.internal.foreach_node(children[i], callback, false) then
             return false
         end
     end
@@ -388,8 +388,8 @@ ugui.internal.foreach_scene_node = function(callback, reverse)
             end
         end
     else
-        for _, child in ipairs(children) do
-            if not ugui.internal.foreach_node(child, callback, false) then
+        for i = 1, #children do
+            if not ugui.internal.foreach_node(children[i], callback, false) then
                 return false
             end
         end
@@ -483,8 +483,8 @@ ugui.internal.update_render_rect = function(control)
             parent_rectangle
         )
         ugui.internal.control_data[current_control.uid].render_rect = render_rect
-        for _, child in ipairs(current_node.children) do
-            update_node(child, render_rect)
+        for i = 1, #current_node.children do
+            update_node(current_node.children[i], render_rect)
         end
     end
 

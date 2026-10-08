@@ -79,7 +79,8 @@ local function numberbox_get_return_value(control, data)
 
     if ugui.internal.keyboard_captured_control == control.uid then
         -- handle number key press
-        for _, e in ipairs(ugui.internal.environment.key_events) do
+        for i = 1, #ugui.internal.environment.key_events do
+            local e = ugui.internal.environment.key_events[i]
             if e.keycode2 and e.pressed then
                 if e.keycode2 == Mupen.keycode.SDLK_LEFT then
                     data.caret_index = data.caret_index - 1
