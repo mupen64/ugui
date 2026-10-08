@@ -376,7 +376,7 @@ ugui.internal = {
 
         ugui.internal.foreach_scene_node(function(entry)
             local control = entry.control
-        local effective_hittestable = control.hittestable ~= false
+            local effective_hittestable = control.hittestable ~= false
 
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
@@ -478,23 +478,19 @@ ugui.internal = {
 
 ---Places a control internally.
 ---@param control Control The control.
----@param control_type string The control's type. If empty, no control will be placed, but the control data entry will be initialized.
+---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@param initialize_data fun(control: Control, data: any)? Initializes control-specific data on first placement.
----@return ControlReturnValue? # The control's return value, or `nil` if the type is `""`.
+---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
+    ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
+
     local function init_control_data(uid, render_rect)
         ugui.internal.control_data[uid] = {
             signal_change = ugui.signal_change_states.none,
             render_rect = render_rect or {x = 0, y = 0, width = 0, height = 0},
         }
     end
-
-    if control_type == '' then
-        init_control_data(control.uid)
-        return nil
-    end
-
 
     local get_return_value = control.get_return_value
     if get_return_value == nil then
