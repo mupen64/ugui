@@ -211,11 +211,7 @@ ugui.internal = {
             return false
         end
         local node = ugui.internal.find_node(control.uid)
-        if node then
-            if not ugui.internal.hittest_node(point, node) then
-                return false
-            end
-        elseif not ugui.internal.hittest(point, control) then
+        if not node or not ugui.internal.hittest_node(point, node) then
             return false
         end
         if point.x < 0 or point.x > ugui.internal.environment.window_size.x

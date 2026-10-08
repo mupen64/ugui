@@ -413,7 +413,7 @@ ugui.end_frame = function()
 
         if control.clip_children then
             current_painter:save()
-            current_painter:clip(ugui.internal.rect_to_painter_rect(ugui.internal.get_render_rect(control)))
+            current_painter:clip(ugui.internal.rect_to_painter_rect(control.render_rect))
         end
 
         local children = ugui.internal.get_sorted_scene_children(node)
