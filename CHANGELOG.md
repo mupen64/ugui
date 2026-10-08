@@ -16,6 +16,12 @@ TBD
 
 ### ⛔ Breaking changes
 
+#### `ControlRegistryEntry.uids` moved to `ugui.<type>_uids`
+
+UID counts are now exposed through control-specific helpers, such as `ugui.button_uids()` instead of registry entries.
+
+Dynamic UID counts, such as `ugui.menu_uids(control)` and `ugui.tabcontrol_uids(control)`, require the control instance.
+
 #### `ugui.control` and `ControlType` removed
 
 `ugui.control` and the `ControlType` type have been removed; use the specific control functions (e.g. `ugui.button` or `ugui.label`) instead.

@@ -16,9 +16,14 @@
 ---@field public fit boolean? Whether the text is scaled to fit the control rectangle. If `nil`, false is assumed.
 ---A label that contains text.
 
+---Gets the number of UID slots reserved by a Label.
+---@return integer
+ugui.label_uids = function()
+    return 1
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.label = {
-    uids = function() return 1 end,
     ---@param control Label
     ---@return ControlReturnValue
     logic = function(control, data)

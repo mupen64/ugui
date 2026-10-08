@@ -14,15 +14,20 @@ local function numberbox_get_uids()
     local n = 1
 
     local button_1<const> = n
-    n = n + ugui.registry.button.uids()
+    n = n + ugui.button_uids()
 
     return {total = n, button_1 = button_1}
 end
 local numberbox_uids<const> = numberbox_get_uids()
 
+---Gets the number of UID slots reserved by a NumberBox.
+---@return integer
+ugui.numberbox_uids = function()
+    return numberbox_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.numberbox = {
-    uids = function() return numberbox_uids.total end,
     ---@param control NumberBox
     setup = function(control, data)
         data.caret_index = 1

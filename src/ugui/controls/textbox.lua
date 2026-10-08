@@ -51,9 +51,14 @@ local function surrounding_word_index(text, from)
     return lo, hi
 end
 
+---Gets the number of UID slots reserved by a TextBox.
+---@return integer
+ugui.textbox_uids = function()
+    return 1
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.textbox = {
-    uids = function() return 1 end,
     ---@param control TextBox
     setup = function(control, data)
         if data.caret_index == nil then

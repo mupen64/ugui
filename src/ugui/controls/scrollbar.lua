@@ -9,9 +9,14 @@
 ---@field public ratio number The overflow ratio, which is calculated by dividing the desired content dimensions by the relevant attached control's (e.g.: a listbox's) dimensions.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
+---Gets the number of UID slots reserved by a ScrollBar.
+---@return integer
+ugui.scrollbar_uids = function()
+    return 1
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.scrollbar = {
-    uids = function() return 1 end,
     ---@param control ScrollBar
     setup = function(control, data)
         data.drag_offset = nil

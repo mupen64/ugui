@@ -7,7 +7,7 @@
 local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\') .. 'demos\\'
 dofile(path_root .. 'base.lua')
 
-local button_uid_count = ugui.registry.button.uids()
+local button_uid_count = ugui.button_uids()
 local UID = UIDProvider.allocate_once('StressTestDemo', function(enum_next)
     return {
         ButtonGrid = enum_next(button_uid_count * math.floor((wgui.info().width / 20) * (wgui.info().height / 20))),

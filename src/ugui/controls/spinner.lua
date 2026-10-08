@@ -16,21 +16,26 @@ local function spinner_get_uids()
     local n = 1
 
     local textbox<const> = n
-    n = n + ugui.registry.textbox.uids()
+    n = n + ugui.textbox_uids()
 
     local button_1<const> = n
-    n = n + ugui.registry.button.uids()
+    n = n + ugui.button_uids()
 
     local button_2<const> = n
-    n = n + ugui.registry.button.uids()
+    n = n + ugui.button_uids()
 
     return {total = n, textbox = textbox, button_1 = button_1, button_2 = button_2}
 end
 local spinner_uids<const> = spinner_get_uids()
 
+---Gets the number of UID slots reserved by a Spinner.
+---@return integer
+ugui.spinner_uids = function()
+    return spinner_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.spinner = {
-    uids = function() return spinner_uids.total end,
     ---@param control Spinner
     setup = function(control, data)
         data.value = control.value or 0

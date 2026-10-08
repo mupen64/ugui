@@ -9,11 +9,11 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('NavigationDemo', function(enum_next)
     return {
-        PageButton = enum_next(ugui.registry.button.uids()),
-        PageJoystick = enum_next(ugui.registry.joystick.uids()),
-        JoystickToggleButton = enum_next(ugui.registry.toggle_button.uids()),
-        PageCombobox = enum_next(ugui.registry.combobox.uids()),
-        PageCarouselButton = enum_next(ugui.registry.carrousel_button.uids()),
+        PageButton = enum_next(ugui.button_uids()),
+        PageJoystick = enum_next(ugui.joystick_uids()),
+        JoystickToggleButton = enum_next(ugui.toggle_button_uids()),
+        PageCombobox = enum_next(ugui.combobox_uids()),
+        PageCarouselButton = enum_next(ugui.carrousel_button_uids()),
     }
 end)
 

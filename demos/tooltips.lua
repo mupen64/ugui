@@ -9,12 +9,12 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('TooltipsDemo', function(enum_next)
     return {
-        TooltipCombobox = enum_next(ugui.registry.combobox.uids()),
-        TopButton = enum_next(ugui.registry.button.uids()),
-        MiddleButton = enum_next(ugui.registry.button.uids()),
-        LowerButton = enum_next(ugui.registry.button.uids()),
-        BottomButton = enum_next(ugui.registry.button.uids()),
-        FarButton = enum_next(ugui.registry.button.uids()),
+        TooltipCombobox = enum_next(ugui.combobox_uids()),
+        TopButton = enum_next(ugui.button_uids()),
+        MiddleButton = enum_next(ugui.button_uids()),
+        LowerButton = enum_next(ugui.button_uids()),
+        BottomButton = enum_next(ugui.button_uids()),
+        FarButton = enum_next(ugui.button_uids()),
     }
 end)
 

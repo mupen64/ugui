@@ -19,22 +19,24 @@
 ---@field public items MenuItem[] The items contained in the menu.
 ---A menu, which allows the user to choose from a list of items.
 
+---Gets the number of UID slots reserved by a Menu.
+---@param control Menu The menu instance.
+---@return integer
+ugui.menu_uids = function(control)
+    local function max_depth(items)
+        local depth = 0
+        for _, item in ipairs(items) do
+            if item.items and #item.items > 0 then
+                depth = math.max(depth, max_depth(item.items) + 1)
+            end
+        end
+        return depth
+    end
+    return 1 + max_depth(control.items)
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.menu = {
-    uids = function(control)
-        ugui.internal.assert(control, 'control is required')
-        ---@cast control Menu
-        local function max_depth(items)
-            local depth = 0
-            for _, item in ipairs(items) do
-                if item.items and #item.items > 0 then
-                    depth = math.max(depth, max_depth(item.items) + 1)
-                end
-            end
-            return depth
-        end
-        return 1 + max_depth(control.items)
-    end,
     ---@param control Menu
     setup = function(control, data)
         data.dismissed = 0

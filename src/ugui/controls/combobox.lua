@@ -14,19 +14,19 @@ local function combobox_get_uids()
     local n = 1
 
     local textbox<const> = n
-    n = n + ugui.registry.textbox.uids()
+    n = n + ugui.textbox_uids()
 
     local button<const> = n
-    n = n + ugui.registry.button.uids()
+    n = n + ugui.button_uids()
 
     local listbox<const> = n
-    n = n + ugui.registry.listbox.uids()
+    n = n + ugui.listbox_uids()
 
     local label_text<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
     local label_icon<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
     return {
         total = n,
@@ -39,9 +39,14 @@ local function combobox_get_uids()
 end
 local combobox_uids<const> = combobox_get_uids()
 
+---Gets the number of UID slots reserved by a ComboBox.
+---@return integer
+ugui.combobox_uids = function()
+    return combobox_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
-    uids = function() return combobox_uids.total end,
     ---@param control ComboBox
     setup = function(control, data)
         data.open = false

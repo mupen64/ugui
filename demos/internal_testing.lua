@@ -9,16 +9,16 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('InternalTestingDemo', function(enum_next)
     return {
-        TopLeftCombobox = enum_next(ugui.registry.combobox.uids()),
+        TopLeftCombobox = enum_next(ugui.combobox_uids()),
         ContextMenu = enum_next(10000),
-        OpenMenuButton = enum_next(ugui.registry.button.uids()),
-        SelectedItemsListbox = enum_next(ugui.registry.listbox.uids()),
-        LongItemsListbox = enum_next(ugui.registry.listbox.uids()),
-        TextInput = enum_next(ugui.registry.textbox.uids()),
-        BottomRightButton = enum_next(ugui.registry.button.uids()),
-        TopRightCombobox = enum_next(ugui.registry.combobox.uids()),
-        BottomRightCombobox = enum_next(ugui.registry.combobox.uids()),
-        TopItemsCombobox = enum_next(ugui.registry.combobox.uids()),
+        OpenMenuButton = enum_next(ugui.button_uids()),
+        SelectedItemsListbox = enum_next(ugui.listbox_uids()),
+        LongItemsListbox = enum_next(ugui.listbox_uids()),
+        TextInput = enum_next(ugui.textbox_uids()),
+        BottomRightButton = enum_next(ugui.button_uids()),
+        TopRightCombobox = enum_next(ugui.combobox_uids()),
+        BottomRightCombobox = enum_next(ugui.combobox_uids()),
+        TopItemsCombobox = enum_next(ugui.combobox_uids()),
     }
 end)
 

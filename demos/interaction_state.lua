@@ -9,14 +9,14 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('InteractionStateDemo', function(enum_next)
     return {
-        InteractionLogListbox = enum_next(ugui.registry.listbox.uids()),
-        GreetingButton = enum_next(ugui.registry.button.uids()),
-        GreetingToggleButton = enum_next(ugui.registry.toggle_button.uids()),
-        ItemsListbox = enum_next(ugui.registry.listbox.uids()),
-        EditableCombobox = enum_next(ugui.registry.combobox.uids()),
-        EditableSelectionLabel = enum_next(ugui.registry.label.uids()),
-        PreviewCombobox = enum_next(ugui.registry.combobox.uids()),
-        PreviewSelectionLabel = enum_next(ugui.registry.label.uids()),
+        InteractionLogListbox = enum_next(ugui.listbox_uids()),
+        GreetingButton = enum_next(ugui.button_uids()),
+        GreetingToggleButton = enum_next(ugui.toggle_button_uids()),
+        ItemsListbox = enum_next(ugui.listbox_uids()),
+        EditableCombobox = enum_next(ugui.combobox_uids()),
+        EditableSelectionLabel = enum_next(ugui.label_uids()),
+        PreviewCombobox = enum_next(ugui.combobox_uids()),
+        PreviewSelectionLabel = enum_next(ugui.label_uids()),
     }
 end)
 

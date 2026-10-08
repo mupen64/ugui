@@ -5,7 +5,6 @@
 --
 
 ---@class ControlRegistryEntry
----@field public uids fun(control: Control?): integer Gets the amount of UID slots reserved by an instance of this control type. Most controls don't require the `control` parameter, but some do and will assert it is not `nil`. If a control doesn't require an instance, the returned value is static across the program's lifetime.
 ---@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `Control.draw`.
 ---@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
 ---Represents an entry in the control registry.

@@ -11,9 +11,14 @@
 ---@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
 ---A joystick which can be interacted with.
 
+---Gets the number of UID slots reserved by a Joystick.
+---@return integer
+ugui.joystick_uids = function()
+    return 1
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.joystick = {
-    uids = function() return 1 end,
     setup = function(control, data)
         if data.signal_change == nil then
             data.signal_change = ugui.signal_change_states.none

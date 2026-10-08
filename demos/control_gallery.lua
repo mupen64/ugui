@@ -9,18 +9,18 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('ControlGalleryDemo', function(enum_next)
     return {
-        EnabledButton = enum_next(ugui.registry.button.uids()),
-        DisabledButton = enum_next(ugui.registry.button.uids()),
-        EnabledTextbox = enum_next(ugui.registry.textbox.uids()),
-        DisabledTextbox = enum_next(ugui.registry.textbox.uids()),
-        EnabledCombobox = enum_next(ugui.registry.combobox.uids()),
-        DisabledCombobox = enum_next(ugui.registry.combobox.uids()),
-        EnabledTrackbar = enum_next(ugui.registry.trackbar.uids()),
-        DisabledTrackbar = enum_next(ugui.registry.trackbar.uids()),
-        EnabledListbox = enum_next(ugui.registry.listbox.uids()),
-        DisabledListbox = enum_next(ugui.registry.listbox.uids()),
-        EnabledJoystick = enum_next(ugui.registry.joystick.uids()),
-        DisabledJoystick = enum_next(ugui.registry.joystick.uids()),
+        EnabledButton = enum_next(ugui.button_uids()),
+        DisabledButton = enum_next(ugui.button_uids()),
+        EnabledTextbox = enum_next(ugui.textbox_uids()),
+        DisabledTextbox = enum_next(ugui.textbox_uids()),
+        EnabledCombobox = enum_next(ugui.combobox_uids()),
+        DisabledCombobox = enum_next(ugui.combobox_uids()),
+        EnabledTrackbar = enum_next(ugui.trackbar_uids()),
+        DisabledTrackbar = enum_next(ugui.trackbar_uids()),
+        EnabledListbox = enum_next(ugui.listbox_uids()),
+        DisabledListbox = enum_next(ugui.listbox_uids()),
+        EnabledJoystick = enum_next(ugui.joystick_uids()),
+        DisabledJoystick = enum_next(ugui.joystick_uids()),
     }
 end)
 

@@ -14,21 +14,26 @@ local function carrousel_button_get_uids()
     local n = 1
 
     local label_left<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
     local label_text<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
     local label_right<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
     return {total = n, label_left = label_left, label_text = label_text, label_right = label_right}
 end
 local carrousel_button_uids<const> = carrousel_button_get_uids()
 
+---Gets the number of UID slots reserved by a CarrouselButton.
+---@return integer
+ugui.carrousel_button_uids = function()
+    return carrousel_button_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.carrousel_button = {
-    uids = function() return carrousel_button_uids.total end,
     ---@param control CarrouselButton
     ---@return ControlReturnValue
     logic = function(control, data)

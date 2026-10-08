@@ -9,7 +9,7 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('ColorfulSelectionDemo', function(enum_next)
     return {
-        SelectionTextbox = enum_next(ugui.registry.textbox.uids()),
+        SelectionTextbox = enum_next(ugui.textbox_uids()),
     }
 end)
 

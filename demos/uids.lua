@@ -9,7 +9,7 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('UidsDemo', function(enum_next)
     return {
-        DescriptionLabel = enum_next(ugui.registry.label.uids() * 28),
+        DescriptionLabel = enum_next(ugui.label_uids() * 28),
     }
 end)
 
@@ -32,12 +32,11 @@ local function build_rows()
         'label', 'button', 'toggle_button', 'carrousel_button', 'textbox', 'joystick',
         'trackbar', 'scrollbar', 'numberbox', 'listbox', 'combobox', 'menu',
     }) do
-        local entry = ugui.registry[type]
         local control = type == 'menu' and {items = menu_sample_items} or nil
 
         rows[#rows + 1] = {
             type = type,
-            uids = entry.uids(control),
+            uids = control and ugui[type .. '_uids'](control) or ugui[type .. '_uids'](),
         }
     end
 
@@ -116,7 +115,7 @@ emu.atpaint(function()
             p:fill(is_self and light_green or light_blue)
         end
 
-        uid = uid + row.uids + ugui.registry.label.uids()
+        uid = uid + row.uids + ugui.label_uids()
     end
 
     local legend_y = header_y + 30 + #rows * row_height + 10

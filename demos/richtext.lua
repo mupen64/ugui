@@ -9,14 +9,14 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('RichtextDemo', function(enum_next)
     return {
-        BackButton = enum_next(ugui.registry.button.uids()),
-        HorizontalAlignmentCombobox = enum_next(ugui.registry.combobox.uids()),
-        VerticalAlignmentCombobox = enum_next(ugui.registry.combobox.uids()),
-        PlaintextToggleButton = enum_next(ugui.registry.toggle_button.uids()),
-        RichTextListbox = enum_next(ugui.registry.listbox.uids()),
-        AnimatedFitLabel = enum_next(ugui.registry.label.uids()),
-        AnimatedPlaintextFitLabel = enum_next(ugui.registry.label.uids()),
-        AnimatedSimpleFitLabel = enum_next(ugui.registry.label.uids()),
+        BackButton = enum_next(ugui.button_uids()),
+        HorizontalAlignmentCombobox = enum_next(ugui.combobox_uids()),
+        VerticalAlignmentCombobox = enum_next(ugui.combobox_uids()),
+        PlaintextToggleButton = enum_next(ugui.toggle_button_uids()),
+        RichTextListbox = enum_next(ugui.listbox_uids()),
+        AnimatedFitLabel = enum_next(ugui.label_uids()),
+        AnimatedPlaintextFitLabel = enum_next(ugui.label_uids()),
+        AnimatedSimpleFitLabel = enum_next(ugui.label_uids()),
     }
 end)
 

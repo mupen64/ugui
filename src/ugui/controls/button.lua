@@ -12,16 +12,21 @@ local function button_get_uids()
     local n = 1
 
     local label<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
 
     return {total = n, label = label}
 end
 local button_uids<const> = button_get_uids()
 
+---Gets the number of UID slots reserved by a Button.
+---@return integer
+ugui.button_uids = function()
+    return button_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.button = {
-    uids = function() return button_uids.total end,
     ---@param control Button
     ---@return ControlReturnValue
     logic = function(control, data)

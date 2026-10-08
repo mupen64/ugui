@@ -13,16 +13,16 @@
 ---@field public selected_index integer The index of the selected tab.
 ---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
 
-local function tabcontrol_get_uids(control)
-    ugui.internal.assert(control ~= nil, 'control is required')
-    ---@cast control TabControl
+---Gets the number of UID slots reserved by a TabControl.
+---@param control TabControl The tab control instance.
+---@return integer
+ugui.tabcontrol_uids = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    return 1 + #control.items * ugui.registry.toggle_button.uids() + ugui.registry.panel.uids()
+    return 1 + #control.items * ugui.toggle_button_uids() + ugui.panel_uids()
 end
 
 ---@type ControlRegistryEntry
 ugui.registry.tabcontrol = {
-    uids = tabcontrol_get_uids,
     ---@param control TabControl
     setup = function(control, data)
         data.scroll_x = 0
@@ -89,7 +89,7 @@ ugui.tabcontrol = function(control, fn)
             end
 
             x = x + width + ugui.standard_styler.params.tabcontrol.gap_x
-            current_uid = current_uid + ugui.registry.toggle_button.uids()
+            current_uid = current_uid + ugui.toggle_button_uids()
         end
 
         local rail_size = ugui.standard_styler.params.tabcontrol.rail_size
@@ -101,7 +101,7 @@ ugui.tabcontrol = function(control, fn)
         }
 
         ugui.panel({
-            uid = control.uid + 1 + #control.items * ugui.registry.toggle_button.uids(),
+            uid = control.uid + 1 + #control.items * ugui.toggle_button_uids(),
             rectangle = content_rectangle,
         }, fn)
     end)

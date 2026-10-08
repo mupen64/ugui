@@ -12,15 +12,20 @@ local function toggle_button_get_uids()
     local n = 1
 
     local label<const> = n
-    n = n + ugui.registry.label.uids()
+    n = n + ugui.label_uids()
 
     return {total = n, label = label}
 end
 local toggle_button_uids<const> = toggle_button_get_uids()
 
+---Gets the number of UID slots reserved by a ToggleButton.
+---@return integer
+ugui.toggle_button_uids = function()
+    return toggle_button_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.toggle_button = {
-    uids = function() return toggle_button_uids.total end,
     ---@param control ToggleButton
     ---@return ControlReturnValue
     logic = function(control, data)

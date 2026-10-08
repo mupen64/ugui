@@ -9,17 +9,17 @@ dofile(path_root .. 'base.lua')
 
 local UID = UIDProvider.allocate_once('LabelDemo', function(enum_next)
     return {
-        Title = enum_next(ugui.registry.label.uids()),
-        Subtitle = enum_next(ugui.registry.label.uids()),
-        AlignmentExamples = enum_next(ugui.registry.label.uids() * 9),
-        DefaultSettingsLabel = enum_next(ugui.registry.label.uids()),
-        LargeRedLabel = enum_next(ugui.registry.label.uids()),
-        WingdingsLabel = enum_next(ugui.registry.label.uids()),
-        RichTextLabel = enum_next(ugui.registry.label.uids()),
-        PlainTextLabel = enum_next(ugui.registry.label.uids()),
-        ClippedLabel = enum_next(ugui.registry.label.uids()),
-        WrappedLabel = enum_next(ugui.registry.label.uids()),
-        UnwrappedLabel = enum_next(ugui.registry.label.uids()),
+        Title = enum_next(ugui.label_uids()),
+        Subtitle = enum_next(ugui.label_uids()),
+        AlignmentExamples = enum_next(ugui.label_uids() * 9),
+        DefaultSettingsLabel = enum_next(ugui.label_uids()),
+        LargeRedLabel = enum_next(ugui.label_uids()),
+        WingdingsLabel = enum_next(ugui.label_uids()),
+        RichTextLabel = enum_next(ugui.label_uids()),
+        PlainTextLabel = enum_next(ugui.label_uids()),
+        ClippedLabel = enum_next(ugui.label_uids()),
+        WrappedLabel = enum_next(ugui.label_uids()),
+        UnwrappedLabel = enum_next(ugui.label_uids()),
     }
 end)
 

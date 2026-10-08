@@ -7,9 +7,14 @@
 ---@class Panel : Control
 ---A non-interactive surface.
 
+---Gets the number of UID slots reserved by a Panel.
+---@return integer
+ugui.panel_uids = function()
+    return 1
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.panel = {
-    uids = function() return 1 end,
     ---@param control Panel
     ---@return ControlReturnValue
     logic = function(control, data)

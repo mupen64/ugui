@@ -17,18 +17,23 @@ local function listbox_get_uids()
     local n = 1
 
     local scrollbar_1<const> = n
-    n = n + ugui.registry.scrollbar.uids()
+    n = n + ugui.scrollbar_uids()
 
     local scrollbar_2<const> = n
-    n = n + ugui.registry.scrollbar.uids()
+    n = n + ugui.scrollbar_uids()
 
     return {total = n, scrollbar_1 = scrollbar_1, scrollbar_2 = scrollbar_2}
 end
 local listbox_uids<const> = listbox_get_uids()
 
+---Gets the number of UID slots reserved by a ListBox.
+---@return integer
+ugui.listbox_uids = function()
+    return listbox_uids.total
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.listbox = {
-    uids = function() return listbox_uids.total end,
     ---@param control ListBox
     setup = function(control, data)
         if data.scroll_x == nil then
