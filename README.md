@@ -40,7 +40,7 @@ Read the [demo scripts](demos/) for usage examples.
 - `combobox`
   - Editable mode with search functionality
 - `colorpicker`
-  - Square saturation/value field with an adjustable hue band
+  - Square saturation/value picker or circular hue/saturation picker with an adjustable band
 - `joystick`
 - `label`
   - Rich text

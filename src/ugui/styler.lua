@@ -1214,26 +1214,26 @@ ugui.standard_styler = {
     ---Draws a square saturation/value color picker with its hue band.
     ---@param control ColorPicker The control table.
     ---@param square UguiRect The square saturation/value field.
-    ---@param hue_bar UguiRect The hue band's bounds.
+    ---@param band UguiRect The band's bounds.
     ---@param hue number The selected hue in the range 0-1.
     ---@param hue_color UguiRGBAF The fully saturated color for the selected hue.
     ---@param saturation number The selected saturation in the range 0-1.
     ---@param value number The selected value in the range 0-1.
-    ---@param hue_bar_position string The side of the square occupied by the hue band.
-    draw_colorpicker = function(control, square, hue_bar, hue, hue_color, saturation, value, hue_bar_position)
+    ---@param band_position string The side of the square occupied by the band.
+    draw_colorpicker = function(control, square, band, hue, hue_color, saturation, value, band_position)
         local p = ugui.internal.painter
         local square_painter_rect = ugui.internal.rect_to_painter_rect(square)
-        local hue_bar_painter_rect = ugui.internal.rect_to_painter_rect(hue_bar)
-        local hue_is_horizontal = hue_bar_position == 'top' or hue_bar_position == 'bottom'
+        local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
+        local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
 
         p:begin_path()
-        p:rect(hue_bar_painter_rect)
+        p:rect(band_painter_rect)
         p:fill({
             type = 'linear_gradient',
-            x0 = hue_is_horizontal and hue_bar.x or hue_bar.x + hue_bar.width / 2,
-            y0 = hue_is_horizontal and hue_bar.y + hue_bar.height / 2 or hue_bar.y,
-            x1 = hue_is_horizontal and hue_bar.x + hue_bar.width or hue_bar.x + hue_bar.width / 2,
-            y1 = hue_is_horizontal and hue_bar.y + hue_bar.height / 2 or hue_bar.y + hue_bar.height,
+            x0 = band_is_horizontal and band.x or band.x + band.width / 2,
+            y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
+            x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
+            y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
             stops = {
                 {offset = 0, color = '#FF0000'},
                 {offset = 1 / 6, color = '#FFFF00'},
@@ -1245,29 +1245,29 @@ ugui.standard_styler = {
             },
         })
 
-        local hue_marker = hue_is_horizontal
-            and hue_bar.x + hue * hue_bar.width
-            or hue_bar.y + hue * hue_bar.height
+        local hue_marker = band_is_horizontal
+            and band.x + hue * band.width
+            or band.y + hue * band.height
         p:save()
-        p:clip(hue_bar_painter_rect)
+        p:clip(band_painter_rect)
         p:begin_path()
-        if hue_is_horizontal then
-            p:line(hue_marker, hue_bar.y, hue_marker, hue_bar.y + hue_bar.height)
+        if band_is_horizontal then
+            p:line(hue_marker, band.y, hue_marker, band.y + band.height)
         else
-            p:line(hue_bar.x, hue_marker, hue_bar.x + hue_bar.width, hue_marker)
+            p:line(band.x, hue_marker, band.x + band.width, hue_marker)
         end
         p:stroke('#000000', {width = 3})
         p:begin_path()
-        if hue_is_horizontal then
-            p:line(hue_marker, hue_bar.y, hue_marker, hue_bar.y + hue_bar.height)
+        if band_is_horizontal then
+            p:line(hue_marker, band.y, hue_marker, band.y + band.height)
         else
-            p:line(hue_bar.x, hue_marker, hue_bar.x + hue_bar.width, hue_marker)
+            p:line(band.x, hue_marker, band.x + band.width, hue_marker)
         end
         p:stroke('#FFFFFFFF', {width = 1})
         p:restore()
 
         p:begin_path()
-        p:rect(hue_bar_painter_rect)
+        p:rect(band_painter_rect)
         p:stroke('#000000', {width = 1})
 
         p:begin_path()
@@ -1319,13 +1319,15 @@ ugui.standard_styler = {
         p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
     end,
 
-    ---Draws a hue/saturation color wheel.
+    ---Draws a hue/saturation color wheel with a value band.
     ---@param control ColorPicker The control table.
     ---@param circle UguiRect The square bounds of the color wheel.
+    ---@param band UguiRect The value band's bounds.
     ---@param hue number The selected hue in the range 0-1.
     ---@param saturation number The selected saturation in the range 0-1.
-    ---@param value number The fixed value in the range 0-1.
-    draw_colorpicker_circle = function(control, circle, hue, saturation, value)
+    ---@param value number The selected value in the range 0-1.
+    ---@param band_position string The side of the wheel occupied by the value band.
+    draw_colorpicker_circle = function(control, circle, band, hue, saturation, value, band_position)
         local p = ugui.internal.painter
         local painter_rect = ugui.internal.rect_to_painter_rect(circle)
         local center_x = circle.x + circle.width / 2
@@ -1364,6 +1366,47 @@ ugui.standard_styler = {
                 {offset = 1, color = {r = value, g = value, b = value, a = 0}},
             },
         })
+
+        local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
+        local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
+        local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
+        local dark_color = {r = 0, g = 0, b = 0, a = 1}
+        p:begin_path()
+        p:rect(band_painter_rect)
+        p:fill({
+            type = 'linear_gradient',
+            x0 = band_is_horizontal and band.x or band.x + band.width / 2,
+            y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
+            x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
+            y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
+            stops = band_is_horizontal
+                and {{offset = 0, color = dark_color}, {offset = 1, color = value_color}}
+                or {{offset = 0, color = value_color}, {offset = 1, color = dark_color}},
+        })
+
+        local value_marker = band_is_horizontal
+            and band.x + value * band.width
+            or band.y + (1 - value) * band.height
+        p:save()
+        p:clip(band_painter_rect)
+        p:begin_path()
+        if band_is_horizontal then
+            p:line(value_marker, band.y, value_marker, band.y + band.height)
+        else
+            p:line(band.x, value_marker, band.x + band.width, value_marker)
+        end
+        p:stroke('#000000', {width = 3})
+        p:begin_path()
+        if band_is_horizontal then
+            p:line(value_marker, band.y, value_marker, band.y + band.height)
+        else
+            p:line(band.x, value_marker, band.x + band.width, value_marker)
+        end
+        p:stroke('#FFFFFFFF', {width = 1})
+        p:restore()
+        p:begin_path()
+        p:rect(band_painter_rect)
+        p:stroke('#000000', {width = 1})
 
         local marker_x = center_x + math.cos(hue * 2 * math.pi) * saturation * radius
         local marker_y = center_y + math.sin(hue * 2 * math.pi) * saturation * radius

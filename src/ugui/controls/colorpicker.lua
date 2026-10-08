@@ -7,8 +7,8 @@
 ---@class ColorPicker : UguiControl
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape "square"|"circle"? The picker shape. Defaults to "square".
----@field public hue_bar_position "right"|"top"|"left"|"bottom"? Where the hue band is placed in square mode. Defaults to "right".
----A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker.
+---@field public band_position "right"|"top"|"left"|"bottom"? Where the hue/value band is placed. Defaults to "right".
+---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
 ---Gets the number of UID slots reserved by a ColorPicker.
 ---@return integer
@@ -16,52 +16,44 @@ ugui.colorpicker_uids = function()
     return 1
 end
 
-local valid_hue_bar_positions = {right = true, top = true, left = true, bottom = true}
+local valid_band_positions = {right = true, top = true, left = true, bottom = true}
 local valid_shapes = {square = true, circle = true}
 
-
 ---@param rectangle UguiRect
----@param shape string
----@param hue_bar_position string
----@return UguiRect square
----@return UguiRect hue_bar
-local function colorpicker_get_geometry(rectangle, shape, hue_bar_position)
+---@param band_position string
+---@return UguiRect picker
+---@return UguiRect band
+local function colorpicker_get_geometry(rectangle, band_position)
     local shortest_side = math.min(rectangle.width, rectangle.height)
-    if shape == 'circle' then
-        local x = rectangle.x + (rectangle.width - shortest_side) / 2
-        local y = rectangle.y + (rectangle.height - shortest_side) / 2
-        return {x = x, y = y, width = shortest_side, height = shortest_side},
-            {x = x + shortest_side / 2, y = y + shortest_side / 2, width = 0, height = 0}
-    end
-    local hue_bar_thickness = math.min(16, shortest_side * 0.12)
+    local band_thickness = math.min(16, shortest_side * 0.12)
     local gap = math.min(4, shortest_side * 0.04)
-    local square_side
-    local square
-    local hue_bar
+    local picker_side
+    local picker
+    local band
 
-    if hue_bar_position == 'left' or hue_bar_position == 'right' then
-        square_side = math.max(0, math.min(rectangle.height, rectangle.width - hue_bar_thickness - gap))
-        local y = rectangle.y + (rectangle.height - square_side) / 2
-        if hue_bar_position == 'left' then
-            hue_bar = {x = rectangle.x, y = y, width = hue_bar_thickness, height = square_side}
-            square = {x = rectangle.x + hue_bar_thickness + gap, y = y, width = square_side, height = square_side}
+    if band_position == 'left' or band_position == 'right' then
+        picker_side = math.max(0, math.min(rectangle.height, rectangle.width - band_thickness - gap))
+        local y = rectangle.y + (rectangle.height - picker_side) / 2
+        if band_position == 'left' then
+            band = {x = rectangle.x, y = y, width = band_thickness, height = picker_side}
+            picker = {x = rectangle.x + band_thickness + gap, y = y, width = picker_side, height = picker_side}
         else
-            square = {x = rectangle.x, y = y, width = square_side, height = square_side}
-            hue_bar = {x = rectangle.x + square_side + gap, y = y, width = hue_bar_thickness, height = square_side}
+            picker = {x = rectangle.x, y = y, width = picker_side, height = picker_side}
+            band = {x = rectangle.x + picker_side + gap, y = y, width = band_thickness, height = picker_side}
         end
     else
-        square_side = math.max(0, math.min(rectangle.width, rectangle.height - hue_bar_thickness - gap))
-        local x = rectangle.x + (rectangle.width - square_side) / 2
-        if hue_bar_position == 'top' then
-            hue_bar = {x = x, y = rectangle.y, width = square_side, height = hue_bar_thickness}
-            square = {x = x, y = rectangle.y + hue_bar_thickness + gap, width = square_side, height = square_side}
+        picker_side = math.max(0, math.min(rectangle.width, rectangle.height - band_thickness - gap))
+        local x = rectangle.x + (rectangle.width - picker_side) / 2
+        if band_position == 'top' then
+            band = {x = x, y = rectangle.y, width = picker_side, height = band_thickness}
+            picker = {x = x, y = rectangle.y + band_thickness + gap, width = picker_side, height = picker_side}
         else
-            square = {x = x, y = rectangle.y, width = square_side, height = square_side}
-            hue_bar = {x = x, y = rectangle.y + square_side + gap, width = square_side, height = hue_bar_thickness}
+            picker = {x = x, y = rectangle.y, width = picker_side, height = picker_side}
+            band = {x = x, y = rectangle.y + picker_side + gap, width = picker_side, height = band_thickness}
         end
     end
 
-    return square, hue_bar
+    return picker, band
 end
 
 ---@param control ColorPicker
@@ -73,8 +65,8 @@ local function colorpicker_hittest(control, point)
         return ugui.internal.point_in_rect(point, rectangle)
     end
 
-    local circle = colorpicker_get_geometry(rectangle, 'circle', control.hue_bar_position or 'right')
-    return ugui.internal.point_in_circle(point, circle)
+    local circle, band = colorpicker_get_geometry(rectangle, control.band_position or 'right')
+    return ugui.internal.point_in_circle(point, circle) or ugui.internal.point_in_rect(point, band)
 end
 
 ---@param control ColorPicker
@@ -85,18 +77,24 @@ local function colorpicker_get_return_value(control, data)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(input_color)
     local color = ugui.internal.copy_color(input_color)
     local shape = control.shape or 'square'
-    local hue_bar_position = control.hue_bar_position or 'right'
-    local square, hue_bar = colorpicker_get_geometry(control.render_rect, shape, hue_bar_position)
+    local band_position = control.band_position or 'right'
+    local square, band = colorpicker_get_geometry(control.render_rect, band_position)
 
     local selection_changed = false
     if ugui.internal.clicked_control == control.uid then
         local mouse_down_position = ugui.internal.mouse_down_position
         if shape == 'circle' then
-            data.drag_mode = square.width > 0 and ugui.internal.point_in_circle(mouse_down_position, square) and 'circle' or nil
+            if square.width > 0 and ugui.internal.point_in_circle(mouse_down_position, square) then
+                data.drag_mode = 'circle'
+            elseif band.width > 0 and ugui.internal.point_in_rect(mouse_down_position, band) then
+                data.drag_mode = 'value'
+            else
+                data.drag_mode = nil
+            end
         elseif square.width > 0 and ugui.internal.point_in_rect(mouse_down_position, square) then
             data.drag_mode = 'square'
-        elseif hue_bar.width > 0 and ugui.internal.point_in_rect(mouse_down_position, hue_bar) then
-            data.drag_mode = 'hue'
+        elseif band.width > 0 and ugui.internal.point_in_rect(mouse_down_position, band) then
+            data.drag_mode = 'band'
         else
             data.drag_mode = nil
         end
@@ -115,18 +113,28 @@ local function colorpicker_get_return_value(control, data)
             selection_changed = new_saturation ~= saturation or new_hue ~= hue
             saturation = new_saturation
             hue = new_hue
+        elseif shape == 'circle' and data.drag_mode == 'value' and band.width > 0 then
+            local new_value
+            if band_position == 'left' or band_position == 'right' then
+                new_value = 1 - (mouse_position.y - band.y) / band.height
+            else
+                new_value = (mouse_position.x - band.x) / band.width
+            end
+            new_value = ugui.internal.clamp(new_value, 0, 1)
+            selection_changed = new_value ~= value
+            value = new_value
         elseif data.drag_mode == 'square' and square.width > 0 then
             local new_saturation = ugui.internal.clamp((mouse_position.x - square.x) / square.width, 0, 1)
             local new_value = 1 - ugui.internal.clamp((mouse_position.y - square.y) / square.height, 0, 1)
             selection_changed = new_saturation ~= saturation or new_value ~= value
             saturation = new_saturation
             value = new_value
-        elseif data.drag_mode == 'hue' and hue_bar.width > 0 then
+        elseif shape == 'square' and data.drag_mode == 'band' and band.width > 0 then
             local new_hue
-            if hue_bar_position == 'left' or hue_bar_position == 'right' then
-                new_hue = (mouse_position.y - hue_bar.y) / hue_bar.height
+            if band_position == 'left' or band_position == 'right' then
+                new_hue = (mouse_position.y - band.y) / band.height
             else
-                new_hue = (mouse_position.x - hue_bar.x) / hue_bar.width
+                new_hue = (mouse_position.x - band.x) / band.width
             end
             new_hue = ugui.internal.clamp(new_hue, 0, 1)
             selection_changed = new_hue ~= hue
@@ -141,10 +149,10 @@ local function colorpicker_get_return_value(control, data)
         ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'circle' or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
         ugui.internal.point_in_circle(mouse_position, square))
-    local hue_is_active = shape == 'square' and (
-        ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'hue' or
+    local band_is_active = ugui.internal.mouse_captured_control == control.uid and
+        (data.drag_mode == 'band' or data.drag_mode == 'value') or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
-        ugui.internal.point_in_rect(mouse_position, hue_bar))
+        ugui.internal.point_in_rect(mouse_position, band)
 
     if ugui.internal.keyboard_captured_control == control.uid then
         for i = 1, #ugui.internal.environment.key_events do
@@ -152,7 +160,25 @@ local function colorpicker_get_return_value(control, data)
             if event.keycode2 and event.pressed then
                 local nudge = 0.01
                 if shape == 'circle' then
-                    if circle_is_active then
+                    if band_is_active then
+                        local new_value = value
+                        if band_position == 'left' or band_position == 'right' then
+                            if event.keycode2 == Mupen.keycode.SDLK_UP then
+                                new_value = value + nudge
+                            elseif event.keycode2 == Mupen.keycode.SDLK_DOWN then
+                                new_value = value - nudge
+                            end
+                        else
+                            if event.keycode2 == Mupen.keycode.SDLK_LEFT then
+                                new_value = value - nudge
+                            elseif event.keycode2 == Mupen.keycode.SDLK_RIGHT then
+                                new_value = value + nudge
+                            end
+                        end
+                        new_value = ugui.internal.clamp(new_value, 0, 1)
+                        selection_changed = selection_changed or new_value ~= value
+                        value = new_value
+                    elseif circle_is_active then
                         local new_hue = hue
                         local new_saturation = saturation
                         if event.keycode2 == Mupen.keycode.SDLK_LEFT then
@@ -170,9 +196,9 @@ local function colorpicker_get_return_value(control, data)
                         hue = new_hue
                         saturation = new_saturation
                     end
-                elseif hue_is_active then
+                elseif band_is_active then
                     local new_hue = hue
-                    if hue_bar_position == 'left' or hue_bar_position == 'right' then
+                    if band_position == 'left' or band_position == 'right' then
                         if event.keycode2 == Mupen.keycode.SDLK_UP then
                             new_hue = hue - nudge
                         elseif event.keycode2 == Mupen.keycode.SDLK_DOWN then
@@ -216,7 +242,17 @@ local function colorpicker_get_return_value(control, data)
         local scroll_delta = ugui.internal.environment._scroll_delta.y
         if scroll_delta ~= 0 then
             local nudge = scroll_delta * 0.01
-            if shape == 'circle' then
+            if band_is_active then
+                if shape == 'circle' then
+                    local new_value = ugui.internal.clamp(value + nudge, 0, 1)
+                    selection_changed = selection_changed or new_value ~= value
+                    value = new_value
+                else
+                    local new_hue = ugui.internal.clamp(hue - nudge, 0, 1)
+                    selection_changed = selection_changed or new_hue ~= hue
+                    hue = new_hue
+                end
+            elseif shape == 'circle' then
                 if circle_is_active then
                     if ugui.internal.environment.shift then
                         local new_hue = ugui.internal.clamp(hue - nudge, 0, 1)
@@ -228,10 +264,6 @@ local function colorpicker_get_return_value(control, data)
                         saturation = new_saturation
                     end
                 end
-            elseif hue_is_active then
-                local new_hue = ugui.internal.clamp(hue - nudge, 0, 1)
-                selection_changed = selection_changed or new_hue ~= hue
-                hue = new_hue
             elseif ugui.internal.environment.shift then
                 local new_saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
                 selection_changed = selection_changed or new_saturation ~= saturation
@@ -262,14 +294,14 @@ end
 local colorpicker_draw = function(control)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
-    local hue_bar_position = control.hue_bar_position or 'right'
-    local square, hue_bar = colorpicker_get_geometry(control.render_rect, shape, hue_bar_position)
+    local band_position = control.band_position or 'right'
+    local square, band = colorpicker_get_geometry(control.render_rect, band_position)
 
     if shape == 'circle' then
-        ugui.standard_styler.draw_colorpicker_circle(control, square, hue, saturation, value)
+        ugui.standard_styler.draw_colorpicker_circle(control, square, band, hue, saturation, value, band_position)
     else
-        ugui.standard_styler.draw_colorpicker(control, square, hue_bar, hue,
-            ugui.internal.hsv_to_rgbaf(hue, 1, 1), saturation, value, hue_bar_position)
+        ugui.standard_styler.draw_colorpicker(control, square, band, hue,
+            ugui.internal.hsv_to_rgbaf(hue, 1, 1), saturation, value, band_position)
     end
 end
 
@@ -287,9 +319,9 @@ ugui.colorpicker = function(control, fn)
     ugui.internal.assert(control.shape == nil or
         (type(control.shape) == 'string' and valid_shapes[control.shape]),
         'expected shape to be nil, square, or circle')
-    ugui.internal.assert(control.hue_bar_position == nil or
-        (type(control.hue_bar_position) == 'string' and valid_hue_bar_positions[control.hue_bar_position]),
-        'expected hue_bar_position to be nil, right, top, left, or bottom')
+    ugui.internal.assert(control.band_position == nil or
+        (type(control.band_position) == 'string' and valid_band_positions[control.band_position]),
+        'expected band_position to be nil, right, top, left, or bottom')
 
     control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or colorpicker_draw
