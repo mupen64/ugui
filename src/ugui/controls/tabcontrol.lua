@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class TabControl : Control
+---@class TabControl : UguiControl
 ---@field public items RichText[] The tab headers.
 ---@field public selected_index integer The index of the currently selected tab.
 ---A tab control, which allows the user to choose from a list of tabs.

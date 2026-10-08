@@ -15,7 +15,7 @@
 ---@field public item MenuItem? The item that was clicked, or nil if none was.
 ---@field public dismissed boolean Whether the menu was dismissed by clicking outside of it.
 
----@class Menu : Control
+---@class Menu : UguiControl
 ---@field public items MenuItem[] The items contained in the menu.
 ---A menu, which allows the user to choose from a list of items.
 

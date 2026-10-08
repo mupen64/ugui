@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Label : Control
+---@class Label : UguiControl
 ---@field public text RichText The text.
 ---@field public color UguiRGBA8 The color of the text.
 ---@field public font_size number? The font size of the text. If `nil`, the default font size is used.

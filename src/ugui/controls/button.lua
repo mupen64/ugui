@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Button : Control
+---@class Button : UguiControl
 ---@field public text RichText The text displayed on the button.
 ---A button which can be clicked.
 

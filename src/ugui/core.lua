@@ -84,7 +84,7 @@ ugui.alignment = {
 
 
 ---Gets the basic visual state of a control.
----@param control Control The control.
+---@param control UguiControl The control.
 ---@return VisualState # The control's visual state.
 ugui.get_visual_state = function(control)
     if not ugui.internal.is_control_enabled(control) then
@@ -232,7 +232,7 @@ ugui.end_frame = function()
     current_painter:save()
     current_painter:scale(ugui.internal.scale, ugui.internal.scale)
 
-    ---@param control Control
+    ---@param control UguiControl
     local function begin_control_rectangle_path(control)
         current_painter:begin_path()
 
@@ -251,7 +251,7 @@ ugui.end_frame = function()
         end
     end
 
-    ---@param control Control
+    ---@param control UguiControl
     local function draw_control_background(control)
         local rectangle = control.render_rect
         local fill_color = control.fill
@@ -378,7 +378,7 @@ ugui.end_frame = function()
         current_painter:restore()
     end
 
-    ---@param control Control
+    ---@param control UguiControl
     local function draw_control_stroke(control)
         if not control.stroke then return end
         begin_control_rectangle_path(control)

@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Panel : Control
+---@class Panel : UguiControl
 ---A non-interactive surface.
 
 ---Gets the number of UID slots reserved by a Panel.

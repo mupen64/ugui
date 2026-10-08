@@ -557,7 +557,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a raised frame with the specified parameters.
-    ---@param control Control The control table.
+    ---@param control UguiControl The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
         local rectangle = control.render_rect
@@ -571,7 +571,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws an edit frame with the specified parameters.
-    ---@param control Control The control table.
+    ---@param control UguiControl The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_edit_frame = function(control, rectangle, visual_state)
         local p = ugui.internal.painter
@@ -681,7 +681,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a list item with the specified parameters.
-    ---@param control Control The associated list control.
+    ---@param control UguiControl The associated list control.
     ---@param item string The list item's text.
     ---@param rectangle UguiRect The list item's bounds.
     ---@param visual_state VisualState The control's visual state.
@@ -868,7 +868,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a tooltip with the specified parameters.
-    ---@param control Control The tooltip's parent control.
+    ---@param control UguiControl The tooltip's parent control.
     ---@param position UguiVector2 The tooltip's position.
     draw_tooltip = function(control, position)
         local text = control.tooltip

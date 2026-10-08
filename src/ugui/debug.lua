@@ -420,7 +420,7 @@ ugui.internal.record_control_draw_time = function(uid, start_time)
 end
 
 ---Draws debug markers for a control's input state.
----@param control Control The control to mark.
+---@param control UguiControl The control to mark.
 ugui.internal.draw_debug_control_state = function(control)
     if not ugui.DEBUG then
         return

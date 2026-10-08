@@ -45,6 +45,10 @@ Dynamic UID counts, such as `ugui.menu_uids(control)` and `ugui.tabcontrol_uids(
 
 If you need dynamic runtime lookup, write your own map of type strings to control functions.
 
+#### `Control` type renamed to `UguiControl` (non-runtime breaking)
+
+The `Control` type has been renamed to `UguiControl`.
+
 #### Control registry removed (control authors only)
 
 The control registry has been removed. Controls are now implemented using custom placement functions with per-instance callbacks.

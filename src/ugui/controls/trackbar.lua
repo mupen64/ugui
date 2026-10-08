@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Trackbar : Control
+---@class Trackbar : UguiControl
 ---@field public value number The current value in the range 0-1.
 ---A trackbar which can have its value adjusted.
 

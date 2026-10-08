@@ -5,7 +5,7 @@
 --
 
 ---@class SceneNode
----@field public control Control
+---@field public control UguiControl
 ---@field public type string
 ---@field public parent SceneNode|SceneRoot
 ---@field public children SceneNode[]
@@ -186,7 +186,7 @@ ugui.internal = {
     end,
 
     ---Checks whether the control is enabled, including its enabled ancestors.
-    ---@param control Control A control.
+    ---@param control UguiControl A control.
     ---@return boolean # Whether the control is effectively enabled.
     is_control_enabled = function(control)
         if control.is_enabled == false then
@@ -204,7 +204,7 @@ ugui.internal = {
 
     ---Checks whether the specified point lies inside the control's bounds, considering special cases such as the enabled state, hittest-free and offscreen regions.
     ---@param point UguiVector2 A point.
-    ---@param control Control A control.
+    ---@param control UguiControl A control.
     ---@return boolean # Whether the point lies inside the control.
     is_point_inside_control = function(point, control)
         if not ugui.internal.is_control_enabled(control) then
@@ -281,7 +281,7 @@ ugui.internal = {
     end,
 
     ---Applies a control's styler mixin if it has one.
-    ---@param control Control The control.
+    ---@param control UguiControl The control.
     ---@return function # A function which reverts the styler mixin application when called.
     apply_styler_mixin = function(control)
         if not control.styler_mixin then
@@ -390,11 +390,11 @@ ugui.internal = {
 
     ---Does core input processing work, such as control capture/hover/click state management.
     do_input_processing = function()
-        ---@type Control?
+        ---@type UguiControl?
         local clicked_control = nil
-        ---@type Control?
+        ---@type UguiControl?
         local doubleclicked_control = nil
-        ---@type Control?
+        ---@type UguiControl?
         local tripleclicked_control = nil
 
         local mouse_captured_control = ugui.internal.find_node(ugui.internal.mouse_captured_control)
@@ -511,10 +511,10 @@ ugui.internal = {
 }
 
 ---Places a control internally.
----@param control Control The control.
+---@param control UguiControl The control.
 ---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
----@param initialize_data fun(control: Control, data: any)? Initializes control-specific data on first placement.
+---@param initialize_data fun(control: UguiControl, data: any)? Initializes control-specific data on first placement.
 ---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')

@@ -453,7 +453,7 @@ local function get_parent_render_rectangle(parent)
 end
 
 ---Computes a control's absolute rectangle using its current parent.
----@param control Control
+---@param control UguiControl
 ---@return UguiRect
 ugui.internal.compute_render_rect = function(control)
     local parent = ugui.internal.current_parent
@@ -461,14 +461,14 @@ ugui.internal.compute_render_rect = function(control)
 end
 
 ---Gets the computed absolute rectangle of a placed control.
----@param control Control
+---@param control UguiControl
 ---@return UguiRect
 ugui.internal.get_render_rect = function(control)
     return control.render_rect or control.rectangle
 end
 
 ---Recomputes a placed node and its descendants after a local rectangle changes.
----@param control Control
+---@param control UguiControl
 ugui.internal.update_render_rect = function(control)
     local node = ugui.internal.find_node(control.uid)
     if not node then
