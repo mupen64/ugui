@@ -212,10 +212,10 @@ ugui.internal = {
         end
         local node = ugui.internal.find_node(control.uid)
         if node then
-            if not ugui.internal.is_point_inside_scene_node(point, node) then
+            if not ugui.internal.hittest_node(point, node) then
                 return false
             end
-        elseif not ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(control)) then
+        elseif not ugui.internal.hittest(point, control) then
             return false
         end
         if point.x < 0 or point.x > ugui.internal.environment.window_size.x
@@ -417,7 +417,7 @@ ugui.internal = {
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
                 if ugui.internal.is_mouse_just_down() then
-                    if ugui.internal.is_point_inside_scene_node(ugui.internal.mouse_down_position, entry) then
+                    if ugui.internal.hittest_node(ugui.internal.mouse_down_position, entry) then
                         clicked_control = control
                         keyboard_captured_control = entry
                         mouse_captured_control = entry
@@ -427,7 +427,7 @@ ugui.internal = {
 
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
-                if ugui.internal.is_point_inside_scene_node(ugui.internal.environment.mouse_position, entry) then
+                if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
                     ugui.internal.hovered_control = control.uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
@@ -469,7 +469,7 @@ ugui.internal = {
                 ugui.internal.foreach_scene_node(function(entry)
                     local effective_hittestable = entry.control.hittestable ~= false
                     if effective_hittestable and
-                        ugui.internal.is_point_inside_scene_node({x = mouse_event.x, y = mouse_event.y}, entry) then
+                        ugui.internal.hittest_node({x = mouse_event.x, y = mouse_event.y}, entry) then
                         if entry.is_enabled then
                             target = entry.control
                         end

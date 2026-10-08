@@ -497,8 +497,8 @@ end
 ---@param point UguiVector2
 ---@param node SceneNode
 ---@return boolean
-ugui.internal.is_point_inside_scene_node = function(point, node)
-    return ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(node.control))
+ugui.internal.hittest_node = function(point, node)
+    return ugui.internal.hittest(point, node.control)
         and ugui.internal.is_point_inside_clip_ancestors(point, node)
 end
 
@@ -532,6 +532,17 @@ end
 ---@return UguiRect
 ugui.internal.get_render_rect = function(control)
     return control.render_rect or control.rectangle
+end
+
+---Checks whether a point is inside the control's custom hit region, or its render rectangle by default.
+---@param point UguiVector2
+---@param control UguiControl
+---@return boolean
+ugui.internal.hittest = function(point, control)
+    if control.hittest then
+        return control.hittest(control, point)
+    end
+    return ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(control))
 end
 
 ---Recomputes a placed node and its descendants after a local rectangle changes.
