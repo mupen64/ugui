@@ -23,7 +23,7 @@ local UID = UIDProvider.allocate_once('LabelDemo', function(enum_next)
     }
 end)
 
-local alignment = {start = 'left', center = 'center', ['end'] = 'right'}
+local alignment = ugui.alignment
 local black = {r = 0, g = 0, b = 0}
 local blue = {r = 30, g = 90, b = 180}
 local red = {r = 190, g = 45, b = 45}
