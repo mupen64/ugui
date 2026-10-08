@@ -17,10 +17,7 @@ end
 
 ---@type ControlRegistryEntry
 ugui.registry.scrollbar = {
-    ---@param control ScrollBar
-    setup = function(control, data)
-        data.drag_offset = nil
-    end,
+
     ---@param control ScrollBar
     ---@return ControlReturnValue
     logic = function(control, data)

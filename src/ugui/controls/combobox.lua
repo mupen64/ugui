@@ -45,16 +45,16 @@ ugui.combobox_uids = function()
     return combobox_uids.total
 end
 
+local function initialize_combobox_data(control, data)
+    data.open = false
+    data.was_open = false
+    data.selected_index = control.selected_index
+    data.update_filter = false
+    data.search_text = nil
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.combobox = {
-    ---@param control ComboBox
-    setup = function(control, data)
-        data.open = false
-        data.was_open = false
-        data.selected_index = control.selected_index
-        data.update_filter = false
-        data.search_text = nil
-    end,
     ---@param control ComboBox
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -160,7 +160,7 @@ ugui.combobox = function(control, fn)
         if fn then
             fn()
         end
-    end)
+    end, initialize_combobox_data)
     local data = ugui.internal.control_data[control.uid]
 
 

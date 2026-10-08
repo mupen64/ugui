@@ -26,12 +26,12 @@ ugui.numberbox_uids = function()
     return numberbox_uids.total
 end
 
+local function initialize_numberbox_data(control, data)
+    data.caret_index = 1
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.numberbox = {
-    ---@param control NumberBox
-    setup = function(control, data)
-        data.caret_index = 1
-    end,
     ---@param control NumberBox
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -222,7 +222,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
         'expected show_negative to be boolean or nil')
     control.draw = control.draw or numberbox_draw
-    local _ = ugui.internal.control(control, 'numberbox', fn)
+    local _ = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
     local data = ugui.internal.control_data[control.uid]
 
     if control.show_negative then

@@ -32,17 +32,17 @@ ugui.listbox_uids = function()
     return listbox_uids.total
 end
 
+local function initialize_listbox_data(control, data)
+    if data.scroll_x == nil then
+        data.scroll_x = 0
+    end
+    if data.scroll_y == nil then
+        data.scroll_y = 0
+    end
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.listbox = {
-    ---@param control ListBox
-    setup = function(control, data)
-        if data.scroll_x == nil then
-            data.scroll_x = 0
-        end
-        if data.scroll_y == nil then
-            data.scroll_y = 0
-        end
-    end,
     ---@param control ListBox
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -210,7 +210,7 @@ ugui.listbox = function(control, fn)
         control.rectangle.width = control.rectangle.width - ugui.standard_styler.params.scrollbar.thickness
     end
 
-    local result = ugui.internal.control(control, 'listbox', fn)
+    local result = ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
     local data = ugui.internal.control_data[control.uid]
 
     local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1

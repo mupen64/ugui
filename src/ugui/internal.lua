@@ -480,8 +480,9 @@ ugui.internal = {
 ---@param control Control The control.
 ---@param type string The control's type. If the type is `""`, no control will be placed, but the control data entry will be initialized.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
+---@param initialize_data fun(control: Control, data: any)? Initializes control-specific data on first placement.
 ---@return ControlReturnValue? # The control's return value, or `nil` if the type is `""`.
-local control_impl = function(control, type, fn)
+local control_impl = function(control, type, fn, initialize_data)
     local function init_control_data(uid, render_rect)
         ugui.internal.control_data[uid] = {
             signal_change = ugui.signal_change_states.none,
@@ -514,9 +515,9 @@ local control_impl = function(control, type, fn)
     end
 
     local control_data = ugui.internal.control_data[control.uid]
-    if is_new_control and registry_entry.setup then
+    if is_new_control and initialize_data then
         ugui.internal.with_render_rect(control, function()
-            registry_entry.setup(control, control_data)
+            initialize_data(control, control_data)
         end)
     end
 

@@ -34,12 +34,12 @@ ugui.spinner_uids = function()
     return spinner_uids.total
 end
 
+local function initialize_spinner_data(control, data)
+    data.value = control.value or 0
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.spinner = {
-    ---@param control Spinner
-    setup = function(control, data)
-        data.value = control.value or 0
-    end,
     ---@param control Spinner
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -66,7 +66,7 @@ ugui.spinner = function(control, fn)
         'expected maximum_value to be number or nil')
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
-    local result = ugui.internal.control(control, 'spinner', fn)
+    local result = ugui.internal.control(control, 'spinner', fn, initialize_spinner_data)
     local data = ugui.internal.control_data[control.uid]
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox

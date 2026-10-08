@@ -21,14 +21,14 @@ ugui.tabcontrol_uids = function(control)
     return 1 + #control.items * ugui.toggle_button_uids() + ugui.panel_uids()
 end
 
+local function initialize_tabcontrol_data(control, data)
+    data.scroll_x = 0
+    data.scroll_y = 0
+    data.selected_index = control.selected_index
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.tabcontrol = {
-    ---@param control TabControl
-    setup = function(control, data)
-        data.scroll_x = 0
-        data.scroll_y = 0
-        data.selected_index = control.selected_index
-    end,
     ---@param control TabControl
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -104,7 +104,7 @@ ugui.tabcontrol = function(control, fn)
             uid = control.uid + 1 + #control.items * ugui.toggle_button_uids(),
             rectangle = content_rectangle,
         }, fn)
-    end)
+    end, initialize_tabcontrol_data)
     local data = ugui.internal.control_data[control.uid]
 
     if ugui.standard_styler.params.tabcontrol.draw_frame then

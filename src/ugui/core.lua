@@ -5,7 +5,6 @@
 --
 
 ---@class ControlRegistryEntry
----@field public setup fun(control: Control, data: any)? Sets up the initial control data to be used in `logic` and `Control.draw`.
 ---@field public logic fun(control: Control, data: any): ControlReturnValue Executes control logic.
 ---Represents an entry in the control registry.
 

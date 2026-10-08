@@ -57,35 +57,35 @@ ugui.textbox_uids = function()
     return 1
 end
 
+local function initialize_textbox_data(control, data)
+    if data.caret_index == nil then
+        data.caret_index = 1
+    end
+    if data.selection_start == nil then
+        data.selection_start = 1
+    end
+    if data.selection_end == nil then
+        data.selection_end = 1
+    end
+    if data.scroll_offset == nil then
+        data.scroll_offset = 1
+    end
+    if data.last_changed_anchor == nil then
+        data.last_changed_anchor = 'caret'
+    end
+    if data.caret_blink_start == nil then
+        data.caret_blink_start = os.clock()
+    end
+    if data.undo_stack == nil then
+        data.undo_stack = {}
+    end
+    if data.redo_stack == nil then
+        data.redo_stack = {}
+    end
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.textbox = {
-    ---@param control TextBox
-    setup = function(control, data)
-        if data.caret_index == nil then
-            data.caret_index = 1
-        end
-        if data.selection_start == nil then
-            data.selection_start = 1
-        end
-        if data.selection_end == nil then
-            data.selection_end = 1
-        end
-        if data.scroll_offset == nil then
-            data.scroll_offset = 1
-        end
-        if data.last_changed_anchor == nil then
-            data.last_changed_anchor = 'caret'
-        end
-        if data.caret_blink_start == nil then
-            data.caret_blink_start = os.clock()
-        end
-        if data.undo_stack == nil then
-            data.undo_stack = {}
-        end
-        if data.redo_stack == nil then
-            data.redo_stack = {}
-        end
-    end,
     ---@param control TextBox
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -504,6 +504,6 @@ ugui.textbox = function(control, fn)
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
     control.draw = control.draw or textbox_draw
-    local result<const> = ugui.internal.control(control, 'textbox', fn)
+    local result<const> = ugui.internal.control(control, 'textbox', fn, initialize_textbox_data)
     return result.primary, result.meta
 end

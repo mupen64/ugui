@@ -35,12 +35,12 @@ ugui.menu_uids = function(control)
     return 1 + max_depth(control.items)
 end
 
+local function initialize_menu_data(control, data)
+    data.dismissed = 0
+end
+
 ---@type ControlRegistryEntry
 ugui.registry.menu = {
-    ---@param control Menu
-    setup = function(control, data)
-        data.dismissed = 0
-    end,
     ---@param control Menu
     ---@return ControlReturnValue
     logic = function(control, data)
@@ -155,7 +155,7 @@ ugui.menu = function(control, fn)
         control.rectangle.y = render_rect.y - parent_offset_y
     end
 
-    local result = ugui.internal.control(control, 'menu', fn)
+    local result = ugui.internal.control(control, 'menu', fn, initialize_menu_data)
     local data = ugui.internal.control_data[control.uid]
 
     -- Show child menu if there's any hovered one

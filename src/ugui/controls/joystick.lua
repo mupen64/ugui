@@ -19,11 +19,7 @@ end
 
 ---@type ControlRegistryEntry
 ugui.registry.joystick = {
-    setup = function(control, data)
-        if data.signal_change == nil then
-            data.signal_change = ugui.signal_change_states.none
-        end
-    end,
+
     ---@param control Joystick
     ---@return ControlReturnValue
     logic = function(control, data)
