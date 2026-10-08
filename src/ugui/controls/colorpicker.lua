@@ -279,15 +279,11 @@ end
 ---@return UguiRGBAF, Meta The selected color and its change metadata.
 ugui.colorpicker = function(control, fn)
     ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')
-    ugui.internal.assert(type(control.color.r) == 'number' and control.color.r >= 0 and control.color.r <= 1,
-        'expected color.r to be a number in the range 0-1')
-    ugui.internal.assert(type(control.color.g) == 'number' and control.color.g >= 0 and control.color.g <= 1,
-        'expected color.g to be a number in the range 0-1')
-    ugui.internal.assert(type(control.color.b) == 'number' and control.color.b >= 0 and control.color.b <= 1,
-        'expected color.b to be a number in the range 0-1')
-    ugui.internal.assert(control.color.a == nil or
-        (type(control.color.a) == 'number' and control.color.a >= 0 and control.color.a <= 1),
-        'expected color.a to be nil or a number in the range 0-1')
+    ugui.internal.assert(type(control.color.r) == 'number', 'expected color.r to be a number')
+    ugui.internal.assert(type(control.color.g) == 'number', 'expected color.g to be a number')
+    ugui.internal.assert(type(control.color.b) == 'number', 'expected color.b to be a number')
+    ugui.internal.assert(control.color.a == nil or type(control.color.a) == 'number',
+        'expected color.a to be nil or a number')
     ugui.internal.assert(control.shape == nil or
         (type(control.shape) == 'string' and valid_shapes[control.shape]),
         'expected shape to be nil, square, or circle')
