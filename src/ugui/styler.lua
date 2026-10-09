@@ -307,13 +307,12 @@ ugui.standard_styler = {
             p:close_path()
             p:fill(painter_color)
         elseif key == 'checkmark' then
-            local connection_point = {x = rectangle.x + rectangle.width * 0.3, y = rectangle.y + rectangle.height}
+            local check_extent = math.min(rectangle.width, rectangle.height) * 0.4
             p:begin_path()
-            p:line(rectangle.x, rectangle.y + rectangle.height / 2, connection_point.x, connection_point.y)
-            p:stroke(painter_color, {width = 1})
-            p:begin_path()
-            p:line(connection_point.x, connection_point.y, rectangle.x + rectangle.width, rectangle.y)
-            p:stroke(painter_color, {width = 1})
+            p:move_to(center_x - check_extent, center_y - check_extent * 0.05)
+            p:line_to(center_x - check_extent * 0.25, center_y + check_extent * 0.65)
+            p:line_to(center_x + check_extent, center_y - check_extent * 0.65)
+            p:stroke(painter_color, {width = math.max(1, check_extent * 0.18)})
         else
             -- Unknown icon, probably a good idea to nag the user
             p:begin_path()

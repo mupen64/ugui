@@ -17,7 +17,7 @@
 
 ### 🐞 Bugfixes
 
-TBD
+- Fixed distorted rendering of the checkmark icon when width ≠ height
 
 ### ⛔ Breaking changes
 
