@@ -193,6 +193,15 @@ ugui.internal = {
         return unpack_values(results, 1, results.n)
     end,
 
+    default_get_return_value = function()
+        return {
+            primary = nil,
+            meta = {
+                signal_change = ugui.signal_change_states.none,
+            },
+        }
+    end,
+
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
         local value = ugui.internal.environment.is_primary_down and
@@ -594,10 +603,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
         error('UID -1 is reserved for the global context menu.', 2)
     end
 
-    local get_return_value = control.get_return_value
-    if get_return_value == nil then
-        error(string.format("Control type '%s' has no get_return_value function", control_type))
-    end
+    local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value

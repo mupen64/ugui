@@ -22,18 +22,6 @@ ugui.label_uids = function()
     return 1
 end
 
----@param control Label
----@param data any
----@return ControlReturnValue
-local function label_get_return_value(control, data)
-    return {
-        primary = nil,
-        meta = {
-            signal_change = ugui.signal_change_states.none,
-        },
-    }
-end
-
 
 local label_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
@@ -71,7 +59,7 @@ ugui.label = function(control, fn)
         control.hittestable = false
     end
     control.draw = control.draw or label_draw
-    control.get_return_value = control.get_return_value or label_get_return_value
+
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta
 end
