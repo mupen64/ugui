@@ -2,7 +2,7 @@
 
 ### ✨ Features
 
-TBD
+- Added cut (Ctrl + X) action to textbox
 
 ### ⚡ Performance
 

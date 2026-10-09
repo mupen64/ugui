@@ -401,6 +401,14 @@ local function textbox_get_return_value(control, data)
                     if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and has_selection then
                         local selected_text<const> = data.text:sub(lower_selection, higher_selection - 1)
                         clipboard.set('text', selected_text)
+                    elseif e.keycode2 == Mupen.keycode.SDLK_X and e.ctrl and has_selection then
+                        local selected_text<const> = data.text:sub(lower_selection, higher_selection - 1)
+                        clipboard.set('text', selected_text)
+                        data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
+                        data.caret_index = lower_selection
+                        data.selection_start = lower_selection
+                        data.selection_end = lower_selection
+                        data.last_changed_anchor = 'caret'
                     end
 
                     if e.keycode2 == Mupen.keycode.SDLK_A and e.ctrl then
