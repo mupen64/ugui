@@ -4,6 +4,7 @@ if not source_dir:match('^/') and not source_dir:match('^%a:') then
 end
 local repo_root = source_dir:gsub('/host/?$', '')
 local demo_path = repo_root .. '/demos/demo.lua'
+local base_path = repo_root .. '/demos/base.lua'
 local graphics_build_path = repo_root .. '/build/breitbandgraphics-amalgamated.lua'
 local ugui_build_path = repo_root .. '/build/ugui-amalgamated.lua'
 local amalgamation_sources = {
@@ -42,6 +43,8 @@ local hot_reload_poll_interval = 0.5
 local hot_reload_stable_polls = 3
 local PainterHost = dofile(source_dir .. '/painter.lua')
 local callbacks = {paint = {}, key = {}, mouse = {}}
+local callback_error = false
+local reload_files
 local keys_down = {}
 local mouse_x, mouse_y = 0, 0
 local current_window = {width = 960, height = 720}
@@ -61,11 +64,12 @@ end
 local function read_hot_reload_snapshot()
     local snapshot = {
         demo = read_file_contents(demo_path),
+        base = read_file_contents(base_path),
         graphics = read_file_contents(graphics_build_path),
         ugui = read_file_contents(ugui_build_path),
         sources = {},
     }
-    if not snapshot.demo or not snapshot.graphics or not snapshot.ugui then return nil end
+    if not snapshot.demo or not snapshot.base then return nil end
     for i = 1, #amalgamation_sources do
         local contents = read_file_contents(repo_root .. '/' .. amalgamation_sources[i])
         if not contents then return nil end
@@ -85,6 +89,7 @@ end
 local function snapshots_equal(first, second)
     return first and second
         and first.demo == second.demo
+        and first.base == second.base
         and first.graphics == second.graphics
         and first.ugui == second.ugui
         and source_snapshots_equal(first.sources, second.sources)
@@ -104,7 +109,7 @@ local function rebuild_amalgamations()
     return false
 end
 
-local function reload_demo(reload_graphics)
+local function reload_demo(snapshot)
     local previous_callbacks = {
         paint = callbacks.paint,
         key = callbacks.key,
@@ -118,13 +123,22 @@ local function reload_demo(reload_graphics)
     end
 
     callbacks.paint, callbacks.key, callbacks.mouse = {}, {}, {}
-    local ok, err = pcall(function()
-        if reload_graphics then
-            BreitbandGraphics = dofile(graphics_build_path)
-        end
+    -- Execute exactly the files that passed the stability check, including nested dofile calls.
+    reload_files = {
+        [demo_path] = snapshot.demo,
+        [base_path] = snapshot.base,
+        [graphics_build_path] = snapshot.graphics,
+        [ugui_build_path] = snapshot.ugui,
+    }
+    local ok, err = xpcall(function()
+        BreitbandGraphics = dofile(graphics_build_path)
         dofile(demo_path)
-    end)
-    if ok then return true end
+    end, debug.traceback)
+    reload_files = nil
+    if ok then
+        callback_error = false
+        return true
+    end
 
     callbacks.paint = previous_callbacks.paint
     callbacks.key = previous_callbacks.key
@@ -185,8 +199,19 @@ local function modifiers()
     }
 end
 
+local function report_callback_error(err)
+    callback_error = true
+    print('Demo callback failed: ' .. tostring(err))
+    set_host_title('ugui standalone host - callback failed')
+end
+
 local function invoke(list, ...)
-    for i = 1, #list do list[i](...) end
+    if callback_error then return end
+    local args = {...}
+    local ok, err = xpcall(function()
+        for i = 1, #list do list[i](unpack(args)) end
+    end, debug.traceback)
+    if not ok then report_callback_error(err) end
 end
 
 local function mouse_button_id(button)
@@ -247,10 +272,13 @@ end
 
 local function load_compat_file(path)
     path = path:gsub('\\', '/')
-    local file, message = io.open(path, 'rb')
-    assert(file, message)
-    local source = file:read('*a')
-    file:close()
+    local source = reload_files and reload_files[path]
+    if not source then
+        local file, message = io.open(path, 'rb')
+        assert(file, message)
+        source = file:read('*a')
+        file:close()
+    end
     source = source:gsub('<const>', '')
     source = replace_plain(source, '((source >> 24) & 0xFF)', 'math.floor(source / 16777216) % 256')
     source = replace_plain(source, '((source >> 16) & 0xFF)', 'math.floor(source / 65536) % 256')
@@ -342,18 +370,25 @@ function love.load()
     love.graphics.setLineStyle('smooth')
     install_api()
 
-    for _, path in ipairs({graphics_build_path, ugui_build_path}) do
-        local build_file = io.open(path, 'rb')
-        assert(build_file, 'Missing build outputs. Run `python build.py` from the repository root first.')
-        build_file:close()
+    local built = rebuild_amalgamations()
+    local snapshot = read_hot_reload_snapshot()
+    if built and snapshot and snapshot.graphics and snapshot.ugui then
+        hot_reload_snapshot = snapshot
+        if not reload_demo(snapshot) then hot_reload_failed_snapshot = snapshot end
+    else
+        hot_reload_failed_snapshot = snapshot
+        print('Host startup failed: could not build or read demo files; waiting for changes.')
+        set_host_title('ugui standalone host - reload failed')
     end
-    assert(reload_demo(true))
-    hot_reload_snapshot = read_hot_reload_snapshot()
 end
 
 local function poll_hot_reload()
     local snapshot = read_hot_reload_snapshot()
-    if not snapshot then return end
+    if not snapshot then
+        hot_reload_candidate = nil
+        hot_reload_candidate_stable_polls = 0
+        return
+    end
     if snapshots_equal(snapshot, hot_reload_snapshot) then
         hot_reload_candidate = nil
         hot_reload_candidate_stable_polls = 0
@@ -372,18 +407,24 @@ local function poll_hot_reload()
             local reload_snapshot = hot_reload_candidate
             local source_changed = not source_snapshots_equal(
                 hot_reload_candidate.sources,
-                hot_reload_snapshot.sources
+                hot_reload_snapshot and hot_reload_snapshot.sources
             )
-            if source_changed then
+            local needs_build = source_changed or not reload_snapshot.graphics or not reload_snapshot.ugui
+            if needs_build then
                 if rebuild_amalgamations() then
                     reload_snapshot = read_hot_reload_snapshot()
+                    if reload_snapshot and (not reload_snapshot.graphics or not reload_snapshot.ugui) then
+                        reload_snapshot = nil
+                    end
                 else
                     reload_snapshot = nil
                 end
             end
 
-            if reload_snapshot and source_changed
-                and not source_snapshots_equal(reload_snapshot.sources, hot_reload_candidate.sources)
+            if reload_snapshot and needs_build
+                and (not source_snapshots_equal(reload_snapshot.sources, hot_reload_candidate.sources)
+                    or reload_snapshot.demo ~= hot_reload_candidate.demo
+                    or reload_snapshot.base ~= hot_reload_candidate.base)
             then
                 hot_reload_candidate = reload_snapshot
                 hot_reload_candidate_stable_polls = 0
@@ -391,8 +432,7 @@ local function poll_hot_reload()
             end
 
             if reload_snapshot then
-                local reload_graphics = reload_snapshot.graphics ~= hot_reload_snapshot.graphics
-                if reload_demo(reload_graphics) then
+                if reload_demo(reload_snapshot) then
                     hot_reload_snapshot = reload_snapshot
                     hot_reload_failed_snapshot = nil
                     set_host_title('ugui standalone host')
@@ -401,6 +441,7 @@ local function poll_hot_reload()
                 end
             else
                 hot_reload_failed_snapshot = hot_reload_candidate
+                set_host_title('ugui standalone host - reload failed')
             end
         end
         hot_reload_candidate = nil
@@ -427,7 +468,16 @@ function love.focus(focused)
 end
 
 function love.draw()
-    PainterHost.begin(function() invoke(callbacks.paint) end)
+    if callback_error then return end
+    local depth = love.graphics.getStackDepth()
+    local canvas = love.graphics.getCanvas()
+    love.graphics.push('all')
+    local ok, err = xpcall(function()
+        PainterHost.begin(function() invoke(callbacks.paint) end)
+    end, debug.traceback)
+    while love.graphics.getStackDepth() > depth do love.graphics.pop() end
+    love.graphics.setCanvas(canvas)
+    if not ok then report_callback_error(err) end
 end
 
 function love.keypressed(key, scancode, isrepeat)
