@@ -9,14 +9,14 @@ local path_root = assert(source_path:match('^(.*)/[^/]+$')) .. '/'
 dofile(path_root .. 'base.lua')
 
 local tab_names = {
-    'core', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar', 'combobox',
-    'carrousel_button', 'panel', 'numberbox', 'label', 'stress', 'spinner', 'tabcontrol',
+    'core', 'stress', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
+    'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol',
 }
 
 local tab_uid_names = {
-    'TabCore', 'TabButton', 'TabToggleButton', 'TabTextbox', 'TabJoystick', 'TabListbox',
-    'TabScrollbar', 'TabCombobox', 'TabCarrouselButton', 'TabPanel', 'TabNumberbox', 'TabLabel',
-    'TabStress', 'TabSpinner', 'TabTabcontrol',
+    'TabCore', 'TabStress', 'TabButton', 'TabToggleButton', 'TabTextbox', 'TabJoystick',
+    'TabListbox', 'TabScrollbar', 'TabCombobox', 'TabCarrouselButton', 'TabPanel',
+    'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol',
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 
@@ -583,7 +583,7 @@ local function make_cards(view_width)
                     print(meta.context_menu_result)
                 end
             end)
-    elseif state.selected_tab == 2 then
+    elseif state.selected_tab == 3 then
         add('ButtonBasic', 'Button states', 'Some buttons.', 128,
             function()
                 ugui.button({uid = UID.ControlButtonBasic, rectangle = {x = 18, y = 76, width = 180, height = 36}, text = 'Enabled button'})
@@ -634,7 +634,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlButtonChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 3 then
+    elseif state.selected_tab == 4 then
         add('ToggleChecked', 'Checked state', 'Toggle the value and observe the checked visual state.', 125,
             function()
                 state.checked = ugui.toggle_button({uid = UID.ControlToggleChecked, rectangle = {x = 18, y = 76, width = 240, height = 38}, text = 'Remember this choice', is_checked = state.checked})
@@ -650,7 +650,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlToggleChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 4 then
+    elseif state.selected_tab == 5 then
         add('TextAlignment', 'Text alignment and editing', 'Edit each field. The same text is shown with start, centered, and end alignment.', 190,
             function(width)
                 local alignments = {nil, ugui.alignment.center, ugui.alignment['end']}
@@ -683,7 +683,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlTextboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 5 then
+    elseif state.selected_tab == 6 then
         add('StickPositions', 'Joysticks', 'A few joysticks.', 230,
             function()
                 state.joystick = ugui.joystick({uid = UID.ControlStickCenter, rectangle = {x = 18, y = 74, width = 120, height = 80}, position = state.joystick})
@@ -700,7 +700,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlJoystickChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 6 then
+    elseif state.selected_tab == 7 then
         add('ListLong', 'Long list and scrolling', 'Select an item and scroll through the full list.', 230,
             function()
                 state.selected_index = ugui.listbox({uid = UID.ControlListLong, rectangle = {x = 18, y = 74, width = 300, height = 150}, items = items, selected_index = state.selected_index})
@@ -739,7 +739,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlListboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 7 then
+    elseif state.selected_tab == 8 then
         add('ScrollAxes', 'Horizontal and vertical scrollbars', 'Drag either thumb or click on its track while holding Shift.', 300,
             function()
                 state.scroll_vertical = ugui.scrollbar({uid = UID.ControlScrollVertical, rectangle = {x = 24, y = 74, width = 14, height = 150}, value = state.scroll_vertical, ratio = 0.35})
@@ -756,7 +756,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlScrollbarChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 8 then
+    elseif state.selected_tab == 9 then
         add('ComboBasic', 'Choose from a list', 'Open the list and select an item.', 135,
             function()
                 state.selected_index = ugui.combobox({uid = UID.ControlComboBasic, rectangle = {x = 18, y = 76, width = 240, height = 28}, items = items, selected_index = state.selected_index})
@@ -786,7 +786,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlComboboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 9 then
+    elseif state.selected_tab == 10 then
         add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.', 135,
             function()
                 state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, rectangle = {x = 18, y = 76, width = 280, height = 30}, items = items, selected_index = state.carousel_index})
@@ -802,7 +802,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlCarouselChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 10 then
+    elseif state.selected_tab == 11 then
         add('PanelStyles', 'Panel fills, borders, and corners', 'Compare a solid fill, a dashed outline, and a textured panel with its own fill and border.', 166,
             function(width)
                 local gap = 16
@@ -952,7 +952,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlPanelChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 11 then
+    elseif state.selected_tab == 12 then
         add('NumberValues', 'Number editing and sign', 'Use arrow keys or the wheel to change the selected digit. The second control also toggles sign.', 150,
             function()
                 state.number = ugui.numberbox({uid = UID.ControlNumberPositive, rectangle = {x = 18, y = 76, width = 170, height = 30}, value = state.number, places = 4})
@@ -969,7 +969,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlNumberboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 12 then
+    elseif state.selected_tab == 13 then
         add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.', 155,
             function()
                 ugui.label({uid = UID.ControlLabelWingdings, rectangle = {x = 18, y = 76, width = 150, height = 30}, text = 'Wingdings sample', color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
@@ -1344,7 +1344,7 @@ local function draw_stress_content(window_width, window_height)
 end
 
 local function draw_content(window_width, window_height)
-    if state.selected_tab == 13 then
+    if state.selected_tab == 2 then
         draw_stress_content(window_width, window_height)
         return
     end
