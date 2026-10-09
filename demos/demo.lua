@@ -20,7 +20,7 @@ local tab_uid_names = {
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV17', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV18', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -173,7 +173,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV17', function
         ControlStressPanels = enum_next(ugui.panel_uids() * 100),
         ControlStressScrollbars = enum_next(ugui.scrollbar_uids() * 100),
         ControlStressSpinners = enum_next(ugui.spinner_uids() * 100),
-        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids(2)),
+        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids(2) * 100),
         ControlStressTextboxes = enum_next(ugui.textbox_uids() * 100),
         ControlStressToggleButtons = enum_next(ugui.toggle_button_uids() * 100),
         ControlStressTrackbars = enum_next(ugui.trackbar_uids() * 100),
