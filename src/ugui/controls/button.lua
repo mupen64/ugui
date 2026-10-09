@@ -61,7 +61,8 @@ ugui.button = function(control, fn)
             uid = control.uid + button_uids.label,
             text = control.text,
             color = ugui.standard_styler.params.button.text[visual_state],
-            rectangle = {x = 0, y = 0, width = control.rectangle.width, height = control.rectangle.height},
+            w = control.w,
+            h = control.h,
             wrap = false,
             clip = true,
         })

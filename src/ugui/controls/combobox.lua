@@ -137,12 +137,9 @@ ugui.combobox = function(control, fn)
 
         ugui.label({
             uid = label_text_uid,
-            rectangle = {
-                x = padding * 2,
-                y = 0,
-                width = math.max(0, control.rectangle.width - icon_size - padding * 4),
-                height = control.rectangle.height,
-            },
+            x = padding * 2,
+            w = math.max(0, control.w - icon_size - padding * 4),
+            h = control.h,
             text = selected_text,
             color = text_color,
             plaintext = control.plaintext,
@@ -152,12 +149,9 @@ ugui.combobox = function(control, fn)
         })
         ugui.label({
             uid = label_icon_uid,
-            rectangle = {
-                x = control.rectangle.width - icon_size - padding * 2,
-                y = 0,
-                width = icon_size,
-                height = control.rectangle.height,
-            },
+            x = control.w - icon_size - padding * 2,
+            w = icon_size,
+            h = control.h,
             text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             color = text_color,
             align_x = ugui.alignment.center,
@@ -176,12 +170,10 @@ ugui.combobox = function(control, fn)
         local current_text = (data.search_text or control.items[selected_index]) or ''
         local search_text = ugui.textbox({
             uid = textbox_uid,
-            rectangle = {
-                x = control.rectangle.x,
-                y = control.rectangle.y,
-                width = control.rectangle.width - button_size,
-                height = control.rectangle.height,
-            },
+            x = control.x,
+            y = control.y,
+            w = control.w - button_size,
+            h = control.h,
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             text = current_text,
@@ -189,12 +181,10 @@ ugui.combobox = function(control, fn)
 
         if ugui.button({
                 uid = button_uid,
-                rectangle = {
-                    x = control.rectangle.x + control.rectangle.width - button_size,
-                    y = control.rectangle.y,
-                    width = button_size,
-                    height = control.rectangle.height,
-                },
+                x = control.x + control.w - button_size,
+                y = control.y,
+                w = button_size,
+                h = control.h,
                 is_enabled = ugui.internal.is_control_enabled(control),
                 opacity = control.opacity,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
@@ -244,7 +234,7 @@ ugui.combobox = function(control, fn)
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({items = items_to_show})
 
         local render_rect = control._render_rect
-        local width = control.rectangle.width
+        local width = control.w
         if render_rect.x + width > ugui.internal.environment.window_size.x then
             width = ugui.internal.environment.window_size.x - render_rect.x
         end
@@ -257,7 +247,7 @@ ugui.combobox = function(control, fn)
 
         local list_rect = {
             x = render_rect.x,
-            y = render_rect.y + control.rectangle.height,
+            y = render_rect.y + control.h,
             width = width,
             height = height,
         }
@@ -265,7 +255,10 @@ ugui.combobox = function(control, fn)
         -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
         local listbox = {
             uid = listbox_uid,
-            rectangle = list_rect,
+            x = list_rect.x,
+            y = list_rect.y,
+            w = list_rect.width,
+            h = list_rect.height,
             items = items_to_show,
             selected_index = data.selected_index,
             plaintext = control.plaintext,

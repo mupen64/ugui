@@ -229,25 +229,18 @@ ugui.numberbox = function(control, fn)
     local data = ugui.internal.control_data[control.uid]
 
     if control.show_negative then
-        local negative_button_size = control.rectangle.width / 8
-
-        control.rectangle = {
-            x = control.rectangle.x + negative_button_size,
-            y = control.rectangle.y,
-            width = control.rectangle.width - negative_button_size,
-            height = control.rectangle.height,
-        }
+        local negative_button_size = control.w / 8
+        control.x = control.x + negative_button_size
+        control.w = control.w - negative_button_size
 
         if ugui.button({
                 uid = control.uid + numberbox_uids.button_1,
                 is_enabled = ugui.internal.is_control_enabled(control),
                 opacity = control.opacity,
-                rectangle = {
-                    x = control.rectangle.x - negative_button_size,
-                    y = control.rectangle.y,
-                    width = negative_button_size,
-                    height = control.rectangle.height,
-                },
+                x = control.x - negative_button_size,
+                y = control.y,
+                w = negative_button_size,
+                h = control.h,
                 text = data.value >= 0 and '+' or '-',
             }) then
             data.value = -data.value

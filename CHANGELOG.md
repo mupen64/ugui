@@ -18,7 +18,9 @@ TBD
 
 ### 💡 Tips
 
-TBD
+#### Replace `Control.rectangle ` with `x/y/w/h`.
+
+Replace `Control.rectangle ` with the individual fields `x/y/w/h`. They're all nullable and have sensible defaults.
 
 # 5.1.0
 

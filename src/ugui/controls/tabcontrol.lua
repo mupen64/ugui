@@ -64,7 +64,7 @@ ugui.tabcontrol = function(control, fn)
             ).size.x + 10
 
             -- If it would overflow, wrap onto a new line.
-            if x + width > control.rectangle.width then
+            if x + width > control.w then
                 x = 0
                 y = y + ugui.standard_styler.params.tabcontrol.rail_size
                     + ugui.standard_styler.params.tabcontrol.gap_y
@@ -74,12 +74,10 @@ ugui.tabcontrol = function(control, fn)
                 uid = current_uid,
                 is_enabled = ugui.internal.is_control_enabled(control),
                 opacity = control.opacity,
-                rectangle = {
-                    x = x,
-                    y = y,
-                    width = width,
-                    height = ugui.standard_styler.params.tabcontrol.rail_size,
-                },
+                x = x,
+                y = y,
+                w = width,
+                h = ugui.standard_styler.params.tabcontrol.rail_size,
                 text = item,
                 is_checked = selected_index == i,
             })
@@ -96,13 +94,15 @@ ugui.tabcontrol = function(control, fn)
         content_rectangle = {
             x = 0,
             y = rail_size + y,
-            width = control.rectangle.width,
-            height = control.rectangle.height - y - rail_size,
+            width = control.w,
+            height = control.h - y - rail_size,
         }
 
         ugui.panel({
             uid = control.uid + 1 + #control.items * ugui.toggle_button_uids(),
-            rectangle = content_rectangle,
+            y = content_rectangle.y,
+            w = content_rectangle.width,
+            h = content_rectangle.height,
         }, fn)
     end, initialize_tabcontrol_data)
     local data = ugui.internal.control_data[control.uid]
@@ -123,8 +123,8 @@ ugui.tabcontrol = function(control, fn)
     return {
         selected_index = selected_index,
         rectangle = {
-            x = control.rectangle.x + content_rectangle.x,
-            y = control.rectangle.y + content_rectangle.y,
+            x = control.x + content_rectangle.x,
+            y = control.y + content_rectangle.y,
             width = content_rectangle.width,
             height = content_rectangle.height,
         },

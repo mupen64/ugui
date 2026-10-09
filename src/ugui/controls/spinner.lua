@@ -96,20 +96,18 @@ ugui.spinner = function(control, fn)
         data = ugui.internal.control_data[control.uid]
         value = data.value
 
-        local textbox_rect = {
-            x = 0,
-            y = 0,
-            width = control.rectangle.width - button_size * 2,
-            height = control.rectangle.height,
+        local textbox_width = control.w - button_size * 2
+        local textbox_render_rect = {
+            x = control._render_rect.x,
+            y = control._render_rect.y,
+            width = textbox_width,
+            height = control.h,
         }
-        local textbox_render_rect = ugui.internal.compute_render_rect({
-            uid = textbox_uid,
-            rectangle = textbox_rect,
-        })
 
         local new_text = ugui.textbox({
             uid = textbox_uid,
-            rectangle = textbox_rect,
+            w = textbox_width,
+            h = control.h,
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             text = tostring(value),
@@ -134,12 +132,9 @@ ugui.spinner = function(control, fn)
                     uid = button_1_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.minimum_value),
                     opacity = control.opacity,
-                    rectangle = {
-                        x = control.rectangle.width - button_size * 2,
-                        y = 0,
-                        width = button_size,
-                        height = control.rectangle.height,
-                    },
+                    x = control.w - button_size * 2,
+                    w = button_size,
+                    h = control.h,
                     text = '-',
                 })
             then
@@ -150,12 +145,9 @@ ugui.spinner = function(control, fn)
                     uid = button_2_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.maximum_value),
                     opacity = control.opacity,
-                    rectangle = {
-                        x = control.rectangle.width - button_size,
-                        y = 0,
-                        width = button_size,
-                        height = control.rectangle.height,
-                    },
+                    x = control.w - button_size,
+                    w = button_size,
+                    h = control.h,
                     text = '+',
                 })
             then
@@ -166,12 +158,9 @@ ugui.spinner = function(control, fn)
                     uid = button_1_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.maximum_value),
                     opacity = control.opacity,
-                    rectangle = {
-                        x = control.rectangle.width - button_size * 2,
-                        y = 0,
-                        width = button_size * 2,
-                        height = control.rectangle.height / 2,
-                    },
+                    x = control.w - button_size * 2,
+                    w = button_size * 2,
+                    h = control.h / 2,
                     text = '+',
                 })
             then
@@ -182,12 +171,10 @@ ugui.spinner = function(control, fn)
                     uid = button_2_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.minimum_value),
                     opacity = control.opacity,
-                    rectangle = {
-                        x = control.rectangle.width - button_size * 2,
-                        y = control.rectangle.height / 2,
-                        width = button_size * 2,
-                        height = control.rectangle.height / 2,
-                    },
+                    x = control.w - button_size * 2,
+                    y = control.h / 2,
+                    w = button_size * 2,
+                    h = control.h / 2,
                     text = '-',
                 })
             then

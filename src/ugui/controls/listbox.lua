@@ -200,17 +200,18 @@ ugui.listbox = function(control, fn)
         'expected selected_index to be number or nil')
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
+    ugui.internal.normalize_control_geometry(control)
     control.draw = control.draw or listbox_draw
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local x_overflow = content_bounds.width > control.rectangle.width
-    local y_overflow = content_bounds.height > control.rectangle.height
+    local x_overflow = content_bounds.width > control.w
+    local y_overflow = content_bounds.height > control.h
 
-    -- If we need scrollbars, we shrink the control rectangle to accomodate them.
+    -- If we need scrollbars, we shrink the control bounds to accomodate them.
     if x_overflow then
-        control.rectangle.height = control.rectangle.height - ugui.standard_styler.params.scrollbar.thickness
+        control.h = control.h - ugui.standard_styler.params.scrollbar.thickness
     end
     if y_overflow then
-        control.rectangle.width = control.rectangle.width - ugui.standard_styler.params.scrollbar.thickness
+        control.w = control.w - ugui.standard_styler.params.scrollbar.thickness
     end
 
     control.get_return_value = control.get_return_value or listbox_get_return_value
@@ -225,14 +226,12 @@ ugui.listbox = function(control, fn)
             uid = scrollbar_1_uid,
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
-            rectangle = {
-                x = control.rectangle.x,
-                y = control.rectangle.y + control.rectangle.height,
-                width = control.rectangle.width,
-                height = ugui.standard_styler.params.scrollbar.thickness,
-            },
+            x = control.x,
+            y = control.y + control.h,
+            w = control.w,
+            h = ugui.standard_styler.params.scrollbar.thickness,
             value = data.scroll_x,
-            ratio = 1 / (content_bounds.width / control.rectangle.width),
+            ratio = 1 / (content_bounds.width / control.w),
             z_index = control.z_index,
         })
     end
@@ -242,14 +241,12 @@ ugui.listbox = function(control, fn)
             uid = scrollbar_2_uid,
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
-            rectangle = {
-                x = control.rectangle.x + control.rectangle.width,
-                y = control.rectangle.y,
-                width = ugui.standard_styler.params.scrollbar.thickness,
-                height = control.rectangle.height,
-            },
+            x = control.x + control.w,
+            y = control.y,
+            w = ugui.standard_styler.params.scrollbar.thickness,
+            h = control.h,
             value = data.scroll_y,
-            ratio = 1 / (content_bounds.height / control.rectangle.height),
+            ratio = 1 / (content_bounds.height / control.h),
             z_index = control.z_index,
         })
     end

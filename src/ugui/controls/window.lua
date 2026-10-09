@@ -130,6 +130,7 @@ ugui.window = function(control, fn)
     ugui.internal.assert(type(control.closable) == 'boolean' or control.closable == nil,
         'expected closable to be boolean or nil')
 
+    ugui.internal.normalize_control_geometry(control)
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
     ugui.internal.assert(titlebar_position == 'top' or titlebar_position == 'left'
@@ -137,7 +138,7 @@ ugui.window = function(control, fn)
         'expected titlebar_position to be top, left, right, or bottom')
 
     local resize_grip_size = control.resize_grip_size or 8
-    local rectangle = control.rectangle
+    local rectangle = {x = control.x, y = control.y, width = control.w, height = control.h}
     local vertical_titlebar = titlebar_position == 'left' or titlebar_position == 'right'
     local titlebar_rectangle = {
         x = titlebar_position == 'right' and rectangle.width - titlebar_size or 0,
@@ -192,7 +193,10 @@ ugui.window = function(control, fn)
     local result = ugui.internal.control(control, 'window', function()
         ugui.panel({
             uid = control.uid + window_uids.titlebar_panel,
-            rectangle = titlebar_rectangle,
+            x = titlebar_rectangle.x,
+            y = titlebar_rectangle.y,
+            w = titlebar_rectangle.width,
+            h = titlebar_rectangle.height,
             fill = ugui.standard_styler.params.button.back[ugui.visual_states.normal],
             stroke = ugui.standard_styler.params.button.border[ugui.visual_states.normal],
             stroke_style = {width = 1},
@@ -201,11 +205,15 @@ ugui.window = function(control, fn)
         }, function()
             local title_start = 8
             if control.draggable ~= false then
+                local grip_rectangle = vertical_titlebar
+                    and {x = 0, y = 6, width = titlebar_size, height = 12}
+                    or {x = 6, y = 0, width = 12, height = titlebar_size}
                 ugui.label({
                     uid = control.uid + window_uids.drag_grip,
-                    rectangle = vertical_titlebar
-                        and {x = 0, y = 6, width = titlebar_size, height = 12}
-                        or {x = 6, y = 0, width = 12, height = titlebar_size},
+                    x = grip_rectangle.x,
+                    y = grip_rectangle.y,
+                    w = grip_rectangle.width,
+                    h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
                     color = ugui.standard_styler.params.button.border[ugui.visual_states.normal],
                     opacity = control.opacity,
@@ -213,9 +221,7 @@ ugui.window = function(control, fn)
                 title_start = 26
             end
 
-            local title_label = {
-                uid = control.uid + window_uids.title,
-                rectangle = vertical_titlebar and {
+            local title_rectangle = vertical_titlebar and {
                     x = 0,
                     y = title_start,
                     width = titlebar_size,
@@ -227,7 +233,13 @@ ugui.window = function(control, fn)
                     width = math.max(0,
                         rectangle.width - buttons_width - resize_handle_reserve - title_start - 4),
                     height = titlebar_size,
-                },
+                }
+            local title_label = {
+                uid = control.uid + window_uids.title,
+                x = title_rectangle.x,
+                y = title_rectangle.y,
+                w = title_rectangle.width,
+                h = title_rectangle.height,
                 text = control.title,
                 color = ugui.standard_styler.params.button.text[ugui.visual_states.normal],
                 align_x = ugui.alignment.start,
@@ -259,7 +271,10 @@ ugui.window = function(control, fn)
                 }
                 local pressed = ugui.button({
                     uid = control.uid + button.uid,
-                    rectangle = button_rectangle,
+                    x = button_rectangle.x,
+                    y = button_rectangle.y,
+                    w = button_rectangle.width,
+                    h = button_rectangle.height,
                     text = button.text,
                     is_enabled = is_enabled,
                     opacity = control.opacity,
@@ -276,19 +291,20 @@ ugui.window = function(control, fn)
 
         ugui.panel({
             uid = control.uid + window_uids.content_panel,
-            rectangle = content_rectangle,
+            x = content_rectangle.x,
+            y = content_rectangle.y,
+            w = content_rectangle.width,
+            h = content_rectangle.height,
             opacity = control.opacity,
         }, fn)
 
         if control.resizable ~= false then
             ugui.panel({
                 uid = control.uid + window_uids.resize_handle,
-                rectangle = {
-                    x = rectangle.width - resize_handle_size,
-                    y = rectangle.height - resize_handle_size,
-                    width = resize_handle_size,
-                    height = resize_handle_size,
-                },
+                x = rectangle.width - resize_handle_size,
+                y = rectangle.height - resize_handle_size,
+                w = resize_handle_size,
+                h = resize_handle_size,
                 draw = window_draw_resize_handle,
                 hittestable = true,
                 opacity = control.opacity,
@@ -303,7 +319,7 @@ ugui.window = function(control, fn)
 
     if dragging then
         if not data.drag_start_position then
-            data.drag_start_position = {x = control.rectangle.x, y = control.rectangle.y}
+            data.drag_start_position = {x = control.x, y = control.y}
             data.drag_start_mouse_position = {
                 x = ugui.internal.mouse_down_position.x,
                 y = ugui.internal.mouse_down_position.y,

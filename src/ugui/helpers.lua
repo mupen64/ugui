@@ -513,12 +513,57 @@ ugui.internal.hittest_node = function(point, node)
 end
 
 
-local function render_rectangle_from_parent(rectangle, parent_rectangle)
+local helpers_legacy_layout_fields = {
+    {field = 'x', rectangle_field = 'x'},
+    {field = 'y', rectangle_field = 'y'},
+    {field = 'w', rectangle_field = 'width'},
+    {field = 'h', rectangle_field = 'height'},
+}
+local helpers_normalized_layout_fields = setmetatable({}, {__mode = 'k'})
+
+---@param control UguiControl
+ugui.internal.normalize_control_geometry = function(control)
+    local rectangle = control.rectangle
+    local normalized = helpers_normalized_layout_fields[control]
+    if not normalized then
+        normalized = {}
+        helpers_normalized_layout_fields[control] = normalized
+    end
+
+    for i = 1, #helpers_legacy_layout_fields do
+        local fields = helpers_legacy_layout_fields[i]
+        local field = fields.field
+        local previous = normalized[field]
+        local frame_index = ugui.internal.frame_index
+        local value = control[field]
+
+        if previous and previous.source == 'legacy' and previous.frame_index == frame_index then
+        elseif previous and previous.source == 'legacy' then
+            value = rectangle and rectangle[fields.rectangle_field] or 0
+            previous.frame_index = frame_index
+        elseif value == nil then
+            value = rectangle and rectangle[fields.rectangle_field] or 0
+            normalized[field] = {
+                source = rectangle and 'legacy' or 'default',
+                frame_index = frame_index,
+            }
+        elseif previous and previous.source == 'default' and value == 0 and rectangle then
+            value = rectangle[fields.rectangle_field] or 0
+            normalized[field] = {source = 'legacy', frame_index = frame_index}
+        elseif previous and previous.source == 'default' and value ~= 0 then
+            normalized[field] = {source = 'explicit'}
+        end
+
+        control[field] = value
+    end
+end
+
+local function render_rectangle_from_parent(control, parent_rectangle)
     return {
-        x = parent_rectangle.x + rectangle.x,
-        y = parent_rectangle.y + rectangle.y,
-        width = rectangle.width,
-        height = rectangle.height,
+        x = parent_rectangle.x + control.x,
+        y = parent_rectangle.y + control.y,
+        width = control.w,
+        height = control.h,
     }
 end
 
@@ -534,7 +579,7 @@ end
 ---@return UguiRect
 ugui.internal.compute_render_rect = function(control)
     local parent = ugui.internal.current_parent
-    return render_rectangle_from_parent(control.rectangle, get_parent_render_rectangle(parent))
+    return render_rectangle_from_parent(control, get_parent_render_rectangle(parent))
 end
 
 
@@ -560,7 +605,7 @@ ugui.internal.measure = function(control, constraint)
 end
 
 
----Recomputes a placed node and its descendants after a local rectangle changes.
+---Recomputes a placed node and its descendants after local bounds change.
 ---@param control UguiControl
 ugui.internal.update_render_rect = function(control)
     local node = ugui.internal.find_node(control.uid)
@@ -570,11 +615,9 @@ ugui.internal.update_render_rect = function(control)
 
     local function update_node(current_node, parent_rectangle)
         local current_control = current_node.control
-        local render_rect = render_rectangle_from_parent(
-            current_control.rectangle,
-            parent_rectangle
-        )
+        local render_rect = render_rectangle_from_parent(current_control, parent_rectangle)
         current_control.render_rect = render_rect
+        current_control._render_rect = render_rect
         for i = 1, #current_node.children do
             update_node(current_node.children[i], render_rect)
         end

@@ -39,6 +39,8 @@
 
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
 
+---@alias UguiUnit number
+
 ---@class UguiControl
 ---@field public uid UID The unique identifier of the control.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `control.render_rect` instead of `control.rectangle`.
@@ -47,7 +49,11 @@
 ---@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `render_rect` for absolute bounds.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
 ---@field public styler_mixin any? An optional styler mixin table which can override specific styler parameters for this control. Inherited by children.
----@field public rectangle UguiRect The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
+---@field public rectangle UguiRect? **Deprecated. Use `x`/`y`/`w`/`h`.** The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
+---@field public x UguiUnit? The control's x offset from its parent's origin. Defaults to `0`.
+---@field public y UguiUnit? The control's y offset from its parent's origin. Defaults to `0`.
+---@field public w UguiUnit? The control's width. Defaults to `0`.
+---@field public h UguiUnit? The control's height. Defaults to `0`.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip string? The control's tooltip. If nil, no tooltip will be shown.

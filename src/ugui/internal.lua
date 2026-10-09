@@ -607,6 +607,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
+    ugui.internal.normalize_control_geometry(control)
     local render_rect = ugui.internal.compute_render_rect(control)
     control._render_rect = render_rect
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
@@ -690,10 +691,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
             ugui.internal.context_menu_placing = true
             local ok, menu_result = pcall(ugui.menu, {
                 uid = ugui.internal.context_menu_uid,
-                rectangle = {
-                    x = context_menu_state.position.x,
-                    y = context_menu_state.position.y,
-                },
+                x = context_menu_state.position.x,
+                y = context_menu_state.position.y,
                 items = items,
                 z_index = math.huge,
             })

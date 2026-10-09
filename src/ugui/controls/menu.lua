@@ -198,22 +198,22 @@ end
 ---@return MenuResult, Meta # The menu result.
 ugui.menu = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+    ugui.internal.normalize_control_geometry(control)
     control.z_index = control.z_index or 1000
 
     local size = menu_size(control.items)
-    local rectangle = assert(control.rectangle)
-    rectangle.width = size.width
-    rectangle.height = size.height
+    control.w = size.width
+    control.h = size.height
     control.draw = control.draw or menu_draw
     control.hittest = control.hittest or menu_hittest
     control.get_return_value = control.get_return_value or menu_get_return_value
 
     local render_rect = ugui.internal.compute_render_rect(control)
-    local parent_offset_x = render_rect.x - rectangle.x
-    local parent_offset_y = render_rect.y - rectangle.y
+    local parent_offset_x = render_rect.x - control.x
+    local parent_offset_y = render_rect.y - control.y
     menu_fit(render_rect, rawget(control, '_parent_rectangle'))
-    rectangle.x = render_rect.x - parent_offset_x
-    rectangle.y = render_rect.y - parent_offset_y
+    control.x = render_rect.x - parent_offset_x
+    control.y = render_rect.y - parent_offset_y
 
     local result = ugui.internal.control(control, 'menu', nil, menu_init)
     return result.primary, result.meta

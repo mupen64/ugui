@@ -115,12 +115,10 @@ ugui.internal.add_debug_overlay_controls = function()
     local collapsed = ugui.internal.debug_panel_collapsed
     ugui.panel({
         uid = uids.panel,
-        rectangle = {
-            x = layout.panel_x,
-            y = layout.panel_y,
-            width = layout.panel_width,
-            height = collapsed and layout.collapsed_height or layout.panel_height,
-        },
+        x = layout.panel_x,
+        y = layout.panel_y,
+        w = layout.panel_width,
+        h = collapsed and layout.collapsed_height or layout.panel_height,
         fill = '#F5F7FA',
         stroke = '#526273',
         stroke_style = {width = 1},
@@ -130,7 +128,7 @@ ugui.internal.add_debug_overlay_controls = function()
     }, function()
         ugui.label({
             uid = uids.title,
-            rectangle = {x = 10, y = 2, width = layout.panel_width - 54, height = 26},
+            x = 10, y = 2, w = layout.panel_width - 54, h = 26,
             text = 'Control timings',
             color = {r = 38, g = 48, b = 60, a = 255},
             font_size = ugui.standard_styler.params.font_size + 2,
@@ -150,7 +148,7 @@ ugui.internal.add_debug_overlay_controls = function()
             local function add_status_label(uid, text, y)
                 ugui.label({
                     uid = uid,
-                    rectangle = {x = 12, y = y, width = layout.panel_width - 24, height = 18},
+                    x = 12, y = y, w = layout.panel_width - 24, h = 18,
                     text = text,
                     color = {r = 62, g = 72, b = 84, a = 255},
                     font_size = ugui.standard_styler.params.font_size,
@@ -167,7 +165,7 @@ ugui.internal.add_debug_overlay_controls = function()
             if timing_view == 'Logic' or timing_view == 'Rendering' then
                 if ugui.button({
                         uid = uids.grouping_button,
-                        rectangle = {x = layout.panel_width - 72, y = 90, width = 58, height = 14},
+                        x = layout.panel_width - 72, y = 90, w = 58, h = 14,
                         text = ugui.internal.debug_control_time_group_by_type and 'Type' or 'UID',
                         tooltip = 'Toggle grouping (Ctrl+G)',
                         z_index = 2,
@@ -180,7 +178,7 @@ ugui.internal.add_debug_overlay_controls = function()
 
         if ugui.button({
                 uid = uids.button,
-                rectangle = {x = layout.panel_width - 36, y = 3, width = 30, height = 24},
+                x = layout.panel_width - 36, y = 3, w = 30, h = 24,
                 text = collapsed and '+' or '-',
                 tooltip = collapsed and 'Maximize control timings' or 'Minimize control timings',
                 z_index = 2,
