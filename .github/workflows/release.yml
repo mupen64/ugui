@@ -46,4 +46,5 @@ jobs:
           release-notes: "See the [changelog](https://codeberg.org/mupen64/ugui/src/branch/main/CHANGELOG.md) for release notes."
           release-dir: ./release-artifact
           prerelease: false
+          draft: true
           token: ${{ forge.token }}
