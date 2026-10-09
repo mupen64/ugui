@@ -282,22 +282,22 @@ local horizontal_list_items = {
 }
 local no_selection_items = {'First item', 'Second item', 'Third item'}
 
-local function make_context_menu_branch(depth, path)
+local function make_context_menu_branch(depth)
     local menu_items = {}
     for i = 1, 8 do
-        local item = {text = string.format('%s option %02d', path, i)}
+        local item = {text = string.format('Option %02d', i)}
         if i % 3 ~= 2 then
             item.checked = i % 3 == 0
         end
         if depth > 0 and (i == 2 or i == 5) then
-            item.items = make_context_menu_branch(depth - 1, item.text .. ' /')
+            item.items = make_context_menu_branch(depth - 1)
         end
         menu_items[i] = item
     end
     return menu_items
 end
 
-local nested_context_menu_items = make_context_menu_branch(4, 'Root')
+local nested_context_menu_items = make_context_menu_branch(4)
 
 local black = {r = 0, g = 0, b = 0}
 
