@@ -254,14 +254,10 @@ ugui.standard_styler = {
     },
 
     ---Draws an icon with the specified parameters.
-    ---The draw_icon implementation may choose to use either the color or visual_state parameter to determine the icon's appearance.
-    ---Therefore, the caller must provide either a color or a visual state, or both.
     ---@param rectangle UguiRect The icon's bounds.
     ---@param color UguiColorSource? The icon's fill color.
-    ---@param visual_state VisualState? The icon's visual state.
     ---@param key string The icon's identifier.
-    draw_icon = function(rectangle, color, visual_state, key)
-        -- NOTE: visual_state is not utilized by the standard implementation of draw_icon.
+    draw_icon = function(rectangle, color, key)
         if not color then
             ugui.internal.painter:begin_path()
             ugui.internal.painter:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -418,6 +414,7 @@ ugui.standard_styler = {
         local align_y = params.align_y
         local text = params.text
         local color = params.color
+        -- TODO: Remove!
         local visual_state = params.visual_state
         local plaintext = params.plaintext
         local font_name = params.font_name
@@ -525,7 +522,7 @@ ugui.standard_styler = {
         for i = 1, #segment_data do
             local data = segment_data[i]
             if data.segment.type == 'icon' then
-                ugui.standard_styler.draw_icon(data.rectangle, data.segment.color or color, visual_state,
+                ugui.standard_styler.draw_icon(data.rectangle, data.segment.color or color,
                     data.segment.value)
             end
             if data.segment.type == 'text' then
@@ -800,7 +797,7 @@ ugui.standard_styler = {
                 width = rectangle.height,
                 height = rectangle.height,
             }, -3)
-            ugui.standard_styler.draw_icon(icon_rect, text_color, visual_state, 'checkmark')
+            ugui.standard_styler.draw_icon(icon_rect, text_color, 'checkmark')
         end
 
         if item.items then
@@ -810,7 +807,7 @@ ugui.standard_styler = {
                 width = ugui.standard_styler.params.menu_item.right_padding,
                 height = rectangle.height,
             }, -3)
-            ugui.standard_styler.draw_icon(icon_rect, text_color, visual_state, 'arrow_right')
+            ugui.standard_styler.draw_icon(icon_rect, text_color, 'arrow_right')
         end
 
         local text_rect = {
@@ -995,14 +992,14 @@ ugui.standard_styler = {
             y = rectangle.y,
             width = ugui.standard_styler.params.icon_size,
             height = rectangle.height,
-        }, ugui.standard_styler.params.button.text[visual_state], visual_state, 'arrow_left')
+        }, ugui.standard_styler.params.button.text[visual_state], 'arrow_left')
         ugui.standard_styler.draw_icon({
             x = rectangle.x + rectangle.width - ugui.standard_styler.params.textbox.padding.x -
                 ugui.standard_styler.params.icon_size,
             y = rectangle.y,
             width = ugui.standard_styler.params.icon_size,
             height = rectangle.height,
-        }, ugui.standard_styler.params.button.text[visual_state], visual_state, 'arrow_right')
+        }, ugui.standard_styler.params.button.text[visual_state], 'arrow_right')
     end,
 
     ---Draws a TextBox with the specified parameters.

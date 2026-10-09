@@ -42,13 +42,6 @@ local function scale_and_center(inner, outer, max_size, adjust_even_odd)
     }
 end
 
-local function _nineslice_fill_rectangle(rectangle, color)
-    local p = ugui.internal.painter
-    p:begin_path()
-    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(color))
-end
-
 
 local function _nineslice_draw_image(path, destination, source, center, sampling, color, round_rectangles)
     if round_rectangles then
@@ -104,7 +97,7 @@ end
 ---Styling information for nineslice graphics.
 ---@class UguiNinesliceStyle
 ---@field path string The path to the nineslice atlas.
----@field icons table<string, table<VisualState, UguiRect>> Map of icon keys to their corresponding per-visual state source rects into the atlas.
+---@field icons table<string, UguiRect> Map of icon keys to their source rectangles in the atlas.
 ---@field button UguiNinesliceMetadata Per-visual state nineslice metadata for raised frame graphics.
 ---@field textbox UguiNinesliceMetadata Per-visual state nineslice metadata for edit frame graphics.
 ---@field listbox UguiNinesliceMetadata Per-visual state nineslice metadata for list frame graphics.
@@ -118,29 +111,16 @@ end
 ugui.apply_nineslice = function(style)
     ugui.free()
 
-    local function draw_icon_placeholder(rectangle)
-        _nineslice_fill_rectangle(rectangle, '#FF0000')
-    end
-
     local original_draw_icon = ugui.standard_styler.draw_icon
-    ugui.standard_styler.draw_icon = function(rectangle, color, visual_state, key)
-        local rectangles = style.icons[key]
-
-        if not rectangles then
-            original_draw_icon(rectangle, color, visual_state, key)
+    ugui.standard_styler.draw_icon = function(rectangle, color, key)
+        local source = style.icons[key]
+        if not source then
+            original_draw_icon(rectangle, color, key)
             return
         end
 
-        local rect = rectangles[visual_state]
-        if not rect then
-            draw_icon_placeholder(rectangle)
-            return
-        end
-
-        local adjusted_rect = scale_and_center(rect, rectangle, ugui.standard_styler.params.icon_size, true)
-        local source = rectangles[visual_state]
-        _nineslice_draw_image(style.path, adjusted_rect, source, nil, 'linear',
-            ugui.standard_styler.params.color_filter, false)
+        local adjusted_rect = scale_and_center(source, rectangle, ugui.standard_styler.params.icon_size, true)
+        _nineslice_draw_image(style.path, adjusted_rect, source, nil, 'linear', color, false)
     end
 
     ugui.standard_styler.draw_raised_frame = function(control, visual_state)

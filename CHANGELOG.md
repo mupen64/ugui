@@ -41,6 +41,11 @@
 +})
 ```
 
+#### `standard_styler.draw_icon` no longer has `visual_state` parameter
+
+The `visual_state` parameter to `standard_styler.draw_icon` has been removed, and `UguiNinesliceStyle` was adjusted accordingly
+to only have one rectangle per icon.
+
 #### `ControlRegistryEntry.uids` moved to `ugui.<type>_uids`
 
 UID counts are now exposed through control-specific helpers, such as `ugui.button_uids()` instead of registry entries.
