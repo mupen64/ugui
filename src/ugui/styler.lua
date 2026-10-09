@@ -10,7 +10,6 @@
 ---@field align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
 ---@field text RichText The rich text.
 ---@field color UguiRGBA8 The rich text's color. If a rich text segment contains a color, it is used instead.
----@field visual_state VisualState The visual state for rich icons.
 ---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
 ---@field font_name string? The font name to use for the text. If nil, the default is assumed.
 ---@field font_size number? The font size to use for the text. If nil, the default is assumed.
@@ -414,8 +413,6 @@ ugui.standard_styler = {
         local align_y = params.align_y
         local text = params.text
         local color = params.color
-        -- TODO: Remove!
-        local visual_state = params.visual_state
         local plaintext = params.plaintext
         local font_name = params.font_name
         local font_size = params.font_size
@@ -702,7 +699,6 @@ ugui.standard_styler = {
             align_x = ugui.alignment.start,
             text = item,
             color = ugui.standard_styler.params.listbox_item.text[visual_state],
-            visual_state = visual_state,
             plaintext = control.plaintext,
             wrap = false,
         })
@@ -949,7 +945,6 @@ ugui.standard_styler = {
                 align_y = ugui.alignment.center,
                 text = line.text,
                 color = ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal],
-                visual_state = ugui.visual_states.normal,
                 plaintext = control.plaintext,
             })
             y = y + line.height
