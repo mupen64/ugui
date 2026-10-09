@@ -388,7 +388,7 @@ local function draw_child_slot_label(uid)
     ugui.label({
         uid = uid,
         rectangle = {x = 8, y = 8, width = 160, height = 26},
-        text = 'child slot',
+        text = 'Slot',
         color = {r = 255, g = 255, b = 255},
         fill = {r = 255, g = 0, b = 0},
         align_x = ugui.alignment.center,
@@ -624,7 +624,7 @@ local function make_cards(view_width)
                     end,
                 })
             end)
-        add('ButtonChildSlot', 'Child slot', 'A label is placed inside the button through its child callback.', 150,
+        add('ButtonChildSlot', 'Slot', 'A label is placed inside the button through its child callback.', 150,
             function()
                 ugui.button({
                     uid = UID.ControlButtonChildSlot,
@@ -639,7 +639,7 @@ local function make_cards(view_width)
             function()
                 state.checked = ugui.toggle_button({uid = UID.ControlToggleChecked, rectangle = {x = 18, y = 76, width = 240, height = 38}, text = 'Remember this choice', is_checked = state.checked})
             end)
-        add('ToggleChildSlot', 'Child slot', 'A label is placed inside the toggle button through its child callback.', 150,
+        add('ToggleChildSlot', 'Slot', 'A label is placed inside the toggle button through its child callback.', 150,
             function()
                 ugui.toggle_button({
                     uid = UID.ControlToggleChildSlot,
@@ -673,7 +673,7 @@ local function make_cards(view_width)
                     styler_mixin = {textbox = {selection = rainbow(os.clock() / 2)}},
                 })
             end)
-        add('TextboxChildSlot', 'Child slot', 'A label is placed inside the textbox through its child callback.', 150,
+        add('TextboxChildSlot', 'Slot', 'A label is placed inside the textbox through its child callback.', 150,
             function()
                 ugui.textbox({
                     uid = UID.ControlTextboxChildSlot,
@@ -690,7 +690,7 @@ local function make_cards(view_width)
                 ugui.joystick({uid = UID.ControlStickUpper, rectangle = {x = 168, y = 74, width = 90, height = 80}, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}, styler_mixin = {joystick = {tip_size = 36}}})
                 ugui.joystick({uid = UID.ControlStickLower, rectangle = {x = 278, y = 74, width = 90, height = 140}, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
             end)
-        add('JoystickChildSlot', 'Child slot', 'A label is placed inside the joystick through its child callback.', 150,
+        add('JoystickChildSlot', 'Slot', 'A label is placed inside the joystick through its child callback.', 150,
             function()
                 ugui.joystick({
                     uid = UID.ControlJoystickChildSlot,
@@ -728,7 +728,7 @@ local function make_cards(view_width)
             function()
                 ugui.listbox({uid = UID.ControlListEmpty, rectangle = {x = 18, y = 74, width = 220, height = 52}, items = {}, selected_index = nil})
             end)
-        add('ListboxChildSlot', 'Child slot', 'A label is placed inside the listbox through its child callback.', 150,
+        add('ListboxChildSlot', 'Slot', 'A label is placed inside the listbox through its child callback.', 150,
             function()
                 ugui.listbox({
                     uid = UID.ControlListboxChildSlot,
@@ -745,7 +745,7 @@ local function make_cards(view_width)
                 state.scroll_vertical = ugui.scrollbar({uid = UID.ControlScrollVertical, rectangle = {x = 24, y = 74, width = 14, height = 150}, value = state.scroll_vertical, ratio = 0.35})
                 state.scroll_horizontal = ugui.scrollbar({uid = UID.ControlScrollHorizontal, rectangle = {x = 58, y = 88, width = 320, height = 14}, value = state.scroll_horizontal, ratio = 0.55})
             end)
-        add('ScrollbarChildSlot', 'Child slot', 'A label is placed inside the scrollbar through its child callback.', 150,
+        add('ScrollbarChildSlot', 'Slot', 'A label is placed inside the scrollbar through its child callback.', 150,
             function()
                 ugui.scrollbar({
                     uid = UID.ControlScrollbarChildSlot,
@@ -775,7 +775,7 @@ local function make_cards(view_width)
                     styler_mixin = {font_size = 18},
                 })
             end)
-        add('ComboboxChildSlot', 'Child slot', 'A label is placed inside the combobox through its child callback.', 150,
+        add('ComboboxChildSlot', 'Slot', 'A label is placed inside the combobox through its child callback.', 150,
             function()
                 ugui.combobox({
                     uid = UID.ControlComboboxChildSlot,
@@ -791,7 +791,7 @@ local function make_cards(view_width)
             function()
                 state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, rectangle = {x = 18, y = 76, width = 280, height = 30}, items = items, selected_index = state.carousel_index})
             end)
-        add('CarouselChildSlot', 'Child slot', 'A label is placed inside the carousel button through its child callback.', 150,
+        add('CarouselChildSlot', 'Slot', 'A label is placed inside the carousel button through its child callback.', 150,
             function()
                 ugui.carrousel_button({
                     uid = UID.ControlCarouselChildSlot,
@@ -941,7 +941,7 @@ local function make_cards(view_width)
                     })
                 end
             end)
-        add('PanelChildSlot', 'Child slot', 'A label is placed inside the panel through its child callback.', 150,
+        add('PanelChildSlot', 'Slot', 'A label is placed inside the panel through its child callback.', 150,
             function()
                 ugui.panel({
                     uid = UID.ControlPanelChildSlot,
@@ -958,7 +958,7 @@ local function make_cards(view_width)
                 state.number = ugui.numberbox({uid = UID.ControlNumberPositive, rectangle = {x = 18, y = 76, width = 170, height = 30}, value = state.number, places = 4})
                 state.negative_number = ugui.numberbox({uid = UID.ControlNumberNegative, rectangle = {x = 210, y = 76, width = 170, height = 30}, value = state.negative_number, places = 4, show_negative = true})
             end)
-        add('NumberboxChildSlot', 'Child slot', 'A label is placed inside the numberbox through its child callback.', 150,
+        add('NumberboxChildSlot', 'Slot', 'A label is placed inside the numberbox through its child callback.', 150,
             function()
                 ugui.numberbox({
                     uid = UID.ControlNumberboxChildSlot,
@@ -1043,7 +1043,7 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlPlaintextFit, rectangle = {x = 18, y = 148, width = plaintext_width, height = plaintext_height}, text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]', color = black, font_size = 30, plaintext = true, fit = true, stroke = {r = 220, g = 45, b = 45}})
                 ugui.label({uid = UID.ControlSimpleTextFit, rectangle = {x = 18, y = 220, width = simple_width, height = simple_height}, text = 'Simple text fit', color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
             end)
-        add('LabelChildSlot', 'Child slot', 'A label is placed inside the label through its child callback.', 150,
+        add('LabelChildSlot', 'Slot', 'A label is placed inside the label through its child callback.', 150,
             function()
                 ugui.label({
                     uid = UID.ControlLabelChildSlot,
@@ -1084,7 +1084,7 @@ local function make_cards(view_width)
                 })
                 ugui.label({uid = UID.ControlSpinnerHorizontalLabel, rectangle = {x = 246, y = 168, width = 430, height = 32}, text = 'Increment 5 with horizontal buttons', color = black, hittestable = false})
             end)
-        add('SpinnerChildSlot', 'Child slot', 'A label is placed inside the spinner through its child callback.', 150,
+        add('SpinnerChildSlot', 'Slot', 'A label is placed inside the spinner through its child callback.', 150,
             function()
                 ugui.spinner({
                     uid = UID.ControlSpinnerChildSlot,
@@ -1129,7 +1129,7 @@ local function make_cards(view_width)
                 end)
                 state.tabcontrol_index = result.selected_index
             end)
-        add('TabcontrolChildSlot', 'Child slot', 'A label is placed in the selected tab through the tabcontrol child callback.', 150,
+        add('TabcontrolChildSlot', 'Slot', 'A label is placed in the selected tab through the tabcontrol child callback.', 150,
             function()
                 ugui.tabcontrol({
                     uid = UID.ControlTabcontrolChildSlot,
