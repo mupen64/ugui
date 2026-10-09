@@ -10,7 +10,7 @@ TBD
 
 ### 🐞 Bugfixes
 
-TBD
+- Fixed broken slot order in spinner
 
 ### ⛔ Breaking changes
 
