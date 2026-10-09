@@ -6,6 +6,38 @@ local repo_root = source_dir:gsub('/host/?$', '')
 local demo_path = repo_root .. '/demos/demo.lua'
 local graphics_build_path = repo_root .. '/build/breitbandgraphics-amalgamated.lua'
 local ugui_build_path = repo_root .. '/build/ugui-amalgamated.lua'
+local amalgamation_sources = {
+    'src/BreitbandGraphics/breitbandgraphics.lua',
+    'src/BreitbandGraphics/types.lua',
+    'src/BreitbandGraphics/internal.lua',
+    'src/BreitbandGraphics/core.lua',
+    'src/BreitbandGraphics/epilogue.lua',
+    'src/ugui/ugui.lua',
+    'src/ugui/core.lua',
+    'src/ugui/internal.lua',
+    'src/ugui/helpers.lua',
+    'src/ugui/styler.lua',
+    'src/ugui/debug.lua',
+    'src/ugui/controls/control.lua',
+    'src/ugui/controls/panel.lua',
+    'src/ugui/controls/label.lua',
+    'src/ugui/controls/button.lua',
+    'src/ugui/controls/toggle_button.lua',
+    'src/ugui/controls/carrousel_button.lua',
+    'src/ugui/controls/scrollbar.lua',
+    'src/ugui/controls/listbox.lua',
+    'src/ugui/controls/textbox.lua',
+    'src/ugui/controls/combobox.lua',
+    'src/ugui/controls/joystick.lua',
+    'src/ugui/controls/colorpicker.lua',
+    'src/ugui/controls/trackbar.lua',
+    'src/ugui/controls/menu.lua',
+    'src/ugui/controls/tabcontrol.lua',
+    'src/ugui/controls/numberbox.lua',
+    'src/ugui/controls/spinner.lua',
+    'src/ugui/nineslice.lua',
+    'src/ugui/epilogue.lua',
+}
 local hot_reload_poll_interval = 0.5
 local hot_reload_stable_polls = 3
 local PainterHost = dofile(source_dir .. '/painter.lua')
@@ -18,20 +50,36 @@ local function set_host_title(title)
     love.window.setTitle(title .. ' (hot reload on)')
 end
 
+local function read_file_contents(path)
+    local file = io.open(path, 'rb')
+    if not file then return nil end
+    local contents = file:read('*a')
+    file:close()
+    return contents
+end
+
 local function read_hot_reload_snapshot()
-    local snapshot = {}
-    local paths = {
-        demo = demo_path,
-        graphics = graphics_build_path,
-        ugui = ugui_build_path,
+    local snapshot = {
+        demo = read_file_contents(demo_path),
+        graphics = read_file_contents(graphics_build_path),
+        ugui = read_file_contents(ugui_build_path),
+        sources = {},
     }
-    for name, path in pairs(paths) do
-        local file = io.open(path, 'rb')
-        if not file then return nil end
-        snapshot[name] = file:read('*a')
-        file:close()
+    if not snapshot.demo or not snapshot.graphics or not snapshot.ugui then return nil end
+    for i = 1, #amalgamation_sources do
+        local contents = read_file_contents(repo_root .. '/' .. amalgamation_sources[i])
+        if not contents then return nil end
+        snapshot.sources[i] = contents
     end
     return snapshot
+end
+
+local function source_snapshots_equal(first, second)
+    if not first or not second or #first ~= #second then return false end
+    for i = 1, #first do
+        if first[i] ~= second[i] then return false end
+    end
+    return true
 end
 
 local function snapshots_equal(first, second)
@@ -39,6 +87,21 @@ local function snapshots_equal(first, second)
         and first.demo == second.demo
         and first.graphics == second.graphics
         and first.ugui == second.ugui
+        and source_snapshots_equal(first.sources, second.sources)
+end
+
+local function rebuild_amalgamations()
+    local windows = love.system.getOS() == 'Windows'
+    local command
+    if windows then
+        command = 'cd /d "' .. repo_root .. '" && python build.py'
+    else
+        command = "cd '" .. repo_root:gsub("'", "'\\''") .. "' && python3 build.py"
+    end
+    local success, _, code = os.execute(command)
+    if success == true or success == 0 then return true end
+    print('Amalgamation rebuild failed: ' .. tostring(code or success))
+    return false
 end
 
 local function reload_demo(reload_graphics)
@@ -306,11 +369,36 @@ local function poll_hot_reload()
 
     if hot_reload_candidate_stable_polls >= hot_reload_stable_polls then
         if not snapshots_equal(hot_reload_candidate, hot_reload_failed_snapshot) then
-            local reload_graphics = hot_reload_candidate.graphics ~= hot_reload_snapshot.graphics
-            if reload_demo(reload_graphics) then
-                hot_reload_snapshot = hot_reload_candidate
-                hot_reload_failed_snapshot = nil
-                set_host_title('ugui standalone host')
+            local reload_snapshot = hot_reload_candidate
+            local source_changed = not source_snapshots_equal(
+                hot_reload_candidate.sources,
+                hot_reload_snapshot.sources
+            )
+            if source_changed then
+                if rebuild_amalgamations() then
+                    reload_snapshot = read_hot_reload_snapshot()
+                else
+                    reload_snapshot = nil
+                end
+            end
+
+            if reload_snapshot and source_changed
+                and not source_snapshots_equal(reload_snapshot.sources, hot_reload_candidate.sources)
+            then
+                hot_reload_candidate = reload_snapshot
+                hot_reload_candidate_stable_polls = 0
+                return
+            end
+
+            if reload_snapshot then
+                local reload_graphics = reload_snapshot.graphics ~= hot_reload_snapshot.graphics
+                if reload_demo(reload_graphics) then
+                    hot_reload_snapshot = reload_snapshot
+                    hot_reload_failed_snapshot = nil
+                    set_host_title('ugui standalone host')
+                else
+                    hot_reload_failed_snapshot = reload_snapshot
+                end
             else
                 hot_reload_failed_snapshot = hot_reload_candidate
             end
