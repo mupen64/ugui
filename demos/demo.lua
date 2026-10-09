@@ -20,7 +20,7 @@ local tab_uid_names = {
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV18', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV20', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -67,8 +67,6 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV18', function
         CardPanelImages = enum_next(card_uid_count),
         CardNumberValues = enum_next(card_uid_count),
         CardLabelStyles = enum_next(card_uid_count),
-        CardLabelImages = enum_next(card_uid_count),
-        CardLabelNineSlice = enum_next(card_uid_count),
         CardLabelRichText = enum_next(card_uid_count),
         CardLabelRichTextFit = enum_next(card_uid_count),
 
@@ -131,6 +129,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV18', function
         ControlPanelCover = enum_next(ugui.panel_uids()),
         ControlPanelContain = enum_next(ugui.panel_uids()),
         ControlPanelNineSlice = enum_next(ugui.panel_uids()),
+        ControlPanelPainterImage = enum_next(ugui.panel_uids()),
         ControlNumberPositive = enum_next(ugui.numberbox_uids()),
         ControlNumberNegative = enum_next(ugui.numberbox_uids()),
         ControlCoreMovingX = enum_next(ugui.label_uids()),
@@ -141,13 +140,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV18', function
         ControlLabelHitTest = enum_next(ugui.label_uids()),
         ControlLabelWingdings = enum_next(ugui.label_uids()),
         ControlLabelConsolas = enum_next(ugui.label_uids()),
-        ControlLabelRepeatX = enum_next(ugui.label_uids()),
-        ControlLabelRepeatY = enum_next(ugui.label_uids()),
-        ControlLabelCover = enum_next(ugui.label_uids()),
-        ControlLabelContain = enum_next(ugui.label_uids()),
-        ControlLabelRepeat = enum_next(ugui.label_uids()),
-        ControlLabelPainterImage = enum_next(ugui.label_uids()),
-        ControlLabelNineSlice = enum_next(ugui.label_uids()),
+
+
         ControlRichTextLabel = enum_next(ugui.label_uids()),
         ControlRichTextFit = enum_next(ugui.label_uids()),
         ControlPlaintextFit = enum_next(ugui.label_uids()),
@@ -159,6 +153,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV18', function
         ControlPanelCoverLabel = enum_next(ugui.label_uids()),
         ControlPanelContainLabel = enum_next(ugui.label_uids()),
         ControlPanelNineSliceLabel = enum_next(ugui.label_uids()),
+        ControlPanelPainterImageLabel = enum_next(ugui.label_uids()),
 
         ControlStressViewport = enum_next(ugui.panel_uids()),
         ControlStressNestedPanels = enum_next(ugui.panel_uids() * 10),
@@ -766,6 +761,16 @@ local function make_cards(view_width)
                         nineslice_source = {x = 0, y = 0, w = 32, h = 32},
                         nineslice_center = {x = 15, y = 15, w = 2, h = 2},
                     },
+                    {
+                        uid = UID.ControlPanelPainterImage,
+                        label_uid = UID.ControlPanelPainterImageLabel,
+                        title = 'PainterImage object background',
+                        image = broadband_image,
+                        repeat_mode = 'no-repeat',
+                        position = {x = 2, y = 2},
+                        size = {x = 24, y = 24},
+                        fill = {r = 225, g = 245, b = 235},
+                    },
                 }
                 for i = 1, #examples do
                     local example = examples[i]
@@ -785,7 +790,7 @@ local function make_cards(view_width)
                     ugui.panel({
                         uid = example.uid,
                         rectangle = {x = x, y = y + 19, width = column_width, height = 54},
-                        fill = {r = 235, g = 240, b = 248},
+                        fill = example.fill or {r = 235, g = 240, b = 248},
                         background_image = example.image,
                         background_repeat = example.repeat_mode,
                         background_position = example.position,
@@ -810,25 +815,8 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlLabelWingdings, rectangle = {x = 18, y = 76, width = 150, height = 30}, text = 'Wingdings sample', color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
                 ugui.label({uid = UID.ControlLabelConsolas, rectangle = {x = 190, y = 76, width = 200, height = 30}, text = 'Hit-testable label', color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
-        add('LabelImages', 'Image repeat and sizing', 'Compare repeat modes with cover and contain sizing.', 220,
-            function()
-                local labels = {
-                    {uid = UID.ControlLabelRepeatX, text = 'repeat-x', y = 73, repeat_mode = 'repeat-x', size = {x = 20, y = 20}},
-                    {uid = UID.ControlLabelRepeatY, text = 'repeat-y', y = 108, repeat_mode = 'repeat-y', size = {x = 20, y = 20}},
-                    {uid = UID.ControlLabelRepeat, text = 'cover', y = 143, repeat_mode = 'no-repeat', size = 'cover'},
-                }
-                for i = 1, #labels do
-                    local item = labels[i]
-                    ugui.label({uid = item.uid, rectangle = {x = 18, y = item.y, width = 190, height = 27}, text = item.text, color = black, font_name = 'Consolas', font_size = 12, fill = {r = 225, g = 235, b = 250}, background_image = background_image, background_repeat = item.repeat_mode, background_size = item.size, hittestable = false, fit = true})
-                end
-                ugui.label({uid = UID.ControlLabelCover, rectangle = {x = 230, y = 73, width = 190, height = 45}, text = 'Cover', color = black, font_name = 'Consolas', font_size = 12, fill = {r = 235, g = 220, b = 255}, background_image = broadband_image, background_repeat = 'no-repeat', background_size = 'cover', hittestable = false, fit = true})
-                ugui.label({uid = UID.ControlLabelContain, rectangle = {x = 230, y = 126, width = 190, height = 45}, text = 'Contain', color = black, font_name = 'Consolas', font_size = 12, fill = {r = 220, g = 255, b = 225}, background_image = broadband_image, background_repeat = 'no-repeat', background_size = 'contain', hittestable = false, fit = true})
-                ugui.label({uid = UID.ControlLabelPainterImage, rectangle = {x = 18, y = 178, width = 250, height = 28}, text = 'PainterImage object background', color = black, font_name = 'Consolas', font_size = 12, fill = {r = 225, g = 245, b = 235}, background_image = broadband_image, background_repeat = 'no-repeat', background_position = {x = 2, y = 2}, background_size = {x = 24, y = 24}, hittestable = false, fit = true})
-            end)
-        add('LabelNineSlice', 'Nine-slice image', 'The center stretches while the corner details retain their size.', 128,
-            function()
-                ugui.label({uid = UID.ControlLabelNineSlice, rectangle = {x = 18, y = 74, width = 270, height = 54}, text = 'Nine-slice background', color = black, font_name = 'Consolas', font_size = 14, fill = {r = 245, g = 245, b = 245}, background_image = nineslice_image, background_nineslice_source = {x = 0, y = 0, w = 32, h = 32}, background_nineslice_center = {x = 15, y = 15, w = 2, h = 2}, hittestable = false, fit = true})
-            end)
+
+
         add('LabelRichText', 'Rich text and alignment',
             'Combine text and inline icons. Change alignment or toggle plaintext to compare rendering modes.', 245,
             function(width)
