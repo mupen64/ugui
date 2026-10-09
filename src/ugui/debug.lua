@@ -310,7 +310,7 @@ ugui.internal.update_debug_frame_time = function(current_time)
                     ugui.internal.debug_end_frame_times[i]
             end
             for i = #ugui.internal.debug_end_frame_times,
-                #ugui.internal.debug_end_frame_times - first_section_time + 2, -1 do
+            #ugui.internal.debug_end_frame_times - first_section_time + 2, -1 do
                 ugui.internal.debug_end_frame_times[i] = nil
             end
         end
@@ -360,7 +360,7 @@ ugui.internal.update_debug_frame_time = function(current_time)
                     ugui.internal.debug_control_time_samples[i]
             end
             for i = #ugui.internal.debug_control_time_samples,
-                #ugui.internal.debug_control_time_samples - first_control_sample + 2, -1 do
+            #ugui.internal.debug_control_time_samples - first_control_sample + 2, -1 do
                 ugui.internal.debug_control_time_samples[i] = nil
             end
         end
@@ -449,6 +449,18 @@ ugui.internal.draw_debug_control_state = function(control)
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:stroke('#FF0000', {width = 2})
+    end
+
+    if control._desired_size then
+        local desired_rect = {
+            x = render_rect.x,
+            y = render_rect.y,
+            w = control._desired_size.x,
+            h = control._desired_size.y,
+        }
+        p:begin_path()
+        p:rect(desired_rect)
+        p:stroke('#FF22FF', {width = 1})
     end
 end
 

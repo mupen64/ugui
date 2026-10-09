@@ -497,6 +497,14 @@ local function textbox_get_return_value(control, data)
 end
 
 
+local textbox_measure = function(control)
+    local size = painter.measure_text(control.text, {
+        family = ugui.standard_styler.params.font_name,
+        size = ugui.standard_styler.params.font_size,
+    })
+    return {x = size.w, y = size.h}
+end
+
 local textbox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = control._render_rect
@@ -522,6 +530,7 @@ ugui.textbox = function(control, fn)
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
     control.draw = control.draw or textbox_draw
+    control.measure = control.measure or textbox_measure
     control.get_return_value = control.get_return_value or textbox_get_return_value
     local result<const> = ugui.internal.control(control, 'textbox', fn, initialize_textbox_data)
     return result.primary, result.meta

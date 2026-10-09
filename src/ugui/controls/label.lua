@@ -23,6 +23,24 @@ ugui.label_uids = function()
 end
 
 
+local label_measure = function(control, constraint)
+    local font_name = control.font_name or ugui.standard_styler.params.font_name
+    local font_size = control.font_size or ugui.standard_styler.params.font_size
+
+    if control.plaintext or control.text:find('[', 1, true) == nil then
+        local text_constraints = control.wrap and {w = constraint.x} or nil
+        local size = painter.measure_text(control.text, {family = font_name, size = font_size}, text_constraints)
+        return {x = size.w, y = size.h}
+    end
+
+    return ugui.standard_styler.compute_rich_text(
+        control.text,
+        control.plaintext,
+        font_name,
+        font_size
+    ).size
+end
+
 local label_draw = function(control)
     ugui.standard_styler.draw_rich_text({
         rectangle = control._render_rect,
@@ -57,6 +75,7 @@ ugui.label = function(control, fn)
         control.hittestable = false
     end
     control.draw = control.draw or label_draw
+    control.measure = control.measure or label_measure
 
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta

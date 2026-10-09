@@ -549,6 +549,17 @@ ugui.internal.hittest = function(point, control)
     return ugui.internal.point_in_rect(point, control._render_rect)
 end
 
+---@param control UguiControl
+---@param constraint UguiVector2
+---@return UguiVector2
+ugui.internal.measure = function(control, constraint)
+    if control.measure then
+        return control.measure(control, constraint)
+    end
+    return {x = 0, y = 0}
+end
+
+
 ---Recomputes a placed node and its descendants after a local rectangle changes.
 ---@param control UguiControl
 ugui.internal.update_render_rect = function(control)
