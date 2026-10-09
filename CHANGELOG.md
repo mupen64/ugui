@@ -18,7 +18,8 @@
 ### 🐞 Bugfixes
 
 - Fixed distorted rendering of the checkmark icon when width ≠ height
-- Fixed broken multiline tooltip rendering 
+- Fixed broken multiline tooltip rendering
+- Fixed tall tooltips being misaligned
 
 ### ⛔ Breaking changes
 

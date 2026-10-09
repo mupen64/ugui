@@ -899,15 +899,19 @@ ugui.standard_styler = {
             width = width,
             height = math.max(height, ugui.standard_styler.params.menu_item.height),
         }
-        rectangle.y = rectangle.y + rectangle.height
-
-        if rectangle.x + rectangle.width > ugui.internal.environment.window_size.x then
-            rectangle.x = rectangle.x - (rectangle.x + rectangle.width - ugui.internal.environment.window_size.x)
+        local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
+        local vertical_offset = ugui.standard_styler.params.menu_item.height
+        rectangle.y = position.y + vertical_offset
+        if rectangle.y + rectangle.height > window_size.y then
+            rectangle.y = position.y - vertical_offset - rectangle.height
         end
-        if rectangle.y + rectangle.height > ugui.internal.environment.window_size.y then
-            rectangle.y = rectangle.y - (rectangle.y + rectangle.height - ugui.internal.environment.window_size.y)
+        if rectangle.y + rectangle.height > window_size.y then
+            rectangle.y = window_size.y - rectangle.height
         end
 
+        if rectangle.x + rectangle.width > window_size.x then
+            rectangle.x = rectangle.x - (rectangle.x + rectangle.width - window_size.x)
+        end
         rectangle.x = math.max(rectangle.x, 0)
         rectangle.y = math.max(rectangle.y, 0)
 
