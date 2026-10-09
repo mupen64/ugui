@@ -789,6 +789,7 @@ ugui.standard_styler = {
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu_item.back[visual_state]))
+        local text_color = ugui.standard_styler.params.menu_item.text[visual_state]
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(rectangle))
 
@@ -798,8 +799,8 @@ ugui.standard_styler = {
                 y = rectangle.y,
                 width = rectangle.height,
                 height = rectangle.height,
-            }, -7)
-            ugui.standard_styler.draw_icon(icon_rect, ugui.standard_styler.params.menu_item.height, nil, 'checkmark')
+            }, -3)
+            ugui.standard_styler.draw_icon(icon_rect, text_color, visual_state, 'checkmark')
         end
 
         if item.items then
@@ -808,8 +809,8 @@ ugui.standard_styler = {
                 y = rectangle.y,
                 width = ugui.standard_styler.params.menu_item.right_padding,
                 height = rectangle.height,
-            }, -7)
-            ugui.standard_styler.draw_icon(icon_rect, ugui.standard_styler.params.menu_item.height, nil, 'arrow_right')
+            }, -3)
+            ugui.standard_styler.draw_icon(icon_rect, text_color, visual_state, 'arrow_right')
         end
 
         local text_rect = {
@@ -831,7 +832,7 @@ ugui.standard_styler = {
             overflow = 'visible',
             clip = false,
         })
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu_item.text[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(text_color))
 
         p:restore()
     end,

@@ -21,6 +21,7 @@
 - Fixed broken multiline tooltip rendering
 - Fixed tall tooltips being misaligned
 - Fixed joystick lines extending beyond the circle when non-rectangular
+- Fixed menu item icons being drawn with unexpected color and size
 
 ### ⛔ Breaking changes
 
