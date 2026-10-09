@@ -4,12 +4,13 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
-local path_root = debug.getinfo(1).source:sub(2):gsub('\\[^\\]+\\[^\\]+$', '\\')
-local test_root = debug.getinfo(1).short_src:gsub('(\\[^\\]+)\\[^\\]+$', '%1\\')
+local source_path = debug.getinfo(1).source:sub(2):gsub('\\', '/')
+local path_root = assert(source_path:match('^(.*)/demos/[^/]+$')) .. '/'
+local test_root = assert(source_path:match('^(.*)/[^/]+$')) .. '/'
 
 
 ---@module "ugui"
-ugui = dofile(path_root .. 'build\\ugui-amalgamated.lua')
+ugui = dofile(path_root .. 'build/ugui-amalgamated.lua')
 
 ugui.DEBUG = true
 
