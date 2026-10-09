@@ -6,21 +6,9 @@
 - Added cut (Ctrl + X) action to textbox
 - Added more icons.
 
-### ⚡ Performance
-
-TBD
-
 ### 🐞 Bugfixes
 
 - Fixed broken slot order in spinner
-
-### ⛔ Breaking changes
-
-TBD
-
-### 💡 Tips
-
-TBD
 
 # 5.0.0
 
