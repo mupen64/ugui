@@ -20,7 +20,7 @@ local tab_uid_names = {
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV16', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV17', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -61,6 +61,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV16', function
         CardScrollAxes = enum_next(card_uid_count),
         CardComboBasic = enum_next(card_uid_count),
         CardComboEditable = enum_next(card_uid_count),
+        CardComboStylerMixin = enum_next(card_uid_count),
         CardCarouselSelection = enum_next(card_uid_count),
         CardPanelStyles = enum_next(card_uid_count),
         CardPanelImages = enum_next(card_uid_count),
@@ -113,6 +114,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV16', function
         ControlScrollVertical = enum_next(ugui.scrollbar_uids()),
         ControlComboBasic = enum_next(ugui.combobox_uids()),
         ControlComboEditable = enum_next(ugui.combobox_uids()),
+        ControlComboStylerMixin = enum_next(ugui.combobox_uids()),
         ControlRichTextHorizontalAlignment = enum_next(ugui.combobox_uids()),
         ControlRichTextVerticalAlignment = enum_next(ugui.combobox_uids()),
         ControlCarouselSelection = enum_next(ugui.carrousel_button_uids()),
@@ -214,6 +216,7 @@ local state = {
     no_selection_index = nil,
     spinner_values = {5, 2.5, 7},
     tabcontrol_index = 1,
+    combo_styled_index = 1,
     carousel_index = 1,
     enabled_outer = true,
     moving_button = 0,
@@ -660,6 +663,16 @@ local function make_cards(view_width)
         add('ComboEditable', 'Editable and searchable', 'Type to filter the choices, then confirm a selection.', 135,
             function()
                 state.selected_index = ugui.combobox({uid = UID.ControlComboEditable, rectangle = {x = 18, y = 76, width = 280, height = 28}, items = items, selected_index = state.selected_index, editable = true})
+            end)
+        add('ComboStylerMixin', 'Font size styler mixin', 'The combobox and its dropdown inherit the larger font size.', 145,
+            function()
+                state.combo_styled_index = ugui.combobox({
+                    uid = UID.ControlComboStylerMixin,
+                    rectangle = {x = 18, y = 76, width = 320, height = 36},
+                    items = items,
+                    selected_index = state.combo_styled_index,
+                    styler_mixin = {font_size = 18},
+                })
             end)
     elseif state.selected_tab == 9 then
         add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.', 135,

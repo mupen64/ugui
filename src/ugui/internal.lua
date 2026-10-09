@@ -176,6 +176,18 @@ ugui.internal = {
     ---A full-brightness 256x256 color wheel, shared by all controls.
     colorpicker_circle_image = nil,
 
+    ---Runs a callback with a temporary scene parent, then restores the previous parent.
+    ---@param parent SceneNode|SceneRoot
+    ---@param fn fun(): ...
+    ---@return ...
+    with_parent = function(parent, fn)
+        local previous_parent = ugui.internal.current_parent
+        ugui.internal.current_parent = parent
+        local results = table.pack(fn())
+        ugui.internal.current_parent = previous_parent
+        return table.unpack(results, 1, results.n)
+    end,
+
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
         local value = ugui.internal.environment.is_primary_down and

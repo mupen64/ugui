@@ -249,14 +249,13 @@ ugui.combobox = function(control, fn)
         end
 
         local list_rect = {
-            x = control.rectangle.x,
-            y = control.rectangle.y + control.rectangle.height,
+            x = render_rect.x,
+            y = render_rect.y + control.rectangle.height,
             width = width,
             height = height,
         }
 
-        local restore = ugui.internal.keyboard_captured_control
-        ugui.internal.keyboard_captured_control = listbox_uid
+        -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
         local listbox = {
             uid = listbox_uid,
             rectangle = list_rect,
@@ -264,11 +263,17 @@ ugui.combobox = function(control, fn)
             selected_index = data.selected_index,
             plaintext = control.plaintext,
             opacity = control.opacity,
+            styler_mixin = control.styler_mixin,
             z_index = math.maxinteger,
         }
-        data.selected_index = ugui.listbox(listbox)
+        local restore_keyboard_capture = ugui.internal.keyboard_captured_control
+        ugui.internal.keyboard_captured_control = listbox_uid
+        local selected_index = ugui.internal.with_parent(ugui.internal.scene_root, function()
+            return ugui.listbox(listbox)
+        end)
+        ugui.internal.keyboard_captured_control = restore_keyboard_capture
+        data.selected_index = selected_index
         result.primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
-        ugui.internal.keyboard_captured_control = restore
 
         local enter_pressed = false
         -- allow confirming the selection with return when any of the owned controls captures keyboard input
