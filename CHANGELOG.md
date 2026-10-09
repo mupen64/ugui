@@ -1,3 +1,25 @@
+# 6.0.0
+
+### ✨ Features
+
+TBD
+
+### ⚡ Performance
+
+TBD
+
+### 🐞 Bugfixes
+
+TBD
+
+### ⛔ Breaking changes
+
+TBD
+
+### 💡 Tips
+
+TBD
+
 # 5.0.0
 
 ### ✨ Features
