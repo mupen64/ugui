@@ -43,7 +43,11 @@
 
 UID counts are now exposed through control-specific helpers, such as `ugui.button_uids()` instead of registry entries.
 
-Dynamic UID counts, such as `ugui.menu_uids(control)` and `ugui.tabcontrol_uids(control)`, require the control instance.
+#### Dynamic UID changes
+
+The `menu` control now has a static UID count, use just `ugui.menu_uids()`.
+
+The `tabcontrol` now requires only an item count to be passed in to the UID computation function, not an entire control instance.
 
 #### `ugui.control` and `ControlType` removed
 

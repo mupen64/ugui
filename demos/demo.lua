@@ -173,24 +173,14 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV17', function
         ControlStressPanels = enum_next(ugui.panel_uids() * 100),
         ControlStressScrollbars = enum_next(ugui.scrollbar_uids() * 100),
         ControlStressSpinners = enum_next(ugui.spinner_uids() * 100),
-        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids({
-            uid = 0,
-            rectangle = {x = 0, y = 0, width = 0, height = 0},
-            items = {'tab 1', 'tab 2'},
-            selected_index = 1,
-        }) * 100),
+        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids(2)),
         ControlStressTextboxes = enum_next(ugui.textbox_uids() * 100),
         ControlStressToggleButtons = enum_next(ugui.toggle_button_uids() * 100),
         ControlStressTrackbars = enum_next(ugui.trackbar_uids() * 100),
         ControlSpinnerDefault = enum_next(ugui.spinner_uids()),
         ControlSpinnerBounded = enum_next(ugui.spinner_uids()),
         ControlSpinnerHorizontal = enum_next(ugui.spinner_uids()),
-        ControlTabcontrol = enum_next(ugui.tabcontrol_uids({
-            uid = 0,
-            rectangle = {x = 0, y = 0, width = 0, height = 0},
-            items = tabcontrol_items,
-            selected_index = 1,
-        })),
+        ControlTabcontrol = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
         ControlTabcontrolPanel = enum_next(ugui.panel_uids()),
         ControlTabcontrolLabel = enum_next(ugui.label_uids()),
         ControlSpinnerDefaultLabel = enum_next(ugui.label_uids()),
@@ -1002,12 +992,7 @@ local function draw_tabs(window_width)
     end
 end
 
-local stress_tabcontrol_uid_count = ugui.tabcontrol_uids({
-    uid = 0,
-    rectangle = {x = 0, y = 0, width = 0, height = 0},
-    items = stress_tab_items,
-    selected_index = 1,
-})
+local stress_tabcontrol_uid_count = ugui.tabcontrol_uids(#stress_tab_items)
 
 local stress_control_builders = {
     {

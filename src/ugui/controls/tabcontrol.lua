@@ -14,11 +14,10 @@
 ---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
 
 ---Gets the number of UID slots reserved by a TabControl.
----@param control TabControl The tab control instance.
+---@param item_count integer The amount of items passed in to the TabControl.
 ---@return integer
-ugui.tabcontrol_uids = function(control)
-    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    return 1 + #control.items * ugui.toggle_button_uids() + ugui.panel_uids()
+ugui.tabcontrol_uids = function(item_count)
+    return 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
 end
 
 local function initialize_tabcontrol_data(control, data)
