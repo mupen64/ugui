@@ -131,6 +131,9 @@ ugui.window = function(control, fn)
         'expected closable to be boolean or nil')
 
     ugui.internal.normalize_control_geometry(control)
+    ugui.internal.resolve_auto_size(control)
+    local control_width = type(control.w) == 'number' and control.w or 0
+    local control_height = type(control.h) == 'number' and control.h or 0
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
     ugui.internal.assert(titlebar_position == 'top' or titlebar_position == 'left'
@@ -138,7 +141,7 @@ ugui.window = function(control, fn)
         'expected titlebar_position to be top, left, right, or bottom')
 
     local resize_grip_size = control.resize_grip_size or 8
-    local rectangle = {x = control.x, y = control.y, width = control.w, height = control.h}
+    local rectangle = {x = control.x, y = control.y, width = control_width, height = control_height}
     local vertical_titlebar = titlebar_position == 'left' or titlebar_position == 'right'
     local titlebar_rectangle = {
         x = titlebar_position == 'right' and rectangle.width - titlebar_size or 0,

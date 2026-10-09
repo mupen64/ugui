@@ -39,7 +39,9 @@
 
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
 
----@alias UguiUnit number
+---@alias UguiUnit
+---|number # A specific size.
+---|"auto" # The control's minimum size.
 
 ---@class UguiControl
 ---@field public uid UID The unique identifier of the control.
@@ -52,8 +54,8 @@
 ---@field public rectangle UguiRect? **Deprecated. Use `x`/`y`/`w`/`h`.** The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
 ---@field public x UguiUnit? The control's x offset from its parent's origin. Defaults to `0`.
 ---@field public y UguiUnit? The control's y offset from its parent's origin. Defaults to `0`.
----@field public w UguiUnit? The control's width. Defaults to `0`.
----@field public h UguiUnit? The control's height. Defaults to `0`.
+---@field public w UguiUnit? The control's width. Defaults to `"auto"`.
+---@field public h UguiUnit? The control's height. Defaults to `"auto"`.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip string? The control's tooltip. If nil, no tooltip will be shown.
@@ -71,6 +73,7 @@
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
+---@field public render_rect UguiRect? The control's effective bounds in scene coordinates.
 ---@field package _desired_size UguiVector2? Internal.
 ---@field package _render_rect UguiRect **Internal, only use when authoring controls.** The control's effective rectangle.
 

@@ -259,6 +259,15 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         ControlSpinnerChildLabel = enum_next(ugui.label_uids()),
         ControlTabcontrolChildSlot = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
         ControlTabcontrolChildLabel = enum_next(ugui.label_uids()),
+        CardCoreAutoSizing = enum_next(card_uid_count),
+        ControlCoreAutoSizeButton = enum_next(ugui.button_uids()),
+        ControlCoreAutoSizeLabel = enum_next(ugui.label_uids()),
+        ControlCoreAutoSizeButtonWidth = enum_next(ugui.combobox_uids()),
+        ControlCoreAutoSizeButtonHeight = enum_next(ugui.combobox_uids()),
+        ControlCoreAutoSizeLabelWidth = enum_next(ugui.combobox_uids()),
+        ControlCoreAutoSizeLabelHeight = enum_next(ugui.combobox_uids()),
+        ControlCoreAutoSizeWidthLabel = enum_next(ugui.label_uids()),
+        ControlCoreAutoSizeHeightLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -301,9 +310,33 @@ local state = {
     enabled_outer = true,
     moving_button = 0,
     front_button_on_top = true,
+    auto_size_button_width = 1,
+    auto_size_button_height = 1,
+    auto_size_label_width = 1,
+    auto_size_label_height = 1,
     scroll_horizontal = 0.35,
     scroll_vertical = 0.55,
 }
+
+local auto_size_width_options = {'auto', '80', '120', '160'}
+local auto_size_height_options = {'auto', '24', '36', '48', '64'}
+
+local function size_from_options(options, selected_index)
+    local value = options[selected_index]
+    return value == 'auto' and 'auto' or tonumber(value)
+end
+
+---@param control Button
+---@return UguiVector2
+local function auto_size_button_measure(control)
+    local size = ugui.standard_styler.compute_rich_text(
+        control.text,
+        control.plaintext,
+        ugui.standard_styler.params.font_name,
+        ugui.standard_styler.params.font_size
+    ).size
+    return {x = size.x + 16, y = size.y + 8}
+end
 
 local richtext_alignments = {
     'Start [icon:arrow_left]',
@@ -536,6 +569,72 @@ local function make_cards(view_width)
                         text = 'Clipped child',
                     })
                 end)
+            end)
+        add('CoreAutoSizing', 'Automatic sizing',
+            'Choose fixed dimensions or auto to size each control from its measured minimum.', 250,
+            function(width)
+                local options_x = math.max(190, math.min(270, width * 0.44))
+                local knob_width = math.min(100, math.max(64, (width - options_x - 32) / 2))
+                local height_x = options_x + knob_width + 16
+
+                ugui.label({
+                    uid = UID.ControlCoreAutoSizeWidthLabel,
+                    x = options_x, y = 72, w = knob_width, h = 18,
+                    text = 'Width',
+                    color = black,
+                    hittestable = false,
+                })
+                ugui.label({
+                    uid = UID.ControlCoreAutoSizeHeightLabel,
+                    x = height_x, y = 72, w = knob_width, h = 18,
+                    text = 'Height',
+                    color = black,
+                    hittestable = false,
+                })
+
+                state.auto_size_button_width = ugui.combobox({
+                    uid = UID.ControlCoreAutoSizeButtonWidth,
+                    x = options_x, y = 90, w = knob_width, h = 28,
+                    items = auto_size_width_options,
+                    selected_index = state.auto_size_button_width,
+                })
+                state.auto_size_button_height = ugui.combobox({
+                    uid = UID.ControlCoreAutoSizeButtonHeight,
+                    x = height_x, y = 90, w = knob_width, h = 28,
+                    items = auto_size_height_options,
+                    selected_index = state.auto_size_button_height,
+                })
+                state.auto_size_label_width = ugui.combobox({
+                    uid = UID.ControlCoreAutoSizeLabelWidth,
+                    x = options_x, y = 158, w = knob_width, h = 28,
+                    items = auto_size_width_options,
+                    selected_index = state.auto_size_label_width,
+                })
+                state.auto_size_label_height = ugui.combobox({
+                    uid = UID.ControlCoreAutoSizeLabelHeight,
+                    x = height_x, y = 158, w = knob_width, h = 28,
+                    items = auto_size_height_options,
+                    selected_index = state.auto_size_label_height,
+                })
+
+                ugui.button({
+                    uid = UID.ControlCoreAutoSizeButton,
+                    x = 18, y = 90,
+                    w = size_from_options(auto_size_width_options, state.auto_size_button_width),
+                    h = size_from_options(auto_size_height_options, state.auto_size_button_height),
+                    text = 'Auto button',
+                    measure = auto_size_button_measure,
+                })
+                ugui.label({
+                    uid = UID.ControlCoreAutoSizeLabel,
+                    x = 18, y = 158,
+                    w = size_from_options(auto_size_width_options, state.auto_size_label_width),
+                    h = size_from_options(auto_size_height_options, state.auto_size_label_height),
+                    text = 'Auto label',
+                    color = black,
+                    clip = true,
+                    hittestable = false,
+                })
             end)
         add('CoreStylerMixins', 'Styler mixin inheritance',
             'Children inherit their parent’s styler mixins. A child can override inherited font settings.', 200,

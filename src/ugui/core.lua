@@ -218,12 +218,13 @@ ugui.end_frame = function()
             "Tried to call end_frame() while a frame wasn't already in progress. Start a frame with begin_frame() before ending an in-progress one.")
     end
 
-    -- ugui.internal.foreach_scene_node(function(node)
-    --     if not node.control then
-    --         return
-    --     end
-    --     node.control._desired_size = ugui.internal.measure(node.control, {x = math.huge, y = math.huge})
-    -- end, true)
+    ugui.internal.foreach_scene_node(function(node)
+        local control = node.control
+        local desired_size = ugui.internal.measure(control, {x = math.huge, y = math.huge})
+        control._desired_size = desired_size
+
+        ugui.internal.apply_desired_size(control, desired_size)
+    end, true)
 
     if ugui.DEBUG then
         ugui.internal.add_debug_overlay_controls()
@@ -460,6 +461,10 @@ ugui.end_frame = function()
 
     current_painter:restore()
 
+
+    ugui.internal.foreach_scene_node(function(node)
+        ugui.internal.restore_auto_size(node.control)
+    end)
 
     ugui.internal.scene_root.children = {}
     ugui.internal.scene_root.sorted_children = nil

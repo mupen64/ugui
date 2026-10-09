@@ -520,6 +520,8 @@ local helpers_legacy_layout_fields = {
     {field = 'h', rectangle_field = 'height'},
 }
 local helpers_normalized_layout_fields = setmetatable({}, {__mode = 'k'})
+local helpers_auto_size_controls = setmetatable({}, {__mode = 'k'})
+local helpers_layout_defaults = {x = 0, y = 0, w = 'auto', h = 'auto'}
 
 ---@param control UguiControl
 ugui.internal.normalize_control_geometry = function(control)
@@ -537,24 +539,84 @@ ugui.internal.normalize_control_geometry = function(control)
         local frame_index = ugui.internal.frame_index
         local value = control[field]
 
+        local default = helpers_layout_defaults[field]
         if previous and previous.source == 'legacy' and previous.frame_index == frame_index then
         elseif previous and previous.source == 'legacy' then
-            value = rectangle and rectangle[fields.rectangle_field] or 0
+            value = rectangle and rectangle[fields.rectangle_field] or default
             previous.frame_index = frame_index
         elseif value == nil then
-            value = rectangle and rectangle[fields.rectangle_field] or 0
+            value = rectangle and rectangle[fields.rectangle_field] or default
             normalized[field] = {
                 source = rectangle and 'legacy' or 'default',
                 frame_index = frame_index,
             }
-        elseif previous and previous.source == 'default' and value == 0 and rectangle then
-            value = rectangle[fields.rectangle_field] or 0
+        elseif previous and previous.source == 'default' and value == default and rectangle then
+            value = rectangle[fields.rectangle_field] or default
             normalized[field] = {source = 'legacy', frame_index = frame_index}
-        elseif previous and previous.source == 'default' and value ~= 0 then
+        elseif previous and previous.source == 'default' and value ~= default then
             normalized[field] = {source = 'explicit'}
         end
 
         control[field] = value
+    end
+end
+
+---@param control UguiControl
+ugui.internal.resolve_auto_size = function(control)
+    local auto_size = helpers_auto_size_controls[control]
+    if auto_size and auto_size.frame_index == ugui.internal.frame_index then
+        return
+    end
+
+    ugui.internal.assert(type(control.w) == 'number' or control.w == 'auto',
+        'expected w to be a number or "auto"')
+    ugui.internal.assert(type(control.h) == 'number' or control.h == 'auto',
+        'expected h to be a number or "auto"')
+
+    auto_size = {
+        frame_index = ugui.internal.frame_index,
+        w = control.w == 'auto',
+        h = control.h == 'auto',
+    }
+    helpers_auto_size_controls[control] = auto_size
+    if auto_size.w then
+        control.w = 0
+    end
+    if auto_size.h then
+        control.h = 0
+    end
+end
+
+ugui.internal.is_auto_sized = function(control, dimension)
+    local auto_size = helpers_auto_size_controls[control]
+    return auto_size ~= nil and auto_size.frame_index == ugui.internal.frame_index
+        and auto_size[dimension] == true
+end
+
+ugui.internal.apply_desired_size = function(control, desired_size)
+    local auto_size = helpers_auto_size_controls[control]
+    if not auto_size or auto_size.frame_index ~= ugui.internal.frame_index then
+        return
+    end
+    if auto_size.w then
+        control._render_rect.width = desired_size.x
+    end
+    if auto_size.h then
+        control._render_rect.height = desired_size.y
+    end
+    control.render_rect = control._render_rect
+end
+
+ugui.internal.restore_auto_size = function(control)
+    local auto_size = helpers_auto_size_controls[control]
+    if not auto_size or auto_size.frame_index ~= ugui.internal.frame_index then
+        return
+    end
+    if auto_size.w then
+        control.w = 'auto'
+    end
+    if auto_size.h then
+        control.h = 'auto'
     end
 end
 
