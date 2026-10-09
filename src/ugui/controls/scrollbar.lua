@@ -20,7 +20,7 @@ end
 ---@return ControlReturnValue
 local function scrollbar_get_return_value(control, data)
     data.value = control.value
-    local rectangle = control.render_rect
+    local rectangle = control._render_rect
 
     local is_horizontal = rectangle.width > rectangle.height
 
@@ -69,7 +69,7 @@ end
 
 local scrollbar_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
-    local rectangle = control.render_rect
+    local rectangle = control._render_rect
     local is_horizontal = rectangle.width > rectangle.height
 
     ---@type UguiRect

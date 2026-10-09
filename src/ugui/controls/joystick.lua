@@ -22,7 +22,7 @@ end
 ---@return ControlReturnValue
 local function joystick_get_return_value(control, data)
     data.position = {x = control.position.x, y = control.position.y}
-    local rectangle = control.render_rect
+    local rectangle = control._render_rect
 
     if ugui.internal.mouse_captured_control == control.uid then
         data.position.x = ugui.internal.clamp(

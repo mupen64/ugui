@@ -239,7 +239,7 @@ ugui.end_frame = function()
     local function begin_control_rectangle_path(control)
         current_painter:begin_path()
 
-        local render_rectangle = control.render_rect
+        local render_rectangle = control._render_rect
         local rectangle = {
             x = render_rectangle.x,
             y = render_rectangle.y,
@@ -256,7 +256,7 @@ ugui.end_frame = function()
 
     ---@param control UguiControl
     local function draw_control_background(control)
-        local rectangle = control.render_rect
+        local rectangle = control._render_rect
         local fill_color = control.fill
 
         if fill_color then
@@ -416,7 +416,7 @@ ugui.end_frame = function()
 
         if control.clip_children then
             current_painter:save()
-            current_painter:clip(ugui.internal.rect_to_painter_rect(control.render_rect))
+            current_painter:clip(ugui.internal.rect_to_painter_rect(control._render_rect))
         end
 
         local children = ugui.internal.get_sorted_scene_children(node)

@@ -608,7 +608,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
     local render_rect = ugui.internal.compute_render_rect(control)
-    control.render_rect = render_rect
+    control._render_rect = render_rect
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
     local is_new_control = ugui.internal.control_data[control.uid] == nil

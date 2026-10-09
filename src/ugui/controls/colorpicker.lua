@@ -67,7 +67,7 @@ end
 ---@param point UguiVector2
 ---@return boolean
 local function colorpicker_hittest(control, point)
-    local rectangle = control.render_rect
+    local rectangle = control._render_rect
     if (control.shape or 'square') ~= 'circle' then
         return ugui.internal.point_in_rect(point, rectangle)
     end
@@ -86,7 +86,7 @@ local function colorpicker_get_return_value(control, data)
     local color = ugui.internal.copy_color(input_color)
     local shape = control.shape or 'square'
     local band_position = control.band_position or 'right'
-    local square, band = colorpicker_get_geometry(control.render_rect, band_position)
+    local square, band = colorpicker_get_geometry(control._render_rect, band_position)
 
     local selection_changed = false
     if ugui.internal.clicked_control == control.uid then
@@ -304,7 +304,7 @@ local colorpicker_draw = function(control)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
     local band_position = control.band_position or 'right'
-    local square, band = colorpicker_get_geometry(control.render_rect, band_position)
+    local square, band = colorpicker_get_geometry(control._render_rect, band_position)
 
     if shape == 'circle' then
         ugui.standard_styler.draw_colorpicker_circle(control, square, band, hue, saturation, value, band_position)

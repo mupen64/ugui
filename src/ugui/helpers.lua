@@ -494,7 +494,7 @@ ugui.internal.is_point_inside_clip_ancestors = function(point, node)
         local control = ancestor.control
         if control.clip_children and not ugui.internal.point_in_rect(
                 point,
-                control.render_rect
+                control._render_rect
             ) then
             return false
         end
@@ -526,7 +526,7 @@ local function get_parent_render_rectangle(parent)
     if parent == nil or parent == ugui.internal.scene_root then
         return {x = 0, y = 0, width = 0, height = 0}
     end
-    return assert(parent.control.render_rect)
+    return assert(parent.control._render_rect)
 end
 
 ---Computes a control's absolute rectangle using its current parent.
@@ -546,7 +546,7 @@ ugui.internal.hittest = function(point, control)
     if control.hittest then
         return control.hittest(control, point)
     end
-    return ugui.internal.point_in_rect(point, control.render_rect)
+    return ugui.internal.point_in_rect(point, control._render_rect)
 end
 
 ---Recomputes a placed node and its descendants after a local rectangle changes.

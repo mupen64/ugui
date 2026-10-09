@@ -124,7 +124,7 @@ ugui.apply_nineslice = function(style)
     end
 
     ugui.standard_styler.draw_raised_frame = function(control, visual_state)
-        _nineslice_draw_image(style.path, control.render_rect, style.button.states[visual_state].source,
+        _nineslice_draw_image(style.path, control._render_rect, style.button.states[visual_state].source,
             style.button.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)
     end
 
@@ -169,7 +169,7 @@ ugui.apply_nineslice = function(style)
     ugui.standard_styler.draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
 
-        _nineslice_draw_image(style.path, control.render_rect, style.scrollbar_rail, nil, 'nearest', nil, false)
+        _nineslice_draw_image(style.path, control._render_rect, style.scrollbar_rail, nil, 'nearest', nil, false)
 
         _nineslice_draw_image(style.path, thumb_rectangle, style.scrollbar_thumb.states[visual_state].source,
             style.scrollbar_thumb.states[visual_state].center, 'nearest', ugui.standard_styler.params.color_filter, true)

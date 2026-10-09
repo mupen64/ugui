@@ -34,7 +34,7 @@ end
 ---@param data any
 ---@return ControlReturnValue
 local function numberbox_get_return_value(control, data)
-    local rectangle = control.render_rect
+    local rectangle = control._render_rect
     local prev_value_negative = control.value < 0
     data.value = math.abs(control.value)
 
@@ -144,7 +144,7 @@ end
 
 local numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
-    local rectangle = control.render_rect
+    local rectangle = control._render_rect
     local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
     local font_name = ugui.standard_styler.params.monospace_font_name
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
