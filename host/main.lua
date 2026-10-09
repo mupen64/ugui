@@ -1,0 +1,386 @@
+local source_dir = love.filesystem.getSource():gsub('\\', '/')
+if not source_dir:match('^/') and not source_dir:match('^%a:') then
+    source_dir = love.filesystem.getWorkingDirectory():gsub('\\', '/') .. '/' .. source_dir
+end
+local repo_root = source_dir:gsub('/host/?$', '')
+local demo_path = repo_root .. '/demos/demo.lua'
+local graphics_build_path = repo_root .. '/build/breitbandgraphics-amalgamated.lua'
+local ugui_build_path = repo_root .. '/build/ugui-amalgamated.lua'
+local hot_reload_poll_interval = 0.5
+local hot_reload_stable_polls = 3
+local PainterHost = dofile(source_dir .. '/painter.lua')
+local callbacks = {paint = {}, key = {}, mouse = {}}
+local keys_down = {}
+local mouse_x, mouse_y = 0, 0
+local current_window = {width = 960, height = 720}
+
+local function set_host_title(title)
+    love.window.setTitle(title .. ' (hot reload on)')
+end
+
+local function read_hot_reload_snapshot()
+    local snapshot = {}
+    local paths = {
+        demo = demo_path,
+        graphics = graphics_build_path,
+        ugui = ugui_build_path,
+    }
+    for name, path in pairs(paths) do
+        local file = io.open(path, 'rb')
+        if not file then return nil end
+        snapshot[name] = file:read('*a')
+        file:close()
+    end
+    return snapshot
+end
+
+local function snapshots_equal(first, second)
+    return first and second
+        and first.demo == second.demo
+        and first.graphics == second.graphics
+        and first.ugui == second.ugui
+end
+
+local function reload_demo(reload_graphics)
+    local previous_callbacks = {
+        paint = callbacks.paint,
+        key = callbacks.key,
+        mouse = callbacks.mouse,
+    }
+    local previous_globals = {}
+    local global_names = {'BreitbandGraphics', 'ugui', 'UIDProvider', 'begin_frame', 'end_frame', 'mouse_wheel'}
+    for i = 1, #global_names do
+        local name = global_names[i]
+        previous_globals[name] = rawget(_G, name)
+    end
+
+    callbacks.paint, callbacks.key, callbacks.mouse = {}, {}, {}
+    local ok, err = pcall(function()
+        if reload_graphics then
+            BreitbandGraphics = dofile(graphics_build_path)
+        end
+        dofile(demo_path)
+    end)
+    if ok then return true end
+
+    callbacks.paint = previous_callbacks.paint
+    callbacks.key = previous_callbacks.key
+    callbacks.mouse = previous_callbacks.mouse
+    for i = 1, #global_names do
+        local name = global_names[i]
+        rawset(_G, name, previous_globals[name])
+    end
+    print('Hot reload failed: ' .. tostring(err))
+    set_host_title('ugui standalone host - reload failed')
+    return false
+end
+
+local keycode_names = {
+    up = 'SDLK_UP',
+    down = 'SDLK_DOWN',
+    left = 'SDLK_LEFT',
+    right = 'SDLK_RIGHT',
+    ['return'] = 'SDLK_RETURN',
+    kpenter = 'SDLK_RETURN',
+    backspace = 'SDLK_BACKSPACE',
+    delete = 'SDLK_DELETE',
+    pageup = 'SDLK_PAGEUP',
+    pagedown = 'SDLK_PAGEDOWN',
+    home = 'SDLK_HOME',
+    ['end'] = 'SDLK_END',
+    escape = 'SDLK_ESCAPE',
+    tab = 'SDLK_TAB',
+    space = 'SDLK_SPACE',
+    insert = 'SDLK_INSERT',
+}
+local keycodes = {
+    SDLK_UP = 1073741906,
+    SDLK_DOWN = 1073741905,
+    SDLK_LEFT = 1073741904,
+    SDLK_RIGHT = 1073741903,
+    SDLK_RETURN = 13,
+    SDLK_BACKSPACE = 8,
+    SDLK_DELETE = 127,
+    SDLK_PAGEUP = 1073741899,
+    SDLK_PAGEDOWN = 1073741902,
+    SDLK_HOME = 1073741898,
+    SDLK_END = 1073741901,
+    SDLK_ESCAPE = 27,
+    SDLK_TAB = 9,
+    SDLK_SPACE = 32,
+    SDLK_INSERT = 1073741897,
+}
+for letter = string.byte('A'), string.byte('Z') do keycodes['SDLK_' .. string.char(letter)] = letter end
+for digit = 0, 9 do keycodes['SDLK_' .. digit] = string.byte(tostring(digit)) end
+
+local function modifiers()
+    return {
+        ctrl = love.keyboard.isDown('lctrl', 'rctrl'),
+        shift = love.keyboard.isDown('lshift', 'rshift'),
+        alt = love.keyboard.isDown('lalt', 'ralt'),
+        meta = love.keyboard.isDown('lgui', 'rgui'),
+    }
+end
+
+local function invoke(list, ...)
+    for i = 1, #list do list[i](...) end
+end
+
+local function mouse_button_id(button)
+    return type(button) == 'number' and button - 1 or button
+end
+
+local function key_args(key, pressed, repeated)
+    local modifiers_now = modifiers()
+    local name = keycode_names[key] or (key:match('^%a$') and ('SDLK_' .. key:upper()))
+        or (key:match('^%d$') and ('SDLK_' .. key))
+    return {
+        keycode = key,
+        keycode2 = name and keycodes[name] or nil,
+        pressed = pressed,
+        ['repeat'] = repeated or false,
+        ctrl = modifiers_now.ctrl,
+        shift = modifiers_now.shift,
+        alt = modifiers_now.alt,
+        meta = modifiers_now.meta,
+    }
+end
+
+local function input_snapshot()
+    local input = {xmouse = math.floor(mouse_x), ymouse = math.floor(mouse_y), ywmouse = 0}
+    input.leftclick = love.mouse.isDown(1)
+    input.middleclick = love.mouse.isDown(3)
+    input.rightclick = love.mouse.isDown(2)
+    for key, down in pairs(keys_down) do
+        if down then
+            if key:match('^%a$') then
+                input[key:upper()] = true
+            elseif key:match('^%d$') then
+                input[key] = true
+            else
+                input[key] = true
+            end
+        end
+    end
+    local mods = modifiers()
+    input.shift, input.control, input.alt = mods.shift, mods.ctrl, mods.alt
+    return input
+end
+
+local function replace_plain(text, needle, replacement)
+    local pieces, start = {}, 1
+    while true do
+        local first, last = text:find(needle, start, true)
+        if not first then
+            pieces[#pieces + 1] = text:sub(start)
+            break
+        end
+        pieces[#pieces + 1] = text:sub(start, first - 1)
+        pieces[#pieces + 1] = replacement
+        start = last + 1
+    end
+    return table.concat(pieces)
+end
+
+local function load_compat_file(path)
+    path = path:gsub('\\', '/')
+    local file, message = io.open(path, 'rb')
+    assert(file, message)
+    local source = file:read('*a')
+    file:close()
+    source = source:gsub('<const>', '')
+    source = replace_plain(source, '((source >> 24) & 0xFF)', 'math.floor(source / 16777216) % 256')
+    source = replace_plain(source, '((source >> 16) & 0xFF)', 'math.floor(source / 65536) % 256')
+    source = replace_plain(source, '((source >> 8) & 0xFF)', 'math.floor(source / 256) % 256')
+    source = replace_plain(source, '(source & 0xFF)', 'source % 256')
+    local chunk, err = loadstring(source, '@' .. path)
+    assert(chunk, err)
+    return chunk()
+end
+
+local function install_api()
+    if not math.mininteger then math.mininteger = -9007199254740991 end
+    if not math.maxinteger then math.maxinteger = 9007199254740991 end
+    if not math.type then
+        -- LuaJIT stores integers and floats identically; this approximation suits the library's color inputs.
+        math.type = function(value)
+            if type(value) ~= 'number' then return nil end
+            if value % 1 ~= 0 or value == 1 then return 'float' end
+            return 'integer'
+        end
+    end
+    if not math.tointeger then
+        math.tointeger = function(value)
+            if type(value) == 'number' and value % 1 == 0 then return value end
+            return nil
+        end
+    end
+    dofile = load_compat_file
+    PainterHost.install()
+    Mupen = {keycode = keycodes}
+    emu = {
+        atpaint = function(callback, unregister)
+            if unregister then
+                for i = #callbacks.paint, 1, -1 do if callbacks.paint[i] == callback then table.remove(callbacks.paint, i) end end
+            else
+                callbacks.paint[#callbacks.paint + 1] = callback
+            end
+        end,
+        atkey = function(callback, unregister)
+            if unregister then
+                for i = #callbacks.key, 1, -1 do if callbacks.key[i] == callback then table.remove(callbacks.key, i) end end
+            else
+                callbacks.key[#callbacks.key + 1] = callback
+            end
+        end,
+        atmouse = function(callback, unregister)
+            if unregister then
+                for i = #callbacks.mouse, 1, -1 do if callbacks.mouse[i] == callback then table.remove(callbacks.mouse, i) end end
+            else
+                callbacks.mouse[#callbacks.mouse + 1] = callback
+            end
+        end,
+        atwindowmessage = function() end,
+        console = print,
+        statusbar = function(message) set_host_title('ugui - ' .. tostring(message)) end,
+        getversion = function() return 'Love2D standalone host' end,
+    }
+    input = {
+        get = input_snapshot,
+        diff = function(current, previous)
+            local result = {}
+            for key, value in pairs(current) do if previous[key] ~= value then result[key] = value end end
+            for key, value in pairs(previous) do if current[key] ~= value then result[key] = false end end
+            return result
+        end,
+        prompt = function(_, placeholder) return placeholder or '' end,
+        get_key_name_text = function(key) return tostring(key) end,
+    }
+    wgui = {
+        info = function() return {width = current_window.width, height = current_window.height + 23} end,
+    }
+    clipboard = {
+        get = function(kind) return kind == 'text' and love.system.getClipboardText() or nil end,
+        get_content_type = function() return 'text' end,
+        set = function(kind, text) if kind == 'text' then love.system.setClipboardText(text) end end,
+        clear = function() love.system.setClipboardText('') end,
+    }
+end
+
+local hot_reload_snapshot
+local hot_reload_candidate
+local hot_reload_failed_snapshot
+local hot_reload_candidate_stable_polls = 0
+local hot_reload_poll_elapsed = 0
+
+function love.load()
+    set_host_title('ugui standalone host')
+    love.window.setMode(current_window.width, current_window.height, {resizable = true, minwidth = 640, minheight = 480, vsync = 1, stencil = 8})
+    love.graphics.setLineStyle('smooth')
+    install_api()
+
+    for _, path in ipairs({graphics_build_path, ugui_build_path}) do
+        local build_file = io.open(path, 'rb')
+        assert(build_file, 'Missing build outputs. Run `python build.py` from the repository root first.')
+        build_file:close()
+    end
+    assert(reload_demo(true))
+    hot_reload_snapshot = read_hot_reload_snapshot()
+end
+
+local function poll_hot_reload()
+    local snapshot = read_hot_reload_snapshot()
+    if not snapshot then return end
+    if snapshots_equal(snapshot, hot_reload_snapshot) then
+        hot_reload_candidate = nil
+        hot_reload_candidate_stable_polls = 0
+        return
+    end
+
+    if snapshots_equal(snapshot, hot_reload_candidate) then
+        hot_reload_candidate_stable_polls = hot_reload_candidate_stable_polls + 1
+    else
+        hot_reload_candidate = snapshot
+        hot_reload_candidate_stable_polls = 0
+    end
+
+    if hot_reload_candidate_stable_polls >= hot_reload_stable_polls then
+        if not snapshots_equal(hot_reload_candidate, hot_reload_failed_snapshot) then
+            local reload_graphics = hot_reload_candidate.graphics ~= hot_reload_snapshot.graphics
+            if reload_demo(reload_graphics) then
+                hot_reload_snapshot = hot_reload_candidate
+                hot_reload_failed_snapshot = nil
+                set_host_title('ugui standalone host')
+            else
+                hot_reload_failed_snapshot = hot_reload_candidate
+            end
+        end
+        hot_reload_candidate = nil
+        hot_reload_candidate_stable_polls = 0
+    end
+end
+
+function love.update(dt)
+    mouse_x, mouse_y = love.mouse.getPosition()
+    current_window.width, current_window.height = love.graphics.getDimensions()
+
+    hot_reload_poll_elapsed = hot_reload_poll_elapsed + (dt or 0)
+    if hot_reload_poll_elapsed >= hot_reload_poll_interval then
+        hot_reload_poll_elapsed = 0
+        poll_hot_reload()
+    end
+end
+
+function love.focus(focused)
+    if focused then
+        hot_reload_poll_elapsed = 0
+        poll_hot_reload()
+    end
+end
+
+function love.draw()
+    PainterHost.begin(function() invoke(callbacks.paint) end)
+end
+
+function love.keypressed(key, scancode, isrepeat)
+    keys_down[key] = true
+    local event = key_args(key, true, isrepeat)
+    invoke(callbacks.key, event)
+end
+
+function love.keyreleased(key)
+    keys_down[key] = nil
+    local event = key_args(key, false, false)
+    invoke(callbacks.key, event)
+end
+
+function love.textinput(text)
+    local mods = modifiers()
+    local event = {text = text, pressed = true, ['repeat'] = false, ctrl = mods.ctrl, shift = mods.shift, alt = mods.alt, meta = mods.meta}
+    invoke(callbacks.key, event)
+end
+
+function love.mousemoved(x, y)
+    mouse_x, mouse_y = x, y
+end
+
+function love.mousepressed(x, y, button, istouch, presses)
+    mouse_x, mouse_y = x, y
+    local event = {x = x, y = y, button = mouse_button_id(button), pressed = true, double_click = presses == 2, triple_click = presses >= 3}
+    invoke(callbacks.mouse, event)
+end
+
+function love.mousereleased(x, y, button)
+    mouse_x, mouse_y = x, y
+    local event = {x = x, y = y, button = mouse_button_id(button), pressed = false}
+    invoke(callbacks.mouse, event)
+end
+
+function love.wheelmoved(x, y)
+    local event = {x = mouse_x, y = mouse_y, x_wheel = x, y_wheel = y}
+    invoke(callbacks.mouse, event)
+end
+
+function love.resize(width, height)
+    current_window.width, current_window.height = width, height
+end

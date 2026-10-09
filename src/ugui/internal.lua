@@ -21,6 +21,11 @@
 ---@field public type string The type last used with this UID.
 ---@field public frame integer The most recent frame in which this UID was placed.
 
+local unpack_values = table.unpack or unpack
+local function pack_values(...)
+    return {n = select('#', ...), ...}
+end
+
 ugui.internal = {
     ---@type SceneRoot
     scene_root = {children = {}},
@@ -183,9 +188,9 @@ ugui.internal = {
     with_parent = function(parent, fn)
         local previous_parent = ugui.internal.current_parent
         ugui.internal.current_parent = parent
-        local results = table.pack(fn())
+        local results = pack_values(fn())
         ugui.internal.current_parent = previous_parent
-        return table.unpack(results, 1, results.n)
+        return unpack_values(results, 1, results.n)
     end,
 
     ---@return boolean # Whether LMB was just pressed.
