@@ -69,6 +69,19 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV20', function
         CardLabelStyles = enum_next(card_uid_count),
         CardLabelRichText = enum_next(card_uid_count),
         CardLabelRichTextFit = enum_next(card_uid_count),
+        CardButtonChildSlot = enum_next(card_uid_count),
+        CardToggleChildSlot = enum_next(card_uid_count),
+        CardTextboxChildSlot = enum_next(card_uid_count),
+        CardJoystickChildSlot = enum_next(card_uid_count),
+        CardListboxChildSlot = enum_next(card_uid_count),
+        CardScrollbarChildSlot = enum_next(card_uid_count),
+        CardComboboxChildSlot = enum_next(card_uid_count),
+        CardCarouselChildSlot = enum_next(card_uid_count),
+        CardPanelChildSlot = enum_next(card_uid_count),
+        CardNumberboxChildSlot = enum_next(card_uid_count),
+        CardLabelChildSlot = enum_next(card_uid_count),
+        CardSpinnerChildSlot = enum_next(card_uid_count),
+        CardTabcontrolChildSlot = enum_next(card_uid_count),
 
         ControlHeader = enum_next(ugui.label_uids()),
         ControlHeaderLeftPanel = enum_next(ugui.panel_uids()),
@@ -181,6 +194,33 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV20', function
         ControlSpinnerDefaultLabel = enum_next(ugui.label_uids()),
         ControlSpinnerBoundedLabel = enum_next(ugui.label_uids()),
         ControlSpinnerHorizontalLabel = enum_next(ugui.label_uids()),
+
+        ControlButtonChildSlot = enum_next(ugui.button_uids()),
+        ControlButtonChildLabel = enum_next(ugui.label_uids()),
+        ControlToggleChildSlot = enum_next(ugui.toggle_button_uids()),
+        ControlToggleChildLabel = enum_next(ugui.label_uids()),
+        ControlTextboxChildSlot = enum_next(ugui.textbox_uids()),
+        ControlTextboxChildLabel = enum_next(ugui.label_uids()),
+        ControlJoystickChildSlot = enum_next(ugui.joystick_uids()),
+        ControlJoystickChildLabel = enum_next(ugui.label_uids()),
+        ControlListboxChildSlot = enum_next(ugui.listbox_uids()),
+        ControlListboxChildLabel = enum_next(ugui.label_uids()),
+        ControlScrollbarChildSlot = enum_next(ugui.scrollbar_uids()),
+        ControlScrollbarChildLabel = enum_next(ugui.label_uids()),
+        ControlComboboxChildSlot = enum_next(ugui.combobox_uids()),
+        ControlComboboxChildLabel = enum_next(ugui.label_uids()),
+        ControlCarouselChildSlot = enum_next(ugui.carrousel_button_uids()),
+        ControlCarouselChildLabel = enum_next(ugui.label_uids()),
+        ControlPanelChildSlot = enum_next(ugui.panel_uids()),
+        ControlPanelChildLabel = enum_next(ugui.label_uids()),
+        ControlNumberboxChildSlot = enum_next(ugui.numberbox_uids()),
+        ControlNumberboxChildLabel = enum_next(ugui.label_uids()),
+        ControlLabelChildSlot = enum_next(ugui.label_uids()),
+        ControlLabelChildLabel = enum_next(ugui.label_uids()),
+        ControlSpinnerChildSlot = enum_next(ugui.spinner_uids()),
+        ControlSpinnerChildLabel = enum_next(ugui.label_uids()),
+        ControlTabcontrolChildSlot = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
+        ControlTabcontrolChildLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -342,6 +382,19 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         })
         draw_contents(rectangle.width, rectangle.height)
     end)
+end
+
+local function draw_child_slot_label(uid)
+    ugui.label({
+        uid = uid,
+        rectangle = {x = 8, y = 8, width = 160, height = 26},
+        text = 'child slot',
+        color = {r = 255, g = 255, b = 255},
+        fill = {r = 255, g = 0, b = 0},
+        align_x = ugui.alignment.center,
+        align_y = ugui.alignment.center,
+        hittestable = false,
+    })
 end
 
 local function make_cards(view_width)
@@ -571,10 +624,31 @@ local function make_cards(view_width)
                     end,
                 })
             end)
+        add('ButtonChildSlot', 'Child slot', 'A label is placed inside the button through its child callback.', 150,
+            function()
+                ugui.button({
+                    uid = UID.ControlButtonChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    text = 'Button parent',
+                }, function()
+                    draw_child_slot_label(UID.ControlButtonChildLabel)
+                end)
+            end)
     elseif state.selected_tab == 3 then
         add('ToggleChecked', 'Checked state', 'Toggle the value and observe the checked visual state.', 125,
             function()
                 state.checked = ugui.toggle_button({uid = UID.ControlToggleChecked, rectangle = {x = 18, y = 76, width = 240, height = 38}, text = 'Remember this choice', is_checked = state.checked})
+            end)
+        add('ToggleChildSlot', 'Child slot', 'A label is placed inside the toggle button through its child callback.', 150,
+            function()
+                ugui.toggle_button({
+                    uid = UID.ControlToggleChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    text = 'Toggle parent',
+                    is_checked = false,
+                }, function()
+                    draw_child_slot_label(UID.ControlToggleChildLabel)
+                end)
             end)
     elseif state.selected_tab == 4 then
         add('TextAlignment', 'Text alignment and editing', 'Edit each field. The same text is shown with start, centered, and end alignment.', 190,
@@ -599,12 +673,32 @@ local function make_cards(view_width)
                     styler_mixin = {textbox = {selection = rainbow(os.clock() / 2)}},
                 })
             end)
+        add('TextboxChildSlot', 'Child slot', 'A label is placed inside the textbox through its child callback.', 150,
+            function()
+                ugui.textbox({
+                    uid = UID.ControlTextboxChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    text = 'Textbox parent',
+                }, function()
+                    draw_child_slot_label(UID.ControlTextboxChildLabel)
+                end)
+            end)
     elseif state.selected_tab == 5 then
         add('StickPositions', 'Joysticks', 'A few joysticks.', 230,
             function()
                 state.joystick = ugui.joystick({uid = UID.ControlStickCenter, rectangle = {x = 18, y = 74, width = 120, height = 80}, position = state.joystick})
                 ugui.joystick({uid = UID.ControlStickUpper, rectangle = {x = 168, y = 74, width = 90, height = 80}, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}, styler_mixin = {joystick = {tip_size = 36}}})
                 ugui.joystick({uid = UID.ControlStickLower, rectangle = {x = 278, y = 74, width = 90, height = 140}, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
+            end)
+        add('JoystickChildSlot', 'Child slot', 'A label is placed inside the joystick through its child callback.', 150,
+            function()
+                ugui.joystick({
+                    uid = UID.ControlJoystickChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    position = {x = 0, y = 0},
+                }, function()
+                    draw_child_slot_label(UID.ControlJoystickChildLabel)
+                end)
             end)
     elseif state.selected_tab == 6 then
         add('ListLong', 'Long list and scrolling', 'Select an item and scroll through the full list.', 230,
@@ -634,11 +728,33 @@ local function make_cards(view_width)
             function()
                 ugui.listbox({uid = UID.ControlListEmpty, rectangle = {x = 18, y = 74, width = 220, height = 52}, items = {}, selected_index = nil})
             end)
+        add('ListboxChildSlot', 'Child slot', 'A label is placed inside the listbox through its child callback.', 150,
+            function()
+                ugui.listbox({
+                    uid = UID.ControlListboxChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    items = {'First item', 'Second item'},
+                    selected_index = 1,
+                }, function()
+                    draw_child_slot_label(UID.ControlListboxChildLabel)
+                end)
+            end)
     elseif state.selected_tab == 7 then
         add('ScrollAxes', 'Horizontal and vertical scrollbars', 'Drag either thumb or click on its track while holding Shift.', 300,
             function()
                 state.scroll_vertical = ugui.scrollbar({uid = UID.ControlScrollVertical, rectangle = {x = 24, y = 74, width = 14, height = 150}, value = state.scroll_vertical, ratio = 0.35})
                 state.scroll_horizontal = ugui.scrollbar({uid = UID.ControlScrollHorizontal, rectangle = {x = 58, y = 88, width = 320, height = 14}, value = state.scroll_horizontal, ratio = 0.55})
+            end)
+        add('ScrollbarChildSlot', 'Child slot', 'A label is placed inside the scrollbar through its child callback.', 150,
+            function()
+                ugui.scrollbar({
+                    uid = UID.ControlScrollbarChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    value = 0.5,
+                    ratio = 0.5,
+                }, function()
+                    draw_child_slot_label(UID.ControlScrollbarChildLabel)
+                end)
             end)
     elseif state.selected_tab == 8 then
         add('ComboBasic', 'Choose from a list', 'Open the list and select an item.', 135,
@@ -659,10 +775,32 @@ local function make_cards(view_width)
                     styler_mixin = {font_size = 18},
                 })
             end)
+        add('ComboboxChildSlot', 'Child slot', 'A label is placed inside the combobox through its child callback.', 150,
+            function()
+                ugui.combobox({
+                    uid = UID.ControlComboboxChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    items = {'First item', 'Second item'},
+                    selected_index = 1,
+                }, function()
+                    draw_child_slot_label(UID.ControlComboboxChildLabel)
+                end)
+            end)
     elseif state.selected_tab == 9 then
         add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.', 135,
             function()
                 state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, rectangle = {x = 18, y = 76, width = 280, height = 30}, items = items, selected_index = state.carousel_index})
+            end)
+        add('CarouselChildSlot', 'Child slot', 'A label is placed inside the carousel button through its child callback.', 150,
+            function()
+                ugui.carrousel_button({
+                    uid = UID.ControlCarouselChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    items = {'First item', 'Second item'},
+                    selected_index = 1,
+                }, function()
+                    draw_child_slot_label(UID.ControlCarouselChildLabel)
+                end)
             end)
     elseif state.selected_tab == 10 then
         add('PanelStyles', 'Panel fills, borders, and corners', 'Compare a solid fill, a dashed outline, and a textured panel with its own fill and border.', 166,
@@ -803,11 +941,33 @@ local function make_cards(view_width)
                     })
                 end
             end)
+        add('PanelChildSlot', 'Child slot', 'A label is placed inside the panel through its child callback.', 150,
+            function()
+                ugui.panel({
+                    uid = UID.ControlPanelChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    fill = {r = 225, g = 239, b = 255},
+                    stroke = {r = 45, g = 100, b = 175},
+                }, function()
+                    draw_child_slot_label(UID.ControlPanelChildLabel)
+                end)
+            end)
     elseif state.selected_tab == 11 then
         add('NumberValues', 'Number editing and sign', 'Use arrow keys or the wheel to change the selected digit. The second control also toggles sign.', 150,
             function()
                 state.number = ugui.numberbox({uid = UID.ControlNumberPositive, rectangle = {x = 18, y = 76, width = 170, height = 30}, value = state.number, places = 4})
                 state.negative_number = ugui.numberbox({uid = UID.ControlNumberNegative, rectangle = {x = 210, y = 76, width = 170, height = 30}, value = state.negative_number, places = 4, show_negative = true})
+            end)
+        add('NumberboxChildSlot', 'Child slot', 'A label is placed inside the numberbox through its child callback.', 150,
+            function()
+                ugui.numberbox({
+                    uid = UID.ControlNumberboxChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    value = 42,
+                    places = 2,
+                }, function()
+                    draw_child_slot_label(UID.ControlNumberboxChildLabel)
+                end)
             end)
     elseif state.selected_tab == 12 then
         add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.', 155,
@@ -883,6 +1043,18 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlPlaintextFit, rectangle = {x = 18, y = 148, width = plaintext_width, height = plaintext_height}, text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]', color = black, font_size = 30, plaintext = true, fit = true, stroke = {r = 220, g = 45, b = 45}})
                 ugui.label({uid = UID.ControlSimpleTextFit, rectangle = {x = 18, y = 220, width = simple_width, height = simple_height}, text = 'Simple text fit', color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
             end)
+        add('LabelChildSlot', 'Child slot', 'A label is placed inside the label through its child callback.', 150,
+            function()
+                ugui.label({
+                    uid = UID.ControlLabelChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    text = 'Label parent',
+                    color = black,
+                    hittestable = false,
+                }, function()
+                    draw_child_slot_label(UID.ControlLabelChildLabel)
+                end)
+            end)
     elseif state.selected_tab == 14 then
         add('Spinner', 'Spinner configurations', 'Edit values directly or use the increment buttons; the bounded spinner clamps to its limits.', 230,
             function()
@@ -911,6 +1083,16 @@ local function make_cards(view_width)
                     is_horizontal = true,
                 })
                 ugui.label({uid = UID.ControlSpinnerHorizontalLabel, rectangle = {x = 246, y = 168, width = 430, height = 32}, text = 'Increment 5 with horizontal buttons', color = black, hittestable = false})
+            end)
+        add('SpinnerChildSlot', 'Child slot', 'A label is placed inside the spinner through its child callback.', 150,
+            function()
+                ugui.spinner({
+                    uid = UID.ControlSpinnerChildSlot,
+                    rectangle = {x = 18, y = 76, width = 300, height = 52},
+                    value = 42,
+                }, function()
+                    draw_child_slot_label(UID.ControlSpinnerChildLabel)
+                end)
             end)
     elseif state.selected_tab == 15 then
         add('Tabcontrol', 'Tabcontrol and page content', 'Switch tabs to see the callback-built content panel update with the selected page.', 230,
@@ -946,6 +1128,17 @@ local function make_cards(view_width)
                     end)
                 end)
                 state.tabcontrol_index = result.selected_index
+            end)
+        add('TabcontrolChildSlot', 'Child slot', 'A label is placed in the selected tab through the tabcontrol child callback.', 150,
+            function()
+                ugui.tabcontrol({
+                    uid = UID.ControlTabcontrolChildSlot,
+                    rectangle = {x = 18, y = 76, width = 320, height = 86},
+                    items = {'First', 'Second'},
+                    selected_index = 1,
+                }, function()
+                    draw_child_slot_label(UID.ControlTabcontrolChildLabel)
+                end)
             end)
     end
 
