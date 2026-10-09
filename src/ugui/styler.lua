@@ -878,11 +878,27 @@ ugui.standard_styler = {
         if not text then
             return
         end
-        local rectangle = {x = position.x, y = position.y, width = 0, height = 0}
-        local size = ugui.standard_styler.compute_rich_text(text, control.plaintext,
-            ugui.standard_styler.params.font_name, ugui.standard_styler.params.font_size).size
-        rectangle.width = size.x
-        rectangle.height = math.max(size.y, ugui.standard_styler.params.menu_item.height)
+        local font_name = ugui.standard_styler.params.font_name
+        local font_size = ugui.standard_styler.params.font_size
+        local lines = {}
+        local width = 0
+        local height = 0
+        local icon_size = ugui.standard_styler.params.icon_size
+        text = text:gsub('\r\n?', '\n')
+        for line in (text .. '\n'):gmatch('(.-)\n') do
+            local size = ugui.standard_styler.compute_rich_text(line, control.plaintext, font_name, font_size).size
+            local line_height = math.max(icon_size, size.y)
+            lines[#lines + 1] = {text = line, height = line_height}
+            width = math.max(width, size.x)
+            height = height + line_height
+        end
+
+        local rectangle = {
+            x = position.x,
+            y = position.y,
+            width = width,
+            height = math.max(height, ugui.standard_styler.params.menu_item.height),
+        }
         rectangle.y = rectangle.y + rectangle.height
 
         if rectangle.x + rectangle.width > ugui.internal.environment.window_size.x then
@@ -921,14 +937,20 @@ ugui.standard_styler = {
             rectangle.width = 99999
         end
 
-        ugui.standard_styler.draw_rich_text({
-            rectangle = rectangle,
-            align_x = ugui.alignment.start,
-            text = text,
-            color = ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal],
-            visual_state = ugui.visual_states.normal,
-            plaintext = control.plaintext,
-        })
+        local y = rectangle.y + math.max(0, (rectangle.height - height) / 2)
+        for i = 1, #lines do
+            local line = lines[i]
+            ugui.standard_styler.draw_rich_text({
+                rectangle = {x = rectangle.x, y = y, width = rectangle.width, height = line.height},
+                align_x = ugui.alignment.start,
+                align_y = ugui.alignment.center,
+                text = line.text,
+                color = ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal],
+                visual_state = ugui.visual_states.normal,
+                plaintext = control.plaintext,
+            })
+            y = y + line.height
+        end
     end,
 
     ---Draws a Button with the specified parameters.
