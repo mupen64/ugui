@@ -36,6 +36,28 @@ jobs:
           mkdir -p release-artifact
           cp build/ugui-amalgamated.lua release-artifact/
           cp build/breitbandgraphics-amalgamated.lua release-artifact/
+          cp CHANGELOG.md release-artifact/
+
+      - name: Extract version changelog
+        id: changelog
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          notes=$(awk -v heading="# ${VERSION}" '
+            $0 == heading { found = 1; print; next }
+            found && /^# / { exit }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md) || {
+            echo "No changelog section found for ${VERSION}" >&2
+            exit 1
+          }
+          delimiter="CHANGELOG_$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+          {
+            echo "notes<<${delimiter}"
+            printf '%s\n' "$notes"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create stable release
         uses: https://data.forgejo.org/actions/forgejo-release@v2.13.4
@@ -43,7 +65,7 @@ jobs:
           direction: upload
           tag: ${{ inputs.version }}
           title: ${{ inputs.version }}
-          release-notes: "See the [changelog](https://codeberg.org/mupen64/ugui/src/branch/main/CHANGELOG.md) for release notes."
+          release-notes: ${{ steps.changelog.outputs.notes }}
           release-dir: ./release-artifact
           prerelease: false
           draft: true
