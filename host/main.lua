@@ -36,6 +36,7 @@ local amalgamation_sources = {
     'src/ugui/controls/tabcontrol.lua',
     'src/ugui/controls/numberbox.lua',
     'src/ugui/controls/spinner.lua',
+    'src/ugui/controls/window.lua',
     'src/ugui/nineslice.lua',
     'src/ugui/epilogue.lua',
 }

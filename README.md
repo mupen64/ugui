@@ -63,6 +63,7 @@ Read the [demo scripts](demos/) for usage examples.
   - Windows-style text editing
 - `toggle_button`
 - `trackbar`
+- `window`
 
 ### Hackability
 

@@ -10,15 +10,16 @@ dofile(path_root .. 'base.lua')
 
 local tab_names = {
     'core', 'stress', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
-    'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol',
+    'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol', 'window',
 }
 
 local tab_uid_names = {
     'TabCore', 'TabStress', 'TabButton', 'TabToggleButton', 'TabTextbox', 'TabJoystick',
     'TabListbox', 'TabScrollbar', 'TabCombobox', 'TabCarrouselButton', 'TabPanel',
-    'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol',
+    'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol', 'TabWindow',
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
+local window_titlebar_positions = {'top', 'left', 'right', 'bottom'}
 local icon_gallery = {
     'arrow_left', 'arrow_right', 'arrow_up', 'arrow_down', 'checkmark',
     'hgrip', 'vgrip',
@@ -33,7 +34,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV23', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -51,6 +52,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV23', function
         TabStress = enum_next(ugui.button_uids()),
         TabSpinner = enum_next(ugui.button_uids()),
         TabTabcontrol = enum_next(ugui.button_uids()),
+        TabWindow = enum_next(ugui.button_uids()),
 
         CardCoreOverlap = enum_next(card_uid_count),
         CardCoreChildPosition = enum_next(card_uid_count),
@@ -61,6 +63,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV23', function
         CardCoreContextMenu = enum_next(card_uid_count),
         CardSpinner = enum_next(card_uid_count),
         CardTabcontrol = enum_next(card_uid_count),
+        CardWindow = enum_next(card_uid_count),
         CardButtonBasic = enum_next(card_uid_count),
         CardButtonCustom = enum_next(card_uid_count),
         CardToggleChecked = enum_next(card_uid_count),
@@ -205,6 +208,25 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV23', function
         ControlSpinnerBounded = enum_next(ugui.spinner_uids()),
         ControlSpinnerHorizontal = enum_next(ugui.spinner_uids()),
         ControlTabcontrol = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
+        ControlWindow = enum_next(ugui.window_uids()),
+        ControlWindowContentPanel = enum_next(ugui.panel_uids()),
+        ControlWindowContentLabel = enum_next(ugui.label_uids()),
+        ControlWindowClickCountLabel = enum_next(ugui.label_uids()),
+        ControlWindowResultLabel = enum_next(ugui.label_uids()),
+        ControlWindowContentButton = enum_next(ugui.button_uids()),
+        ControlWindowReopen = enum_next(ugui.button_uids()),
+        ControlWindowEnabledToggle = enum_next(ugui.toggle_button_uids()),
+        ControlWindowDraggableToggle = enum_next(ugui.toggle_button_uids()),
+        ControlWindowResizableToggle = enum_next(ugui.toggle_button_uids()),
+        ControlWindowMinimizableToggle = enum_next(ugui.toggle_button_uids()),
+        ControlWindowMaximizableToggle = enum_next(ugui.toggle_button_uids()),
+        ControlWindowClosableToggle = enum_next(ugui.toggle_button_uids()),
+        ControlWindowTitlebarSizeLabel = enum_next(ugui.label_uids()),
+        ControlWindowTitlebarSizeSpinner = enum_next(ugui.spinner_uids()),
+        ControlWindowResizeGripSizeLabel = enum_next(ugui.label_uids()),
+        ControlWindowResizeGripSizeSpinner = enum_next(ugui.spinner_uids()),
+        ControlWindowTitlebarPositionLabel = enum_next(ugui.label_uids()),
+        ControlWindowTitlebarPosition = enum_next(ugui.carrousel_button_uids()),
         ControlTabcontrolPanel = enum_next(ugui.panel_uids()),
         ControlTabcontrolLabel = enum_next(ugui.label_uids()),
         ControlSpinnerDefaultLabel = enum_next(ugui.label_uids()),
@@ -258,6 +280,22 @@ local state = {
     no_selection_index = nil,
     spinner_values = {5, 2.5, 7},
     tabcontrol_index = 1,
+    window_open = true,
+    window_position = {x = 18, y = 76},
+    window_size = {x = 560, y = 180},
+    window_titlebar_size = 24,
+    window_titlebar_position = 'top',
+    window_resize_grip_size = 8,
+    window_options = {
+        is_enabled = true,
+        draggable = true,
+        resizable = true,
+        minimizable = true,
+        maximizable = true,
+        closable = true,
+    },
+    window_clicks = 0,
+    window_result_text = 'No window result yet.',
     combo_styled_index = 1,
     carousel_index = 1,
     enabled_outer = true,
@@ -1197,6 +1235,207 @@ local function make_cards(view_width)
                 }, function()
                     draw_child_slot_label(UID.ControlTabcontrolChildLabel)
                 end)
+            end)
+    elseif state.selected_tab == 16 then
+        local window_card_height = 400
+        add('Window', 'Window with hosted content', 'Drag the titlebar to move the window and the lower-right grip to resize it.', window_card_height,
+            function(width)
+                local window_width = 560
+                local option_x = 18 + window_width + 16
+                local option_width = math.max(1, math.min(220, width - option_x - 18))
+
+                local function draw_window_option(uid, text, option, row)
+                    state.window_options[option] = ugui.toggle_button({
+                        uid = uid,
+                        rectangle = {x = option_x, y = 76 + (row - 1) * 28, width = option_width, height = 24},
+                        text = text,
+                        is_checked = state.window_options[option],
+                    })
+                end
+
+                draw_window_option(UID.ControlWindowEnabledToggle, 'Enabled', 'is_enabled', 1)
+                draw_window_option(UID.ControlWindowDraggableToggle, 'Draggable', 'draggable', 2)
+                draw_window_option(UID.ControlWindowResizableToggle, 'Resizable', 'resizable', 3)
+                draw_window_option(UID.ControlWindowMinimizableToggle, 'Minimizable', 'minimizable', 4)
+                draw_window_option(UID.ControlWindowMaximizableToggle, 'Maximizable', 'maximizable', 5)
+                draw_window_option(UID.ControlWindowClosableToggle, 'Closable', 'closable', 6)
+
+                local titlebar_size_y = 250
+                ugui.label({
+                    uid = UID.ControlWindowTitlebarSizeLabel,
+                    rectangle = {x = option_x, y = titlebar_size_y, width = 100, height = 28},
+                    text = 'Titlebar size',
+                    color = black,
+                    hittestable = false,
+                })
+                state.window_titlebar_size = ugui.spinner({
+                    uid = UID.ControlWindowTitlebarSizeSpinner,
+                    rectangle = {x = option_x + 104, y = titlebar_size_y, width = option_width - 104, height = 28},
+                    value = state.window_titlebar_size,
+                    increment = 1,
+                    minimum_value = 0,
+                    maximum_value = 64,
+                })
+
+                local resize_grip_size_y = 286
+                ugui.label({
+                    uid = UID.ControlWindowResizeGripSizeLabel,
+                    rectangle = {x = option_x, y = resize_grip_size_y, width = 100, height = 28},
+                    text = 'Resize grip size',
+                    color = black,
+                    hittestable = false,
+                })
+                state.window_resize_grip_size = ugui.spinner({
+                    uid = UID.ControlWindowResizeGripSizeSpinner,
+                    rectangle = {x = option_x + 104, y = resize_grip_size_y, width = option_width - 104, height = 28},
+                    value = state.window_resize_grip_size,
+                    increment = 1,
+                    minimum_value = 0,
+                    maximum_value = 32,
+                })
+
+                local titlebar_position_y = 322
+                ugui.label({
+                    uid = UID.ControlWindowTitlebarPositionLabel,
+                    rectangle = {x = option_x, y = titlebar_position_y, width = 100, height = 28},
+                    text = 'Titlebar position',
+                    color = black,
+                    hittestable = false,
+                })
+                local selected_titlebar_position = 1
+                for i = 1, #window_titlebar_positions do
+                    if window_titlebar_positions[i] == state.window_titlebar_position then
+                        selected_titlebar_position = i
+                        break
+                    end
+                end
+                local titlebar_position_result = ugui.carrousel_button({
+                    uid = UID.ControlWindowTitlebarPosition,
+                    rectangle = {
+                        x = option_x + 104,
+                        y = titlebar_position_y,
+                        width = option_width - 104,
+                        height = 28,
+                    },
+                    items = window_titlebar_positions,
+                    selected_index = selected_titlebar_position,
+                })
+                state.window_titlebar_position = window_titlebar_positions[titlebar_position_result]
+
+                if state.window_open then
+                    local vertical_titlebar = state.window_titlebar_position == 'left'
+                        or state.window_titlebar_position == 'right'
+                    local content_width = math.max(0,
+                        state.window_size.x - (vertical_titlebar and state.window_titlebar_size or 0))
+                    local content_height = math.max(0,
+                        state.window_size.y - (vertical_titlebar and 0 or state.window_titlebar_size))
+                    local result = ugui.window({
+                        uid = UID.ControlWindow,
+                        rectangle = {
+                            x = state.window_position.x,
+                            y = state.window_position.y,
+                            width = state.window_size.x,
+                            height = state.window_size.y,
+                        },
+                        title = 'Sample window',
+                        titlebar_size = state.window_titlebar_size,
+                        titlebar_position = state.window_titlebar_position,
+                        resize_grip_size = state.window_resize_grip_size,
+                        is_enabled = state.window_options.is_enabled,
+                        draggable = state.window_options.draggable,
+                        resizable = state.window_options.resizable,
+                        minimizable = state.window_options.minimizable,
+                        maximizable = state.window_options.maximizable,
+                        closable = state.window_options.closable,
+                        fill = {r = 255, g = 255, b = 255},
+                        stroke = {r = 145, g = 151, b = 162},
+                        clip_children = true,
+                    }, function()
+                        ugui.panel({
+                            uid = UID.ControlWindowContentPanel,
+                            rectangle = {
+                                x = 0,
+                                y = 0,
+                                width = content_width,
+                                height = content_height,
+                            },
+                            fill = {r = 240, g = 246, b = 255},
+                            stroke = {r = 190, g = 205, b = 225},
+                        }, function()
+                            ugui.label({
+                                uid = UID.ControlWindowContentLabel,
+                                rectangle = {x = 12, y = 10, width = math.max(0, content_width - 48), height = 28},
+                                text = 'This panel is hosted below the titlebar.',
+                                color = black,
+                                hittestable = false,
+                            })
+                            if ugui.button({
+                                    uid = UID.ControlWindowContentButton,
+                                    rectangle = {x = 12, y = 52, width = 150, height = 32},
+                                    text = 'Click me',
+                                }) then
+                                state.window_clicks = state.window_clicks + 1
+                            end
+                            ugui.label({
+                                uid = UID.ControlWindowClickCountLabel,
+                                rectangle = {x = 176, y = 52, width = math.max(0, content_width - 212), height = 32},
+                                text = 'Clicks: ' .. state.window_clicks,
+                                color = black,
+                                hittestable = false,
+                            })
+                        end)
+                    end)
+                    if result.new_position then
+                        state.window_position = result.new_position
+                        state.window_result_text = string.format('Window moved to (%.0f, %.0f).',
+                            result.new_position.x, result.new_position.y)
+                    end
+                    if result.new_size then
+                        state.window_size = {
+                            x = math.max(220, result.new_size.x),
+                            y = result.new_size.y,
+                        }
+                        state.window_result_text = string.format('Window resized to %.0f x %.0f.',
+                            state.window_size.x, state.window_size.y)
+                    end
+                    if result.minimized then
+                        state.window_result_text = 'Minimize requested.'
+                    end
+                    if result.maximized then
+                        state.window_result_text = 'Maximize requested.'
+                    end
+                    if result.closed then
+                        state.window_open = false
+                        state.window_result_text = 'Window closed.'
+                    end
+                else
+                    ugui.label({
+                        uid = UID.ControlWindowContentLabel,
+                        rectangle = {x = 18, y = 92, width = 280, height = 28},
+                        text = 'The sample window is closed.',
+                        color = black,
+                        hittestable = false,
+                    })
+                    if ugui.button({
+                            uid = UID.ControlWindowReopen,
+                            rectangle = {x = 18, y = 132, width = 150, height = 32},
+                            text = 'Reopen window',
+                        }) then
+                        state.window_open = true
+                    end
+                end
+                ugui.label({
+                    uid = UID.ControlWindowResultLabel,
+                    rectangle = {
+                        x = 18,
+                        y = 76 + 180 + 8,
+                        width = window_width,
+                        height = 28,
+                    },
+                    text = state.window_result_text,
+                    color = black,
+                    hittestable = false,
+                })
             end)
     end
 

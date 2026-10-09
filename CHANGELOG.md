@@ -24,11 +24,12 @@ TBD
 
 ### ✨ Features
 
+- Added the `colorpicker` control.
+- Added the `window` control.
 - Added `opacity` property to `Control`.
 - Added control nesting support.
 - Improved the debug view (`ugui.DEBUG`)
 - Added per-control instance drawing customization.
-- Added the `colorpicker` control.
 - Added user-defined hittesting support.
 - Changed `menu` to only require one UID slot
 - Added `Control.context_menu` and meta context menu result
