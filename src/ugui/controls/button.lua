@@ -43,7 +43,8 @@ end
 
 
 local button_draw = function(control)
-    ugui.standard_styler.draw_button(control)
+    local visual_state = ugui.get_visual_state(control)
+    ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
 ---Places a Button.

@@ -490,7 +490,16 @@ end
 
 
 local textbox_draw = function(control)
-    ugui.standard_styler.draw_textbox(control)
+    local visual_state = ugui.get_visual_state(control)
+    local rectangle = control.render_rect
+
+    -- Special case: if we're capturing the keyboard, we consider ourselves "active"
+    if ugui.internal.keyboard_captured_control == control.uid then
+        visual_state = ugui.visual_states.active
+    end
+
+    ugui.standard_styler.draw_edit_frame(control, rectangle, visual_state)
+    ugui.standard_styler.draw_textbox(control, visual_state)
 end
 
 ---Places a TextBox.

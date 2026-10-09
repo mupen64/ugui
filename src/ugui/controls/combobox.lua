@@ -87,7 +87,14 @@ end
 
 
 local combobox_draw = function(control)
-    ugui.standard_styler.draw_combobox(control)
+    local visual_state = ugui.get_visual_state(control)
+    local data = ugui.internal.control_data[control.uid]
+
+    if visual_state ~= ugui.visual_states.disabled and data.open then
+        visual_state = ugui.visual_states.active
+    end
+
+    ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
 

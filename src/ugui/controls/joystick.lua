@@ -50,7 +50,15 @@ end
 
 
 local joystick_draw = function(control)
-    ugui.standard_styler.draw_joystick(control)
+    local visual_state = ugui.get_visual_state(control)
+
+    -- joystick has no hover or active states
+    if visual_state ~= ugui.visual_states.disabled then
+        visual_state = ugui.visual_states.normal
+    end
+
+    ugui.standard_styler.draw_raised_frame(control, visual_state)
+    ugui.standard_styler.draw_joystick(control, visual_state)
 end
 
 ---Places a Joystick.

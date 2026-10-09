@@ -14,6 +14,7 @@
 ### ⚡ Performance
 
 - Improved rich text drawing performance
+- Improved general styler performance
 
 ### 🐞 Bugfixes
 
@@ -45,6 +46,21 @@
 
 The `visual_state` parameter to `standard_styler.draw_icon` has been removed, and `UguiNinesliceStyle` was adjusted accordingly
 to only have one rectangle per icon.
+
+#### Various styler consolidations
+
+The following functions have been removed from the `standard_styler`:
+
+- `draw_button`
+- `draw_togglebutton`
+- `draw_carrousel_button`
+- `draw_combobox`
+- `draw_joystick_inner`
+
+The following functions have gained a new `visual_state` parameter:
+
+- `draw_textbox`
+- `draw_joystick`
 
 #### Removed `UguiDrawRichTextParams.visual_state`
 
