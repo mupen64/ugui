@@ -20,9 +20,8 @@
 ---A menu, which allows the user to choose from a list of items.
 
 ---Gets the number of UID slots reserved by a Menu.
----@param control Menu The menu instance.
 ---@return integer
-ugui.menu_uids = function(control)
+ugui.menu_uids = function()
     return 1
 end
 
