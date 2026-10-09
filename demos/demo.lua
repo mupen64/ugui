@@ -19,8 +19,21 @@ local tab_uid_names = {
     'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol',
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
+local icon_gallery = {
+    'arrow_left', 'arrow_right', 'arrow_up', 'arrow_down', 'checkmark',
+    'hgrip', 'vgrip',
+    'diagonal_grip_top_left', 'diagonal_grip_top_right',
+    'diagonal_grip_bottom_left', 'diagonal_grip_bottom_right',
+    'minimize', 'maximize', 'close',
+}
+local icon_gallery_labels = {
+    diagonal_grip_top_left = 'Diagonal arrow top-left',
+    diagonal_grip_top_right = 'Diagonal arrow top-right',
+    diagonal_grip_bottom_left = 'Diagonal arrow bottom-left',
+    diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
+}
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV20', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV23', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -67,6 +80,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV20', function
         CardPanelImages = enum_next(card_uid_count),
         CardNumberValues = enum_next(card_uid_count),
         CardLabelStyles = enum_next(card_uid_count),
+        CardLabelIcons = enum_next(card_uid_count),
         CardLabelRichText = enum_next(card_uid_count),
         CardLabelRichTextFit = enum_next(card_uid_count),
         CardButtonChildSlot = enum_next(card_uid_count),
@@ -153,7 +167,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV20', function
         ControlLabelHitTest = enum_next(ugui.label_uids()),
         ControlLabelWingdings = enum_next(ugui.label_uids()),
         ControlLabelConsolas = enum_next(ugui.label_uids()),
-
+        ControlLabelIcons = enum_next(ugui.label_uids() * #icon_gallery),
+        ControlLabelIconsIconSizeLabel = enum_next(ugui.label_uids()),
+        ControlLabelIconsIconSizeSpinner = enum_next(ugui.spinner_uids()),
 
         ControlRichTextLabel = enum_next(ugui.label_uids()),
         ControlRichTextFit = enum_next(ugui.label_uids()),
@@ -234,6 +250,7 @@ local state = {
     richtext_align_y = ugui.alignment.center,
     richtext_plaintext = false,
     richtext_selected_index = 1,
+    icon_gallery_icon_size = 12,
     joystick = {x = 0, y = 0},
     number = 50,
     negative_number = -50,
@@ -975,7 +992,48 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlLabelWingdings, rectangle = {x = 18, y = 76, width = 150, height = 30}, text = 'Wingdings sample', color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
                 ugui.label({uid = UID.ControlLabelConsolas, rectangle = {x = 190, y = 76, width = 200, height = 30}, text = 'Hit-testable label', color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
+        add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.', 340,
+            function(width)
+                ugui.label({
+                    uid = UID.ControlLabelIconsIconSizeLabel,
+                    rectangle = {x = 18, y = 76, width = 78, height = 30},
+                    text = 'Icon size',
+                    color = black,
+                    align_y = ugui.alignment.center,
+                    hittestable = false,
+                })
+                state.icon_gallery_icon_size = ugui.spinner({
+                    uid = UID.ControlLabelIconsIconSizeSpinner,
+                    rectangle = {x = 100, y = 76, width = 120, height = 30},
+                    value = state.icon_gallery_icon_size,
+                    increment = 1,
+                    minimum_value = 4,
+                    maximum_value = 32,
+                })
 
+                local columns = 3
+                local cell_width = (width - 36) / columns
+                for i = 1, #icon_gallery do
+                    local row = math.floor((i - 1) / columns)
+                    local column = (i - 1) % columns
+                    ugui.label({
+                        uid = UID.ControlLabelIcons + (i - 1) * ugui.label_uids(),
+                        rectangle = {
+                            x = 18 + column * cell_width,
+                            y = 120 + row * 44,
+                            width = 32,
+                            height = 32,
+                        },
+
+                        text = '[icon:' .. icon_gallery[i] .. ']',
+                        color = black,
+                        fill = {r = 235, g = 242, b = 250},
+                        styler_mixin = {icon_size = state.icon_gallery_icon_size},
+                        align_y = ugui.alignment.center,
+                        hittestable = false,
+                    })
+                end
+            end)
 
         add('LabelRichText', 'Rich text and alignment',
             'Combine text and inline icons. Change alignment or toggle plaintext to compare rendering modes.', 245,

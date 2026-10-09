@@ -272,6 +272,50 @@ ugui.standard_styler = {
         local half_width = arrow_extent
         local half_height = arrow_extent
         local point_extent = arrow_extent * 0.75
+        local icon_extent = math.min(rectangle.width, rectangle.height)
+        local icon_line_width = math.max(1, icon_extent * 0.1)
+
+        local function stroke_lines(lines)
+            p:begin_path()
+            for i = 1, #lines do
+                local line = lines[i]
+                p:line(line[1], line[2], line[3], line[4])
+            end
+            p:stroke(painter_color, {width = icon_line_width})
+        end
+
+        local function draw_diagonal_arrow(direction_x, direction_y)
+            local direction_length = math.sqrt(2)
+            local unit_x = direction_x / direction_length
+            local unit_y = direction_y / direction_length
+            local tip_distance = icon_extent * 0.36
+            local head_length = icon_extent * 0.28
+            local head_half_width = head_length
+            local tip_x = center_x + unit_x * tip_distance
+            local tip_y = center_y + unit_y * tip_distance
+            local base_x = tip_x - unit_x * head_length
+            local base_y = tip_y - unit_y * head_length
+            local perpendicular_x = -unit_y
+            local perpendicular_y = unit_x
+
+            local corner_1_x = base_x + perpendicular_x * head_half_width
+            local corner_1_y = base_y + perpendicular_y * head_half_width
+            local corner_2_x = base_x - perpendicular_x * head_half_width
+            local corner_2_y = base_y - perpendicular_y * head_half_width
+            local min_x = math.min(tip_x, corner_1_x, corner_2_x)
+            local max_x = math.max(tip_x, corner_1_x, corner_2_x)
+            local min_y = math.min(tip_y, corner_1_y, corner_2_y)
+            local max_y = math.max(tip_y, corner_1_y, corner_2_y)
+            local shift_x = center_x - (min_x + max_x) / 2
+            local shift_y = center_y - (min_y + max_y) / 2
+
+            p:begin_path()
+            p:move_to(tip_x + shift_x, tip_y + shift_y)
+            p:line_to(corner_1_x + shift_x, corner_1_y + shift_y)
+            p:line_to(corner_2_x + shift_x, corner_2_y + shift_y)
+            p:close_path()
+            p:fill(painter_color)
+        end
 
         if key == 'arrow_left' then
             p:begin_path()
@@ -308,6 +352,47 @@ ugui.standard_styler = {
             p:line_to(center_x - check_extent * 0.25, center_y + check_extent * 0.65)
             p:line_to(center_x + check_extent, center_y - check_extent * 0.65)
             p:stroke(painter_color, {width = math.max(1, check_extent * 0.18)})
+        elseif key == 'hgrip' or key == 'vgrip' then
+            local grip_extent = icon_extent * 0.3
+            local grip_spacing = icon_extent * 0.18
+            local lines = {}
+            for i = -1, 1 do
+                local offset = i * grip_spacing
+                if key == 'hgrip' then
+                    lines[#lines + 1] = {
+                        center_x + offset, center_y - grip_extent,
+                        center_x + offset, center_y + grip_extent,
+                    }
+                else
+                    lines[#lines + 1] = {
+                        center_x - grip_extent, center_y + offset,
+                        center_x + grip_extent, center_y + offset,
+                    }
+                end
+            end
+            stroke_lines(lines)
+        elseif key == 'diagonal_grip_top_left' then
+            draw_diagonal_arrow(-1, -1)
+        elseif key == 'diagonal_grip_top_right' then
+            draw_diagonal_arrow(1, -1)
+        elseif key == 'diagonal_grip_bottom_left' then
+            draw_diagonal_arrow(-1, 1)
+        elseif key == 'diagonal_grip_bottom_right' then
+            draw_diagonal_arrow(1, 1)
+        elseif key == 'minimize' then
+            local extent = icon_extent * 0.32
+            stroke_lines({{center_x - extent, center_y, center_x + extent, center_y}})
+        elseif key == 'maximize' then
+            local size = icon_extent * 0.62
+            p:begin_path()
+            p:rect({x = center_x - size / 2, y = center_y - size / 2, w = size, h = size})
+            p:stroke(painter_color, {width = icon_line_width})
+        elseif key == 'close' then
+            local extent = icon_extent * 0.3
+            stroke_lines({
+                {center_x - extent, center_y - extent, center_x + extent, center_y + extent},
+                {center_x + extent, center_y - extent, center_x - extent, center_y + extent},
+            })
         else
             -- Unknown icon, probably a good idea to nag the user
             p:begin_path()
