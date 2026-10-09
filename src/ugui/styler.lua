@@ -617,13 +617,14 @@ ugui.standard_styler = {
         p:circle(inner_rect)
         p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
 
+        local center_x = rectangle.x + rectangle.width / 2
+        local center_y = rectangle.y + rectangle.height / 2
+        local guide_radius = math.max(0, math.min(rectangle.width, rectangle.height) / 2 - 1)
         p:begin_path()
-        p:line(rectangle.x + rectangle.width / 2, rectangle.y,
-            rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height)
+        p:line(center_x, center_y - guide_radius, center_x, center_y + guide_radius)
         p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
         p:begin_path()
-        p:line(rectangle.x, rectangle.y + rectangle.height / 2,
-            rectangle.x + rectangle.width, rectangle.y + rectangle.height / 2)
+        p:line(center_x - guide_radius, center_y, center_x + guide_radius, center_y)
         p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
 
         local r = position.r - mag_thickness

@@ -20,6 +20,7 @@
 - Fixed distorted rendering of the checkmark icon when width ≠ height
 - Fixed broken multiline tooltip rendering
 - Fixed tall tooltips being misaligned
+- Fixed joystick lines extending beyond the circle when non-rectangular
 
 ### ⛔ Breaking changes
 
