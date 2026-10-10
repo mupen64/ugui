@@ -128,7 +128,7 @@ ugui.combobox = function(control, fn)
     local result = ugui.internal.control(control, 'combobox', function()
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
-        if data.open and control.is_enabled ~= false then
+        if visual_state ~= ugui.visual_states.disabled and data.open then
             visual_state = ugui.visual_states.active
         end
         control.fill = control.fill or control.style.back[visual_state]
