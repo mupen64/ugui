@@ -266,6 +266,10 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         ControlCoreFontSizeLabel = enum_next(ugui.label_uids()),
         ControlCoreFontNamePanel = enum_next(ugui.panel_uids()),
         ControlCoreFontNameLabel = enum_next(ugui.label_uids()),
+        CardCoreComboboxOpacity = enum_next(card_uid_count),
+        ControlCoreOpacityCombobox = enum_next(ugui.combobox_uids()),
+        ControlCoreOpacityTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCoreOpacityLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -308,6 +312,8 @@ local state = {
     enabled_outer = true,
     moving_button = 0,
     front_button_on_top = true,
+    combobox_opacity = 1,
+    combobox_opacity_selected_index = 1,
     scroll_horizontal = 0.35,
     scroll_vertical = 0.55,
 }
@@ -658,6 +664,46 @@ local function make_cards(view_width)
                     fill = {r = 240, g = 250, b = 240},
                     stroke = {r = 105, g = 165, b = 115},
                 }, 'Consolas')
+            end)
+        add('CoreComboboxOpacity', 'Opacity',
+            'Adjust the trackbar to change the opacity.', 150,
+            function(width)
+                local combo_x = 18
+                local combo_y = 92
+                local combo_width = 220
+                local trackbar_x = combo_x + combo_width + 24
+                local trackbar_width = math.max(100, width - trackbar_x - 18)
+                local opacity_items = {'First option', 'Second option', 'Third option'}
+
+
+                ugui.label({
+                    uid = UID.ControlCoreOpacityLabel,
+                    x = trackbar_x,
+                    y = 78,
+                    w = trackbar_width,
+                    h = 18,
+                    text = string.format('Opacity: %.0f%%', state.combobox_opacity * 100),
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.combobox_opacity = ugui.trackbar({
+                    uid = UID.ControlCoreOpacityTrackbar,
+                    x = trackbar_x,
+                    y = 103,
+                    w = trackbar_width,
+                    h = 16,
+                    value = state.combobox_opacity,
+                })
+                state.combobox_opacity_selected_index = ugui.combobox({
+                    uid = UID.ControlCoreOpacityCombobox,
+                    x = combo_x + 8,
+                    y = combo_y,
+                    w = combo_width - 16,
+                    h = 30,
+                    items = opacity_items,
+                    selected_index = state.combobox_opacity_selected_index,
+                    opacity = state.combobox_opacity,
+                })
             end)
         add('CoreEnabled', 'Enabled inheritance',
             'Control disabling is forcibly inherited all the way down the tree.',
