@@ -59,7 +59,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         CardCoreOverlap = enum_next(card_uid_count),
         CardCoreChildPosition = enum_next(card_uid_count),
         CardCoreClipChildren = enum_next(card_uid_count),
-        CardCoreStylerMixins = enum_next(card_uid_count),
+        CardCoreFontInheritance = enum_next(card_uid_count),
         CardCoreEnabled = enum_next(card_uid_count),
         CardCoreTooltips = enum_next(card_uid_count),
         CardCoreContextMenu = enum_next(card_uid_count),
@@ -70,7 +70,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         CardButtonCustom = enum_next(card_uid_count),
         CardToggleChecked = enum_next(card_uid_count),
         CardTextAlignment = enum_next(card_uid_count),
-        CardTextColorfulSelection = enum_next(card_uid_count),
+        CardTextSelection = enum_next(card_uid_count),
         CardStickPositions = enum_next(card_uid_count),
         CardListLong = enum_next(card_uid_count),
         CardListHorizontal = enum_next(card_uid_count),
@@ -79,7 +79,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         CardScrollAxes = enum_next(card_uid_count),
         CardComboBasic = enum_next(card_uid_count),
         CardComboEditable = enum_next(card_uid_count),
-        CardComboStylerMixin = enum_next(card_uid_count),
+        CardComboFontSize = enum_next(card_uid_count),
         CardCarouselSelection = enum_next(card_uid_count),
         CardPanelStyles = enum_next(card_uid_count),
         CardPanelImages = enum_next(card_uid_count),
@@ -113,9 +113,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlCoreClipButton = enum_next(ugui.button_uids()),
         ControlCoreMovingButton = enum_next(ugui.button_uids()),
         ControlCoreClipParentButton = enum_next(ugui.button_uids()),
-        ControlCoreStylerParentButton = enum_next(ugui.button_uids()),
-        ControlCoreStylerOverrideButton = enum_next(ugui.button_uids()),
-        ControlCoreStylerInheritedButton = enum_next(ugui.button_uids()),
+        ControlCoreFontParentButton = enum_next(ugui.button_uids()),
+        ControlCoreFontOverrideButton = enum_next(ugui.button_uids()),
+        ControlCoreFontInheritedButton = enum_next(ugui.button_uids()),
         ControlCoreEnabledButton = enum_next(ugui.button_uids()),
         ControlCoreEnabledToggle = enum_next(ugui.button_uids()),
         ControlCoreTooltipNormal = enum_next(ugui.button_uids()),
@@ -131,7 +131,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlTextStart = enum_next(ugui.textbox_uids()),
         ControlTextCenter = enum_next(ugui.textbox_uids()),
         ControlTextEnd = enum_next(ugui.textbox_uids()),
-        ControlTextColorfulSelection = enum_next(ugui.textbox_uids()),
+        ControlTextSelection = enum_next(ugui.textbox_uids()),
         ControlStickCenter = enum_next(ugui.joystick_uids()),
         ControlStickUpper = enum_next(ugui.joystick_uids()),
         ControlStickLower = enum_next(ugui.joystick_uids()),
@@ -144,7 +144,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlScrollVertical = enum_next(ugui.scrollbar_uids()),
         ControlComboBasic = enum_next(ugui.combobox_uids()),
         ControlComboEditable = enum_next(ugui.combobox_uids()),
-        ControlComboStylerMixin = enum_next(ugui.combobox_uids()),
+        ControlComboFontSize = enum_next(ugui.combobox_uids()),
         ControlRichTextHorizontalAlignment = enum_next(ugui.combobox_uids()),
         ControlRichTextVerticalAlignment = enum_next(ugui.combobox_uids()),
         ControlCarouselSelection = enum_next(ugui.carrousel_button_uids()),
@@ -173,9 +173,6 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlLabelWingdings = enum_next(ugui.label_uids()),
         ControlLabelConsolas = enum_next(ugui.label_uids()),
         ControlLabelIcons = enum_next(ugui.label_uids() * #icon_gallery),
-        ControlLabelIconsIconSizeLabel = enum_next(ugui.label_uids()),
-        ControlLabelIconsIconSizeSpinner = enum_next(ugui.spinner_uids()),
-
         ControlRichTextLabel = enum_next(ugui.label_uids()),
         ControlRichTextFit = enum_next(ugui.label_uids()),
         ControlPlaintextFit = enum_next(ugui.label_uids()),
@@ -293,12 +290,11 @@ local state = {
     checkbox_height = 13,
     checkbox_enabled = true,
     text = {'Hello world', 'Centered text', 'Right-aligned text'},
-    colorful_text = 'Hello World!',
+    text_selection = 'Hello World!',
     richtext_align_x = ugui.alignment.center,
     richtext_align_y = ugui.alignment.center,
     richtext_plaintext = false,
     richtext_selected_index = 1,
-    icon_gallery_icon_size = 12,
     joystick = {x = 0, y = 0},
     number = 50,
     negative_number = -50,
@@ -322,7 +318,7 @@ local state = {
     },
     window_clicks = 0,
     window_result_text = 'No window result yet.',
-    combo_styled_index = 1,
+    combo_font_size_index = 1,
     carousel_index = 1,
     enabled_outer = true,
     moving_button = 0,
@@ -419,18 +415,6 @@ local nested_context_menu_items = make_context_menu_branch(4)
 
 local black = {r = 0, g = 0, b = 0}
 
-local function rainbow(progress)
-    local div = math.abs(progress % 1) * 3
-    local transition = math.floor((div % 1) * 255)
-    local inverse = 255 - transition
-    local section = math.floor(div)
-    if section == 0 then
-        return {255, transition, 0, 255}
-    elseif section == 1 then
-        return {inverse, 255, 0, 255}
-    end
-    return {0, inverse, 255, 255}
-end
 local background_image = assert(painter.load_image(path_root .. '../assets/ugui.png'))
 local broadband_image = assert(painter.load_image(path_root .. '../assets/breitbandgraphics.png'))
 local nineslice_image = assert(painter.load_image(path_root .. 'res/ninesliced.png'))
@@ -595,30 +579,31 @@ local function make_cards(view_width)
                     })
                 end)
             end)
-        add('CoreStylerMixins', 'Styler mixin inheritance',
-            'Children inherit their parent’s styler mixins. A child can override inherited font settings.', 200,
+        add('CoreFontInheritance', 'Inherited font properties',
+            'Children inherit their parent’s font properties and can override them directly.', 200,
             function(width)
                 local parent_width = math.min(400, width - 36)
                 ugui.button({
-                    uid = UID.ControlCoreStylerParentButton,
+                    uid = UID.ControlCoreFontParentButton,
                     x = (width - parent_width) / 2,
                     y = 72,
                     w = parent_width,
                     h = 112,
                     text = 'Large-font parent',
-                    styler_mixin = {font_size = 20},
+                    font_size = 20,
                 }, function()
                     ugui.button({
-                        uid = UID.ControlCoreStylerOverrideButton,
+                        uid = UID.ControlCoreFontOverrideButton,
                         x = 12,
                         y = 64,
                         w = 180,
                         h = 36,
                         text = 'Override: Consolas 10pt',
-                        styler_mixin = {font_name = 'Consolas', font_size = 10},
+                        font_name = 'Consolas',
+                        font_size = 10,
                     })
                     ugui.button({
-                        uid = UID.ControlCoreStylerInheritedButton,
+                        uid = UID.ControlCoreFontInheritedButton,
                         x = 204,
                         y = 64,
                         w = 180,
@@ -917,17 +902,16 @@ local function make_cards(view_width)
                     state.text[i] = ugui.textbox({uid = ({UID.ControlTextStart, UID.ControlTextCenter, UID.ControlTextEnd})[i], x = 18 + (i - 1) * field_width, y = 94, w = field_width - 8, h = 36, text = state.text[i], text_x_align = alignments[i]})
                 end
             end)
-        add('TextColorfulSelection', 'Animated selection color',
-            'Select some text and watch the highlight cycle through the rainbow.', 145,
+        add('TextSelection', 'Text selection',
+            'Select text to see the standard highlight color.', 145,
             function(width)
-                state.colorful_text = ugui.textbox({
-                    uid = UID.ControlTextColorfulSelection,
+                state.text_selection = ugui.textbox({
+                    uid = UID.ControlTextSelection,
                     x = 18,
                     y = 76,
                     w = math.min(460, width - 36),
                     h = 38,
-                    text = state.colorful_text,
-                    styler_mixin = {textbox = {selection = rainbow(os.clock() / 2)}},
+                    text = state.text_selection,
                 })
             end)
         add('TextboxChildSlot', 'Slot', 'A label is placed inside the textbox through its child callback.', 150,
@@ -947,7 +931,7 @@ local function make_cards(view_width)
         add('StickPositions', 'Joysticks', 'A few joysticks.', 230,
             function()
                 state.joystick = ugui.joystick({uid = UID.ControlStickCenter, x = 18, y = 74, w = 120, h = 80, position = state.joystick})
-                ugui.joystick({uid = UID.ControlStickUpper, x = 168, y = 74, w = 90, h = 80, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}, styler_mixin = {joystick = {tip_size = 36}}})
+                ugui.joystick({uid = UID.ControlStickUpper, x = 168, y = 74, w = 90, h = 80, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
                 ugui.joystick({uid = UID.ControlStickLower, x = 278, y = 74, w = 90, h = 140, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
             end)
         add('JoystickChildSlot', 'Slot', 'A label is placed inside the joystick through its child callback.', 150,
@@ -1040,17 +1024,17 @@ local function make_cards(view_width)
             function()
                 state.selected_index = ugui.combobox({uid = UID.ControlComboEditable, x = 18, y = 76, w = 280, h = 28, items = items, selected_index = state.selected_index, editable = true})
             end)
-        add('ComboStylerMixin', 'Font size styler mixin', 'The combobox and its dropdown inherit the larger font size.', 145,
+        add('ComboFontSize', 'Larger font', 'The selected value uses an explicit larger font size.', 145,
             function()
-                state.combo_styled_index = ugui.combobox({
-                    uid = UID.ControlComboStylerMixin,
+                state.combo_font_size_index = ugui.combobox({
+                    uid = UID.ControlComboFontSize,
                     x = 18,
                     y = 76,
                     w = 320,
                     h = 36,
                     items = items,
-                    selected_index = state.combo_styled_index,
-                    styler_mixin = {font_size = 18},
+                    selected_index = state.combo_font_size_index,
+                    font_size = 18,
                 })
             end)
         add('ComboboxChildSlot', 'Slot', 'A label is placed inside the combobox through its child callback.', 150,
@@ -1280,31 +1264,8 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, w = 150, h = 30, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
                 ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, w = 200, h = 30, text = 'Hit-testable label', text_color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
-        add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.', 340,
+        add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.', 300,
             function(width)
-                ugui.label({
-                    uid = UID.ControlLabelIconsIconSizeLabel,
-                    x = 18,
-                    y = 76,
-                    w = 78,
-                    h = 30,
-                    text = 'Icon size',
-                    text_color = black,
-                    align_y = ugui.alignment.center,
-                    hittestable = false,
-                })
-                state.icon_gallery_icon_size = ugui.spinner({
-                    uid = UID.ControlLabelIconsIconSizeSpinner,
-                    x = 100,
-                    y = 76,
-                    w = 120,
-                    h = 30,
-                    value = state.icon_gallery_icon_size,
-                    increment = 1,
-                    minimum_value = 4,
-                    maximum_value = 32,
-                })
-
                 local columns = 3
                 local cell_width = (width - 36) / columns
                 for i = 1, #icon_gallery do
@@ -1319,7 +1280,6 @@ local function make_cards(view_width)
                         text = '[icon:' .. icon_gallery[i] .. ']',
                         text_color = black,
                         fill = {r = 235, g = 242, b = 250},
-                        styler_mixin = {icon_size = state.icon_gallery_icon_size},
                         align_y = ugui.alignment.center,
                         hittestable = false,
                     })

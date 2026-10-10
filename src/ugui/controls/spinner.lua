@@ -12,6 +12,12 @@
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
+ugui.spinner_style = {
+    button_size = 15,
+    textbox = ugui.textbox_style,
+    button = ugui.button_style,
+}
+
 local function spinner_get_uids()
     local n = 1
 
@@ -65,6 +71,7 @@ ugui.spinner = function(control, fn)
         'expected maximum_value to be number or nil')
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
+    control.style = control.style or ugui.spinner_style
     control.get_return_value = control.get_return_value or spinner_get_return_value
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
@@ -89,7 +96,7 @@ ugui.spinner = function(control, fn)
         return candidate
     end
 
-    local button_size<const> = ugui.standard_styler.params.spinner.button_size
+    local button_size<const> = control.style.button_size
     local data
     local value
     local result = ugui.internal.control(control, 'spinner', function()
@@ -111,6 +118,7 @@ ugui.spinner = function(control, fn)
             is_enabled = control._enabled,
             opacity = control.opacity,
             text = tostring(value),
+            style = control.style.textbox,
         })
 
         local new_number = tonumber(new_text)
@@ -136,6 +144,7 @@ ugui.spinner = function(control, fn)
                     w = button_size,
                     h = control.h,
                     text = '-',
+                    style = control.style.button,
                 })
             then
                 value = clamp_value(value - increment)
@@ -149,6 +158,7 @@ ugui.spinner = function(control, fn)
                     w = button_size,
                     h = control.h,
                     text = '+',
+                    style = control.style.button,
                 })
             then
                 value = clamp_value(value + increment)
@@ -162,6 +172,7 @@ ugui.spinner = function(control, fn)
                     w = button_size * 2,
                     h = control.h / 2,
                     text = '+',
+                    style = control.style.button,
                 })
             then
                 value = clamp_value(value + increment)
@@ -176,6 +187,7 @@ ugui.spinner = function(control, fn)
                     w = button_size * 2,
                     h = control.h / 2,
                     text = '-',
+                    style = control.style.button,
                 })
             then
                 value = clamp_value(value - increment)

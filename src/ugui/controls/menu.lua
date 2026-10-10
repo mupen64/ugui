@@ -19,6 +19,43 @@
 ---@field public items MenuItem[] The items contained in the menu.
 ---A menu, which allows the user to choose from a list of items.
 
+ugui.menu_style = {
+    overlap_size = 3,
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
+    },
+    border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    item_height = 22,
+    item_left_padding = 32,
+    item_right_padding = 32,
+    item_back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
+    },
+    item_border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    item_text = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#6D6D6D'),
+    },
+}
+
 ---Gets the number of UID slots reserved by a Menu.
 ---@return integer
 ugui.menu_uids = function()
@@ -30,7 +67,8 @@ local function menu_init(_, data)
     data.hovered_path = {}
 end
 
-local function menu_size(items)
+local function menu_size(items, style)
+    style = style or ugui.menu_style
     local max_text_width = 0
     for i = 1, #items do
         local size = painter.measure_text(items[i].text, {
@@ -40,15 +78,15 @@ local function menu_size(items)
         max_text_width = math.max(max_text_width, size.w)
     end
     return {
-        width = max_text_width + ugui.standard_styler.params.menu_item.left_padding +
-            ugui.standard_styler.params.menu_item.right_padding,
-        height = #items * ugui.standard_styler.params.menu_item.height,
+        width = max_text_width + style.item_left_padding + style.item_right_padding,
+        height = #items * style.item_height,
     }
 end
 
-local function menu_fit(rectangle, parent_rectangle)
+local function menu_fit(rectangle, parent_rectangle, style)
+    style = style or ugui.menu_style
     local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
-    local overlap = ugui.standard_styler.params.menu.overlap_size
+    local overlap = style.overlap_size
     if rectangle.x + rectangle.width > window_size.x then
         if parent_rectangle then
             rectangle.x = parent_rectangle.x - rectangle.width + overlap
@@ -66,6 +104,7 @@ end
 ---@param hovered_path integer[]
 ---@return {items: MenuItem[], rectangle: UguiRect, depth: integer}[]
 local function menu_get_visible(control, hovered_path)
+    local style = control.style
     local visible = {}
     local rectangle = ugui.internal.deep_clone(assert(control._render_rect))
     visible[1] = {items = control.items, rectangle = rectangle, depth = 1}
@@ -78,16 +117,16 @@ local function menu_get_visible(control, hovered_path)
             break
         end
 
-        local size = menu_size(item.items)
-        local item_height = ugui.standard_styler.params.menu_item.height
-        local overlap = ugui.standard_styler.params.menu.overlap_size
+        local size = menu_size(item.items, style)
+        local item_height = style.item_height
+        local overlap = style.overlap_size
         local child_rectangle = {
             x = parent.rectangle.x + parent.rectangle.width - overlap,
             y = parent.rectangle.y + (item_index - 1) * item_height,
             width = size.width,
             height = size.height,
         }
-        menu_fit(child_rectangle, parent.rectangle)
+        menu_fit(child_rectangle, parent.rectangle, style)
         visible[#visible + 1] = {
             items = item.items,
             rectangle = child_rectangle,
@@ -152,7 +191,7 @@ local function menu_get_return_value(control, data)
 
     local hovered_item_index
     if hovered_menu then
-        local item_height = ugui.standard_styler.params.menu_item.height
+        local item_height = control.style.item_height
         local item_index = math.floor((mouse_position.y - hovered_menu.rectangle.y) / item_height) + 1
         if item_index >= 1 and item_index <= #hovered_menu.items then
             local hovered_path = {}
@@ -200,10 +239,11 @@ end
 ---@return MenuResult, Meta # The menu result.
 ugui.menu = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
+    control.style = control.style or ugui.menu_style
     ugui.internal.normalize_control_geometry(control)
     control.z_index = control.z_index or 1000
 
-    local size = menu_size(control.items)
+    local size = menu_size(control.items, control.style)
     control.w = size.width
     control.h = size.height
     control.draw = control.draw or ugui.menu_draw
@@ -213,7 +253,7 @@ ugui.menu = function(control)
     local render_rect = ugui.internal.compute_render_rect(control)
     local parent_offset_x = render_rect.x - control.x
     local parent_offset_y = render_rect.y - control.y
-    menu_fit(render_rect, rawget(control, '_parent_rectangle'))
+    menu_fit(render_rect, rawget(control, '_parent_rectangle'), control.style)
     control.x = render_rect.x - parent_offset_x
     control.y = render_rect.y - parent_offset_y
 

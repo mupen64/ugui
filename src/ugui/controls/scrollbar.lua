@@ -9,6 +9,22 @@
 ---@field public ratio number The overflow ratio, which is calculated by dividing the desired content dimensions by the relevant attached control's (e.g.: a listbox's) dimensions.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
+ugui.scrollbar_style = {
+    thickness = 17,
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F0F0F0'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F0F0F0'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F0F0F0'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F0F0F0'),
+    },
+    thumb = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CDCDCD'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#A6A6A6'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#606060'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#C0C0C0'),
+    },
+}
+
 ---Gets the number of UID slots reserved by a ScrollBar.
 ---@return integer
 ugui.scrollbar_uids = function()
@@ -107,6 +123,7 @@ end
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
+    control.style = control.style or ugui.scrollbar_style
     control.draw = control.draw or ugui.scrollbar_draw
     control.get_return_value = control.get_return_value or scrollbar_get_return_value
     local result = ugui.internal.control(control, 'scrollbar', fn)

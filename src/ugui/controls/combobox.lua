@@ -10,6 +10,16 @@
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
 ---A combobox which allows the user to choose from a list of items.
 
+ugui.combobox_style = {
+    back = ugui.button_style.back,
+    border = ugui.button_style.border,
+    text = ugui.button_style.text,
+    padding = {x = 2, y = 0},
+    button = ugui.button_style,
+    textbox = ugui.textbox_style,
+    listbox = ugui.listbox_style,
+}
+
 local function combobox_get_uids()
     local n = 1
 
@@ -110,6 +120,7 @@ ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
+    control.style = control.style or ugui.combobox_style
     control.draw = control.draw or ugui.combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
@@ -128,13 +139,13 @@ ugui.combobox = function(control, fn)
         if data.open and control.is_enabled ~= false then
             visual_state = ugui.visual_states.active
         end
-        local text_color = control.text_color or ugui.standard_styler.params.button.text[visual_state]
+        local text_color = control.text_color or control.style.text[visual_state]
         local selected_index = data.selected_index
         if selected_index ~= nil and data.filtered_to_original then
             selected_index = data.filtered_to_original[selected_index] or selected_index
         end
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
-        local padding = ugui.standard_styler.params.textbox.padding.x
+        local padding = control.style.padding.x
         local icon_size = ugui.standard_styler.params.icon_size
 
         ugui.label({
@@ -178,6 +189,7 @@ ugui.combobox = function(control, fn)
             h = control.h,
             is_enabled = control._enabled,
             opacity = control.opacity,
+            style = control.style.textbox,
             text = current_text,
         })
 
@@ -189,6 +201,7 @@ ugui.combobox = function(control, fn)
                 h = control.h,
                 is_enabled = control._enabled,
                 opacity = control.opacity,
+                style = control.style.button,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             }) then
             data.open = not data.open
@@ -233,7 +246,11 @@ ugui.combobox = function(control, fn)
             data.filtered_to_original = nil
         end
 
-        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({items = items_to_show})
+        local listbox_style = control.style.listbox
+        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({
+            items = items_to_show,
+            style = listbox_style,
+        })
 
         local render_rect = control._render_rect
         local width = control.w
@@ -244,7 +261,7 @@ ugui.combobox = function(control, fn)
         local height = content_bounds.height
         if render_rect.y + height > ugui.internal.environment.window_size.y then
             height = ugui.internal.environment.window_size.y - render_rect.y -
-                ugui.standard_styler.params.listbox_item.height * 2
+                control.style.listbox.item_height * 2
         end
 
         local list_rect = {
@@ -263,10 +280,10 @@ ugui.combobox = function(control, fn)
             h = list_rect.height,
             items = items_to_show,
             selected_index = data.selected_index,
+            style = listbox_style,
             text_color = control.text_color,
             plaintext = control.plaintext,
             opacity = control.opacity,
-            styler_mixin = control.styler_mixin,
             z_index = math.maxinteger,
         }
         local restore_keyboard_capture = ugui.internal.keyboard_captured_control

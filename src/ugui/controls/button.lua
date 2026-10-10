@@ -14,7 +14,6 @@ local function button_get_uids()
     local label<const> = n
     n = n + ugui.label_uids()
 
-
     return {total = n, label = label}
 end
 local button_uids<const> = button_get_uids()
@@ -41,12 +40,31 @@ local function button_get_return_value(control, data)
     }
 end
 
+---Contains additional styling format for Button in an unstructured format.
+ugui.button_style = {
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCE4F7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#ADADAD'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#005499'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#BFBFBF'),
+    },
+    text = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+}
 
 ---Provides custom drawing for Button.
 ---@param control Button
 ugui.button_draw = function(control)
-    local visual_state = ugui.get_visual_state(control)
-    ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
 ---Places a Button.
@@ -55,14 +73,20 @@ end
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    control.draw = control.draw or ugui.button_draw
+    control.style = control.style or ugui.button_style
     control.get_return_value = control.get_return_value or button_get_return_value
+
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
+
+        control.fill = control.fill or control.style.back[visual_state]
+        control.stroke = control.stroke or control.style.border[visual_state]
+        local text_color<const> = control.text_color or control.style.text[visual_state]
+
         ugui.label({
             uid = control.uid + button_uids.label,
             text = control.text,
-            text_color = control.text_color or ugui.standard_styler.params.button.text[visual_state],
+            text_color = text_color,
             w = control.w,
             h = control.h,
             wrap = false,

@@ -18,6 +18,13 @@
 ---@field public closable boolean? Whether the window can be closed. Defaults to `true`.
 ---A window that hosts content in its slot.
 
+ugui.window_style = {
+    back = ugui.button_style.back,
+    border = ugui.button_style.border,
+    text = ugui.button_style.text,
+    button = ugui.button_style,
+}
+
 ---@class UguiWindowResult
 ---@field public new_position Vector2? The window's new position if it was moved.
 ---@field public new_size Vector2? The window's new size if it was resized.
@@ -96,7 +103,7 @@ end
 local function window_draw_resize_handle(control)
     ugui.standard_styler.draw_icon(
         control._render_rect,
-        ugui.standard_styler.params.button.border[ugui.visual_states.normal],
+        control.style.border[ugui.visual_states.normal],
         'diagonal_grip_bottom_right')
 end
 
@@ -131,6 +138,7 @@ ugui.window = function(control, fn)
     ugui.internal.assert(type(control.closable) == 'boolean' or control.closable == nil,
         'expected closable to be boolean or nil')
 
+    control.style = control.style or ugui.window_style
     ugui.internal.normalize_control_geometry(control)
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
@@ -198,8 +206,8 @@ ugui.window = function(control, fn)
             y = titlebar_rectangle.y,
             w = titlebar_rectangle.width,
             h = titlebar_rectangle.height,
-            fill = ugui.standard_styler.params.button.back[ugui.visual_states.normal],
-            stroke = ugui.standard_styler.params.button.border[ugui.visual_states.normal],
+            fill = control.style.back[ugui.visual_states.normal],
+            stroke = control.style.border[ugui.visual_states.normal],
             stroke_style = {width = 1},
             hittestable = control.draggable ~= false,
             opacity = control.opacity,
@@ -216,7 +224,7 @@ ugui.window = function(control, fn)
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
-                    text_color = control.text_color or ugui.standard_styler.params.button.border[ugui.visual_states.normal],
+                    text_color = control.text_color or control.style.border[ugui.visual_states.normal],
                     opacity = control.opacity,
                 })
                 title_start = 26
@@ -242,7 +250,7 @@ ugui.window = function(control, fn)
                 w = title_rectangle.width,
                 h = title_rectangle.height,
                 text = control.title,
-                text_color = control.text_color or ugui.standard_styler.params.button.text[ugui.visual_states.normal],
+                text_color = control.text_color or control.style.text[ugui.visual_states.normal],
                 align_x = ugui.alignment.start,
                 align_y = ugui.alignment.center,
                 wrap = false,
@@ -277,6 +285,7 @@ ugui.window = function(control, fn)
                     w = button_rectangle.width,
                     h = button_rectangle.height,
                     text = button.text,
+                    style = control.style.button,
                     is_enabled = is_enabled,
                     opacity = control.opacity,
                 })
@@ -306,6 +315,7 @@ ugui.window = function(control, fn)
                 y = rectangle.height - resize_handle_size,
                 w = resize_handle_size,
                 h = resize_handle_size,
+                style = control.style,
                 draw = window_draw_resize_handle,
                 hittestable = true,
                 opacity = control.opacity,

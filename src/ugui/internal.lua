@@ -280,15 +280,16 @@ ugui.internal = {
     ---@param text string The textbox's text.
     ---@param scroll_offset integer The 1-based scroll offset.
     ---@param relative_x number The x position relative to the textbox's left edge.
+    ---@param style table? The textbox style.
     ---@return integer The caret index.
-    get_caret_index = function(text, scroll_offset, relative_x)
+    get_caret_index = function(text, scroll_offset, relative_x, style)
         local font_size = ugui.standard_styler.params.font_size
         local font_name = ugui.standard_styler.params.font_name
         local first_visible_index = math.max(1, scroll_offset)
         local visible_text = text:sub(first_visible_index)
         local hit = painter.hittest_text_position(
             visible_text,
-            relative_x - ugui.standard_styler.params.textbox.padding.x,
+            relative_x - (style or ugui.textbox_style).padding.x,
             0,
             {
                 family = font_name,
@@ -302,22 +303,6 @@ ugui.internal = {
         return hit.index + first_visible_index - 1
     end,
 
-    ---Applies a control's styler mixin if it has one.
-    ---@param control UguiControl The control.
-    ---@return function # A function which reverts the styler mixin application when called.
-    apply_styler_mixin = function(control)
-        if not control.styler_mixin then
-            return function() end
-        end
-
-        -- If there's a styler mixin, we merge it into the control's rendering params.
-        local rollback = ugui.internal.deep_merge(control.styler_mixin, ugui.standard_styler.params)
-
-        -- Revert the styler mixin.
-        return function()
-            rollback()
-        end
-    end,
 
     ---Handles transitions between signal change state.
     ---@param signal_change_state SignalChangeState The control's current signal change state.
@@ -356,7 +341,7 @@ ugui.internal = {
         if ugui.internal.hovered_control == nil then
             return
         end
-        if (os.clock() - ugui.internal.hover_start_time) < ugui.standard_styler.params.tooltip.delay then
+        if (os.clock() - ugui.internal.hover_start_time) < ugui.tooltip_style.delay then
             return
         end
 
@@ -611,7 +596,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.normalize_control_geometry(control)
     local render_rect = ugui.internal.compute_render_rect(control)
     control._render_rect = render_rect
-    local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
     local is_new_control = ugui.internal.control_data[control.uid] == nil
     if is_new_control then
@@ -673,7 +657,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
         local ok, error_message = pcall(fn)
         ugui.internal.current_parent = previous_parent
         if not ok then
-            revert_styler_mixin()
             error(error_message, 0)
         end
     end
@@ -699,7 +682,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
             ugui.internal.context_menu_placing = false
             ugui.internal.current_parent = previous_parent
             if not ok then
-                revert_styler_mixin()
                 error(menu_result, 0)
             end
 
@@ -709,8 +691,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
             end
         end
     end
-
-    revert_styler_mixin()
 
     return return_value
 end

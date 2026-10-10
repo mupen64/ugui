@@ -14,6 +14,18 @@ TBD
 
 ### ⛔ Breaking changes
 
+#### Per-control styler params moved to `ugui.<type>_style`
+
+Per-control style params like `ugui.standard_styler.params.<type>.<part>.<visual_state>` have been moved to `ugui.<type>_style.<part>.<visual_state>`. Some of them have been extended too.
+
+#### Styler mixins removed
+
+Styler mixins have been removed.
+
+If you're using them for text and icon sizes, switch to `UguiControl.text_<...>`.
+
+If you're using them for per-control styling, switch to overriding `UguiControl.style` and reading from `ugui.<type>_style`.
+
 #### Label text properties changed
 
 `Label.color` has moved to `UguiControl.text_color`, and `Label.font_size` and `Label.font_name` have moved to `UguiControl`.

@@ -41,6 +41,11 @@
 
 ---@alias UguiUnit number
 
+ugui.tooltip_style = {
+    delay = 0.2,
+    padding = 4,
+}
+
 ---@class UguiControl
 ---@field public uid UID The unique identifier of the control.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `control.render_rect` instead of `control.rectangle`.
@@ -48,7 +53,7 @@
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
 ---@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `render_rect` for absolute bounds.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
----@field public styler_mixin any? An optional styler mixin table which can override specific styler parameters for this control. Inherited by children.
+---@field public style any? Per-control style values. Controls with a standard style default it to their type's style table.
 ---@field public rectangle UguiRect? **Deprecated. Use `x`/`y`/`w`/`h`.** The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
 ---@field public x UguiUnit? The control's x offset from its parent's origin. Defaults to `0`.
 ---@field public y UguiUnit? The control's y offset from its parent's origin. Defaults to `0`.

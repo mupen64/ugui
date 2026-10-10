@@ -10,6 +10,18 @@
 ---@field public band_position "right"|"top"|"left"|"bottom"|"none"? Where the hue/value band is placed. Defaults to "right".
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
+ugui.colorpicker_style = {
+    hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
+    marker_border = '#000000',
+    marker_fill = '#FFFFFFFF',
+    outline = '#000000',
+    disabled_outline = '#808080',
+    white = {r = 1, g = 1, b = 1, a = 1},
+    transparent_white = {r = 1, g = 1, b = 1, a = 0},
+    black = {r = 0, g = 0, b = 0, a = 1},
+    transparent_black = {r = 0, g = 0, b = 0, a = 0},
+}
+
 ---Gets the number of UID slots reserved by a ColorPicker.
 ---@return integer
 ugui.colorpicker_uids = function()
@@ -334,6 +346,7 @@ ugui.colorpicker = function(control, fn)
         (type(control.band_position) == 'string' and valid_band_positions[control.band_position]),
         'expected band_position to be nil, right, top, left, bottom, or none')
 
+    control.style = control.style or ugui.colorpicker_style
     control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or ugui.colorpicker_draw
     control.get_return_value = control.get_return_value or colorpicker_get_return_value

@@ -10,6 +10,29 @@
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
 ---A textbox which can be edited.
 
+ugui.textbox_style = {
+    padding = {x = 2, y = 0},
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    text = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+    selection = ugui.color_source_to_rgba8('#0078D7'),
+    caret = '#000000',
+}
 
 ---Gets the index of the surrounding words in the specified text.
 ---@param text string The text to search.
@@ -92,7 +115,7 @@ local function textbox_get_return_value(control, data)
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
-    local padding_x<const> = ugui.standard_styler.params.textbox.padding.x
+    local padding_x<const> = control.style.padding.x
     local visible_width<const> = math.max(0, rectangle.width - padding_x * 2)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
     local font_name<const> = ugui.standard_styler.params.font_name
@@ -185,7 +208,7 @@ local function textbox_get_return_value(control, data)
                 rectangle.x + padding_x + visible_width)
         end
         index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset,
-            mouse_x - rectangle.x - text_x_align_offset)
+            mouse_x - rectangle.x - text_x_align_offset, control.style)
     end
 
     if triple_clicked then
@@ -531,6 +554,7 @@ ugui.textbox = function(control, fn)
     ugui.internal.assert(control.history_size == nil or
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
+    control.style = control.style or ugui.textbox_style
     control.draw = control.draw or ugui.textbox_draw
     control.measure = control.measure or textbox_measure
     control.get_return_value = control.get_return_value or textbox_get_return_value

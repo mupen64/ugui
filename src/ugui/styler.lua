@@ -24,7 +24,6 @@ ugui.standard_styler = {
     --- The fallback text color for controls without an inherited or explicit text color.
     text_color = '#000000',
 
-    --- The styler parameters, which determine how controls are drawn.
     params = {
 
         --- The font name.
@@ -42,215 +41,6 @@ ugui.standard_styler = {
         --- The icon size.
         icon_size = 12,
 
-        button = {
-            back = {
-                [1] = ugui.color_source_to_rgba8('#E1E1E1'),
-                [2] = ugui.color_source_to_rgba8('#E5F1FB'),
-                [3] = ugui.color_source_to_rgba8('#CCE4F7'),
-                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
-            },
-            border = {
-                [1] = ugui.color_source_to_rgba8('#ADADAD'),
-                [2] = ugui.color_source_to_rgba8('#0078D7'),
-                [3] = ugui.color_source_to_rgba8('#005499'),
-                [0] = ugui.color_source_to_rgba8('#BFBFBF'),
-            },
-            text = {
-                [1] = ugui.color_source_to_rgba8('#000000'),
-                [2] = ugui.color_source_to_rgba8('#000000'),
-                [3] = ugui.color_source_to_rgba8('#000000'),
-                [0] = ugui.color_source_to_rgba8('#A0A0A0'),
-            },
-        },
-        textbox = {
-            padding = {x = 2, y = 0},
-            back = {
-                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
-            },
-            border = {
-                [1] = ugui.color_source_to_rgba8('#7A7A7A'),
-                [2] = ugui.color_source_to_rgba8('#171717'),
-                [3] = ugui.color_source_to_rgba8('#0078D7'),
-                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
-            },
-            text = {
-                [1] = ugui.color_source_to_rgba8('#000000'),
-                [2] = ugui.color_source_to_rgba8('#000000'),
-                [3] = ugui.color_source_to_rgba8('#000000'),
-                [0] = ugui.color_source_to_rgba8('#A0A0A0'),
-            },
-            selection = ugui.color_source_to_rgba8('#0078D7'),
-        },
-        listbox = {
-            back = {
-                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
-            },
-            border = {
-                [1] = ugui.color_source_to_rgba8('#7A7A7A'),
-                [2] = ugui.color_source_to_rgba8('#7A7A7A'),
-                [3] = ugui.color_source_to_rgba8('#7A7A7A'),
-                [0] = ugui.color_source_to_rgba8('#7A7A7A'),
-            },
-        },
-        listbox_item = {
-            height = 15,
-            back = {
-                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [3] = ugui.color_source_to_rgba8('#0078D7'),
-                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
-            },
-            text = {
-                [1] = ugui.color_source_to_rgba8('#000000'),
-                [2] = ugui.color_source_to_rgba8('#000000'),
-                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [0] = ugui.color_source_to_rgba8('#A0A0A0'),
-            },
-        },
-        menu = {
-            overlap_size = 3,
-            back = {
-                [1] = ugui.color_source_to_rgba8('#F2F2F2'),
-                [2] = ugui.color_source_to_rgba8('#F2F2F2'),
-                [3] = ugui.color_source_to_rgba8('#F2F2F2'),
-                [0] = ugui.color_source_to_rgba8('#F2F2F2'),
-            },
-            border = {
-                [1] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [2] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [3] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
-            },
-        },
-        menu_item = {
-            height = 22,
-            left_padding = 32,
-            right_padding = 32,
-            back = {
-                [1] = ugui.color_source_to_rgba8('#00000000'),
-                [2] = ugui.color_source_to_rgba8('#91C9F7'),
-                [3] = ugui.color_source_to_rgba8('#91C9F7'),
-                [0] = ugui.color_source_to_rgba8('#00000000'),
-            },
-            border = {
-                [1] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [2] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [3] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
-            },
-            text = {
-                [1] = ugui.color_source_to_rgba8('#000000'),
-                [2] = ugui.color_source_to_rgba8('#000000'),
-                [3] = ugui.color_source_to_rgba8('#000000'),
-                [0] = ugui.color_source_to_rgba8('#6D6D6D'),
-            },
-        },
-        joystick = {
-            tip_size = 8,
-            back = {
-                [1] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [2] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [3] = ugui.color_source_to_rgba8('#FFFFFF'),
-                [0] = ugui.color_source_to_rgba8('#FFFFFF'),
-            },
-            outline = {
-                [1] = ugui.color_source_to_rgba8('#000000'),
-                [2] = ugui.color_source_to_rgba8('#000000'),
-                [3] = ugui.color_source_to_rgba8('#000000'),
-                [0] = ugui.color_source_to_rgba8('#000000'),
-            },
-            tip = {
-                [1] = ugui.color_source_to_rgba8('#FF0000'),
-                [2] = ugui.color_source_to_rgba8('#FF0000'),
-                [3] = ugui.color_source_to_rgba8('#FF0000'),
-                [0] = ugui.color_source_to_rgba8('#FF8080'),
-            },
-            line = {
-                [1] = ugui.color_source_to_rgba8('#0000FF'),
-                [2] = ugui.color_source_to_rgba8('#0000FF'),
-                [3] = ugui.color_source_to_rgba8('#0000FF'),
-                [0] = ugui.color_source_to_rgba8('#8080FF'),
-            },
-            inner_mag = {
-                [1] = ugui.color_source_to_rgba8('#FF000022'),
-                [2] = ugui.color_source_to_rgba8('#FF000022'),
-                [3] = ugui.color_source_to_rgba8('#FF000022'),
-                [0] = ugui.color_source_to_rgba8('#00000000'),
-            },
-            outer_mag = {
-                [1] = ugui.color_source_to_rgba8('#FF0000'),
-                [2] = ugui.color_source_to_rgba8('#FF0000'),
-                [3] = ugui.color_source_to_rgba8('#FF0000'),
-                [0] = ugui.color_source_to_rgba8('#FF8080'),
-            },
-            mag_thicknesses = {
-                [1] = 2,
-                [2] = 2,
-                [3] = 2,
-                [0] = 2,
-            },
-        },
-        scrollbar = {
-            thickness = 17,
-            back = {
-                [1] = ugui.color_source_to_rgba8('#F0F0F0'),
-                [2] = ugui.color_source_to_rgba8('#F0F0F0'),
-                [3] = ugui.color_source_to_rgba8('#F0F0F0'),
-                [0] = ugui.color_source_to_rgba8('#F0F0F0'),
-            },
-            thumb = {
-                [1] = ugui.color_source_to_rgba8('#CDCDCD'),
-                [2] = ugui.color_source_to_rgba8('#A6A6A6'),
-                [3] = ugui.color_source_to_rgba8('#606060'),
-                [0] = ugui.color_source_to_rgba8('#C0C0C0'),
-            },
-        },
-        trackbar = {
-            track_thickness = 2,
-            bar_width = 6,
-            bar_height = 16,
-            back = {
-                [1] = ugui.color_source_to_rgba8('#E7EAEA'),
-                [2] = ugui.color_source_to_rgba8('#E7EAEA'),
-                [3] = ugui.color_source_to_rgba8('#E7EAEA'),
-                [0] = ugui.color_source_to_rgba8('#E7EAEA'),
-            },
-            border = {
-                [1] = ugui.color_source_to_rgba8('#D6D6D6'),
-                [2] = ugui.color_source_to_rgba8('#D6D6D6'),
-                [3] = ugui.color_source_to_rgba8('#D6D6D6'),
-                [0] = ugui.color_source_to_rgba8('#D6D6D6'),
-            },
-            thumb = {
-                [1] = ugui.color_source_to_rgba8('#007AD9'),
-                [2] = ugui.color_source_to_rgba8('#171717'),
-                [3] = ugui.color_source_to_rgba8('#CCCCCC'),
-                [0] = ugui.color_source_to_rgba8('#CCCCCC'),
-            },
-        },
-        tooltip = {
-            delay = 0.2,
-            padding = 4,
-        },
-        spinner = {
-            button_size = 15,
-        },
-        tabcontrol = {
-            rail_size = 17,
-            draw_frame = true,
-            gap_x = 0,
-            gap_y = 0,
-        },
-        numberbox = {
-            font_scale = 1.5,
-            selection = ugui.color_source_to_rgba8('#0078D7'),
-        },
     },
 
     ---Draws an icon with the specified parameters.
@@ -641,13 +431,14 @@ ugui.standard_styler = {
     ---@param visual_state VisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
         local rectangle = control._render_rect
+        local back = control.style.frame_back or control.style.back
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.border[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(back[visual_state]))
     end,
 
     ---Draws an edit frame with the specified parameters.
@@ -657,23 +448,24 @@ ugui.standard_styler = {
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.border[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
     end,
 
     ---Draws a list frame with the specified parameters.
     ---@param rectangle UguiRect The control bounds.
     ---@param visual_state VisualState The control's visual state.
-    draw_list_frame = function(rectangle, visual_state)
+    draw_list_frame = function(rectangle, visual_state, style)
+        style = style or ugui.listbox_style
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(style.border[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(style.back[visual_state]))
     end,
 
     ---Draws a scrollbar with the specified parameters.
@@ -685,10 +477,10 @@ ugui.standard_styler = {
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.thumb[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.thumb[visual_state]))
     end,
 
     ---Draws a list item with the specified parameters.
@@ -703,7 +495,7 @@ ugui.standard_styler = {
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox_item.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.item_back[visual_state]))
 
         local rect = {
             x = rectangle.x + 2,
@@ -715,7 +507,7 @@ ugui.standard_styler = {
             rectangle = rect,
             align_x = ugui.alignment.start,
             text = item,
-            color = control.text_color or ugui.standard_styler.params.listbox_item.text[visual_state],
+            color = control.text_color or control.style.item_text[visual_state],
             plaintext = control.plaintext,
             text_antialiased = control.text_antialiased,
             wrap = false,
@@ -729,7 +521,7 @@ ugui.standard_styler = {
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
 
-        ugui.standard_styler.draw_list_frame(rectangle, visual_state)
+        ugui.standard_styler.draw_list_frame(rectangle, visual_state, control.style)
 
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
         -- item y position:
@@ -739,11 +531,11 @@ ugui.standard_styler = {
 
         local index_begin = (scroll_y *
                 (content_bounds.height - rectangle.height)) /
-            ugui.standard_styler.params.listbox_item.height
+            control.style.item_height
 
         local index_end = (rectangle.height + (scroll_y *
                 (content_bounds.height - rectangle.height))) /
-            ugui.standard_styler.params.listbox_item.height
+            control.style.item_height
 
         index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
         index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
@@ -755,7 +547,7 @@ ugui.standard_styler = {
         p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
 
         for i = index_begin, index_end, 1 do
-            local y_offset = (ugui.standard_styler.params.listbox_item.height * (i - 1)) -
+            local y_offset = (control.style.item_height * (i - 1)) -
                 (scroll_y * (content_bounds.height - rectangle.height))
 
             local item_visual_state = ugui.visual_states.normal
@@ -771,7 +563,7 @@ ugui.standard_styler = {
                 x = rectangle.x - x_offset,
                 y = rectangle.y + y_offset,
                 width = math.max(content_bounds.width, rectangle.width),
-                height = ugui.standard_styler.params.listbox_item.height,
+                height = control.style.item_height,
             }, item_visual_state)
         end
 
@@ -781,14 +573,15 @@ ugui.standard_styler = {
     ---Draws a menu frame with the specified parameters.
     ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
-    draw_menu_frame = function(rectangle, visual_state)
+    draw_menu_frame = function(rectangle, visual_state, style)
+        style = style or ugui.menu_style
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(style.border[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(style.back[visual_state]))
     end,
 
     ---Draws a menu item with the specified parameters.
@@ -796,18 +589,19 @@ ugui.standard_styler = {
     ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
     ---@param text_antialiased boolean? Whether the text is anti-aliased. If nil, true is assumed.
-    draw_menu_item = function(item, rectangle, visual_state, text_antialiased)
+    draw_menu_item = function(item, rectangle, visual_state, text_antialiased, style)
+        style = style or ugui.menu_style
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu_item.back[visual_state]))
-        local text_color = ugui.standard_styler.params.menu_item.text[visual_state]
+        p:fill(ugui.internal.color_source_to_painter_color(style.item_back[visual_state]))
+        local text_color = style.item_text[visual_state]
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(rectangle))
 
         if item.checked then
             local icon_rect = ugui.internal.inflate_rect({
-                x = rectangle.x + (ugui.standard_styler.params.menu_item.left_padding - rectangle.height) * 0.5,
+                x = rectangle.x + (style.item_left_padding - rectangle.height) * 0.5,
                 y = rectangle.y,
                 width = rectangle.height,
                 height = rectangle.height,
@@ -817,16 +611,16 @@ ugui.standard_styler = {
 
         if item.items then
             local icon_rect = ugui.internal.inflate_rect({
-                x = rectangle.x + rectangle.width - (ugui.standard_styler.params.menu_item.right_padding),
+                x = rectangle.x + rectangle.width - (style.item_right_padding),
                 y = rectangle.y,
-                width = ugui.standard_styler.params.menu_item.right_padding,
+                width = style.item_right_padding,
                 height = rectangle.height,
             }, -3)
             ugui.standard_styler.draw_icon(icon_rect, text_color, 'arrow_right')
         end
 
         local text_rect = {
-            x = rectangle.x + ugui.standard_styler.params.menu_item.left_padding,
+            x = rectangle.x + style.item_left_padding,
             y = rectangle.y,
             width = 9999999,
             height = rectangle.height,
@@ -855,7 +649,7 @@ ugui.standard_styler = {
     ---@param hovered_index integer? The item to highlight for this menu level.
     draw_menu = function(control, rectangle, hovered_index)
         local visual_state = ugui.get_visual_state(control)
-        ugui.standard_styler.draw_menu_frame(rectangle, visual_state)
+        ugui.standard_styler.draw_menu_frame(rectangle, visual_state, control.style)
         if hovered_index == nil then
             hovered_index = ugui.internal.control_data[control.uid].hovered_index
         end
@@ -868,7 +662,7 @@ ugui.standard_styler = {
                 x = rectangle.x,
                 y = y,
                 width = rectangle.width,
-                height = ugui.standard_styler.params.menu_item.height,
+                height = control.style.item_height,
             }, -1)
 
             local visual_state = ugui.visual_states.normal
@@ -878,9 +672,9 @@ ugui.standard_styler = {
             if item.enabled == false then
                 visual_state = ugui.visual_states.disabled
             end
-            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state, control.text_antialiased)
+            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state, control.text_antialiased, control.style)
 
-            y = y + ugui.standard_styler.params.menu_item.height
+            y = y + control.style.item_height
         end
     end,
 
@@ -911,10 +705,10 @@ ugui.standard_styler = {
             x = position.x,
             y = position.y,
             width = width,
-            height = math.max(height, ugui.standard_styler.params.menu_item.height),
+            height = math.max(height, ugui.menu_style.item_height),
         }
         local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
-        local vertical_offset = ugui.standard_styler.params.menu_item.height
+        local vertical_offset = ugui.menu_style.item_height
         rectangle.y = position.y + vertical_offset
         if rectangle.y + rectangle.height > window_size.y then
             rectangle.y = position.y - vertical_offset - rectangle.height
@@ -944,12 +738,12 @@ ugui.standard_styler = {
         end
 
         local menu_frame_rect = fit and rectangle or {
-            x = rectangle.x - ugui.standard_styler.params.tooltip.padding,
+            x = rectangle.x - ugui.tooltip_style.padding,
             y = rectangle.y,
-            width = rectangle.width + ugui.standard_styler.params.tooltip.padding * 2,
+            width = rectangle.width + ugui.tooltip_style.padding * 2,
             height = rectangle.height,
         }
-        ugui.standard_styler.draw_menu_frame(menu_frame_rect, ugui.visual_states.normal)
+        ugui.standard_styler.draw_menu_frame(menu_frame_rect, ugui.visual_states.normal, ugui.menu_style)
 
         if not fit then
             rectangle.width = 99999
@@ -963,7 +757,7 @@ ugui.standard_styler = {
                 align_x = ugui.alignment.start,
                 align_y = ugui.alignment.center,
                 text = line.text,
-                color = ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal],
+                color = ugui.menu_style.item_text[ugui.visual_states.normal],
                 plaintext = control.plaintext,
                 text_antialiased = control.text_antialiased,
             })
@@ -991,7 +785,7 @@ ugui.standard_styler = {
             and data.selection_start ~= data.selection_end
             and keyboard_captured
 
-        local padding_x = ugui.standard_styler.params.textbox.padding.x
+        local padding_x = control.style.padding.x
         local text_x = rectangle.x + padding_x
         local available_width = math.max(0, rectangle.width - padding_x * 2)
         p:clip(ugui.internal.rect_to_painter_rect({
@@ -1030,7 +824,7 @@ ugui.standard_styler = {
             overflow = 'visible',
             clip = false,
         }
-        local text_color = ugui.standard_styler.params.textbox.text[visual_state]
+        local text_color = control.style.text[visual_state]
         local should_draw_caret = visual_state == ugui.visual_states.active and not should_visualize_selection
             and math.floor((os.clock() - (data.caret_blink_start or 0)) * 2) % 2 == 0
         local caret_x
@@ -1064,7 +858,7 @@ ugui.standard_styler = {
                 width = selection_width,
                 height = caret_height,
             }))
-            p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.selection))
+            p:fill(ugui.internal.color_source_to_painter_color(control.style.selection))
         end
         p:begin_path()
         p:text(scrolled_text, text_rect, draw_text_style)
@@ -1089,7 +883,7 @@ ugui.standard_styler = {
         if should_draw_caret then
             p:begin_path()
             p:line(caret_x, rectangle.y + 3, caret_x, rectangle.y + caret_height - 3)
-            p:stroke(ugui.internal.color_source_to_painter_color({r = 0, g = 0, b = 0}), {width = 1})
+            p:stroke(ugui.internal.color_source_to_painter_color(control.style.caret), {width = 1})
         end
 
         p:restore()
@@ -1113,13 +907,13 @@ ugui.standard_styler = {
                 math.min(rectangle.width, rectangle.height)),
         }
 
-        local back_color = ugui.standard_styler.params.joystick.back[visual_state]
-        local outline_color = ugui.standard_styler.params.joystick.outline[visual_state]
-        local tip_color = ugui.standard_styler.params.joystick.tip[visual_state]
-        local line_color = ugui.standard_styler.params.joystick.line[visual_state]
-        local inner_mag_color = ugui.standard_styler.params.joystick.inner_mag[visual_state]
-        local outer_mag_color = ugui.standard_styler.params.joystick.outer_mag[visual_state]
-        local mag_thickness = ugui.standard_styler.params.joystick.mag_thicknesses[visual_state]
+        local back_color = control.style.back[visual_state]
+        local outline_color = control.style.outline[visual_state]
+        local tip_color = control.style.tip[visual_state]
+        local line_color = control.style.line[visual_state]
+        local inner_mag_color = control.style.inner_mag[visual_state]
+        local outer_mag_color = control.style.outer_mag[visual_state]
+        local mag_thickness = control.style.mag_thicknesses[visual_state]
         local p = ugui.internal.painter
         local inner_rect = ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1))
 
@@ -1166,7 +960,7 @@ ugui.standard_styler = {
         p:line(center_x, center_y, position.x, position.y)
         p:stroke(ugui.internal.color_source_to_painter_color(line_color), {width = 3})
 
-        local tip_size = ugui.standard_styler.params.joystick.tip_size
+        local tip_size = control.style.tip_size
         p:begin_path()
         p:circle({
             x = position.x - tip_size / 2,
@@ -1182,28 +976,28 @@ ugui.standard_styler = {
         if not is_horizontal then
             track_rectangle = {
                 x = rectangle.x + rectangle.width / 2 -
-                    ugui.standard_styler.params.trackbar.track_thickness / 2,
+                    control.style.track_thickness / 2,
                 y = rectangle.y,
-                width = ugui.standard_styler.params.trackbar.track_thickness,
+                width = control.style.track_thickness,
                 height = rectangle.height,
             }
         else
             track_rectangle = {
                 x = rectangle.x,
                 y = rectangle.y + rectangle.height / 2 -
-                    ugui.standard_styler.params.trackbar.track_thickness / 2,
+                    control.style.track_thickness / 2,
                 width = rectangle.width,
-                height = ugui.standard_styler.params.trackbar.track_thickness,
+                height = control.style.track_thickness,
             }
         end
 
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(track_rectangle, 1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.border[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(track_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
     end,
 
     ---Draws a Trackbar's thumb with the specified parameters.
@@ -1216,30 +1010,30 @@ ugui.standard_styler = {
         local head_rectangle = {}
         local effective_bar_height = math.min(
             (is_horizontal and rectangle.height or rectangle.width) * 2,
-            ugui.standard_styler.params.trackbar.bar_height)
+            control.style.bar_height)
         if not is_horizontal then
             head_rectangle = {
                 x = rectangle.x + rectangle.width / 2 -
                     effective_bar_height / 2,
                 y = rectangle.y + (value * rectangle.height) -
-                    ugui.standard_styler.params.trackbar.bar_width / 2,
+                    control.style.bar_width / 2,
                 width = effective_bar_height,
-                height = ugui.standard_styler.params.trackbar.bar_width,
+                height = control.style.bar_width,
             }
         else
             head_rectangle = {
                 x = rectangle.x + (value * rectangle.width) -
-                    ugui.standard_styler.params.trackbar.bar_width / 2,
+                    control.style.bar_width / 2,
                 y = rectangle.y + rectangle.height / 2 -
                     effective_bar_height / 2,
-                width = ugui.standard_styler.params.trackbar.bar_width,
+                width = control.style.bar_width,
                 height = effective_bar_height,
             }
         end
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(head_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.thumb[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.thumb[visual_state]))
     end,
 
     ---Draws a Trackbar with the specified parameters.
@@ -1285,13 +1079,13 @@ ugui.standard_styler = {
                 x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
                 y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
                 stops = {
-                    {offset = 0, color = '#FF0000'},
-                    {offset = 1 / 6, color = '#FFFF00'},
-                    {offset = 2 / 6, color = '#00FF00'},
-                    {offset = 3 / 6, color = '#00FFFF'},
-                    {offset = 4 / 6, color = '#0000FF'},
-                    {offset = 5 / 6, color = '#FF00FF'},
-                    {offset = 1, color = '#FF0000'},
+                    {offset = 0, color = control.style.hue_colors[1]},
+                    {offset = 1 / 6, color = control.style.hue_colors[2]},
+                    {offset = 2 / 6, color = control.style.hue_colors[3]},
+                    {offset = 3 / 6, color = control.style.hue_colors[4]},
+                    {offset = 4 / 6, color = control.style.hue_colors[5]},
+                    {offset = 5 / 6, color = control.style.hue_colors[6]},
+                    {offset = 1, color = control.style.hue_colors[7]},
                 },
             })
 
@@ -1306,19 +1100,19 @@ ugui.standard_styler = {
             else
                 p:line(band.x, hue_marker, band.x + band.width, hue_marker)
             end
-            p:stroke('#000000', {width = 3})
+            p:stroke(control.style.marker_border, {width = 3})
             p:begin_path()
             if band_is_horizontal then
                 p:line(hue_marker, band.y, hue_marker, band.y + band.height)
             else
                 p:line(band.x, hue_marker, band.x + band.width, hue_marker)
             end
-            p:stroke('#FFFFFFFF', {width = 1})
+            p:stroke(control.style.marker_fill, {width = 1})
             p:restore()
 
             p:begin_path()
             p:rect(band_painter_rect)
-            p:stroke('#000000', {width = 1})
+            p:stroke(control.style.outline, {width = 1})
         end
 
         p:begin_path()
@@ -1334,8 +1128,8 @@ ugui.standard_styler = {
             x1 = square.x + square.width,
             y1 = square.y,
             stops = {
-                {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
-                {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
+                {offset = 0, color = control.style.white},
+                {offset = 1, color = control.style.transparent_white},
             },
         })
 
@@ -1348,8 +1142,8 @@ ugui.standard_styler = {
             x1 = square.x,
             y1 = square.y + square.height,
             stops = {
-                {offset = 0, color = {r = 0, g = 0, b = 0, a = 0}},
-                {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}},
+                {offset = 0, color = control.style.transparent_black},
+                {offset = 1, color = control.style.black},
             },
         })
 
@@ -1359,15 +1153,16 @@ ugui.standard_styler = {
         p:clip(square_painter_rect)
         p:begin_path()
         p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
-        p:stroke('#000000', {width = 2})
+        p:stroke(control.style.marker_border, {width = 2})
         p:begin_path()
         p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
-        p:stroke('#FFFFFFFF', {width = 1})
+        p:stroke(control.style.marker_fill, {width = 1})
         p:restore()
 
         p:begin_path()
         p:rect(square_painter_rect)
-        p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
+        p:stroke(control.is_enabled == false and control.style.disabled_outline or
+            control.style.outline, {width = 1})
     end,
 
     ---Draws a hue/saturation color wheel with a value band.
@@ -1419,8 +1214,8 @@ ugui.standard_styler = {
                         radius_x = wheel_radius,
                         radius_y = wheel_radius,
                         stops = {
-                            {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
-                            {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
+                            {offset = 0, color = control.style.white},
+                            {offset = 1, color = control.style.transparent_white},
                         },
                     })
                 end)
@@ -1437,7 +1232,7 @@ ugui.standard_styler = {
             local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
             local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
             local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
-            local dark_color = {r = 0, g = 0, b = 0, a = 1}
+            local dark_color = control.style.black
             p:begin_path()
             p:rect(band_painter_rect)
             p:fill({
@@ -1462,12 +1257,12 @@ ugui.standard_styler = {
             else
                 p:line(band.x, value_marker, band.x + band.width, value_marker)
             end
-            p:stroke('#000000', {width = 3})
-            p:stroke('#FFFFFFFF', {width = 1})
+            p:stroke(control.style.marker_border, {width = 3})
+            p:stroke(control.style.marker_fill, {width = 1})
             p:restore()
             p:begin_path()
             p:rect(band_painter_rect)
-            p:stroke('#000000', {width = 1})
+            p:stroke(control.style.outline, {width = 1})
         end
 
         local marker_x = center_x + math.cos(hue * 2 * math.pi) * saturation * radius
@@ -1476,15 +1271,16 @@ ugui.standard_styler = {
         p:clip(painter_rect)
         p:begin_path()
         p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
-        p:stroke('#000000', {width = 2})
+        p:stroke(control.style.marker_border, {width = 2})
         p:begin_path()
         p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
-        p:stroke('#FFFFFFFF', {width = 1})
+        p:stroke(control.style.marker_fill, {width = 1})
         p:restore()
 
         p:begin_path()
         p:circle(painter_rect)
-        p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
+        p:stroke(control.is_enabled == false and control.style.disabled_outline or
+            control.style.outline, {width = 1})
     end,
 
     ---Draws a ListBox with the specified parameters.
@@ -1497,6 +1293,7 @@ ugui.standard_styler = {
     ---@param control table A table abiding by the ugui control contract
     ---@return _ table A rectangle specifying the desired bounds of the content as `{x = 0, y = 0, width: number, height: number}`.
     get_desired_listbox_content_bounds = function(control)
+        local style = control.style or ugui.listbox_style
         -- Since horizontal content bounds measuring is expensive, we only do this if explicitly enabled.
         local max_width = 0
         if control.horizontal_scroll == true then
@@ -1517,7 +1314,7 @@ ugui.standard_styler = {
             x = 0,
             y = 0,
             width = max_width,
-            height = ugui.standard_styler.params.listbox_item.height * (control.items and #control.items or 0),
+            height = style.item_height * (control.items and #control.items or 0),
         }
     end,
 }

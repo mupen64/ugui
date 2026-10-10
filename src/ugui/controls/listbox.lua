@@ -13,6 +13,35 @@
 ---If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
+ugui.listbox_style = {
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
+    },
+    item_height = 15,
+    scrollbar = ugui.scrollbar_style,
+    item_back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    item_text = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+}
+
 local function listbox_get_uids()
     local n = 1
 
@@ -59,14 +88,14 @@ local function listbox_get_return_value(control, data)
     local y_overflow = content_bounds.height > rectangle.height
 
     if x_overflow then
-        rectangle.height = rectangle.height - ugui.standard_styler.params.scrollbar.thickness
+        rectangle.height = rectangle.height - control.style.scrollbar.thickness
     end
     if y_overflow then
-        rectangle.width = rectangle.width - ugui.standard_styler.params.scrollbar.thickness
+        rectangle.width = rectangle.width - control.style.scrollbar.thickness
     end
 
     local one_item_scroll_y<const> = 1 / #control.items
-    local items_per_page<const> = math.floor(rectangle.height / ugui.standard_styler.params.listbox_item.height)
+    local items_per_page<const> = math.floor(rectangle.height / control.style.item_height)
 
     -- FIXME: This is pretty weird... we should have a mechanism at the ugui core level for this
     local can_mouse_scroll = false
@@ -79,8 +108,8 @@ local function listbox_get_return_value(control, data)
 
     local function index_from_y(y)
         return math.ceil((y + (data.scroll_y *
-                ((ugui.standard_styler.params.listbox_item.height * #control.items) - rectangle.height))) /
-            ugui.standard_styler.params.listbox_item.height)
+                ((control.style.item_height * #control.items) - rectangle.height))) /
+            control.style.item_height)
     end
 
     local function scroll_selected_index_into_view()
@@ -88,7 +117,7 @@ local function listbox_get_return_value(control, data)
             return
         end
 
-        local item_height = ugui.standard_styler.params.listbox_item.height
+        local item_height = control.style.item_height
         local scroll_range = (item_height * #control.items) - rectangle.height
 
         if scroll_range <= 0 then
@@ -202,6 +231,7 @@ ugui.listbox = function(control, fn)
         'expected selected_index to be number or nil')
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
+    control.style = control.style or ugui.listbox_style
     ugui.internal.normalize_control_geometry(control)
     control.draw = control.draw or ugui.listbox_draw
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
@@ -210,10 +240,10 @@ ugui.listbox = function(control, fn)
 
     -- If we need scrollbars, we shrink the control bounds to accomodate them.
     if x_overflow then
-        control.h = control.h - ugui.standard_styler.params.scrollbar.thickness
+        control.h = control.h - control.style.scrollbar.thickness
     end
     if y_overflow then
-        control.w = control.w - ugui.standard_styler.params.scrollbar.thickness
+        control.w = control.w - control.style.scrollbar.thickness
     end
 
     control.get_return_value = control.get_return_value or listbox_get_return_value
@@ -226,12 +256,13 @@ ugui.listbox = function(control, fn)
     if x_overflow then
         data.scroll_x = ugui.scrollbar({
             uid = scrollbar_1_uid,
+            style = control.style.scrollbar,
             is_enabled = control._enabled,
             opacity = control.opacity,
             x = control.x,
             y = control.y + control.h,
             w = control.w,
-            h = ugui.standard_styler.params.scrollbar.thickness,
+            h = control.style.scrollbar.thickness,
             value = data.scroll_x,
             ratio = 1 / (content_bounds.width / control.w),
             z_index = control.z_index,
@@ -241,11 +272,12 @@ ugui.listbox = function(control, fn)
     if y_overflow then
         data.scroll_y = ugui.scrollbar({
             uid = scrollbar_2_uid,
+            style = control.style.scrollbar,
             is_enabled = control._enabled,
             opacity = control.opacity,
             x = control.x + control.w,
             y = control.y,
-            w = ugui.standard_styler.params.scrollbar.thickness,
+            w = control.style.scrollbar.thickness,
             h = control.h,
             value = data.scroll_y,
             ratio = 1 / (content_bounds.height / control.h),

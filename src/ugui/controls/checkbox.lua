@@ -9,6 +9,28 @@
 ---@field public text RichText? The accompanying text.
 ---A checkbox which can be toggled on and off.
 
+ugui.checkbox_style = {
+    padding = {x = 2, y = 0},
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    text = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+}
+
 local function checkbox_get_uids()
     local n = 1
 
@@ -54,7 +76,7 @@ end
 ugui.checkbox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = control._render_rect
-    local padding = ugui.standard_styler.params.textbox.padding.x
+    local padding = control.style.padding.x
     local indicator_size = math.min(
         math.max(0, rectangle.height - padding * 2),
         ugui.standard_styler.params.icon_size + 4
@@ -79,22 +101,20 @@ ugui.checkbox = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string' or control.text == nil,
         'expected text to be string or nil')
 
+    control.style = control.style or ugui.checkbox_style
     control.draw = control.draw or ugui.checkbox_draw
     control.get_return_value = control.get_return_value or checkbox_get_return_value
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]
         local visual_state = ugui.get_visual_state(control)
-        local text_color = control.text_color or ugui.standard_styler.params.textbox.text[visual_state]
-        local padding = ugui.standard_styler.params.textbox.padding.x
+        local text_color = control.text_color or control.style.text[visual_state]
+        local padding = control.style.padding.x
         local indicator_size = math.min(
             math.max(0, control.h - padding * 2),
             ugui.standard_styler.params.icon_size + 4
         )
-        local checkmark_size = math.min(
-            math.max(0, indicator_size - 2),
-            ugui.standard_styler.params.icon_size
-        )
+
         local gap = 4
         local text_x = padding + indicator_size + gap
 
@@ -105,7 +125,6 @@ ugui.checkbox = function(control, fn)
             h = control.h,
             text = data.checked and '[icon:checkmark]' or '',
             text_color = text_color,
-            styler_mixin = {icon_size = checkmark_size},
             wrap = false,
             clip = true,
             hittestable = false,

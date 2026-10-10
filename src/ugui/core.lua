@@ -401,9 +401,6 @@ ugui.end_frame = function()
     ---@param node SceneNode
     local function draw_scene_node(node)
         local control = node.control
-        local revert_styler_mixin
-
-        revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
         local draw_start = ugui.DEBUG and os.clock()
 
@@ -441,8 +438,6 @@ ugui.end_frame = function()
         if control.clip_children then
             current_painter:restore()
         end
-
-        revert_styler_mixin()
     end
 
     local scene_nodes = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)

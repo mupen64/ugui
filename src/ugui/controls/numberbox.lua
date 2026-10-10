@@ -10,6 +10,15 @@
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
+ugui.numberbox_style = {
+    font_scale = 1.5,
+    selection = ugui.color_source_to_rgba8('#0078D7'),
+    back = ugui.textbox_style.back,
+    border = ugui.textbox_style.border,
+    text = ugui.textbox_style.text,
+    button = ugui.button_style,
+}
+
 local function numberbox_get_uids()
     local n = 1
 
@@ -39,7 +48,7 @@ local function numberbox_get_return_value(control, data)
     data.value = math.abs(control.value)
 
     local function get_caret_index_at_relative_x(x)
-        local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
+        local font_size = ugui.standard_styler.params.font_size * control.style.font_scale
         local font_name = ugui.standard_styler.params.monospace_font_name
         local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
 
@@ -147,7 +156,7 @@ end
 ugui.numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = control._render_rect
-    local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
+    local font_size = ugui.standard_styler.params.font_size * control.style.font_scale
     local font_name = ugui.standard_styler.params.monospace_font_name
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
     local p = ugui.internal.painter
@@ -173,7 +182,7 @@ ugui.numberbox_draw = function(control)
 
     p:begin_path()
     p:text(text, painter_rectangle, text_style)
-    local text_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.textbox.text[visual_state])
+    local text_color = ugui.color_source_to_rgbaf(control.style.text[visual_state])
     p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
 
     local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), {
@@ -203,14 +212,14 @@ ugui.numberbox_draw = function(control)
     if ugui.internal.keyboard_captured_control == control.uid then
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
-        local selection_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.numberbox.selection)
+        local selection_color = ugui.color_source_to_rgbaf(control.style.selection)
         p:fill(ugui.internal.rgbaf_to_painter_color(selection_color))
 
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
         p:begin_path()
         p:text(text, painter_rectangle, text_style)
-        local inverted_text_color = ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])
+        local inverted_text_color = ugui.invert_color(control.style.text[visual_state])
         p:fill(ugui.internal.rgbaf_to_painter_color(inverted_text_color))
         p:restore()
     end
@@ -223,8 +232,9 @@ end
 ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
-    ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
+    ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,
         'expected show_negative to be boolean or nil')
+    control.style = control.style or ugui.numberbox_style
     control.draw = control.draw or ugui.numberbox_draw
     control.get_return_value = control.get_return_value or numberbox_get_return_value
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
@@ -244,6 +254,7 @@ ugui.numberbox = function(control, fn)
                 w = negative_button_size,
                 h = control.h,
                 text = data.value >= 0 and '+' or '-',
+                style = control.style.button,
             }) then
             data.value = -data.value
         end

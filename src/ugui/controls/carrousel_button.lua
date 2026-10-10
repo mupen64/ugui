@@ -10,6 +10,13 @@
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
+ugui.carrousel_button_style = {
+    back = ugui.button_style.back,
+    border = ugui.button_style.border,
+    text = ugui.button_style.text,
+    padding = {x = 2, y = 0},
+}
+
 local function carrousel_button_get_uids()
     local n = 1
 
@@ -83,6 +90,7 @@ end
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
+    control.style = control.style or ugui.carrousel_button_style
     control.draw = control.draw or ugui.carrousel_button_draw
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
@@ -92,9 +100,9 @@ ugui.carrousel_button = function(control, fn)
     control.get_return_value = control.get_return_value or carrousel_button_get_return_value
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
-        local color = control.text_color or ugui.standard_styler.params.button.text[visual_state]
+        local color = control.text_color or control.style.text[visual_state]
         local icon_size = ugui.standard_styler.params.icon_size
-        local padding = ugui.standard_styler.params.textbox.padding.x
+        local padding = control.style.padding.x
         local height = control.h
         local data = ugui.internal.control_data[control.uid]
 

@@ -8,6 +8,30 @@
 ---@field public value number The current value in the range 0-1.
 ---A trackbar which can have its value adjusted.
 
+ugui.trackbar_style = {
+    track_thickness = 2,
+    bar_width = 6,
+    bar_height = 16,
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E7EAEA'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E7EAEA'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#E7EAEA'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#E7EAEA'),
+    },
+    border = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#D6D6D6'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#D6D6D6'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#D6D6D6'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#D6D6D6'),
+    },
+    thumb = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#007AD9'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+}
+
 ---Gets the number of UID slots reserved by a Trackbar.
 ---@return integer
 ugui.trackbar_uids = function()
@@ -52,6 +76,7 @@ end
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
+    control.style = control.style or ugui.trackbar_style
     control.draw = control.draw or ugui.trackbar_draw
     control.get_return_value = control.get_return_value or trackbar_get_return_value
     local result = ugui.internal.control(control, 'trackbar', fn)

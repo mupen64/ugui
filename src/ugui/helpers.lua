@@ -263,38 +263,6 @@ ugui.internal.deep_clone = function(obj, seen)
     return res
 end
 
----Merges two tables deeply, mutating the second table with the first table's values, giving precedence to the first table's values.
----@param a table The override table, whose values take precedence.
----@param b table The source and target table, mutated in-place.
----@return function A function that rolls back all changes made to b.
-ugui.internal.deep_merge = function(a, b)
-    local rollback_ops = {}
-
-    local function merge(t1, t2)
-        for key, value in pairs(t1) do
-            if type(value) == 'table' and type(t2[key]) == 'table' then
-                merge(value, t2[key])
-            else
-                local prev = t2[key]
-                t2[key] = value
-                local t2_ref = t2
-                local k = key
-                rollback_ops[#rollback_ops + 1] = function()
-                    t2_ref[k] = prev
-                end
-            end
-        end
-    end
-
-    merge(a, b)
-
-    return function()
-        for i = #rollback_ops, 1, -1 do
-            rollback_ops[i]()
-        end
-    end
-end
-
 
 ---Removes a range of characters from a string.
 ---@param string string The string to remove characters from.

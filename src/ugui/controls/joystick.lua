@@ -11,6 +11,54 @@
 ---@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
 ---A joystick which can be interacted with.
 
+ugui.joystick_style = {
+    tip_size = 8,
+    border = ugui.button_style.border,
+    frame_back = ugui.button_style.back,
+    back = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    outline = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#000000'),
+    },
+    tip = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
+    },
+    line = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#0000FF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0000FF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0000FF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#8080FF'),
+    },
+    inner_mag = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF000022'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF000022'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF000022'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
+    },
+    outer_mag = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
+    },
+    mag_thicknesses = {
+        [ugui.visual_states.normal] = 2,
+        [ugui.visual_states.hovered] = 2,
+        [ugui.visual_states.active] = 2,
+        [ugui.visual_states.disabled] = 2,
+    },
+}
+
 ---Gets the number of UID slots reserved by a Joystick.
 ---@return integer
 ugui.joystick_uids = function()
@@ -77,6 +125,7 @@ ugui.joystick = function(control, fn)
         'expected x_snap to be nil or number')
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
+    control.style = control.style or ugui.joystick_style
     control.draw = control.draw or ugui.joystick_draw
     control.get_return_value = control.get_return_value or joystick_get_return_value
     local result = ugui.internal.control(control, 'joystick', fn)

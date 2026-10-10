@@ -9,6 +9,15 @@
 ---@field public selected_index integer The index of the currently selected tab.
 ---A tab control, which allows the user to choose from a list of tabs.
 
+ugui.tabcontrol_style = {
+    rail_size = 17,
+    draw_frame = true,
+    gap_x = 0,
+    gap_y = 0,
+    toggle_button = ugui.toggle_button_style,
+    listbox = ugui.listbox_style,
+}
+
 ---@class TabControlResult
 ---@field public selected_index integer The index of the selected tab.
 ---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
@@ -45,6 +54,7 @@ end
 ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
+    control.style = control.style or ugui.tabcontrol_style
     local selected_index = control.selected_index
     local content_rectangle
     local current_uid = control.uid + 1
@@ -66,8 +76,8 @@ ugui.tabcontrol = function(control, fn)
             -- If it would overflow, wrap onto a new line.
             if x + width > control.w then
                 x = 0
-                y = y + ugui.standard_styler.params.tabcontrol.rail_size
-                    + ugui.standard_styler.params.tabcontrol.gap_y
+                y = y + control.style.rail_size
+                    + control.style.gap_y
             end
 
             local _, meta = ugui.toggle_button({
@@ -77,8 +87,9 @@ ugui.tabcontrol = function(control, fn)
                 x = x,
                 y = y,
                 w = width,
-                h = ugui.standard_styler.params.tabcontrol.rail_size,
+                h = control.style.rail_size,
                 text = item,
+                style = control.style.toggle_button,
                 is_checked = selected_index == i,
             })
 
@@ -86,11 +97,11 @@ ugui.tabcontrol = function(control, fn)
                 selected_index = i
             end
 
-            x = x + width + ugui.standard_styler.params.tabcontrol.gap_x
+            x = x + width + control.style.gap_x
             current_uid = current_uid + ugui.toggle_button_uids()
         end
 
-        local rail_size = ugui.standard_styler.params.tabcontrol.rail_size
+        local rail_size = control.style.rail_size
         content_rectangle = {
             x = 0,
             y = rail_size + y,
@@ -107,9 +118,10 @@ ugui.tabcontrol = function(control, fn)
     end, initialize_tabcontrol_data)
     local data = ugui.internal.control_data[control.uid]
 
-    if ugui.standard_styler.params.tabcontrol.draw_frame then
+    if control.style.draw_frame then
         local clone = ugui.internal.deep_clone(control)
         clone.items = {}
+        clone.style = control.style.listbox
         clone.render_rect = control._render_rect
         ugui.standard_styler.draw_list(clone, clone.render_rect)
     end
