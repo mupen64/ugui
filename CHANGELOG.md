@@ -1,3 +1,10 @@
+# 5.1.1
+
+### 🐞 Bugfixes
+
+- Fixed opacity not being inherited correctly
+- Fixed type issues in `UguiControl`
+
 # 5.1.0
 
 ### ✨ Features
