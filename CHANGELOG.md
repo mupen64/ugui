@@ -15,6 +15,12 @@ TBD
 
 ### ⛔ Breaking changes
 
+#### `ugui.apply_nineslice`, `ugui.free` removed
+
+Nineslice support has been removed. There is currently no alternative to this.
+
+TODO: Reimplement in a nicer way for 6.0.0
+
 #### Per-control styler params moved to `ugui.<type>_style`
 
 Per-control style params like `ugui.standard_styler.params.<type>.<part>.<visual_state>` have been moved to `ugui.<type>_style.<part>.<visual_state>`. Some of them have been extended too.
