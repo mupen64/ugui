@@ -603,6 +603,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
         error('UID -1 is reserved for the global context menu.', 2)
     end
 
+    control.text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased', true)
+    ugui.internal.assert(type(control.text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
     control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')

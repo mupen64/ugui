@@ -48,6 +48,7 @@ local label_draw = function(control)
         plaintext = control.plaintext,
         font_name = control.font_name,
         font_size = control.font_size,
+        text_antialiased = control.text_antialiased,
         wrap = control.wrap,
         fit = control.fit,
         clip = control.clip,

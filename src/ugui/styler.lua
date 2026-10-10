@@ -15,7 +15,8 @@
 ---@field font_size number? The font size to use for the text. If nil, the default is assumed.
 ---@field wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
 ---@field fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
----@field clip boolean? Whether the rich text is clipped to the rectangle. If nil, false is assumed.
+---@field clip boolean? Whether the text is clipped to the rectangle. If nil, false is assumed.
+---@field text_antialiased boolean? Whether the text is anti-aliased. If nil, true is assumed.
 
 --- The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
@@ -25,9 +26,6 @@ ugui.standard_styler = {
 
     --- The styler parameters, which determine how controls are drawn.
     params = {
-
-        --- Whether font filtering is enabled.
-        cleartype = true,
 
         --- The font name.
         font_name = 'MS Shell Dlg 2',
@@ -507,6 +505,7 @@ ugui.standard_styler = {
         local wrap = params.wrap
         local fit = params.fit
         local clip = params.clip
+        local text_antialiased = params.text_antialiased ~= false
 
         align_x = align_x or ugui.alignment.center
         align_y = align_y or ugui.alignment.center
@@ -536,7 +535,7 @@ ugui.standard_styler = {
                     align_x == ugui.alignment.stretch and 'justify' or 'left',
                 align_y = align_y == ugui.alignment.center and 'center' or
                     align_y == ugui.alignment['end'] and 'bottom' or 'top',
-                antialiased = ugui.standard_styler.params.cleartype,
+                antialiased = text_antialiased,
                 overflow = 'visible',
                 clip = false,
             })
@@ -625,7 +624,7 @@ ugui.standard_styler = {
                     slant = 'normal',
                     align_x = 'left',
                     align_y = 'top',
-                    antialiased = ugui.standard_styler.params.cleartype,
+                    antialiased = text_antialiased,
                     overflow = 'clip',
                     clip = true,
                 })
@@ -718,6 +717,7 @@ ugui.standard_styler = {
             text = item,
             color = control.text_color or ugui.standard_styler.params.listbox_item.text[visual_state],
             plaintext = control.plaintext,
+            text_antialiased = control.text_antialiased,
             wrap = false,
         })
     end,
@@ -795,7 +795,8 @@ ugui.standard_styler = {
     ---@param item MenuItem The menu item.
     ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
-    draw_menu_item = function(item, rectangle, visual_state)
+    ---@param text_antialiased boolean? Whether the text is anti-aliased. If nil, true is assumed.
+    draw_menu_item = function(item, rectangle, visual_state, text_antialiased)
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -839,7 +840,7 @@ ugui.standard_styler = {
             slant = 'normal',
             align_x = 'left',
             align_y = 'center',
-            antialiased = ugui.standard_styler.params.cleartype,
+            antialiased = text_antialiased ~= false,
             overflow = 'visible',
             clip = false,
         })
@@ -877,7 +878,7 @@ ugui.standard_styler = {
             if item.enabled == false then
                 visual_state = ugui.visual_states.disabled
             end
-            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state)
+            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state, control.text_antialiased)
 
             y = y + ugui.standard_styler.params.menu_item.height
         end
@@ -964,6 +965,7 @@ ugui.standard_styler = {
                 text = line.text,
                 color = ugui.standard_styler.params.menu_item.text[ugui.visual_states.normal],
                 plaintext = control.plaintext,
+                text_antialiased = control.text_antialiased,
             })
             y = y + line.height
         end
@@ -1024,7 +1026,7 @@ ugui.standard_styler = {
             slant = 'normal',
             align_x = 'left',
             align_y = 'top',
-            antialiased = ugui.standard_styler.params.cleartype,
+            antialiased = control.text_antialiased ~= false,
             overflow = 'visible',
             clip = false,
         }

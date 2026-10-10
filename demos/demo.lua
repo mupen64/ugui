@@ -35,7 +35,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV28', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -268,6 +268,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV28', function
         ControlCoreFontSizeLabel = enum_next(ugui.label_uids()),
         ControlCoreFontNamePanel = enum_next(ugui.panel_uids()),
         ControlCoreFontNameLabel = enum_next(ugui.label_uids()),
+        ControlCoreTextAntialiasPanel = enum_next(ugui.panel_uids()),
+        ControlCoreTextAntialiasLabel = enum_next(ugui.label_uids()),
         CardCoreComboboxOpacity = enum_next(card_uid_count),
         ControlCoreOpacityCombobox = enum_next(ugui.combobox_uids()),
         ControlCoreOpacityTrackbar = enum_next(ugui.trackbar_uids()),
@@ -626,9 +628,9 @@ local function make_cards(view_width)
                 end)
             end)
         add('CoreTextColorInheritance', 'Inherited text properties',
-            'Each panel sets one text property; its child label leaves that property unset and inherits it.', 150,
+            'Each panel sets a text property; its child label leaves that property unset and inherits it.', 150,
             function(width)
-                local panel_width = math.max(1, (width - 60) / 3)
+                local panel_width = math.max(1, (width - 72) / 4)
                 local panel_y = 76
                 local panel_height = 58
                 local label_x = 10
@@ -645,6 +647,7 @@ local function make_cards(view_width)
                         text_color = style.text_color,
                         font_size = style.font_size,
                         font_name = style.font_name,
+                        text_antialiased = style.text_antialiased,
                         fill = style.fill,
                         stroke = style.stroke,
                         stroke_style = {width = 1},
@@ -677,6 +680,12 @@ local function make_cards(view_width)
                     fill = {r = 240, g = 250, b = 240},
                     stroke = {r = 105, g = 165, b = 115},
                 }, 'Consolas')
+                draw_sample_panel(UID.ControlCoreTextAntialiasPanel, UID.ControlCoreTextAntialiasLabel, 4, {
+                    text_antialiased = false,
+                    font_size = 18,
+                    fill = {r = 245, g = 245, b = 245},
+                    stroke = {r = 125, g = 125, b = 125},
+                }, 'Aliased text')
             end)
         add('CoreComboboxOpacity', 'Opacity',
             'Adjust the trackbar to change the opacity.', 150,

@@ -164,7 +164,7 @@ local numberbox_draw = function(control)
         slant = 'normal',
         align_x = 'center',
         align_y = 'center',
-        antialiased = ugui.standard_styler.params.cleartype,
+        antialiased = control.text_antialiased ~= false,
         overflow = 'visible',
         clip = false,
     }

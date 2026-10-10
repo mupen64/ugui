@@ -548,7 +548,6 @@ ugui.internal.draw_debug_overlay = function()
             size = debug_font_size,
             align_x = align_x or 'center',
             align_y = align_y or 'top',
-            antialiased = ugui.standard_styler.params.cleartype,
             overflow = 'visible',
             clip = false,
         })

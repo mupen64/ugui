@@ -22,6 +22,14 @@ All three properties are inherited by child controls, similar to `is_enabled`.
 
 You can leverage the cascading nature of these properties to reduce code duplication in certain cases.
 
+#### Styler fields moved
+
+`standard_styler.params.cleartype` was moved to `UguiControl.text_antialiased`.
+
+This property is inherited by child controls, similar to `is_enabled`.
+
+You can leverage the cascading nature of this property to reduce code duplication in certain cases.
+
 ### 💡 Tips
 
 #### Replace `Control.rectangle ` with `x/y/w/h`.
