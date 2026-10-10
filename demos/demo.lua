@@ -569,6 +569,7 @@ local function make_cards(view_width)
                     stroke = {r = 100, g = 100, b = 70},
                     stroke_style = {width = 1},
                     clip_children = true,
+                    opacity = 0.5
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreEnabledButton,
