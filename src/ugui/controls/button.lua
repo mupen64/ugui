@@ -73,7 +73,7 @@ end
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    control.style = control.style or ugui.button_style
+    control.style = ugui.internal.deep_merge(ugui.button_style, control.style)
     control.get_return_value = control.get_return_value or button_get_return_value
 
     local result = ugui.internal.control(control, 'button', function()

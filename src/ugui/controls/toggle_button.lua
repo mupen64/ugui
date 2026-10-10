@@ -80,7 +80,7 @@ end
 ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
-    control.style = control.style or ugui.toggle_button_style
+    control.style = ugui.internal.deep_merge(ugui.toggle_button_style, control.style)
     control.get_return_value = control.get_return_value or toggle_button_get_return_value
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)

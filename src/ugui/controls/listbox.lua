@@ -231,7 +231,7 @@ ugui.listbox = function(control, fn)
         'expected selected_index to be number or nil')
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
-    control.style = control.style or ugui.listbox_style
+    control.style = ugui.internal.deep_merge(ugui.listbox_style, control.style)
     ugui.internal.normalize_control_geometry(control)
     control.draw = control.draw or ugui.listbox_draw
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)

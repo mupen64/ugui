@@ -138,7 +138,7 @@ ugui.window = function(control, fn)
     ugui.internal.assert(type(control.closable) == 'boolean' or control.closable == nil,
         'expected closable to be boolean or nil')
 
-    control.style = control.style or ugui.window_style
+    control.style = ugui.internal.deep_merge(ugui.window_style, control.style)
     ugui.internal.normalize_control_geometry(control)
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'

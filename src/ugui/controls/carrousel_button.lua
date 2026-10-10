@@ -90,7 +90,7 @@ end
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control.style = control.style or ugui.carrousel_button_style
+    control.style = ugui.internal.deep_merge(ugui.carrousel_button_style, control.style)
     control.draw = control.draw or ugui.carrousel_button_draw
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left

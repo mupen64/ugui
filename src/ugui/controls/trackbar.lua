@@ -76,7 +76,7 @@ end
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
-    control.style = control.style or ugui.trackbar_style
+    control.style = ugui.internal.deep_merge(ugui.trackbar_style, control.style)
     control.draw = control.draw or ugui.trackbar_draw
     control.get_return_value = control.get_return_value or trackbar_get_return_value
     local result = ugui.internal.control(control, 'trackbar', fn)

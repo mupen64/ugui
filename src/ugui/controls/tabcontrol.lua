@@ -54,7 +54,7 @@ end
 ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control.style = control.style or ugui.tabcontrol_style
+    control.style = ugui.internal.deep_merge(ugui.tabcontrol_style, control.style)
     local selected_index = control.selected_index
     local content_rectangle
     local current_uid = control.uid + 1

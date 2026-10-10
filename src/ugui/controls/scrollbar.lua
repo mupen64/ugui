@@ -123,7 +123,7 @@ end
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
-    control.style = control.style or ugui.scrollbar_style
+    control.style = ugui.internal.deep_merge(ugui.scrollbar_style, control.style)
     control.draw = control.draw or ugui.scrollbar_draw
     control.get_return_value = control.get_return_value or scrollbar_get_return_value
     local result = ugui.internal.control(control, 'scrollbar', fn)

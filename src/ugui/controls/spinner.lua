@@ -71,7 +71,7 @@ ugui.spinner = function(control, fn)
         'expected maximum_value to be number or nil')
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
-    control.style = control.style or ugui.spinner_style
+    control.style = ugui.internal.deep_merge(ugui.spinner_style, control.style)
     control.get_return_value = control.get_return_value or spinner_get_return_value
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox

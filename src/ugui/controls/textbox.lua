@@ -554,7 +554,7 @@ ugui.textbox = function(control, fn)
     ugui.internal.assert(control.history_size == nil or
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
-    control.style = control.style or ugui.textbox_style
+    control.style = ugui.internal.deep_merge(ugui.textbox_style, control.style)
     control.draw = control.draw or ugui.textbox_draw
     control.measure = control.measure or textbox_measure
     control.get_return_value = control.get_return_value or textbox_get_return_value

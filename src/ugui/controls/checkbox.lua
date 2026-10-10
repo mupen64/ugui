@@ -101,7 +101,7 @@ ugui.checkbox = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string' or control.text == nil,
         'expected text to be string or nil')
 
-    control.style = control.style or ugui.checkbox_style
+    control.style = ugui.internal.deep_merge(ugui.checkbox_style, control.style)
     control.draw = control.draw or ugui.checkbox_draw
     control.get_return_value = control.get_return_value or checkbox_get_return_value
 

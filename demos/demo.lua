@@ -278,6 +278,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlCheckboxWidthLabel = enum_next(ugui.label_uids()),
         ControlCheckboxHeightLabel = enum_next(ugui.label_uids()),
         ControlCheckboxEnabledToggle = enum_next(ugui.toggle_button_uids()),
+        CardCoreStyleMerge = enum_next(card_uid_count),
+        ControlCoreStyleDefaultButton = enum_next(ugui.button_uids()),
+        ControlCoreStyleOverrideButton = enum_next(ugui.button_uids()),
     }
 end)
 
@@ -671,6 +674,41 @@ local function make_cards(view_width)
                     fill = {r = 245, g = 245, b = 245},
                     stroke = {r = 125, g = 125, b = 125},
                 }, 'Aliased text')
+            end)
+        add('CoreStyleMerge', 'Partial style overrides',
+            'The second button overrides its normal fill and adds a rainbow text palette; other fills and borders stay default.',
+            150,
+            function(width)
+                local button_width = math.max(1, math.min(220, (width - 48) / 2))
+                local gap = 12
+                local start_x = (width - button_width * 2 - gap) / 2
+                ugui.button({
+                    uid = UID.ControlCoreStyleDefaultButton,
+                    x = start_x,
+                    y = 82,
+                    w = button_width,
+                    h = 42,
+                    text = 'Default style',
+                })
+                ugui.button({
+                    uid = UID.ControlCoreStyleOverrideButton,
+                    x = start_x + button_width + gap,
+                    y = 82,
+                    w = button_width,
+                    h = 42,
+                    text = 'Partial override',
+                    style = {
+                        back = {
+                            [ugui.visual_states.normal] = {r = 205, g = 230, b = 255},
+                        },
+                        text = {
+                            [ugui.visual_states.normal] = '#E53935',
+                            [ugui.visual_states.hovered] = '#F57C00',
+                            [ugui.visual_states.active] = '#7B1FA2',
+                            [ugui.visual_states.disabled] = '#1976D2',
+                        },
+                    },
+                })
             end)
         add('CoreComboboxOpacity', 'Opacity',
             'Adjust the trackbar to change the opacity.', 150,

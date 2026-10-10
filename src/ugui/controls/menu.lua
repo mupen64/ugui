@@ -239,7 +239,7 @@ end
 ---@return MenuResult, Meta # The menu result.
 ugui.menu = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    control.style = control.style or ugui.menu_style
+    control.style = ugui.internal.deep_merge(ugui.menu_style, control.style)
     ugui.internal.normalize_control_geometry(control)
     control.z_index = control.z_index or 1000
 

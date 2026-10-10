@@ -4,6 +4,29 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
+---Merges an override table into a deep copy of a base table.
+---@param base table The base table.
+---@param override table? The table to merge into the base.
+---@return table # The merged table.
+ugui.internal.deep_merge = function(base, override)
+    if override == nil then
+        return base
+    end
+
+    local result = {}
+    for key, value in pairs(base) do
+        result[key] = type(value) == 'table' and ugui.internal.deep_merge(value, {}) or value
+    end
+    for key, value in pairs(override) do
+        if type(value) == 'table' and type(result[key]) == 'table' then
+            result[key] = ugui.internal.deep_merge(result[key], value)
+        else
+            result[key] = value
+        end
+    end
+    return result
+end
+
 ---Converts a color source to an RGBA float color.
 ---@param source UguiColorSource The color source.
 ---@return UguiRGBAF # The converted color.

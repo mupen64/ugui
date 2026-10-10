@@ -346,7 +346,7 @@ ugui.colorpicker = function(control, fn)
         (type(control.band_position) == 'string' and valid_band_positions[control.band_position]),
         'expected band_position to be nil, right, top, left, bottom, or none')
 
-    control.style = control.style or ugui.colorpicker_style
+    control.style = ugui.internal.deep_merge(ugui.colorpicker_style, control.style)
     control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or ugui.colorpicker_draw
     control.get_return_value = control.get_return_value or colorpicker_get_return_value

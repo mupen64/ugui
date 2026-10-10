@@ -53,7 +53,7 @@ ugui.tooltip_style = {
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
 ---@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `render_rect` for absolute bounds.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
----@field public style any? Per-control style values. Controls with a standard style default it to their type's style table.
+---@field public style any? Freeform style data. When provided, the table is merged into `ugui.<type>_style`, if it exists. That is then used by the control.
 ---@field public rectangle UguiRect? **Deprecated. Use `x`/`y`/`w`/`h`.** The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
 ---@field public x UguiUnit? The control's x offset from its parent's origin. Defaults to `0`.
 ---@field public y UguiUnit? The control's y offset from its parent's origin. Defaults to `0`.

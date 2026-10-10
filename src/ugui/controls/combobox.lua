@@ -120,7 +120,7 @@ ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
-    control.style = control.style or ugui.combobox_style
+    control.style = ugui.internal.deep_merge(ugui.combobox_style, control.style)
     control.draw = control.draw or ugui.combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox

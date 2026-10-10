@@ -125,7 +125,7 @@ ugui.joystick = function(control, fn)
         'expected x_snap to be nil or number')
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
-    control.style = control.style or ugui.joystick_style
+    control.style = ugui.internal.deep_merge(ugui.joystick_style, control.style)
     control.draw = control.draw or ugui.joystick_draw
     control.get_return_value = control.get_return_value or joystick_get_return_value
     local result = ugui.internal.control(control, 'joystick', fn)

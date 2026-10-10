@@ -234,7 +234,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
     ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,
         'expected show_negative to be boolean or nil')
-    control.style = control.style or ugui.numberbox_style
+    control.style = ugui.internal.deep_merge(ugui.numberbox_style, control.style)
     control.draw = control.draw or ugui.numberbox_draw
     control.get_return_value = control.get_return_value or numberbox_get_return_value
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
