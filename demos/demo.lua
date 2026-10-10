@@ -11,12 +11,13 @@ dofile(path_root .. 'base.lua')
 local tab_names = {
     'core', 'stress', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
     'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol', 'window',
+    'checkbox',
 }
 
 local tab_uid_names = {
     'TabCore', 'TabStress', 'TabButton', 'TabToggleButton', 'TabTextbox', 'TabJoystick',
     'TabListbox', 'TabScrollbar', 'TabCombobox', 'TabCarrouselButton', 'TabPanel',
-    'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol', 'TabWindow',
+    'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol', 'TabWindow', 'TabCheckbox',
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 local window_titlebar_positions = {'top', 'left', 'right', 'bottom'}
@@ -34,7 +35,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV28', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         TabCore = enum_next(ugui.button_uids()),
@@ -53,6 +54,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         TabSpinner = enum_next(ugui.button_uids()),
         TabTabcontrol = enum_next(ugui.button_uids()),
         TabWindow = enum_next(ugui.button_uids()),
+        TabCheckbox = enum_next(ugui.button_uids()),
 
         CardCoreOverlap = enum_next(card_uid_count),
         CardCoreChildPosition = enum_next(card_uid_count),
@@ -270,6 +272,13 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         ControlCoreOpacityCombobox = enum_next(ugui.combobox_uids()),
         ControlCoreOpacityTrackbar = enum_next(ugui.trackbar_uids()),
         ControlCoreOpacityLabel = enum_next(ugui.label_uids()),
+        CardCheckboxChecked = enum_next(card_uid_count),
+        ControlCheckboxChecked = enum_next(ugui.checkbox_uids()),
+        ControlCheckboxWidthTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCheckboxHeightTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCheckboxWidthLabel = enum_next(ugui.label_uids()),
+        ControlCheckboxHeightLabel = enum_next(ugui.label_uids()),
+        ControlCheckboxEnabledToggle = enum_next(ugui.toggle_button_uids()),
     }
 end)
 
@@ -277,6 +286,10 @@ local state = {
     selected_tab = 1,
     scroll = {},
     checked = true,
+    checkbox_checked = true,
+    checkbox_width = 300,
+    checkbox_height = 13,
+    checkbox_enabled = true,
     text = {'Hello world', 'Centered text', 'Right-aligned text'},
     colorful_text = 'Hello World!',
     richtext_align_x = ugui.alignment.center,
@@ -1726,6 +1739,82 @@ local function make_cards(view_width)
                     text = state.window_result_text,
                     text_color = black,
                     hittestable = false,
+                })
+            end)
+    elseif state.selected_tab == 17 then
+        add('CheckboxChecked', 'Checked state', 'Use the sliders to adjust the checkbox dimensions, or disable it with the togglebutton.', 275,
+            function(width)
+                local checkbox_width_min = 80
+                local checkbox_width_max = 480
+                local checkbox_height_min = 8
+                local checkbox_height_max = 48
+                local slider_width = math.max(100, width - 36)
+
+                local width_value = (state.checkbox_width - checkbox_width_min)
+                    / (checkbox_width_max - checkbox_width_min)
+                width_value = ugui.internal.clamp(width_value, 0, 1)
+                state.checkbox_width = math.floor(checkbox_width_min
+                    + ugui.trackbar({
+                        uid = UID.ControlCheckboxWidthTrackbar,
+                        x = 18,
+                        y = 157,
+                        w = slider_width,
+                        h = 16,
+                        value = width_value,
+                    }) * (checkbox_width_max - checkbox_width_min) + 0.5)
+
+                local height_value = (state.checkbox_height - checkbox_height_min)
+                    / (checkbox_height_max - checkbox_height_min)
+                height_value = ugui.internal.clamp(height_value, 0, 1)
+                state.checkbox_height = math.floor(checkbox_height_min
+                    + ugui.trackbar({
+                        uid = UID.ControlCheckboxHeightTrackbar,
+                        x = 18,
+                        y = 202,
+                        w = slider_width,
+                        h = 16,
+                        value = height_value,
+                    }) * (checkbox_height_max - checkbox_height_min) + 0.5)
+
+                ugui.label({
+                    uid = UID.ControlCheckboxWidthLabel,
+                    x = 18,
+                    y = 136,
+                    w = slider_width,
+                    h = 18,
+                    text = string.format('Width: %d px', state.checkbox_width),
+                    text_color = black,
+                    hittestable = false,
+                })
+                ugui.label({
+                    uid = UID.ControlCheckboxHeightLabel,
+                    x = 18,
+                    y = 181,
+                    w = slider_width,
+                    h = 18,
+                    text = string.format('Height: %d px', state.checkbox_height),
+                    text_color = black,
+                    hittestable = false,
+                })
+
+                state.checkbox_enabled = ugui.toggle_button({
+                    uid = UID.ControlCheckboxEnabledToggle,
+                    x = 18,
+                    y = 232,
+                    w = 180,
+                    h = 26,
+                    text = 'Checkbox enabled',
+                    is_checked = state.checkbox_enabled,
+                })
+                state.checkbox_checked = ugui.checkbox({
+                    uid = UID.ControlCheckboxChecked,
+                    x = 18,
+                    y = 76,
+                    w = state.checkbox_width,
+                    h = state.checkbox_height,
+                    checked = state.checkbox_checked,
+                    is_enabled = state.checkbox_enabled,
+                    text = 'Remember this choice',
                 })
             end)
     end

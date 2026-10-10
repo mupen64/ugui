@@ -33,6 +33,7 @@ JOBS: list[tuple[list[Path], Path]] = [
             Path("src/ugui/controls/label.lua"),
             Path("src/ugui/controls/button.lua"),
             Path("src/ugui/controls/toggle_button.lua"),
+            Path("src/ugui/controls/checkbox.lua"),
             Path("src/ugui/controls/carrousel_button.lua"),
             Path("src/ugui/controls/scrollbar.lua"),
             Path("src/ugui/controls/listbox.lua"),

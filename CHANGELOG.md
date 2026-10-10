@@ -2,7 +2,7 @@
 
 ### ✨ Features
 
-TBD
+- Added the `checkbox` control.
 
 ### ⚡ Performance
 
