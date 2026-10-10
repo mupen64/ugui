@@ -526,6 +526,25 @@ ugui.internal.is_point_inside_clip_ancestors = function(point, node)
     return true
 end
 
+---Walks up the tree from a node to the root.
+---@param node SceneNode
+---@param callback fun(node: SceneNode, depth: number): boolean?
+---@return boolean cancelled Whether the walk was cancelled by the callback.
+ugui.internal.walk_up = function(node, callback)
+    local current = node
+    local depth = 0
+    while current do
+        local cancel = callback(current, depth)
+        if cancel then
+            return true
+        end
+        current = current.parent
+        depth = depth + 1
+    end
+    return false
+end
+
+
 ---Checks a scene node's own bounds and all clipping ancestor bounds.
 ---@param point UguiVector2
 ---@param node SceneNode
