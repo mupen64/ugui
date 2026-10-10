@@ -60,11 +60,11 @@ ugui.internal = {
     ---Whether the current context-menu owner has been placed in this frame.
     context_menu_owner_seen = false,
 
-    ---Whether the internal control with UID -1 is being placed for a context menu.
-    context_menu_placing = false,
+    placing_reserved_uid = false,
 
-    ---Reserved UID for the global context menu control.
     context_menu_uid = -1,
+    tooltip_uid = -2,
+    tooltip_label_uid = -3,
 
     ---@type table<UID, number>
     ---Execution time, in seconds, accumulated for each control during the current frame.
@@ -336,23 +336,6 @@ ugui.internal = {
             tostring(signal_change_state), tostring(signal_changing)))
     end,
 
-    ---Shows the tooltip for the currently hovered control.
-    tooltip = function()
-        if ugui.internal.hovered_control == nil then
-            return
-        end
-        if (os.clock() - ugui.internal.hover_start_time) < ugui.tooltip_style.delay then
-            return
-        end
-
-        local hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
-        if hovered_node then
-            ugui.standard_styler.draw_tooltip(hovered_node.control, {
-                x = ugui.internal.environment.mouse_position.x,
-                y = ugui.internal.environment.mouse_position.y,
-            })
-        end
-    end,
 
     ---Parses rich text into content segments.
     ---@param text RichText The rich text to parse.
@@ -567,8 +550,10 @@ ugui.internal = {
 ---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
-    if control.uid == ugui.internal.context_menu_uid and not ugui.internal.context_menu_placing then
-        error('UID -1 is reserved for the global context menu.', 2)
+    if (control.uid == ugui.internal.context_menu_uid or control.uid == ugui.internal.tooltip_uid
+            or control.uid == ugui.internal.tooltip_label_uid)
+        and not ugui.internal.placing_reserved_uid then
+        error('UIDs -1, -2, and -3 are reserved for internal controls.', 2)
     end
 
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
@@ -661,6 +646,85 @@ local control_impl = function(control, control_type, fn, initialize_data)
         end
     end
 
+    if control.tooltip and control.uid == ugui.internal.hovered_control
+        and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
+        local padding = ugui.tooltip_style.padding
+        local font_name = control.font_name or ugui.standard_styler.params.font_name
+        local font_size = control.font_size or ugui.standard_styler.params.font_size
+        local text_width = 0
+        local text_height = 0
+        local lines = {}
+        local text = control.tooltip:gsub('\r\n?', '\n')
+        for line in (text .. '\n'):gmatch('(.-)\n') do
+            local size = ugui.standard_styler.compute_rich_text(line, control.plaintext,
+                font_name, font_size).size
+            local height = math.max(size.y, ugui.standard_styler.params.icon_size)
+            text_width = math.max(text_width, size.x)
+            text_height = text_height + height
+            lines[#lines + 1] = {text = line, height = height}
+        end
+        local window_size = ugui.internal.environment.window_size
+        local w = math.min(text_width + padding * 2, window_size.x)
+        local h = math.min(text_height + padding * 2, window_size.y)
+        local x = ugui.internal.environment.mouse_position.x
+        local y = ugui.internal.environment.mouse_position.y + ugui.menu_style.item_height
+        if y + h > window_size.y then
+            y = y - ugui.menu_style.item_height * 2 - h
+        end
+
+        local previous_parent = ugui.internal.current_parent
+        ugui.internal.current_parent = ugui.internal.scene_root
+        ugui.internal.placing_reserved_uid = true
+        ugui.panel({
+            uid = ugui.internal.tooltip_uid,
+            x = math.max(0, math.min(x, window_size.x - w)),
+            y = math.max(0, math.min(y, window_size.y - h)),
+            w = w,
+            h = h,
+            fill = ugui.menu_style.back[ugui.visual_states.normal],
+            stroke = ugui.menu_style.border[ugui.visual_states.normal],
+            text_color = ugui.menu_style.item_text[ugui.visual_states.normal],
+            text_antialiased = control.text_antialiased,
+            z_index = math.huge,
+        }, function()
+            ugui.label({
+                uid = ugui.internal.tooltip_label_uid,
+                x = padding,
+                y = padding,
+                w = w - padding * 2,
+                h = text_height,
+                text = control.tooltip,
+                plaintext = control.plaintext,
+                align_x = ugui.alignment.start,
+                draw = function(label)
+                    local y = label._render_rect.y
+                    for i = 1, #lines do
+                        local line = lines[i]
+                        ugui.standard_styler.draw_rich_text({
+                            rectangle = {
+                                x = label._render_rect.x,
+                                y = y,
+                                width = label._render_rect.width,
+                                height = line.height,
+                            },
+                            align_x = ugui.alignment.start,
+                            align_y = ugui.alignment.center,
+                            text = line.text,
+                            color = label.text_color,
+                            plaintext = label.plaintext,
+                            font_name = label.font_name,
+                            font_size = label.font_size,
+                            text_antialiased = label.text_antialiased,
+                        })
+                        y = y + line.height
+                    end
+                end,
+            })
+        end)
+        ugui.internal.placing_reserved_uid = false
+        ugui.internal.current_parent = previous_parent
+    end
+
     local context_menu_state = ugui.internal.context_menu_state
     if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
         and context_menu_state.owner_uid == control.uid then
@@ -671,7 +735,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
             ugui.internal.context_menu_owner_seen = true
             local previous_parent = ugui.internal.current_parent
             ugui.internal.current_parent = ugui.internal.scene_root
-            ugui.internal.context_menu_placing = true
+            ugui.internal.placing_reserved_uid = true
             local ok, menu_result = pcall(ugui.menu, {
                 uid = ugui.internal.context_menu_uid,
                 x = context_menu_state.position.x,
@@ -679,7 +743,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                 items = items,
                 z_index = math.huge,
             })
-            ugui.internal.context_menu_placing = false
+            ugui.internal.placing_reserved_uid = false
             ugui.internal.current_parent = previous_parent
             if not ok then
                 error(menu_result, 0)

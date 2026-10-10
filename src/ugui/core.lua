@@ -7,7 +7,7 @@
 
 ---@alias UID number
 ---Unique identifier for a control. Must be unique within a frame.
---- UID `-1` is reserved for the global context menu.
+--- Reserved: `-1`, `-2, `-3`.
 
 ---@class Environment
 ---@field public mouse_position { x: number, y: number } The mouse position.
@@ -33,9 +33,6 @@
 ---@alias RichTextSegment { type: ["text"|"icon"], value: string, color: string? }
 ---Represents a computed segment from a rich text string.
 
----@class ToolTip
----@field public text RichText The tooltip's text.
----A tooltip, which can be used to show additional information about a control.
 
 ---@class Meta
 ---@field public signal_change SignalChangeState The change state of the control's primary signal.
@@ -448,11 +445,6 @@ ugui.end_frame = function()
         ugui.internal.record_debug_end_frame_time('Rendering', os.clock() - section_start)
     end
 
-    section_start = ugui.DEBUG and os.clock()
-    ugui.internal.tooltip()
-    if section_start then
-        ugui.internal.record_debug_end_frame_time('Tooltip', os.clock() - section_start)
-    end
 
     if ugui.DEBUG then
         section_start = os.clock()
