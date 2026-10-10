@@ -563,6 +563,11 @@ local control_impl = function(control, control_type, fn, initialize_data)
     control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
+    control.text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip')
+    control.text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit')
+    control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
+    control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
 
     local enabled = control.is_enabled ~= false
     ugui.internal.walk_up(parent_node, function(parent)

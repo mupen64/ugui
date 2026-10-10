@@ -125,8 +125,9 @@ ugui.checkbox = function(control, fn)
             h = control.h,
             text = data.checked and '[icon:checkmark]' or '',
             text_color = text_color,
-            wrap = false,
-            clip = true,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
             hittestable = false,
         })
         ugui.label({
@@ -137,9 +138,10 @@ ugui.checkbox = function(control, fn)
             text = control.text or '',
             text_color = text_color,
             plaintext = control.plaintext,
-            align_x = ugui.alignment.start,
-            wrap = false,
-            clip = true,
+            text_align_x = control.text_align_x or ugui.alignment.start,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
             hittestable = false,
         })
 

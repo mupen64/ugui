@@ -70,6 +70,11 @@ ugui.tooltip_style = {
 ---@field public text_color UguiColorSource? The control's text color. Note that not all controls use this. Inherited by children. If no value is inherited and none is provided, `#000000` is assumed.
 ---@field public font_size number? The control's text font size. Inherited by children. If `nil`, the standard styler default is used.
 ---@field public font_name string? The control's text font family. Inherited by children. If `nil`, the standard styler default is used.
+---@field public text_wrap boolean? Whether text wraps at control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
+---@field public text_clip boolean? Whether text is clipped to control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
+---@field public text_fit boolean? Whether text is scaled to fit control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
+---@field public text_align_x UguiAlignment? Horizontal text alignment. Inherited by children. If no value can be resolved, `alignment.center` is assumed.
+---@field public text_align_y UguiAlignment? Vertical text alignment. Inherited by children. If no value can be resolved, `alignment.center` is assumed.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.

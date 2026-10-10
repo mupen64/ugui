@@ -15,6 +15,10 @@ TBD
 
 ### ⛔ Breaking changes
 
+#### Label text layout
+
+Moved `Label.wrap`, `clip`, `fit`, `align_x`, and `align_y` to inherited `UguiControl` properties named `text_wrap`, `text_clip`, `text_fit`, `text_align_x`, and `text_align_y`.
+
 #### `ugui.apply_nineslice`, `ugui.free` removed
 
 Nineslice support has been removed. There is currently no alternative to this.

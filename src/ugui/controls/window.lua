@@ -92,10 +92,11 @@ local function window_draw_rotated_title(control, angle)
         font_name = control.font_name,
         font_size = control.font_size,
         text_antialiased = control.text_antialiased,
-        align_x = ugui.alignment.start,
-        align_y = ugui.alignment.center,
-        wrap = false,
-        clip = true,
+        align_x = control.text_align_x or ugui.alignment.start,
+        align_y = control.text_align_y or ugui.alignment.center,
+        wrap = control.text_wrap or false,
+        fit = control.text_fit,
+        clip = control.text_clip ~= false,
     })
     p:restore()
 end
@@ -251,10 +252,11 @@ ugui.window = function(control, fn)
                 h = title_rectangle.height,
                 text = control.title,
                 text_color = control.text_color or control.style.text[ugui.visual_states.normal],
-                align_x = ugui.alignment.start,
-                align_y = ugui.alignment.center,
-                wrap = false,
-                clip = true,
+                text_align_x = control.text_align_x or ugui.alignment.start,
+                text_align_y = control.text_align_y or ugui.alignment.center,
+                text_wrap = control.text_wrap,
+                text_clip = control.text_clip ~= false,
+                text_fit = control.text_fit,
                 opacity = control.opacity,
             }
             if vertical_titlebar then

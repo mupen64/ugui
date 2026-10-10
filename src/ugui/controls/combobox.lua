@@ -150,9 +150,10 @@ ugui.combobox = function(control, fn)
             text = selected_text,
             text_color = text_color,
             plaintext = control.plaintext,
-            align_x = ugui.alignment.start,
-            wrap = false,
-            clip = true,
+            text_align_x = control.text_align_x or ugui.alignment.start,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
         })
         ugui.label({
             uid = label_icon_uid,
@@ -161,9 +162,10 @@ ugui.combobox = function(control, fn)
             h = control.h,
             text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             text_color = text_color,
-            align_x = ugui.alignment.center,
-            wrap = false,
-            clip = true,
+            text_align_x = ugui.alignment.center,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
         })
         if fn then
             fn()

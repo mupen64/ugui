@@ -113,8 +113,9 @@ ugui.carrousel_button = function(control, fn)
             h = height,
             text = '[icon:arrow_left]',
             text_color = color,
-            wrap = false,
-            clip = true,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
         })
 
         ugui.label({
@@ -125,8 +126,9 @@ ugui.carrousel_button = function(control, fn)
             text = data.selected_index and control.items[data.selected_index] or '',
             text_color = color,
             plaintext = control.plaintext,
-            wrap = false,
-            clip = true,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
         })
 
         ugui.label({
@@ -136,8 +138,9 @@ ugui.carrousel_button = function(control, fn)
             h = height,
             text = '[icon:arrow_right]',
             text_color = color,
-            wrap = false,
-            clip = true,
+            text_wrap = control.text_wrap,
+            text_clip = control.text_clip ~= false,
+            text_fit = control.text_fit,
         })
 
         if fn then
