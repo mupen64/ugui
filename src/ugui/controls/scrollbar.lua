@@ -67,7 +67,9 @@ local function scrollbar_get_return_value(control, data)
 end
 
 
-local scrollbar_draw = function(control)
+---Provides custom drawing for ScrollBar.
+---@param control ScrollBar
+ugui.scrollbar_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = control._render_rect
     local is_horizontal = rectangle.width > rectangle.height
@@ -105,7 +107,7 @@ end
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
-    control.draw = control.draw or scrollbar_draw
+    control.draw = control.draw or ugui.scrollbar_draw
     control.get_return_value = control.get_return_value or scrollbar_get_return_value
     local result = ugui.internal.control(control, 'scrollbar', fn)
     ---@cast result ControlReturnValue

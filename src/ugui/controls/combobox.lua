@@ -86,7 +86,9 @@ local function combobox_get_return_value(control, data)
 end
 
 
-local combobox_draw = function(control)
+---Provides custom drawing for ComboBox.
+---@param control ComboBox
+ugui.combobox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     local data = ugui.internal.control_data[control.uid]
 
@@ -108,7 +110,7 @@ ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
-    control.draw = control.draw or combobox_draw
+    control.draw = control.draw or ugui.combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button

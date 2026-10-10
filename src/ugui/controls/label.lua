@@ -38,7 +38,9 @@ local label_measure = function(control, constraint)
     ).size
 end
 
-local label_draw = function(control)
+---Provides custom drawing for Label.
+---@param control Label
+ugui.label_draw = function(control)
     ugui.standard_styler.draw_rich_text({
         rectangle = control._render_rect,
         align_x = control.align_x,
@@ -82,7 +84,7 @@ ugui.label = function(control, fn)
     if control.hittestable == nil then
         control.hittestable = false
     end
-    control.draw = control.draw or label_draw
+    control.draw = control.draw or ugui.label_draw
     control.measure = control.measure or label_measure
 
     local result = ugui.internal.control(control, 'label', fn)

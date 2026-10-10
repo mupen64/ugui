@@ -49,7 +49,9 @@ local function joystick_get_return_value(control, data)
 end
 
 
-local joystick_draw = function(control)
+---Provides custom drawing for Joystick.
+---@param control Joystick
+ugui.joystick_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
 
     -- joystick has no hover or active states
@@ -75,7 +77,7 @@ ugui.joystick = function(control, fn)
         'expected x_snap to be nil or number')
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
-    control.draw = control.draw or joystick_draw
+    control.draw = control.draw or ugui.joystick_draw
     control.get_return_value = control.get_return_value or joystick_get_return_value
     local result = ugui.internal.control(control, 'joystick', fn)
     return result.primary, result.meta

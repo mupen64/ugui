@@ -40,7 +40,9 @@ local function trackbar_get_return_value(control, data)
 end
 
 
-local trackbar_draw = function(control)
+---Provides custom drawing for Trackbar.
+---@param control Trackbar
+ugui.trackbar_draw = function(control)
     ugui.standard_styler.draw_trackbar(control)
 end
 
@@ -50,7 +52,7 @@ end
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
-    control.draw = control.draw or trackbar_draw
+    control.draw = control.draw or ugui.trackbar_draw
     control.get_return_value = control.get_return_value or trackbar_get_return_value
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta

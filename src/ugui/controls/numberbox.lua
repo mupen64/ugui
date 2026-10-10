@@ -142,7 +142,9 @@ local function numberbox_get_return_value(control, data)
 end
 
 
-local numberbox_draw = function(control)
+---Provides custom drawing for NumberBox.
+---@param control NumberBox
+ugui.numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = control._render_rect
     local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
@@ -223,7 +225,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
     ugui.internal.assert(type(control.show_negative) == 'boolean' or type(control.show_negative) == 'nil',
         'expected show_negative to be boolean or nil')
-    control.draw = control.draw or numberbox_draw
+    control.draw = control.draw or ugui.numberbox_draw
     control.get_return_value = control.get_return_value or numberbox_get_return_value
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
     local data = ugui.internal.control_data[control.uid]

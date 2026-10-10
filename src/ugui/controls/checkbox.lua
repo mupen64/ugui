@@ -49,7 +49,9 @@ local function checkbox_get_return_value(control, data)
     }
 end
 
-local function checkbox_draw(control)
+---Provides custom drawing for CheckBox.
+---@param control CheckBox
+ugui.checkbox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = control._render_rect
     local padding = ugui.standard_styler.params.textbox.padding.x
@@ -77,7 +79,7 @@ ugui.checkbox = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string' or control.text == nil,
         'expected text to be string or nil')
 
-    control.draw = control.draw or checkbox_draw
+    control.draw = control.draw or ugui.checkbox_draw
     control.get_return_value = control.get_return_value or checkbox_get_return_value
 
     local result = ugui.internal.control(control, 'checkbox', function()

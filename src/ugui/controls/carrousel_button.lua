@@ -69,7 +69,9 @@ local function carrousel_button_get_return_value(control, data)
 end
 
 
-local carrousel_button_draw = function(control)
+---Provides custom drawing for CarrouselButton.
+---@param control CarrouselButton
+ugui.carrousel_button_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
@@ -81,7 +83,7 @@ end
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control.draw = control.draw or carrousel_button_draw
+    control.draw = control.draw or ugui.carrousel_button_draw
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text

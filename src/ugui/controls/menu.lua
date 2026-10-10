@@ -184,7 +184,9 @@ local function menu_get_return_value(control, data)
     }
 end
 
-local menu_draw = function(control)
+---Provides custom drawing for Menu.
+---@param control Menu
+ugui.menu_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
     for i = 1, #visible_menus do
@@ -204,7 +206,7 @@ ugui.menu = function(control)
     local size = menu_size(control.items)
     control.w = size.width
     control.h = size.height
-    control.draw = control.draw or menu_draw
+    control.draw = control.draw or ugui.menu_draw
     control.hittest = control.hittest or menu_hittest
     control.get_return_value = control.get_return_value or menu_get_return_value
 

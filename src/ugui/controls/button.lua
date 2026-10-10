@@ -42,7 +42,9 @@ local function button_get_return_value(control, data)
 end
 
 
-local button_draw = function(control)
+---Provides custom drawing for Button.
+---@param control Button
+ugui.button_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
@@ -53,7 +55,7 @@ end
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    control.draw = control.draw or button_draw
+    control.draw = control.draw or ugui.button_draw
     control.get_return_value = control.get_return_value or button_get_return_value
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)

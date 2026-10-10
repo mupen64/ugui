@@ -47,7 +47,9 @@ local function toggle_button_get_return_value(control, data)
 end
 
 
-local toggle_button_draw = function(control)
+---Provides custom drawing for ToggleButton.
+---@param control ToggleButton
+ugui.toggle_button_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     if visual_state ~= ugui.visual_states.disabled and control.is_checked then
         visual_state = ugui.visual_states.active
@@ -62,7 +64,7 @@ end
 ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
-    control.draw = control.draw or toggle_button_draw
+    control.draw = control.draw or ugui.toggle_button_draw
     control.get_return_value = control.get_return_value or toggle_button_get_return_value
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)

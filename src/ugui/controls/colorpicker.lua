@@ -300,7 +300,9 @@ local function colorpicker_get_return_value(control, data)
     }
 end
 
-local colorpicker_draw = function(control)
+---Provides custom drawing for ColorPicker.
+---@param control ColorPicker
+ugui.colorpicker_draw = function(control)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
     local band_position = control.band_position or 'right'
@@ -333,7 +335,7 @@ ugui.colorpicker = function(control, fn)
         'expected band_position to be nil, right, top, left, bottom, or none')
 
     control.hittest = control.hittest or colorpicker_hittest
-    control.draw = control.draw or colorpicker_draw
+    control.draw = control.draw or ugui.colorpicker_draw
     control.get_return_value = control.get_return_value or colorpicker_get_return_value
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta

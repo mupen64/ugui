@@ -186,7 +186,9 @@ local function listbox_get_return_value(control, data)
 end
 
 
-local listbox_draw = function(control)
+---Provides custom drawing for ListBox.
+---@param control ListBox
+ugui.listbox_draw = function(control)
     ugui.standard_styler.draw_listbox(control)
 end
 
@@ -201,7 +203,7 @@ ugui.listbox = function(control, fn)
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
     ugui.internal.normalize_control_geometry(control)
-    control.draw = control.draw or listbox_draw
+    control.draw = control.draw or ugui.listbox_draw
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     local x_overflow = content_bounds.width > control.w
     local y_overflow = content_bounds.height > control.h
