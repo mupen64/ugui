@@ -262,6 +262,10 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         CardCoreTextColorInheritance = enum_next(card_uid_count),
         ControlCoreTextColorPanel = enum_next(ugui.panel_uids()),
         ControlCoreTextColorLabel = enum_next(ugui.label_uids()),
+        ControlCoreFontSizePanel = enum_next(ugui.panel_uids()),
+        ControlCoreFontSizeLabel = enum_next(ugui.label_uids()),
+        ControlCoreFontNamePanel = enum_next(ugui.panel_uids()),
+        ControlCoreFontNameLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -602,30 +606,58 @@ local function make_cards(view_width)
                     })
                 end)
             end)
-        add('CoreTextColorInheritance', 'Inherited text color',
-            'Set text_color on the panel; its child label inherits that color.', 150,
-            function()
-                ugui.panel({
-                    uid = UID.ControlCoreTextColorPanel,
-                    x = 18,
-                    y = 76,
-                    w = 360,
-                    h = 58,
+        add('CoreTextColorInheritance', 'Inherited text properties',
+            'Each panel sets one text property; its child label leaves that property unset and inherits it.', 150,
+            function(width)
+                local panel_width = math.max(1, (width - 60) / 3)
+                local panel_y = 76
+                local panel_height = 58
+                local label_x = 10
+                local label_y = 14
+                local label_width = math.max(0, panel_width - label_x * 2)
+                local label_height = 30
+                local function draw_sample_panel(uid, label_uid, index, style, text)
+                    ugui.panel({
+                        uid = uid,
+                        x = 18 + (index - 1) * (panel_width + 12),
+                        y = panel_y,
+                        w = panel_width,
+                        h = panel_height,
+                        text_color = style.text_color,
+                        font_size = style.font_size,
+                        font_name = style.font_name,
+                        fill = style.fill,
+                        stroke = style.stroke,
+                        stroke_style = {width = 1},
+                    }, function()
+                        ugui.label({
+                            uid = label_uid,
+                            x = label_x,
+                            y = label_y,
+                            w = label_width,
+                            h = label_height,
+                            text = text,
+                            clip = true,
+                            hittestable = false,
+                        })
+                    end)
+                end
+
+                draw_sample_panel(UID.ControlCoreTextColorPanel, UID.ControlCoreTextColorLabel, 1, {
                     text_color = {r = 220, g = 35, b = 35},
                     fill = {r = 255, g = 240, b = 240},
                     stroke = {r = 220, g = 35, b = 35},
-                    stroke_style = {width = 1},
-                }, function()
-                    ugui.label({
-                        uid = UID.ControlCoreTextColorLabel,
-                        x = 12,
-                        y = 14,
-                        w = 336,
-                        h = 30,
-                        text = 'This label inherits red from the panel.',
-                        hittestable = false,
-                    })
-                end)
+                }, 'Red text')
+                draw_sample_panel(UID.ControlCoreFontSizePanel, UID.ControlCoreFontSizeLabel, 2, {
+                    font_size = 20,
+                    fill = {r = 240, g = 246, b = 255},
+                    stroke = {r = 100, g = 145, b = 205},
+                }, '20pt font')
+                draw_sample_panel(UID.ControlCoreFontNamePanel, UID.ControlCoreFontNameLabel, 3, {
+                    font_name = 'Consolas',
+                    fill = {r = 240, g = 250, b = 240},
+                    stroke = {r = 105, g = 165, b = 115},
+                }, 'Consolas')
             end)
         add('CoreEnabled', 'Enabled inheritance',
             'Control disabling is forcibly inherited all the way down the tree.',

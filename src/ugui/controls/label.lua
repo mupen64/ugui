@@ -6,8 +6,6 @@
 
 ---@class Label : UguiControl
 ---@field public text RichText The text.
----@field public font_size number? The font size of the text. If `nil`, the default font size is used.
----@field public font_name string? The font family of the text. If `nil`, the default font family is used.
 ---@field public align_x UguiAlignment? The text's horizontal alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
 ---@field public align_y UguiAlignment? The text's vertical alignment inside the control rectangle. If `nil`, `alignment.center` is assumed.
 ---@field public wrap boolean? Whether the text wraps at the control rectangle's edges. If `nil`, false is assumed.
@@ -66,6 +64,8 @@ ugui.label = function(control, fn)
         'text_color',
         ugui.standard_styler.text_color
     )
+    control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     local text_color_type = type(control.text_color)
     ugui.internal.assert(text_color_type == 'table' or text_color_type == 'string'

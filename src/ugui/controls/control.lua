@@ -62,6 +62,8 @@
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
 ---@field public opacity number? The control's opacity, normally in [0, 1]. Defaults to 1.
 ---@field public text_color UguiColorSource? The control's text color. Note that not all controls use this. Inherited by children. If no value is inherited and none is provided, `#000000` is assumed.
+---@field public font_size number? The control's text font size. Inherited by children. If `nil`, the standard styler default is used.
+---@field public font_name string? The control's text font family. Inherited by children. If `nil`, the standard styler default is used.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.

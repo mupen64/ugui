@@ -604,6 +604,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
+    control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
 
     local execution_start = ugui.DEBUG and os.clock()

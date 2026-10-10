@@ -14,11 +14,13 @@ TBD
 
 ### ⛔ Breaking changes
 
-#### `Label.color` changed
+#### Label text properties changed
 
-`Label.color` has moved to `UguiControl.text_color` and is now an inherited property, similar to `is_enabled`.
+`Label.color` has moved to `UguiControl.text_color`, and `Label.font_size` and `Label.font_name` have moved to `UguiControl`.
 
-You can leverage the cascading nature of the property to reduce code duplication in certain cases.
+All three properties are inherited by child controls, similar to `is_enabled`.
+
+You can leverage the cascading nature of these properties to reduce code duplication in certain cases.
 
 ### 💡 Tips
 
