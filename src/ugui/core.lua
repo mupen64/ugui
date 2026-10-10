@@ -408,9 +408,9 @@ ugui.end_frame = function()
         local draw_start = ugui.DEBUG and os.clock()
 
         local opacity = control.opacity or 1
-        ugui.internal.walk_up(node, function(node, depth)
-            if node.control then
-                opacity = opacity * (node.control.opacity or 1)
+        ugui.internal.walk_up(node, function(parent)
+            if parent.control then
+                opacity = math.min(opacity, parent.control.opacity or 1)
             end
         end)
 
