@@ -99,14 +99,6 @@ end
 ---Provides custom drawing for ComboBox.
 ---@param control ComboBox
 ugui.combobox_draw = function(control)
-    local visual_state = ugui.get_visual_state(control)
-    local data = ugui.internal.control_data[control.uid]
-
-    if visual_state ~= ugui.visual_states.disabled and data.open then
-        visual_state = ugui.visual_states.active
-    end
-
-    ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
 
@@ -139,6 +131,8 @@ ugui.combobox = function(control, fn)
         if data.open and control.is_enabled ~= false then
             visual_state = ugui.visual_states.active
         end
+        control.fill = control.fill or control.style.back[visual_state]
+        control.stroke = control.stroke or control.style.border[visual_state]
         local text_color = control.text_color or control.style.text[visual_state]
         local selected_index = data.selected_index
         if selected_index ~= nil and data.filtered_to_original then

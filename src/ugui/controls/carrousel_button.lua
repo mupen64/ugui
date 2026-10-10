@@ -79,8 +79,6 @@ end
 ---Provides custom drawing for CarrouselButton.
 ---@param control CarrouselButton
 ugui.carrousel_button_draw = function(control)
-    local visual_state = ugui.get_visual_state(control)
-    ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
 ---Places a CarrouselButton.
@@ -100,6 +98,8 @@ ugui.carrousel_button = function(control, fn)
     control.get_return_value = control.get_return_value or carrousel_button_get_return_value
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
+        control.fill = control.fill or control.style.back[visual_state]
+        control.stroke = control.stroke or control.style.border[visual_state]
         local color = control.text_color or control.style.text[visual_state]
         local icon_size = ugui.standard_styler.params.icon_size
         local padding = control.style.padding.x

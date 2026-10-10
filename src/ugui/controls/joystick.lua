@@ -97,18 +97,19 @@ local function joystick_get_return_value(control, data)
 end
 
 
+local function joystick_visual_state(control)
+    local visual_state = ugui.get_visual_state(control)
+
+    if visual_state ~= ugui.visual_states.disabled then
+        return ugui.visual_states.normal
+    end
+    return visual_state
+end
+
 ---Provides custom drawing for Joystick.
 ---@param control Joystick
 ugui.joystick_draw = function(control)
-    local visual_state = ugui.get_visual_state(control)
-
-    -- joystick has no hover or active states
-    if visual_state ~= ugui.visual_states.disabled then
-        visual_state = ugui.visual_states.normal
-    end
-
-    ugui.standard_styler.draw_raised_frame(control, visual_state)
-    ugui.standard_styler.draw_joystick(control, visual_state)
+    ugui.standard_styler.draw_joystick(control, joystick_visual_state(control))
 end
 
 ---Places a Joystick.
@@ -128,6 +129,12 @@ ugui.joystick = function(control, fn)
     control.style = ugui.internal.deep_merge(ugui.joystick_style, control.style)
     control.draw = control.draw or ugui.joystick_draw
     control.get_return_value = control.get_return_value or joystick_get_return_value
-    local result = ugui.internal.control(control, 'joystick', fn)
+    local result = ugui.internal.control(control, 'joystick', function()
+        local visual_state = joystick_visual_state(control)
+        local frame_back = control.style.frame_back or control.style.back
+        control.fill = control.fill or frame_back[visual_state]
+        control.stroke = control.stroke or control.style.border[visual_state]
+        if fn then fn() end
+    end)
     return result.primary, result.meta
 end
