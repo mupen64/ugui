@@ -11,6 +11,7 @@ TBD
 ### 🐞 Bugfixes
 
 - Fixed opacity inheritance making children too transparent.
+- Fixed wrong type for `UguiControl.tooltip`.
 
 ### ⛔ Breaking changes
 
