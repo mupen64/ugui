@@ -10,7 +10,7 @@ TBD
 
 ### 🐞 Bugfixes
 
-- Fixed opacity not being inherited correctly.
+TBD
 
 ### ⛔ Breaking changes
 
