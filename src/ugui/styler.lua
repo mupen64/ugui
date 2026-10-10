@@ -759,11 +759,11 @@ ugui.standard_styler = {
                 (scroll_y * (content_bounds.height - rectangle.height))
 
             local item_visual_state = ugui.visual_states.normal
-            if not ugui.internal.is_control_enabled(control) then
+            if not control._enabled then
                 item_visual_state = ugui.visual_states.disabled
             end
 
-            if data.selected_index == i and ugui.internal.is_control_enabled(control) then
+            if data.selected_index == i and control._enabled then
                 item_visual_state = ugui.visual_states.active
             end
 
@@ -987,7 +987,7 @@ ugui.standard_styler = {
         p:save()
 
         local should_visualize_selection =
-            ugui.internal.is_control_enabled(control)
+            control._enabled
             and data.selection_start ~= data.selection_end
             and keyboard_captured
 
@@ -1249,7 +1249,7 @@ ugui.standard_styler = {
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
 
-        if ugui.internal.mouse_captured_control == control.uid and ugui.internal.is_control_enabled(control) then
+        if ugui.internal.mouse_captured_control == control.uid and control._enabled then
             visual_state = ugui.visual_states.active
         end
 

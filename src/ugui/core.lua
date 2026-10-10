@@ -89,7 +89,7 @@ ugui.alignment = {
 ---@param control UguiControl The control.
 ---@return VisualState # The control's visual state.
 ugui.get_visual_state = function(control)
-    if not ugui.internal.is_control_enabled(control) then
+    if not control._enabled then
         return ugui.visual_states.disabled
     end
 

@@ -57,7 +57,7 @@ end
 ---@param data any
 ---@return ControlReturnValue
 local function combobox_get_return_value(control, data)
-    if not ugui.internal.is_control_enabled(control) then
+    if not control._enabled then
         data.open = false
     end
 
@@ -164,7 +164,7 @@ ugui.combobox = function(control, fn)
     end, initialize_combobox_data)
     local data = ugui.internal.control_data[control.uid]
 
-
+    -- TODO: Move the editable textbox/button mode controls to be a child of combobox
     if control.editable then
         local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         local current_text = (data.search_text or control.items[selected_index]) or ''
@@ -174,7 +174,7 @@ ugui.combobox = function(control, fn)
             y = control.y,
             w = control.w - button_size,
             h = control.h,
-            is_enabled = ugui.internal.is_control_enabled(control),
+            is_enabled = control._enabled,
             opacity = control.opacity,
             text = current_text,
         })
@@ -185,7 +185,7 @@ ugui.combobox = function(control, fn)
                 y = control.y,
                 w = button_size,
                 h = control.h,
-                is_enabled = ugui.internal.is_control_enabled(control),
+                is_enabled = control._enabled,
                 opacity = control.opacity,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             }) then

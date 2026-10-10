@@ -75,7 +75,8 @@
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
----@field package _desired_size UguiVector2? **Internal. Don't read or write.**
----@field package _render_rect UguiRect? **Internal, read only when authoring controls.**
+---@field public _desired_size UguiVector2? **Internal. Don't read or write.**
+---@field public _render_rect UguiRect? **Internal, read only when authoring controls.**
+---@field public _enabled boolean? **Internal. Don't read or write.**
 
 ---The base class for all controls.

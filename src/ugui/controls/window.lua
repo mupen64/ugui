@@ -153,7 +153,7 @@ ugui.window = function(control, fn)
         width = math.max(0, rectangle.width - (vertical_titlebar and titlebar_size or 0)),
         height = math.max(0, rectangle.height - (vertical_titlebar and 0 or titlebar_size)),
     }
-    local is_enabled = ugui.internal.is_control_enabled(control)
+    local is_enabled = control._enabled
     local minimized = false
     local maximized = false
     local closed = false

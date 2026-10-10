@@ -228,29 +228,12 @@ ugui.internal = {
         return ugui.internal.environment._scroll_delta.y < 0
     end,
 
-    ---Checks whether the control is enabled, including its enabled ancestors.
-    ---@param control UguiControl A control.
-    ---@return boolean # Whether the control is effectively enabled.
-    is_control_enabled = function(control)
-        if control.is_enabled == false then
-            return false
-        end
-
-        local node = ugui.internal.find_node(control.uid)
-        if node then
-            return node.is_enabled ~= false
-        end
-
-        local parent = ugui.internal.current_parent
-        return parent == nil or parent == ugui.internal.scene_root or parent.is_enabled ~= false
-    end,
-
     ---Checks whether the specified point lies inside the control's bounds, considering special cases such as the enabled state, hittest-free and offscreen regions.
     ---@param point UguiVector2 A point.
     ---@param control UguiControl A control.
     ---@return boolean # Whether the point lies inside the control.
     is_point_inside_control = function(point, control)
-        if not ugui.internal.is_control_enabled(control) then
+        if not control._enabled then
             return false
         end
         local node = ugui.internal.find_node(control.uid)
@@ -603,11 +586,24 @@ local control_impl = function(control, control_type, fn, initialize_data)
         error('UID -1 is reserved for the global context menu.', 2)
     end
 
+    local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
+
+    -- Compute inherited props
     control.text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased', true)
-    ugui.internal.assert(type(control.text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
     control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+
+    local enabled = control.is_enabled ~= false
+    ugui.internal.walk_up(parent_node, function(parent)
+        if parent.control and parent.control.is_enabled == false then
+            enabled = false
+            return true
+        end
+    end)
+    control._enabled = enabled
+
+    ugui.internal.assert(type(control.text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
     local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
 
     local execution_start = ugui.DEBUG and os.clock()
@@ -654,7 +650,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
-    local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
     local scene_node = {
         control = control,
         type = control_type,
@@ -687,7 +682,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
         and context_menu_state.owner_uid == control.uid then
         local items = control.context_menu
-        if not ugui.internal.is_control_enabled(control) or type(items) ~= 'table' or #items == 0 then
+        if not control._enabled or type(items) ~= 'table' or #items == 0 then
             ugui.internal.context_menu_state = nil
         else
             ugui.internal.context_menu_owner_seen = true

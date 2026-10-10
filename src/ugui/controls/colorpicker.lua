@@ -247,7 +247,7 @@ local function colorpicker_get_return_value(control, data)
         end
     end
 
-    if ugui.internal.hovered_control == control.uid and ugui.internal.is_control_enabled(control) then
+    if ugui.internal.hovered_control == control.uid and control._enabled then
         local scroll_delta = ugui.internal.environment._scroll_delta.y
         if scroll_delta ~= 0 then
             local nudge = scroll_delta * 0.01

@@ -235,7 +235,7 @@ ugui.numberbox = function(control, fn)
 
         if ugui.button({
                 uid = control.uid + numberbox_uids.button_1,
-                is_enabled = ugui.internal.is_control_enabled(control),
+                is_enabled = control._enabled,
                 opacity = control.opacity,
                 x = control.x - negative_button_size,
                 y = control.y,
