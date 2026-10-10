@@ -14,7 +14,11 @@ TBD
 
 ### ⛔ Breaking changes
 
-TBD
+#### `Label.color` changed
+
+`Label.color` has moved to `UguiControl.text_color` and is now an inherited property, similar to `is_enabled`.
+
+You can leverage the cascading nature of the property to reduce code duplication in certain cases.
 
 ### 💡 Tips
 

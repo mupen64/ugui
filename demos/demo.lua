@@ -259,6 +259,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         ControlSpinnerChildLabel = enum_next(ugui.label_uids()),
         ControlTabcontrolChildSlot = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
         ControlTabcontrolChildLabel = enum_next(ugui.label_uids()),
+        CardCoreTextColorInheritance = enum_next(card_uid_count),
+        ControlCoreTextColorPanel = enum_next(ugui.panel_uids()),
+        ControlCoreTextColorLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -422,17 +425,23 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
     }, function()
         ugui.label({
             uid = uid + card_panel_uid_count,
-            x = 16, y = 10, w = rectangle.width - 32, h = 21,
+            x = 16,
+            y = 10,
+            w = rectangle.width - 32,
+            h = 21,
             text = title,
-            color = {r = 30, g = 36, b = 48},
+            text_color = {r = 30, g = 36, b = 48},
             font_size = 16,
             hittestable = false,
         })
         ugui.label({
             uid = uid + card_panel_uid_count + ugui.label_uids(),
-            x = 16, y = 33, w = rectangle.width - 32, h = 28,
+            x = 16,
+            y = 33,
+            w = rectangle.width - 32,
+            h = 28,
             text = subtitle,
-            color = {r = 90, g = 96, b = 108},
+            text_color = {r = 90, g = 96, b = 108},
             font_size = 12,
             hittestable = false,
             wrap = true,
@@ -444,9 +453,12 @@ end
 local function draw_child_slot_label(uid)
     ugui.label({
         uid = uid,
-        x = 8, y = 8, w = 160, h = 26,
+        x = 8,
+        y = 8,
+        w = 160,
+        h = 26,
         text = 'Slot',
-        color = {r = 255, g = 255, b = 255},
+        text_color = {r = 255, g = 255, b = 255},
         fill = {r = 255, g = 0, b = 0},
         align_x = ugui.alignment.center,
         align_y = ugui.alignment.center,
@@ -475,14 +487,20 @@ local function make_cards(view_width)
                 local front_z = state.front_button_on_top and 1 or 0
                 ugui.button({
                     uid = UID.ControlCoreBackButton,
-                    x = group_x, y = 88, w = 170, h = 42,
+                    x = group_x,
+                    y = 88,
+                    w = 170,
+                    h = 42,
                     text = 'Rear button',
                     fill = {r = 219, g = 231, b = 250},
                     z_index = rear_z,
                 })
                 ugui.button({
                     uid = UID.ControlCoreFrontButton,
-                    x = group_x + 85, y = 88, w = 170, h = 42,
+                    x = group_x + 85,
+                    y = 88,
+                    w = 170,
+                    h = 42,
                     text = 'Front button',
                     z_index = front_z,
                 })
@@ -500,21 +518,30 @@ local function make_cards(view_width)
                 local moving_x = 18 + (math.sin(os.clock()) + 1) * math.max(0, math.min(130, width - 390))
                 ugui.panel({
                     uid = UID.ControlCoreMovingPanel,
-                    x = moving_x, y = 76, w = 260, h = 78,
+                    x = moving_x,
+                    y = 76,
+                    w = 260,
+                    h = 78,
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 2},
                 }, function()
                     ugui.label({
                         uid = UID.ControlCoreMovingX,
-                        x = 10, y = 10, w = 95, h = 20,
+                        x = 10,
+                        y = 10,
+                        w = 95,
+                        h = 20,
                         text = string.format('Parent x: %.0f', moving_x),
-                        color = black,
+                        text_color = black,
                         hittestable = false,
                     })
                     ugui.button({
                         uid = UID.ControlCoreMovingButton,
-                        x = 112, y = 22, w = 130, h = 42,
+                        x = 112,
+                        y = 22,
+                        w = 130,
+                        h = 42,
                         text = 'Child button',
                     })
                 end)
@@ -524,7 +551,10 @@ local function make_cards(view_width)
             function()
                 ugui.panel({
                     uid = UID.ControlCoreClipPanel,
-                    x = 45, y = 78, w = 250, h = 66,
+                    x = 45,
+                    y = 78,
+                    w = 250,
+                    h = 66,
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 2},
@@ -532,7 +562,10 @@ local function make_cards(view_width)
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreClipParentButton,
-                        x = 170, y = 12, w = 120, h = 42,
+                        x = 170,
+                        y = 12,
+                        w = 120,
+                        h = 42,
                         text = 'Clipped child',
                     })
                 end)
@@ -543,20 +576,54 @@ local function make_cards(view_width)
                 local parent_width = math.min(400, width - 36)
                 ugui.button({
                     uid = UID.ControlCoreStylerParentButton,
-                    x = (width - parent_width) / 2, y = 72, w = parent_width, h = 112,
+                    x = (width - parent_width) / 2,
+                    y = 72,
+                    w = parent_width,
+                    h = 112,
                     text = 'Large-font parent',
                     styler_mixin = {font_size = 20},
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreStylerOverrideButton,
-                        x = 12, y = 64, w = 180, h = 36,
+                        x = 12,
+                        y = 64,
+                        w = 180,
+                        h = 36,
                         text = 'Override: Consolas 10pt',
                         styler_mixin = {font_name = 'Consolas', font_size = 10},
                     })
                     ugui.button({
                         uid = UID.ControlCoreStylerInheritedButton,
-                        x = 204, y = 64, w = 180, h = 36,
+                        x = 204,
+                        y = 64,
+                        w = 180,
+                        h = 36,
                         text = 'Inherited font size',
+                    })
+                end)
+            end)
+        add('CoreTextColorInheritance', 'Inherited text color',
+            'Set text_color on the panel; its child label inherits that color.', 150,
+            function()
+                ugui.panel({
+                    uid = UID.ControlCoreTextColorPanel,
+                    x = 18,
+                    y = 76,
+                    w = 360,
+                    h = 58,
+                    text_color = {r = 220, g = 35, b = 35},
+                    fill = {r = 255, g = 240, b = 240},
+                    stroke = {r = 220, g = 35, b = 35},
+                    stroke_style = {width = 1},
+                }, function()
+                    ugui.label({
+                        uid = UID.ControlCoreTextColorLabel,
+                        x = 12,
+                        y = 14,
+                        w = 336,
+                        h = 30,
+                        text = 'This label inherits red from the panel.',
+                        hittestable = false,
                     })
                 end)
             end)
@@ -566,7 +633,10 @@ local function make_cards(view_width)
             function(width)
                 ugui.panel({
                     uid = UID.ControlCoreEnabledPanel,
-                    x = 18, y = 76, w = math.min(360, width - 36), h = 58,
+                    x = 18,
+                    y = 76,
+                    w = math.min(360, width - 36),
+                    h = 58,
                     fill = {r = 245, g = 245, b = 230},
                     stroke = {r = 100, g = 100, b = 70},
                     stroke_style = {width = 1},
@@ -574,7 +644,10 @@ local function make_cards(view_width)
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreEnabledButton,
-                        x = 10, y = 10, w = 165, h = 38,
+                        x = 10,
+                        y = 10,
+                        w = 165,
+                        h = 38,
                         text = state.enabled_outer and 'Enabled parent' or 'Disabled parent',
                         is_enabled = state.enabled_outer,
                     }, function()
@@ -596,9 +669,12 @@ local function make_cards(view_width)
                 end)
                 ugui.label({
                     uid = UID.ControlCoreEnabledCount,
-                    x = 390, y = 89, w = width - 410, h = 30,
+                    x = 390,
+                    y = 89,
+                    w = width - 410,
+                    h = 30,
                     text = 'Nested clicks: ' .. state.moving_button,
-                    color = black,
+                    text_color = black,
                     hittestable = false,
                 })
             end)
@@ -610,19 +686,28 @@ local function make_cards(view_width)
                 local start_x = (width - group_width) / 2
                 ugui.button({
                     uid = UID.ControlCoreTooltipNormal,
-                    x = start_x, y = 82, w = button_width, h = 42,
+                    x = start_x,
+                    y = 82,
+                    w = button_width,
+                    h = 42,
                     text = 'Normal tooltip',
                     tooltip = '[icon:checkmark:#2E8B57] Ready to go.',
                 })
                 ugui.button({
                     uid = UID.ControlCoreTooltipLong,
-                    x = start_x + button_width + gap, y = 82, w = button_width, h = 42,
+                    x = start_x + button_width + gap,
+                    y = 82,
+                    w = button_width,
+                    h = 42,
                     text = 'Long tooltip',
                     tooltip = '[icon:arrow_left:#2D6CDF] This lengthy tooltip is intentionally much longer than the usual helper text. It gives the tooltip renderer enough content to wrap across multiple lines and demonstrate how larger descriptions are laid out for the user. [icon:checkmark:#D28B00]',
                 })
                 ugui.button({
                     uid = UID.ControlCoreTooltipTall,
-                    x = start_x + (button_width + gap) * 2, y = 82, w = button_width, h = 42,
+                    x = start_x + (button_width + gap) * 2,
+                    y = 82,
+                    w = button_width,
+                    h = 42,
                     text = 'Tall tooltip',
                     tooltip = '[icon:checkmark:#2E8B57] First line of the tooltip.\n[icon:arrow_left:#2D6CDF] Second line follows.\n[icon:checkmark:#D28B00] Third line adds more height.\n[icon:arrow_left:#9B59B6] Fourth line keeps going.\n[icon:checkmark:#E74C3C] Fifth line makes it tall.\n[icon:arrow_left:#16A085] Sixth line completes the example.',
                 })
@@ -632,7 +717,10 @@ local function make_cards(view_width)
                 local button_width = 240
                 local _, meta = ugui.button({
                     uid = UID.ControlCoreContextMenu,
-                    x = (width - button_width) / 2, y = 82, w = button_width, h = 42,
+                    x = (width - button_width) / 2,
+                    y = 82,
+                    w = button_width,
+                    h = 42,
                     text = 'Right-click for nested menu',
                     context_menu = nested_context_menu_items,
                 })
@@ -650,7 +738,10 @@ local function make_cards(view_width)
             function()
                 ugui.button({
                     uid = UID.ControlButtonCustom,
-                    x = 18, y = 76, w = 190, h = 58,
+                    x = 18,
+                    y = 76,
+                    w = 190,
+                    h = 58,
                     text = 'Custom-drawn button',
                     draw = function(control)
                         local p = painter.current()
@@ -685,7 +776,10 @@ local function make_cards(view_width)
             function()
                 ugui.button({
                     uid = UID.ControlButtonChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     text = 'Button parent',
                 }, function()
                     draw_child_slot_label(UID.ControlButtonChildLabel)
@@ -700,7 +794,10 @@ local function make_cards(view_width)
             function()
                 ugui.toggle_button({
                     uid = UID.ControlToggleChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     text = 'Toggle parent',
                     is_checked = false,
                 }, function()
@@ -716,7 +813,7 @@ local function make_cards(view_width)
                 local field_width = (row_width - 16) / 3
                 for i = 1, 3 do
                     local caption_uids = {UID.ControlTextCaptionStart, UID.ControlTextCaptionCenter, UID.ControlTextCaptionEnd}
-                    ugui.label({uid = caption_uids[i], x = 18 + (i - 1) * field_width, y = 72, w = field_width - 8, h = 18, text = captions[i], color = black, hittestable = false})
+                    ugui.label({uid = caption_uids[i], x = 18 + (i - 1) * field_width, y = 72, w = field_width - 8, h = 18, text = captions[i], text_color = black, hittestable = false})
                     state.text[i] = ugui.textbox({uid = ({UID.ControlTextStart, UID.ControlTextCenter, UID.ControlTextEnd})[i], x = 18 + (i - 1) * field_width, y = 94, w = field_width - 8, h = 36, text = state.text[i], text_x_align = alignments[i]})
                 end
             end)
@@ -725,7 +822,10 @@ local function make_cards(view_width)
             function(width)
                 state.colorful_text = ugui.textbox({
                     uid = UID.ControlTextColorfulSelection,
-                    x = 18, y = 76, w = math.min(460, width - 36), h = 38,
+                    x = 18,
+                    y = 76,
+                    w = math.min(460, width - 36),
+                    h = 38,
                     text = state.colorful_text,
                     styler_mixin = {textbox = {selection = rainbow(os.clock() / 2)}},
                 })
@@ -734,7 +834,10 @@ local function make_cards(view_width)
             function()
                 ugui.textbox({
                     uid = UID.ControlTextboxChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     text = 'Textbox parent',
                 }, function()
                     draw_child_slot_label(UID.ControlTextboxChildLabel)
@@ -751,7 +854,10 @@ local function make_cards(view_width)
             function()
                 ugui.joystick({
                     uid = UID.ControlJoystickChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     position = {x = 0, y = 0},
                 }, function()
                     draw_child_slot_label(UID.ControlJoystickChildLabel)
@@ -766,7 +872,10 @@ local function make_cards(view_width)
             function()
                 ugui.listbox({
                     uid = UID.ControlListHorizontal,
-                    x = 18, y = 74, w = 360, h = 92,
+                    x = 18,
+                    y = 74,
+                    w = 360,
+                    h = 92,
                     items = horizontal_list_items,
                     selected_index = 1,
                     horizontal_scroll = true,
@@ -776,7 +885,10 @@ local function make_cards(view_width)
             function()
                 state.no_selection_index = ugui.listbox({
                     uid = UID.ControlListNoSelection,
-                    x = 18, y = 74, w = 240, h = 52,
+                    x = 18,
+                    y = 74,
+                    w = 240,
+                    h = 52,
                     items = no_selection_items,
                     selected_index = state.no_selection_index,
                 })
@@ -789,7 +901,10 @@ local function make_cards(view_width)
             function()
                 ugui.listbox({
                     uid = UID.ControlListboxChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     items = {'First item', 'Second item'},
                     selected_index = 1,
                 }, function()
@@ -806,7 +921,10 @@ local function make_cards(view_width)
             function()
                 ugui.scrollbar({
                     uid = UID.ControlScrollbarChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     value = 0.5,
                     ratio = 0.5,
                 }, function()
@@ -826,7 +944,10 @@ local function make_cards(view_width)
             function()
                 state.combo_styled_index = ugui.combobox({
                     uid = UID.ControlComboStylerMixin,
-                    x = 18, y = 76, w = 320, h = 36,
+                    x = 18,
+                    y = 76,
+                    w = 320,
+                    h = 36,
                     items = items,
                     selected_index = state.combo_styled_index,
                     styler_mixin = {font_size = 18},
@@ -836,7 +957,10 @@ local function make_cards(view_width)
             function()
                 ugui.combobox({
                     uid = UID.ControlComboboxChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     items = {'First item', 'Second item'},
                     selected_index = 1,
                 }, function()
@@ -852,7 +976,10 @@ local function make_cards(view_width)
             function()
                 ugui.carrousel_button({
                     uid = UID.ControlCarouselChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     items = {'First item', 'Second item'},
                     selected_index = 1,
                 }, function()
@@ -867,7 +994,10 @@ local function make_cards(view_width)
                 local start_x = (width - (panel_width * 3 + gap * 2)) / 2
                 ugui.panel({
                     uid = UID.ControlPanelBlue,
-                    x = start_x, y = 78, w = panel_width, h = 72,
+                    x = start_x,
+                    y = 78,
+                    w = panel_width,
+                    h = 72,
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 3, join = 'round'},
@@ -875,7 +1005,10 @@ local function make_cards(view_width)
                 })
                 ugui.panel({
                     uid = UID.ControlPanelDashed,
-                    x = start_x + panel_width + gap, y = 78, w = panel_width, h = 72,
+                    x = start_x + panel_width + gap,
+                    y = 78,
+                    w = panel_width,
+                    h = 72,
                     fill = {r = 245, g = 235, b = 255},
                     stroke = {r = 125, g = 75, b = 170},
                     stroke_style = {width = 3, cap = 'round', dashes = {6, 3}},
@@ -883,7 +1016,10 @@ local function make_cards(view_width)
                 })
                 ugui.panel({
                     uid = UID.ControlPanelImage,
-                    x = start_x + (panel_width + gap) * 2, y = 78, w = panel_width, h = 72,
+                    x = start_x + (panel_width + gap) * 2,
+                    y = 78,
+                    w = panel_width,
+                    h = 72,
                     fill = {r = 230, g = 248, b = 237},
                     background_image = broadband_image,
                     background_repeat = 'no-repeat',
@@ -975,16 +1111,22 @@ local function make_cards(view_width)
                     local y = 74 + row * 80
                     ugui.label({
                         uid = example.label_uid,
-                        x = x, y = y, w = column_width, h = 17,
+                        x = x,
+                        y = y,
+                        w = column_width,
+                        h = 17,
                         text = example.title,
-                        color = black,
+                        text_color = black,
                         font_name = 'Consolas',
                         font_size = 12,
                         hittestable = false,
                     })
                     ugui.panel({
                         uid = example.uid,
-                        x = x, y = y + 19, w = column_width, h = 54,
+                        x = x,
+                        y = y + 19,
+                        w = column_width,
+                        h = 54,
                         fill = example.fill or {r = 235, g = 240, b = 248},
                         background_image = example.image,
                         background_repeat = example.repeat_mode,
@@ -1002,7 +1144,10 @@ local function make_cards(view_width)
             function()
                 ugui.panel({
                     uid = UID.ControlPanelChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                 }, function()
@@ -1019,7 +1164,10 @@ local function make_cards(view_width)
             function()
                 ugui.numberbox({
                     uid = UID.ControlNumberboxChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     value = 42,
                     places = 2,
                 }, function()
@@ -1029,22 +1177,28 @@ local function make_cards(view_width)
     elseif state.selected_tab == 13 then
         add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.', 155,
             function()
-                ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, w = 150, h = 30, text = 'Wingdings sample', color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
-                ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, w = 200, h = 30, text = 'Hit-testable label', color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
+                ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, w = 150, h = 30, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
+                ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, w = 200, h = 30, text = 'Hit-testable label', text_color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
         add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.', 340,
             function(width)
                 ugui.label({
                     uid = UID.ControlLabelIconsIconSizeLabel,
-                    x = 18, y = 76, w = 78, h = 30,
+                    x = 18,
+                    y = 76,
+                    w = 78,
+                    h = 30,
                     text = 'Icon size',
-                    color = black,
+                    text_color = black,
                     align_y = ugui.alignment.center,
                     hittestable = false,
                 })
                 state.icon_gallery_icon_size = ugui.spinner({
                     uid = UID.ControlLabelIconsIconSizeSpinner,
-                    x = 100, y = 76, w = 120, h = 30,
+                    x = 100,
+                    y = 76,
+                    w = 120,
+                    h = 30,
                     value = state.icon_gallery_icon_size,
                     increment = 1,
                     minimum_value = 4,
@@ -1063,7 +1217,7 @@ local function make_cards(view_width)
                         w = 32,
                         h = 32,
                         text = '[icon:' .. icon_gallery[i] .. ']',
-                        color = black,
+                        text_color = black,
                         fill = {r = 235, g = 242, b = 250},
                         styler_mixin = {icon_size = state.icon_gallery_icon_size},
                         align_y = ugui.alignment.center,
@@ -1077,44 +1231,62 @@ local function make_cards(view_width)
             function(width)
                 ugui.button({
                     uid = UID.ControlRichTextButton,
-                    x = 18, y = 76, w = 190, h = 42,
+                    x = 18,
+                    y = 76,
+                    w = 190,
+                    h = 42,
                     text = '[icon:arrow_left] Go Back',
                     tooltip = 'In the [icon:arrow_up] middle',
                     plaintext = state.richtext_plaintext,
                 })
                 state.richtext_align_x = ugui.combobox({
                     uid = UID.ControlRichTextHorizontalAlignment,
-                    x = 18, y = 130, w = 180, h = 28,
+                    x = 18,
+                    y = 130,
+                    w = 180,
+                    h = 28,
                     items = richtext_alignments,
                     selected_index = state.richtext_align_x,
                     plaintext = state.richtext_plaintext,
                 })
                 state.richtext_align_y = ugui.combobox({
                     uid = UID.ControlRichTextVerticalAlignment,
-                    x = 18, y = 170, w = 180, h = 28,
+                    x = 18,
+                    y = 170,
+                    w = 180,
+                    h = 28,
                     items = richtext_alignments,
                     selected_index = state.richtext_align_y,
                     plaintext = state.richtext_plaintext,
                 })
                 state.richtext_plaintext = ugui.toggle_button({
                     uid = UID.ControlRichTextPlaintext,
-                    x = 18, y = 208, w = 180, h = 28,
+                    x = 18,
+                    y = 208,
+                    w = 180,
+                    h = 28,
                     text = 'Plaintext mode',
                     is_checked = state.richtext_plaintext,
                     tooltip = "Draw this control's text without rich rendering.",
                 })
                 state.richtext_selected_index = ugui.listbox({
                     uid = UID.ControlRichTextList,
-                    x = 218, y = 76, w = 150, h = 150,
+                    x = 218,
+                    y = 76,
+                    w = 150,
+                    h = 150,
                     items = richtext_items,
                     selected_index = state.richtext_selected_index,
                     plaintext = state.richtext_plaintext,
                 })
                 ugui.label({
                     uid = UID.ControlRichTextLabel,
-                    x = 386, y = 76, w = width - 404, h = 150,
+                    x = 386,
+                    y = 76,
+                    w = width - 404,
+                    h = 150,
                     text = '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:textbox.selection]',
-                    color = black,
+                    text_color = black,
                     align_x = state.richtext_align_x,
                     align_y = state.richtext_align_y,
                     plaintext = state.richtext_plaintext,
@@ -1134,17 +1306,20 @@ local function make_cards(view_width)
                 local plaintext_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 2.8 + math.sin(time * 0.37)))
                 local simple_width = 80 + (max_fit_width - 80) * (0.5 + 0.5 * math.sin(time * 2.1 + math.sin(time * 0.29 + 1.5)))
                 local simple_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 1.6 + math.sin(time * 0.61 + 0.4)))
-                ugui.label({uid = UID.ControlRichTextFit, x = 18, y = 76, w = fit_width, h = fit_height, text = '[icon:arrow_left] Fit me! [icon:arrow_right]', color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
-                ugui.label({uid = UID.ControlPlaintextFit, x = 18, y = 148, w = plaintext_width, h = plaintext_height, text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]', color = black, font_size = 30, plaintext = true, fit = true, stroke = {r = 220, g = 45, b = 45}})
-                ugui.label({uid = UID.ControlSimpleTextFit, x = 18, y = 220, w = simple_width, h = simple_height, text = 'Simple text fit', color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
+                ugui.label({uid = UID.ControlRichTextFit, x = 18, y = 76, w = fit_width, h = fit_height, text = '[icon:arrow_left] Fit me! [icon:arrow_right]', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
+                ugui.label({uid = UID.ControlPlaintextFit, x = 18, y = 148, w = plaintext_width, h = plaintext_height, text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]', text_color = black, font_size = 30, plaintext = true, fit = true, stroke = {r = 220, g = 45, b = 45}})
+                ugui.label({uid = UID.ControlSimpleTextFit, x = 18, y = 220, w = simple_width, h = simple_height, text = 'Simple text fit', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
             end)
         add('LabelChildSlot', 'Slot', 'A label is placed inside the label through its child callback.', 150,
             function()
                 ugui.label({
                     uid = UID.ControlLabelChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     text = 'Label parent',
-                    color = black,
+                    text_color = black,
                     hittestable = false,
                 }, function()
                     draw_child_slot_label(UID.ControlLabelChildLabel)
@@ -1155,35 +1330,47 @@ local function make_cards(view_width)
             function()
                 state.spinner_values[1] = ugui.spinner({
                     uid = UID.ControlSpinnerDefault,
-                    x = 18, y = 78, w = 210, h = 32,
+                    x = 18,
+                    y = 78,
+                    w = 210,
+                    h = 32,
                     value = state.spinner_values[1],
                 })
-                ugui.label({uid = UID.ControlSpinnerDefaultLabel, x = 246, y = 78, w = 430, h = 32, text = 'Default increment and vertical buttons', color = black, hittestable = false})
+                ugui.label({uid = UID.ControlSpinnerDefaultLabel, x = 246, y = 78, w = 430, h = 32, text = 'Default increment and vertical buttons', text_color = black, hittestable = false})
 
                 state.spinner_values[2] = ugui.spinner({
                     uid = UID.ControlSpinnerBounded,
-                    x = 18, y = 123, w = 210, h = 32,
+                    x = 18,
+                    y = 123,
+                    w = 210,
+                    h = 32,
                     value = state.spinner_values[2],
                     increment = 0.25,
                     minimum_value = 0,
                     maximum_value = 10,
                 })
-                ugui.label({uid = UID.ControlSpinnerBoundedLabel, x = 246, y = 123, w = 430, h = 32, text = 'Increment 0.25, clamped from 0 to 10', color = black, hittestable = false})
+                ugui.label({uid = UID.ControlSpinnerBoundedLabel, x = 246, y = 123, w = 430, h = 32, text = 'Increment 0.25, clamped from 0 to 10', text_color = black, hittestable = false})
 
                 state.spinner_values[3] = ugui.spinner({
                     uid = UID.ControlSpinnerHorizontal,
-                    x = 18, y = 168, w = 210, h = 32,
+                    x = 18,
+                    y = 168,
+                    w = 210,
+                    h = 32,
                     value = state.spinner_values[3],
                     increment = 5,
                     is_horizontal = true,
                 })
-                ugui.label({uid = UID.ControlSpinnerHorizontalLabel, x = 246, y = 168, w = 430, h = 32, text = 'Increment 5 with horizontal buttons', color = black, hittestable = false})
+                ugui.label({uid = UID.ControlSpinnerHorizontalLabel, x = 246, y = 168, w = 430, h = 32, text = 'Increment 5 with horizontal buttons', text_color = black, hittestable = false})
             end)
         add('SpinnerChildSlot', 'Slot', 'A label is placed inside the spinner through its child callback.', 150,
             function()
                 ugui.spinner({
                     uid = UID.ControlSpinnerChildSlot,
-                    x = 18, y = 76, w = 300, h = 52,
+                    x = 18,
+                    y = 76,
+                    w = 300,
+                    h = 52,
                     value = 42,
                 }, function()
                     draw_child_slot_label(UID.ControlSpinnerChildLabel)
@@ -1201,22 +1388,29 @@ local function make_cards(view_width)
                 }
                 local result = ugui.tabcontrol({
                     uid = UID.ControlTabcontrol,
-                    x = 18, y = 76, w = control_width, h = 142,
+                    x = 18,
+                    y = 76,
+                    w = control_width,
+                    h = 142,
                     items = tabcontrol_items,
                     selected_index = state.tabcontrol_index,
                 }, function()
                     ugui.panel({
                         uid = UID.ControlTabcontrolPanel,
-                        w = control_width, h = 80,
+                        w = control_width,
+                        h = 80,
                         fill = page_colors[state.tabcontrol_index],
                         stroke = {r = 130, g = 140, b = 155},
                         stroke_style = {width = 1},
                     }, function()
                         ugui.label({
                             uid = UID.ControlTabcontrolLabel,
-                            x = 14, y = 14, w = control_width - 28, h = 28,
+                            x = 14,
+                            y = 14,
+                            w = control_width - 28,
+                            h = 28,
                             text = 'Content for: ' .. tabcontrol_items[state.tabcontrol_index],
-                            color = black,
+                            text_color = black,
                             font_size = 16,
                             hittestable = false,
                         })
@@ -1228,7 +1422,10 @@ local function make_cards(view_width)
             function()
                 ugui.tabcontrol({
                     uid = UID.ControlTabcontrolChildSlot,
-                    x = 18, y = 76, w = 320, h = 86,
+                    x = 18,
+                    y = 76,
+                    w = 320,
+                    h = 86,
                     items = {'First', 'Second'},
                     selected_index = 1,
                 }, function()
@@ -1246,7 +1443,10 @@ local function make_cards(view_width)
                 local function draw_window_option(uid, text, option, row)
                     state.window_options[option] = ugui.toggle_button({
                         uid = uid,
-                        x = option_x, y = 76 + (row - 1) * 28, w = option_width, h = 24,
+                        x = option_x,
+                        y = 76 + (row - 1) * 28,
+                        w = option_width,
+                        h = 24,
                         text = text,
                         is_checked = state.window_options[option],
                     })
@@ -1262,14 +1462,20 @@ local function make_cards(view_width)
                 local titlebar_size_y = 250
                 ugui.label({
                     uid = UID.ControlWindowTitlebarSizeLabel,
-                    x = option_x, y = titlebar_size_y, w = 100, h = 28,
+                    x = option_x,
+                    y = titlebar_size_y,
+                    w = 100,
+                    h = 28,
                     text = 'Titlebar size',
-                    color = black,
+                    text_color = black,
                     hittestable = false,
                 })
                 state.window_titlebar_size = ugui.spinner({
                     uid = UID.ControlWindowTitlebarSizeSpinner,
-                    x = option_x + 104, y = titlebar_size_y, w = option_width - 104, h = 28,
+                    x = option_x + 104,
+                    y = titlebar_size_y,
+                    w = option_width - 104,
+                    h = 28,
                     value = state.window_titlebar_size,
                     increment = 1,
                     minimum_value = 0,
@@ -1279,14 +1485,20 @@ local function make_cards(view_width)
                 local resize_grip_size_y = 286
                 ugui.label({
                     uid = UID.ControlWindowResizeGripSizeLabel,
-                    x = option_x, y = resize_grip_size_y, w = 100, h = 28,
+                    x = option_x,
+                    y = resize_grip_size_y,
+                    w = 100,
+                    h = 28,
                     text = 'Resize grip size',
-                    color = black,
+                    text_color = black,
                     hittestable = false,
                 })
                 state.window_resize_grip_size = ugui.spinner({
                     uid = UID.ControlWindowResizeGripSizeSpinner,
-                    x = option_x + 104, y = resize_grip_size_y, w = option_width - 104, h = 28,
+                    x = option_x + 104,
+                    y = resize_grip_size_y,
+                    w = option_width - 104,
+                    h = 28,
                     value = state.window_resize_grip_size,
                     increment = 1,
                     minimum_value = 0,
@@ -1296,9 +1508,12 @@ local function make_cards(view_width)
                 local titlebar_position_y = 322
                 ugui.label({
                     uid = UID.ControlWindowTitlebarPositionLabel,
-                    x = option_x, y = titlebar_position_y, w = 100, h = 28,
+                    x = option_x,
+                    y = titlebar_position_y,
+                    w = 100,
+                    h = 28,
                     text = 'Titlebar position',
-                    color = black,
+                    text_color = black,
                     hittestable = false,
                 })
                 local selected_titlebar_position = 1
@@ -1355,9 +1570,12 @@ local function make_cards(view_width)
                         }, function()
                             ugui.label({
                                 uid = UID.ControlWindowContentLabel,
-                                x = 12, y = 10, w = math.max(0, content_width - 48), h = 28,
+                                x = 12,
+                                y = 10,
+                                w = math.max(0, content_width - 48),
+                                h = 28,
                                 text = 'This panel is hosted below the titlebar.',
-                                color = black,
+                                text_color = black,
                                 hittestable = false,
                             })
                             if ugui.button({
@@ -1369,9 +1587,12 @@ local function make_cards(view_width)
                             end
                             ugui.label({
                                 uid = UID.ControlWindowClickCountLabel,
-                                x = 176, y = 52, w = math.max(0, content_width - 212), h = 32,
+                                x = 176,
+                                y = 52,
+                                w = math.max(0, content_width - 212),
+                                h = 32,
                                 text = 'Clicks: ' .. state.window_clicks,
-                                color = black,
+                                text_color = black,
                                 hittestable = false,
                             })
                         end)
@@ -1402,9 +1623,12 @@ local function make_cards(view_width)
                 else
                     ugui.label({
                         uid = UID.ControlWindowContentLabel,
-                        x = 18, y = 92, w = 280, h = 28,
+                        x = 18,
+                        y = 92,
+                        w = 280,
+                        h = 28,
                         text = 'The sample window is closed.',
-                        color = black,
+                        text_color = black,
                         hittestable = false,
                     })
                     if ugui.button({
@@ -1422,7 +1646,7 @@ local function make_cards(view_width)
                     w = window_width,
                     h = 28,
                     text = state.window_result_text,
-                    color = black,
+                    text_color = black,
                     hittestable = false,
                 })
             end)
@@ -1494,7 +1718,7 @@ local stress_control_builders = {
         first_uid = UID.ControlStressLabels,
         uid_count = ugui.label_uids,
         place = function(uid, index, rectangle)
-            ugui.label({uid = uid, x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height, text = string.format('label_%02d', index), color = black})
+            ugui.label({uid = uid, x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height, text = string.format('label_%02d', index), text_color = black})
         end,
     },
     {
@@ -1606,7 +1830,10 @@ local function place_stress_nested_panels(level, width, height)
     local panel_height = math.max(1, height - inset * 2)
     ugui.panel({
         uid = UID.ControlStressNestedPanels + (level - 1) * ugui.panel_uids(),
-        x = inset, y = inset, w = panel_width, h = panel_height,
+        x = inset,
+        y = inset,
+        w = panel_width,
+        h = panel_height,
         clip_children = true,
     }, function()
         place_stress_nested_panels(level + 1, panel_width, panel_height)
@@ -1619,7 +1846,10 @@ local function draw_stress_content(window_width, window_height)
     local viewport_height = math.max(1, window_height - viewport_y - 8)
     ugui.panel({
         uid = UID.ControlStressViewport,
-        x = 8, y = viewport_y, w = viewport_width, h = viewport_height,
+        x = 8,
+        y = viewport_y,
+        w = viewport_width,
+        h = viewport_height,
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
         clip_children = true,
@@ -1657,7 +1887,10 @@ local function draw_content(window_width, window_height)
     if scroll_max > 0 then
         scroll = ugui.scrollbar({
             uid = UID.ControlScrollbar,
-            x = viewport_x + viewport_width + 7, y = viewport_y, w = 14, h = viewport_height,
+            x = viewport_x + viewport_width + 7,
+            y = viewport_y,
+            w = 14,
+            h = viewport_height,
             value = scroll,
             ratio = viewport_height / total_height,
         })
@@ -1668,7 +1901,10 @@ local function draw_content(window_width, window_height)
 
     ugui.panel({
         uid = UID.ControlViewport,
-        x = viewport_x, y = viewport_y, w = viewport_width, h = viewport_height,
+        x = viewport_x,
+        y = viewport_y,
+        w = viewport_width,
+        h = viewport_height,
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
         clip_children = true,
@@ -1690,12 +1926,14 @@ emu.atpaint(function()
     local window_width = window.width
     local window_height = window.height - 23
 
-    local header_text<const> = "ugui demo"
+    local header_text<const> = 'ugui demo'
     ugui.label({
         uid = UID.ControlHeader,
-        y = 8, w = window_width, h = 26,
+        y = 8,
+        w = window_width,
+        h = 26,
         text = header_text,
-        color = {r = 35, g = 42, b = 54},
+        text_color = {r = 35, g = 42, b = 54},
         font_size = 16,
         align_x = ugui.alignment.center,
         hittestable = false,
@@ -1710,14 +1948,20 @@ emu.atpaint(function()
     local group_x = (window_width - group_width) / 2
     ugui.panel({
         uid = UID.ControlHeaderLeftPanel,
-        x = group_x, y = 10, w = image_size, h = image_size,
+        x = group_x,
+        y = 10,
+        w = image_size,
+        h = image_size,
         background_image = background_image,
         background_repeat = 'no-repeat',
         background_size = {x = image_size, y = image_size},
     })
     ugui.panel({
         uid = UID.ControlHeaderRightPanel,
-        x = group_x + image_size + image_gap * 2 + title_width, y = 10, w = image_size, h = image_size,
+        x = group_x + image_size + image_gap * 2 + title_width,
+        y = 10,
+        w = image_size,
+        h = image_size,
         background_image = background_image,
         background_repeat = 'no-repeat',
         background_size = {x = image_size, y = image_size},

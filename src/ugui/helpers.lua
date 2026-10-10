@@ -484,6 +484,29 @@ ugui.internal.find_node = function(uid)
     return ugui.internal.scene_nodes_by_uid[uid]
 end
 
+---Gets a control's own property value or the nearest non-nil value inherited from an ancestor.
+---@param control UguiControl
+---@param property string
+---@param default_value any? Value returned if the property is not set on the control or its ancestors.
+---@return any?
+ugui.internal.get_inherited_prop_value = function(control, property, default_value)
+    local value = control[property]
+    if value ~= nil then
+        return value
+    end
+
+    local parent = ugui.internal.current_parent
+    while parent and parent ~= ugui.internal.scene_root do
+        value = parent.control[property]
+        if value ~= nil then
+            return value
+        end
+        parent = parent.parent
+    end
+
+    return default_value
+end
+
 ---Checks whether a point is inside every clipping ancestor of a node.
 ---@param point UguiVector2
 ---@param node SceneNode

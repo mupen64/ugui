@@ -80,7 +80,7 @@ local function window_draw_rotated_title(control, angle)
             height = rectangle.width,
         },
         text = control.text,
-        color = control.color,
+        color = control.text_color,
         plaintext = control.plaintext,
         font_name = control.font_name,
         font_size = control.font_size,
@@ -215,25 +215,25 @@ ugui.window = function(control, fn)
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
-                    color = ugui.standard_styler.params.button.border[ugui.visual_states.normal],
+                    text_color = control.text_color or ugui.standard_styler.params.button.border[ugui.visual_states.normal],
                     opacity = control.opacity,
                 })
                 title_start = 26
             end
 
             local title_rectangle = vertical_titlebar and {
-                    x = 0,
-                    y = title_start,
-                    width = titlebar_size,
-                    height = math.max(0,
-                        rectangle.height - buttons_height - resize_handle_reserve - title_start - 4),
-                } or {
-                    x = title_start,
-                    y = 0,
-                    width = math.max(0,
-                        rectangle.width - buttons_width - resize_handle_reserve - title_start - 4),
-                    height = titlebar_size,
-                }
+                x = 0,
+                y = title_start,
+                width = titlebar_size,
+                height = math.max(0,
+                    rectangle.height - buttons_height - resize_handle_reserve - title_start - 4),
+            } or {
+                x = title_start,
+                y = 0,
+                width = math.max(0,
+                    rectangle.width - buttons_width - resize_handle_reserve - title_start - 4),
+                height = titlebar_size,
+            }
             local title_label = {
                 uid = control.uid + window_uids.title,
                 x = title_rectangle.x,
@@ -241,7 +241,7 @@ ugui.window = function(control, fn)
                 w = title_rectangle.width,
                 h = title_rectangle.height,
                 text = control.title,
-                color = ugui.standard_styler.params.button.text[ugui.visual_states.normal],
+                text_color = control.text_color or ugui.standard_styler.params.button.text[ugui.visual_states.normal],
                 align_x = ugui.alignment.start,
                 align_y = ugui.alignment.center,
                 wrap = false,

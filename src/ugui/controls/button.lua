@@ -60,7 +60,7 @@ ugui.button = function(control, fn)
         ugui.label({
             uid = control.uid + button_uids.label,
             text = control.text,
-            color = ugui.standard_styler.params.button.text[visual_state],
+            text_color = control.text_color or ugui.standard_styler.params.button.text[visual_state],
             w = control.w,
             h = control.h,
             wrap = false,

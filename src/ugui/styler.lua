@@ -9,7 +9,7 @@
 ---@field align_x UguiAlignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
 ---@field align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
 ---@field text RichText The rich text.
----@field color UguiRGBA8 The rich text's color. If a rich text segment contains a color, it is used instead.
+---@field color UguiColorSource The rich text's color. If a rich text segment contains a color, it is used instead.
 ---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
 ---@field font_name string? The font name to use for the text. If nil, the default is assumed.
 ---@field font_size number? The font size to use for the text. If nil, the default is assumed.
@@ -19,6 +19,9 @@
 
 --- The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
+
+    --- The fallback text color for controls without an inherited or explicit text color.
+    text_color = '#000000',
 
     --- The styler parameters, which determine how controls are drawn.
     params = {
@@ -713,7 +716,7 @@ ugui.standard_styler = {
             rectangle = rect,
             align_x = ugui.alignment.start,
             text = item,
-            color = ugui.standard_styler.params.listbox_item.text[visual_state],
+            color = control.text_color or ugui.standard_styler.params.listbox_item.text[visual_state],
             plaintext = control.plaintext,
             wrap = false,
         })

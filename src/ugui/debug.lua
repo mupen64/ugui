@@ -128,9 +128,12 @@ ugui.internal.add_debug_overlay_controls = function()
     }, function()
         ugui.label({
             uid = uids.title,
-            x = 10, y = 2, w = layout.panel_width - 54, h = 26,
+            x = 10,
+            y = 2,
+            w = layout.panel_width - 54,
+            h = 26,
             text = 'Control timings',
-            color = {r = 38, g = 48, b = 60, a = 255},
+            text_color = {r = 38, g = 48, b = 60, a = 255},
             font_size = ugui.standard_styler.params.font_size + 2,
             align_x = ugui.alignment.start,
             align_y = ugui.alignment.center,
@@ -148,9 +151,12 @@ ugui.internal.add_debug_overlay_controls = function()
             local function add_status_label(uid, text, y)
                 ugui.label({
                     uid = uid,
-                    x = 12, y = y, w = layout.panel_width - 24, h = 18,
+                    x = 12,
+                    y = y,
+                    w = layout.panel_width - 24,
+                    h = 18,
                     text = text,
-                    color = {r = 62, g = 72, b = 84, a = 255},
+                    text_color = {r = 62, g = 72, b = 84, a = 255},
                     font_size = ugui.standard_styler.params.font_size,
                     align_x = ugui.alignment.start,
                     align_y = ugui.alignment.center,
