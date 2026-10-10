@@ -84,7 +84,7 @@ ugui.toggle_button = function(control, fn)
     control.get_return_value = control.get_return_value or toggle_button_get_return_value
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
-        if control.is_checked and control.is_enabled ~= false then -- FIXME: Buggy implementation!
+        if visual_state ~= ugui.visual_states.disabled and control.is_checked then
             visual_state = ugui.visual_states.active
         end
 
