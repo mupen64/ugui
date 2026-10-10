@@ -109,7 +109,64 @@ end
 ---Provides custom drawing for Joystick.
 ---@param control Joystick
 ugui.joystick_draw = function(control)
-    ugui.standard_styler.draw_joystick(control, joystick_visual_state(control))
+    local rectangle = control._render_rect
+    local x = control.position and control.position.x or 0
+    local y = control.position and control.position.y or 0
+    local mag = control.mag or 0
+
+    local position = {
+        x = ugui.internal.remap(ugui.internal.clamp(x, -128, 128), -128, 128,
+            rectangle.x, rectangle.x + rectangle.width),
+        y = ugui.internal.remap(ugui.internal.clamp(y, -128, 128), -128, 128,
+            rectangle.y, rectangle.y + rectangle.height),
+        r = ugui.internal.remap(ugui.internal.clamp(mag, 0, 128), 0, 128, 0,
+            math.min(rectangle.width, rectangle.height)),
+    }
+
+    local visual_state = joystick_visual_state(control)
+    local outline_color = control.style.outline[visual_state]
+    local p = ugui.internal.painter
+    local inner_rect = ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1))
+
+    p:begin_path()
+    p:circle(inner_rect)
+    p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
+    p:begin_path()
+    p:circle(inner_rect)
+    p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+
+    local center_x = rectangle.x + rectangle.width / 2
+    local center_y = rectangle.y + rectangle.height / 2
+    local guide_radius = math.max(0, math.min(rectangle.width, rectangle.height) / 2 - 1)
+    p:begin_path()
+    p:line(center_x, center_y - guide_radius, center_x, center_y + guide_radius)
+    p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+    p:begin_path()
+    p:line(center_x - guide_radius, center_y, center_x + guide_radius, center_y)
+    p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+
+    local mag_thickness = control.style.mag_thicknesses[visual_state]
+    local r = position.r - mag_thickness
+    if r > 0 then
+        p:begin_path()
+        p:circle({x = center_x - r / 2, y = center_y - r / 2, w = r, h = r})
+        p:fill(ugui.internal.color_source_to_painter_color(control.style.inner_mag[visual_state]))
+        r = position.r
+
+        p:begin_path()
+        p:circle({x = center_x - r / 2, y = center_y - r / 2, w = r, h = r})
+        p:stroke(ugui.internal.color_source_to_painter_color(control.style.outer_mag[visual_state]),
+            {width = mag_thickness})
+    end
+
+    p:begin_path()
+    p:line(center_x, center_y, position.x, position.y)
+    p:stroke(ugui.internal.color_source_to_painter_color(control.style.line[visual_state]), {width = 3})
+
+    local tip_size = control.style.tip_size
+    p:begin_path()
+    p:circle({x = position.x - tip_size / 2, y = position.y - tip_size / 2, w = tip_size, h = tip_size})
+    p:fill(ugui.internal.color_source_to_painter_color(control.style.tip[visual_state]))
 end
 
 ---Places a Joystick.
