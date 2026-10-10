@@ -10,7 +10,7 @@ TBD
 
 ### 🐞 Bugfixes
 
-TBD
+- Fixed opacity inheritance making children too transparent.
 
 ### ⛔ Breaking changes
 
