@@ -64,6 +64,6 @@
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
----@field public _render_rect UguiRect **Internal, only use when authoring controls.** The control's effective rectangle.
+---@field package _render_rect UguiRect? **Internal, read only when authoring controls.**
 
 ---The base class for all controls.
