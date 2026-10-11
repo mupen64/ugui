@@ -91,6 +91,7 @@ local function window_draw_rotated_title(control, angle)
         plaintext = control.plaintext,
         font_name = control.font_name,
         font_size = control.font_size,
+        icon_size = control.icon_size,
         text_antialiased = control.text_antialiased,
         align_x = control.text_align_x or ugui.alignment.start,
         align_y = control.text_align_y or ugui.alignment.center,

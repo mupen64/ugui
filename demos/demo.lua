@@ -281,6 +281,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         CardCoreStyleMerge = enum_next(card_uid_count),
         ControlCoreStyleDefaultButton = enum_next(ugui.button_uids()),
         ControlCoreStyleOverrideButton = enum_next(ugui.button_uids()),
+        ControlCoreIconSizePanel = enum_next(ugui.panel_uids()),
+        ControlCoreIconSizeLabel = enum_next(ugui.label_uids()),
         ControlCoreTextWrapCheckbox = enum_next(ugui.checkbox_uids()),
         ControlCoreTextClipCheckbox = enum_next(ugui.checkbox_uids()),
         ControlCoreTextFitCheckbox = enum_next(ugui.checkbox_uids()),
@@ -690,7 +692,7 @@ local function make_cards(view_width)
         add('CoreTextColorInheritance', 'Inherited text properties',
             'Each panel sets a text property; its child label leaves that property unset and inherits it.', 150,
             function(width)
-                local panel_width = math.max(1, (width - 72) / 4)
+                local panel_width = math.max(1, (width - 84) / 5)
                 local panel_y = 76
                 local panel_height = 58
                 local label_x = 10
@@ -707,6 +709,7 @@ local function make_cards(view_width)
                         text_color = style.text_color,
                         font_size = style.font_size,
                         font_name = style.font_name,
+                        icon_size = style.icon_size,
                         text_antialiased = style.text_antialiased,
                         fill = style.fill,
                         stroke = style.stroke,
@@ -746,6 +749,11 @@ local function make_cards(view_width)
                     fill = {r = 245, g = 245, b = 245},
                     stroke = {r = 125, g = 125, b = 125},
                 }, 'Aliased text')
+                draw_sample_panel(UID.ControlCoreIconSizePanel, UID.ControlCoreIconSizeLabel, 5, {
+                    icon_size = 48,
+                    fill = {r = 250, g = 242, b = 255},
+                    stroke = {r = 150, g = 105, b = 180},
+                }, '[icon:checkmark]')
             end)
         add('CoreStyleMerge', 'Partial style overrides',
             'The second button overrides its normal fill and adds a rainbow text palette; other fills and borders stay default.',

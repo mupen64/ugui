@@ -13,6 +13,7 @@
 ---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
 ---@field font_name string? The font name to use for the text. If nil, the default is assumed.
 ---@field font_size number? The font size to use for the text. If nil, the default is assumed.
+---@field icon_size number? The rich-text icon size. If nil, the standard styler default is used.
 ---@field wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
 ---@field fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
 ---@field clip boolean? Whether the text is clipped to the rectangle. If nil, false is assumed.
@@ -38,7 +39,7 @@ ugui.standard_styler = {
         --- The font size.
         font_size = 12,
 
-        --- The icon size.
+        --- The default icon size.
         icon_size = 12,
 
     },
@@ -197,8 +198,9 @@ ugui.standard_styler = {
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string The font name to use for the text.
     ---@param font_size number The font size to use for the text.
+    ---@param icon_size number? The rich-text icon size. If nil, the standard styler default is used.
     ---@return { segment_data: { segment: RichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
-    compute_rich_text = function(text, plaintext, font_name, font_size)
+    compute_rich_text = function(text, plaintext, font_name, font_size, icon_size)
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
         end
@@ -227,7 +229,7 @@ ugui.standard_styler = {
         end
 
         local segment_data = {}
-        local icon_size = ugui.standard_styler.params.icon_size
+        icon_size = icon_size or ugui.standard_styler.params.icon_size
         local x = 0
         local max_height = 0
 
@@ -296,6 +298,7 @@ ugui.standard_styler = {
         local fit = params.fit
         local clip = params.clip
         local text_antialiased = params.text_antialiased ~= false
+        local icon_size = params.icon_size or ugui.standard_styler.params.icon_size
 
         align_x = align_x or ugui.alignment.center
         align_y = align_y or ugui.alignment.center
@@ -337,7 +340,7 @@ ugui.standard_styler = {
         end
 
         -- 1. Compute rich text segment data
-        local computed = ugui.standard_styler.compute_rich_text(text, plaintext, font_name, font_size)
+        local computed = ugui.standard_styler.compute_rich_text(text, plaintext, font_name, font_size, icon_size)
         local segment_data = computed.segment_data
         local total_width = computed.size.x
 
@@ -510,6 +513,7 @@ ugui.standard_styler = {
             color = control.text_color or control.style.item_text[visual_state],
             plaintext = control.plaintext,
             text_antialiased = control.text_antialiased,
+            icon_size = control.icon_size,
             wrap = false,
         })
     end,

@@ -103,7 +103,7 @@ ugui.carrousel_button = function(control, fn)
         control.stroke = control.stroke or control.style.border[visual_state]
         local text_color = control.text_color or control.style.text[visual_state]
 
-        local icon_size = ugui.standard_styler.params.icon_size
+        local icon_size = control.icon_size
         local padding = control.style.padding.x
         local data = ugui.internal.control_data[control.uid]
 

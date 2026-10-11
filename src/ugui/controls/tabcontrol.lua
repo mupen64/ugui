@@ -70,7 +70,8 @@ ugui.tabcontrol = function(control, fn)
                 item,
                 control.plaintext,
                 ugui.standard_styler.params.font_name,
-                ugui.standard_styler.params.font_size
+                ugui.standard_styler.params.font_size,
+                control.icon_size
             ).size.x + 10
 
             -- If it would overflow, wrap onto a new line.

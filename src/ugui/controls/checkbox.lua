@@ -78,7 +78,7 @@ ugui.checkbox_draw = function(control)
     local rectangle = control._render_rect
     local indicator_size = math.min(
         math.max(0, rectangle.height),
-        ugui.standard_styler.params.icon_size + 4
+        control.icon_size + 4
     )
     local indicator_rectangle = {
         x = rectangle.x,
@@ -110,7 +110,7 @@ ugui.checkbox = function(control, fn)
         local text_color = control.text_color or control.style.text[visual_state]
         local indicator_size = math.min(
             math.max(0, control._render_rect.height),
-            ugui.standard_styler.params.icon_size + 4
+            control.icon_size + 4
         )
         local text_x = indicator_size + control.style.gap
 

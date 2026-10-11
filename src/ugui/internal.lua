@@ -564,8 +564,10 @@ local control_impl = function(control, control_type, fn, initialize_data)
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
-    control.text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip')
-    control.text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit')
+    control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size',
+        ugui.standard_styler.params.icon_size)
+    control.plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
     control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
 
@@ -662,8 +664,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
         local text = control.tooltip:gsub('\r\n?', '\n')
         for line in (text .. '\n'):gmatch('(.-)\n') do
             local size = ugui.standard_styler.compute_rich_text(line, control.plaintext,
-                font_name, font_size).size
-            local height = math.max(size.y, ugui.standard_styler.params.icon_size)
+                font_name, font_size, control.icon_size).size
+            local height = math.max(size.y, control.icon_size)
             text_width = math.max(text_width, size.x)
             text_height = text_height + height
             lines[#lines + 1] = {text = line, height = height}
@@ -690,6 +692,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
             stroke = ugui.menu_style.border[ugui.visual_states.normal],
             text_color = ugui.menu_style.item_text[ugui.visual_states.normal],
             text_antialiased = control.text_antialiased,
+            icon_size = control.icon_size,
             z_index = math.huge,
         }, function()
             ugui.label({
@@ -720,6 +723,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                             font_name = label.font_name,
                             font_size = label.font_size,
                             text_antialiased = label.text_antialiased,
+                            icon_size = label.icon_size,
                         })
                         y = y + line.height
                     end

@@ -140,7 +140,7 @@ ugui.combobox = function(control, fn)
         end
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
         local padding = control.style.padding.x
-        local icon_size = ugui.standard_styler.params.icon_size
+        local icon_size = control.icon_size
 
         ugui.label({
             uid = label_text_uid,

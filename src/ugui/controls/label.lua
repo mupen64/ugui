@@ -30,7 +30,8 @@ local label_measure = function(control, constraint)
         control.text,
         control.plaintext,
         font_name,
-        font_size
+        font_size,
+        control.icon_size
     ).size
 end
 
@@ -46,6 +47,7 @@ ugui.label_draw = function(control)
         plaintext = control.plaintext,
         font_name = control.font_name,
         font_size = control.font_size,
+        icon_size = control.icon_size,
         text_antialiased = control.text_antialiased,
         wrap = control.text_wrap,
         fit = control.text_fit,
@@ -65,6 +67,8 @@ ugui.label = function(control, fn)
     )
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size',
+        ugui.standard_styler.params.icon_size)
     control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
     control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
     control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
@@ -77,6 +81,7 @@ ugui.label = function(control, fn)
         'expected text_color to be a color source')
     ugui.internal.assert(type(control.font_size) == 'number' or control.font_size == nil, 'expected font_size to be number or nil')
     ugui.internal.assert(type(control.font_name) == 'string' or control.font_name == nil, 'expected font_name to be string or nil')
+    ugui.internal.assert(type(control.icon_size) == 'number', 'expected icon_size to be number')
     ugui.internal.assert(type(control.text_align_x) == 'number' or control.text_align_x == nil,
         'expected text_align_x to be number or nil')
     ugui.internal.assert(type(control.text_align_y) == 'number' or control.text_align_y == nil,

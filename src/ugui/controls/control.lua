@@ -70,6 +70,7 @@ ugui.tooltip_style = {
 ---@field public text_color UguiColorSource? The control's text color. Note that not all controls use this. Inherited by children. If no value is inherited and none is provided, `#000000` is assumed.
 ---@field public font_size number? The control's text font size. Inherited by children. If `nil`, the standard styler default is used.
 ---@field public font_name string? The control's text font family. Inherited by children. If `nil`, the standard styler default is used.
+---@field public icon_size number? The size of rich-text icons. Inherited by children. If `nil`, the standard styler default is used.
 ---@field public text_wrap boolean? Whether text wraps at control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
 ---@field public text_clip boolean? Whether text is clipped to control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
 ---@field public text_fit boolean? Whether text is scaled to fit control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
