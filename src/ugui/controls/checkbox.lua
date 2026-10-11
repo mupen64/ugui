@@ -10,7 +10,7 @@
 ---A checkbox which can be toggled on and off.
 
 ugui.checkbox_style = {
-    padding = {x = 2, y = 0},
+    gap = 4,
     back = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -76,13 +76,12 @@ end
 ugui.checkbox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = control._render_rect
-    local padding = control.style.padding.x
     local indicator_size = math.min(
-        math.max(0, rectangle.height - padding * 2),
+        math.max(0, rectangle.height),
         ugui.standard_styler.params.icon_size + 4
     )
     local indicator_rectangle = {
-        x = rectangle.x + padding,
+        x = rectangle.x,
         y = rectangle.y + (rectangle.height - indicator_size) / 2,
         width = indicator_size,
         height = indicator_size,
@@ -109,23 +108,21 @@ ugui.checkbox = function(control, fn)
         local data = ugui.internal.control_data[control.uid]
         local visual_state = ugui.get_visual_state(control)
         local text_color = control.text_color or control.style.text[visual_state]
-        local padding = control.style.padding.x
         local indicator_size = math.min(
-            math.max(0, control.h - padding * 2),
+            math.max(0, control._render_rect.height),
             ugui.standard_styler.params.icon_size + 4
         )
-
-        local gap = 4
-        local text_x = padding + indicator_size + gap
+        local text_x = indicator_size + control.style.gap
 
         ugui.label({
             uid = control.uid + checkbox_uids.label_checkmark,
-            x = padding,
+            x = 0,
             w = indicator_size,
             h = control.h,
             text = data.checked and '[icon:checkmark]' or '',
             text_color = text_color,
             hittestable = false,
+            text_fit = true,
         })
         ugui.label({
             uid = control.uid + checkbox_uids.label_text,
