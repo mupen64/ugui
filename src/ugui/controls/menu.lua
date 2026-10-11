@@ -106,7 +106,7 @@ end
 local function menu_get_visible(control, hovered_path)
     local style = control.style
     local visible = {}
-    local rectangle = ugui.internal.deep_clone(assert(control._render_rect))
+    local rectangle = ugui.internal.deep_clone(ugui.internal.get_render_rect(control))
     visible[1] = {items = control.items, rectangle = rectangle, depth = 1}
 
     for depth = 1, #hovered_path do
@@ -249,13 +249,6 @@ ugui.menu = function(control)
     control.draw = control.draw or ugui.menu_draw
     control.hittest = control.hittest or menu_hittest
     control.get_return_value = control.get_return_value or menu_get_return_value
-
-    local render_rect = ugui.internal.compute_render_rect(control)
-    local parent_offset_x = render_rect.x - control.x
-    local parent_offset_y = render_rect.y - control.y
-    menu_fit(render_rect, rawget(control, '_parent_rectangle'), control.style)
-    control.x = render_rect.x - parent_offset_x
-    control.y = render_rect.y - parent_offset_y
 
     local result = ugui.internal.control(control, 'menu', nil, menu_init)
     return result.primary, result.meta

@@ -433,7 +433,7 @@ ugui.internal.draw_debug_control_state = function(control)
     end
 
     local p = ugui.internal.painter
-    local render_rect = control._render_rect
+    local render_rect = ugui.internal.get_render_rect(control)
     if ugui.internal.keyboard_captured_control == control.uid then
         local rectangle = {
             x = render_rect.x - 4,
@@ -457,12 +457,13 @@ ugui.internal.draw_debug_control_state = function(control)
         p:stroke('#FF0000', {width = 2})
     end
 
-    if control._desired_size then
+    local desired_size = ugui.internal.control_data[control.uid].desired_size
+    if desired_size then
         local desired_rect = {
             x = render_rect.x,
             y = render_rect.y,
-            w = control._desired_size.x,
-            h = control._desired_size.y,
+            w = desired_size.x,
+            h = desired_size.y,
         }
         p:begin_path()
         p:rect(desired_rect)

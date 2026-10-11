@@ -43,7 +43,7 @@ end
 ---@return ControlReturnValue
 local function trackbar_get_return_value(control, data)
     data.value = control.value
-    local rectangle = control._render_rect
+    local rectangle = ugui.internal.get_render_rect(control)
 
     if ugui.internal.mouse_captured_control == control.uid then
         if rectangle.width > rectangle.height then

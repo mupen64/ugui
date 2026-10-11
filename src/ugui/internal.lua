@@ -21,6 +21,10 @@
 ---@field public type string The type last used with this UID.
 ---@field public frame integer The most recent frame in which this UID was placed.
 
+---@class ControlData
+---@field public render_rect UguiRect
+---@field public desired_size UguiVector2?
+
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
     return {n = select('#', ...), ...}
@@ -582,17 +586,17 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
-    local render_rect = ugui.internal.compute_render_rect(control)
-    control._render_rect = render_rect
 
     local is_new_control = ugui.internal.control_data[control.uid] == nil
     if is_new_control then
         ugui.internal.control_data[control.uid] = {
             signal_change = ugui.signal_change_states.none,
+            render_rect = {x = 0, y = 0, width = 0, height = 0},
         }
     end
 
     local control_data = ugui.internal.control_data[control.uid]
+    control_data.render_rect = control_data.render_rect or {x = 0, y = 0, width = 0, height = 0}
     if is_new_control and initialize_data then
         initialize_data(control, control_data)
     end
@@ -709,14 +713,15 @@ local control_impl = function(control, control_type, fn, initialize_data)
                 plaintext = plaintext,
                 align_x = ugui.alignment.start,
                 draw = function(label)
-                    local y = label._render_rect.y
+                    local render_rect = ugui.internal.get_render_rect(label)
+                    local y = render_rect.y
                     for i = 1, #lines do
                         local line = lines[i]
                         ugui.standard_styler.draw_rich_text({
                             rectangle = {
-                                x = label._render_rect.x,
+                                x = render_rect.x,
                                 y = y,
-                                width = label._render_rect.width,
+                                width = render_rect.width,
                                 height = line.height,
                             },
                             align_x = ugui.alignment.start,

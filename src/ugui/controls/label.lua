@@ -58,7 +58,7 @@ ugui.label_draw = function(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     ugui.standard_styler.draw_rich_text({
-        rectangle = control._render_rect,
+        rectangle = ugui.internal.get_render_rect(control),
         align_x = properties.text_align_x,
         align_y = properties.text_align_y,
         text = control.text,

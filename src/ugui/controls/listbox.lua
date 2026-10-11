@@ -76,7 +76,7 @@ end
 local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
 
-    local render_rect = control._render_rect
+    local render_rect = ugui.internal.get_render_rect(control)
     local rectangle = {
         x = render_rect.x,
         y = render_rect.y,

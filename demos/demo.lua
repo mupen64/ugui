@@ -950,7 +950,7 @@ local function make_cards(view_width)
                     text = 'Custom-drawn button',
                     draw = function(control)
                         local p = painter.current()
-                        local rect = control._render_rect
+                        local rect = ugui.internal.get_render_rect(control)
                         local visual_state = ugui.get_visual_state(control)
                         local scale = visual_state == ugui.visual_states.active and 0.96
                             or visual_state == ugui.visual_states.hovered and 1.02 or 1

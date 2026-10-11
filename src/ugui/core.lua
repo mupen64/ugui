@@ -245,47 +245,80 @@ ugui.end_frame = function()
             desired_size = node.control.measure(node.control, {x = math.huge, y = math.huge})
         end
 
-        node.control._desired_size = desired_size
+        ugui.internal.control_data[node.control.uid].desired_size = desired_size
     end, true)
+
+    ugui.internal.foreach_scene_node(function(node)
+        local data = ugui.internal.control_data[node.control.uid]
+
+        if node.control.w ~= 'auto' then
+            data.render_rect.width = node.control.w
+        end
+        if node.control.h ~= 'auto' then
+            data.render_rect.height = node.control.h
+        end
+    end, true)
+
+    ugui.internal.foreach_scene_node(function(node)
+        local data = ugui.internal.control_data[node.control.uid]
+
+        local parent_render_rect
+        if node.parent and node.parent.control then
+            parent_render_rect = ugui.internal.control_data[node.parent.control.uid].render_rect
+        else
+            parent_render_rect = {
+                x = 0,
+                y = 0,
+                width = ugui.internal.environment.window_size.x,
+                height = ugui.internal.environment.window_size.y,
+            }
+        end
+        data.render_rect.x = node.control.x + parent_render_rect.x
+        data.render_rect.y = node.control.y + parent_render_rect.y
+    end)
 
     -- Resolve auto sizing for pre-determined sizing (simple case)
     ugui.internal.foreach_scene_node(function(node)
-        if not node.control._desired_size then
+        local data = ugui.internal.control_data[node.control.uid]
+        if not data.desired_size then
             return
         end
 
         if node.control.w == 'auto' then
-            node.control._render_rect.width = node.control._desired_size.x
+            data.render_rect.width = data.desired_size.x
         end
         if node.control.h == 'auto' then
-            node.control._render_rect.height = node.control._desired_size.y
+            data.render_rect.height = data.desired_size.y
         end
     end, true)
 
     -- Resolve auto sizing for "child fit" sizing
     -- We try to fit all the children
     ugui.internal.foreach_scene_node(function(node)
-        if node.control._desired_size then
+        local data = ugui.internal.control_data[node.control.uid]
+        if data.desired_size then
             return
         end
 
         if node.control.w == 'auto' then
             local max_child = 0
             for i = 1, #node.children, 1 do
-                local child_edge = node.children[i].control.x + node.children[i].control._render_rect.width
+                local child_edge = node.children[i].control.x + ugui.internal.control_data[node.children[i].control.uid].render_rect.width
                 max_child = math.max(max_child, child_edge)
             end
-            node.control._render_rect.width = max_child
+            data.render_rect.width = max_child
         end
         if node.control.h == 'auto' then
             local max_child = 0
             for i = 1, #node.children, 1 do
-                local child_edge = node.children[i].control.y + node.children[i].control._render_rect.height
+                local child_edge = node.children[i].control.y + ugui.internal.control_data[node.children[i].control.uid].render_rect.height
                 max_child = math.max(max_child, child_edge)
             end
-            node.control._render_rect.height = max_child
+            data.render_rect.height = max_child
         end
     end, true)
+
+
 
     if ugui.DEBUG then
         ugui.internal.add_debug_overlay_controls()
@@ -308,7 +341,7 @@ ugui.end_frame = function()
     local function begin_control_rectangle_path(control)
         current_painter:begin_path()
 
-        local render_rectangle = control._render_rect
+        local render_rectangle = ugui.internal.get_render_rect(control)
         local rectangle = {
             x = render_rectangle.x,
             y = render_rectangle.y,
@@ -325,7 +358,7 @@ ugui.end_frame = function()
 
     ---@param control UguiControl
     local function draw_control_background(control)
-        local rectangle = control._render_rect
+        local rectangle = ugui.internal.get_render_rect(control)
         local fill_color = control.fill
 
         if fill_color then
@@ -489,7 +522,7 @@ ugui.end_frame = function()
 
         if control.clip_children then
             current_painter:save()
-            current_painter:clip(ugui.internal.rect_to_painter_rect(control._render_rect))
+            current_painter:clip(ugui.internal.rect_to_painter_rect(ugui.internal.get_render_rect(control)))
         end
 
         local children = ugui.internal.get_sorted_scene_children(node)

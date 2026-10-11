@@ -515,7 +515,7 @@ ugui.internal.is_point_inside_clip_ancestors = function(point, node)
         local control = ancestor.control
         if control.clip_children and not ugui.internal.point_in_rect(
                 point,
-                control._render_rect
+                ugui.internal.get_render_rect(control)
             ) then
             return false
         end
@@ -553,29 +553,12 @@ ugui.internal.hittest_node = function(point, node)
 end
 
 
-
-local function render_rectangle_from_parent(control, parent_rectangle)
-    return {
-        x = parent_rectangle.x + (control.x or 0),
-        y = parent_rectangle.y + (control.y or 0),
-        width = control.w or 0,
-        height = control.h or 0,
-    }
-end
-
-local function get_parent_render_rectangle(parent)
-    if parent == nil or parent == ugui.internal.scene_root then
-        return {x = 0, y = 0, width = 0, height = 0}
-    end
-    return assert(parent.control._render_rect)
-end
-
----Computes a control's absolute rectangle using its current parent.
+---Gets a control's rectangle from its persistent control data.
 ---@param control UguiControl
 ---@return UguiRect
-ugui.internal.compute_render_rect = function(control)
-    local parent = ugui.internal.current_parent
-    return render_rectangle_from_parent(control, get_parent_render_rectangle(parent))
+ugui.internal.get_render_rect = function(control)
+    local data = assert(ugui.internal.control_data[control.uid])
+    return assert(data.render_rect)
 end
 
 
@@ -587,28 +570,7 @@ ugui.internal.hittest = function(point, control)
     if control.hittest then
         return control.hittest(control, point)
     end
-    return ugui.internal.point_in_rect(point, control._render_rect)
-end
-
----Recomputes a placed node and its descendants after local bounds change.
----@param control UguiControl
-ugui.internal.update_render_rect = function(control)
-    local node = ugui.internal.find_node(control.uid)
-    if not node then
-        return
-    end
-
-    local function update_node(current_node, parent_rectangle)
-        local current_control = current_node.control
-        local render_rect = render_rectangle_from_parent(current_control, parent_rectangle)
-        current_control.render_rect = render_rect
-        current_control._render_rect = render_rect
-        for i = 1, #current_node.children do
-            update_node(current_node.children[i], render_rect)
-        end
-    end
-
-    update_node(node, get_parent_render_rectangle(node.parent))
+    return ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(control))
 end
 
 

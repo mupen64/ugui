@@ -125,8 +125,7 @@ ugui.tabcontrol = function(control, fn)
         local clone = ugui.internal.deep_clone(control)
         clone.items = {}
         clone.style = control.style.listbox
-        clone.render_rect = control._render_rect
-        ugui.standard_styler.draw_list(clone, clone.render_rect)
+        ugui.standard_styler.draw_list(clone, ugui.internal.get_render_rect(control))
     end
 
     data.selected_index = selected_index
