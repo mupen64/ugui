@@ -513,11 +513,11 @@ ugui.internal.is_point_inside_clip_ancestors = function(point, node)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
         local control = ancestor.control
-        if control.clip_children and not ugui.internal.point_in_rect(
-                point,
-                ugui.internal.get_render_rect(control)
-            ) then
-            return false
+        if control.clip_children then
+            local data = ugui.internal.control_data[control.uid]
+            if not ugui.internal.point_in_rect(point, data.render_rect) then
+                return false
+            end
         end
         ancestor = ancestor.parent
     end
@@ -553,15 +553,6 @@ ugui.internal.hittest_node = function(point, node)
 end
 
 
----Gets a control's rectangle from its persistent control data.
----@param control UguiControl
----@return UguiRect
-ugui.internal.get_render_rect = function(control)
-    local data = assert(ugui.internal.control_data[control.uid])
-    return assert(data.render_rect)
-end
-
-
 ---Checks whether a point is inside the control's custom hit region, or its render rectangle by default.
 ---@param point UguiVector2
 ---@param control UguiControl
@@ -570,7 +561,8 @@ ugui.internal.hittest = function(point, control)
     if control.hittest then
         return control.hittest(control, point)
     end
-    return ugui.internal.point_in_rect(point, ugui.internal.get_render_rect(control))
+    local data = ugui.internal.control_data[control.uid]
+    return ugui.internal.point_in_rect(point, data.render_rect)
 end
 
 

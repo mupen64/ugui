@@ -46,10 +46,10 @@ ugui.tooltip_style = {
 
 ---@class UguiControl
 ---@field public uid UID The unique identifier of the control.
----@field public draw (fun(control: UguiControl))? Draws the control. Use `ugui.internal.get_render_rect(control)` for absolute bounds.
----@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `ugui.internal.get_render_rect(control)`.
+---@field public draw (fun(control: UguiControl))? Draws the control. Use `local data = ugui.internal.control_data[control.uid]; data.render_rect` for absolute bounds.
+---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
----@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `ugui.internal.get_render_rect(control)` for absolute bounds.
+---@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `data.render_rect` for absolute bounds.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
 ---@field public style any? Freeform style data. When provided, the table is merged into `ugui.<type>_style`, if it exists. That is then used by the control.
 ---@field public x number? The control's x offset from its parent's origin. Defaults to `0`.

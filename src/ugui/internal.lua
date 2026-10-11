@@ -713,11 +713,11 @@ local control_impl = function(control, control_type, fn, initialize_data)
                 plaintext = plaintext,
                 align_x = ugui.alignment.start,
                 draw = function(label)
-                    local render_rect = ugui.internal.get_render_rect(label)
+                    local render_rect = ugui.internal.control_data[label.uid].render_rect
                     local y = render_rect.y
                     for i = 1, #lines do
                         local line = lines[i]
-                        ugui.standard_styler.draw_rich_text({
+        ugui.standard_styler.draw_rich_text({
                             rectangle = {
                                 x = render_rect.x,
                                 y = y,

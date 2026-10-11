@@ -44,7 +44,8 @@ end
 ---@return ControlReturnValue
 local function carrousel_button_get_return_value(control, data)
     data.selected_index = control.selected_index
-    local rectangle = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
 
     if ugui.internal.clicked_control == control.uid then
         local relative_x = ugui.internal.environment.mouse_position.x - rectangle.x

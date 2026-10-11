@@ -74,8 +74,9 @@ end
 ---Provides custom drawing for CheckBox.
 ---@param control CheckBox
 ugui.checkbox_draw = function(control)
+    local data = ugui.internal.control_data[control.uid]
     local visual_state = ugui.get_visual_state(control)
-    local rectangle = ugui.internal.get_render_rect(control)
+    local rectangle = data.render_rect
     local indicator_size = math.min(
         math.max(0, rectangle.height),
         ugui.internal.get_inherited_prop_value(control, 'icon_size') + 4
@@ -110,7 +111,7 @@ ugui.checkbox = function(control, fn)
         local text_color = control.style.text[visual_state]
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local indicator_size = math.min(
-            math.max(0, ugui.internal.get_render_rect(control).height),
+            math.max(0, data.render_rect.height),
             icon_size + 4
         )
         local text_x = indicator_size + control.style.gap

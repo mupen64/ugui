@@ -111,7 +111,8 @@ end
 ---@param data any
 ---@return ControlReturnValue
 local function textbox_get_return_value(control, data)
-    local rectangle = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
@@ -532,7 +533,8 @@ end
 ---@param control TextBox
 ugui.textbox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
-    local rectangle = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
 
     -- Special case: if we're capturing the keyboard, we consider ourselves "active"
     if ugui.internal.keyboard_captured_control == control.uid then

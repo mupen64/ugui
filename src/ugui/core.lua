@@ -264,7 +264,8 @@ ugui.end_frame = function()
 
         local parent_render_rect
         if node.parent and node.parent.control then
-            parent_render_rect = ugui.internal.control_data[node.parent.control.uid].render_rect
+            local parent_data = ugui.internal.control_data[node.parent.control.uid]
+            parent_render_rect = parent_data.render_rect
         else
             parent_render_rect = {
                 x = 0,
@@ -303,7 +304,9 @@ ugui.end_frame = function()
         if node.control.w == 'auto' then
             local max_child = 0
             for i = 1, #node.children, 1 do
-                local child_edge = node.children[i].control.x + ugui.internal.control_data[node.children[i].control.uid].render_rect.width
+                local child = node.children[i].control
+                local child_data = ugui.internal.control_data[child.uid]
+                local child_edge = child.x + child_data.render_rect.width
                 max_child = math.max(max_child, child_edge)
             end
             data.render_rect.width = max_child
@@ -311,7 +314,9 @@ ugui.end_frame = function()
         if node.control.h == 'auto' then
             local max_child = 0
             for i = 1, #node.children, 1 do
-                local child_edge = node.children[i].control.y + ugui.internal.control_data[node.children[i].control.uid].render_rect.height
+                local child = node.children[i].control
+                local child_data = ugui.internal.control_data[child.uid]
+                local child_edge = child.y + child_data.render_rect.height
                 max_child = math.max(max_child, child_edge)
             end
             data.render_rect.height = max_child
@@ -341,7 +346,8 @@ ugui.end_frame = function()
     local function begin_control_rectangle_path(control)
         current_painter:begin_path()
 
-        local render_rectangle = ugui.internal.get_render_rect(control)
+        local data = ugui.internal.control_data[control.uid]
+        local render_rectangle = data.render_rect
         local rectangle = {
             x = render_rectangle.x,
             y = render_rectangle.y,
@@ -358,7 +364,8 @@ ugui.end_frame = function()
 
     ---@param control UguiControl
     local function draw_control_background(control)
-        local rectangle = ugui.internal.get_render_rect(control)
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
         local fill_color = control.fill
 
         if fill_color then
@@ -522,7 +529,8 @@ ugui.end_frame = function()
 
         if control.clip_children then
             current_painter:save()
-            current_painter:clip(ugui.internal.rect_to_painter_rect(ugui.internal.get_render_rect(control)))
+            local data = ugui.internal.control_data[control.uid]
+            current_painter:clip(ugui.internal.rect_to_painter_rect(data.render_rect))
         end
 
         local children = ugui.internal.get_sorted_scene_children(node)

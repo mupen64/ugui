@@ -70,7 +70,8 @@ end
 ---@return ControlReturnValue
 local function joystick_get_return_value(control, data)
     data.position = {x = control.position.x, y = control.position.y}
-    local rectangle = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
 
     if ugui.internal.mouse_captured_control == control.uid then
         data.position.x = ugui.internal.clamp(
@@ -109,7 +110,8 @@ end
 ---Provides custom drawing for Joystick.
 ---@param control Joystick
 ugui.joystick_draw = function(control)
-    local rectangle = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
     local x = control.position and control.position.x or 0
     local y = control.position and control.position.y or 0
     local mag = control.mag or 0

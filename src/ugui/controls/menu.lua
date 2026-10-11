@@ -106,7 +106,8 @@ end
 local function menu_get_visible(control, hovered_path)
     local style = control.style
     local visible = {}
-    local rectangle = ugui.internal.deep_clone(ugui.internal.get_render_rect(control))
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = ugui.internal.deep_clone(data.render_rect)
     visible[1] = {items = control.items, rectangle = rectangle, depth = 1}
 
     for depth = 1, #hovered_path do

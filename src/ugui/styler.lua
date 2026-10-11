@@ -433,7 +433,8 @@ ugui.standard_styler = {
     ---@param control UguiControl The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
-        local rectangle = ugui.internal.get_render_rect(control)
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
         local back = control.style.frame_back or control.style.back
         local p = ugui.internal.painter
         p:begin_path()
@@ -476,7 +477,8 @@ ugui.standard_styler = {
     ---@param thumb_rectangle UguiRect The scrollbar thumb's bounds.
     draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
-        local rectangle = ugui.internal.get_render_rect(control)
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -689,7 +691,7 @@ ugui.standard_styler = {
     draw_textbox = function(control, visual_state)
         local data = ugui.internal.control_data[control.uid]
         local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-        local rectangle = ugui.internal.get_render_rect(control)
+        local rectangle = data.render_rect
         local text<const> = data.text
         local scroll_offset = data.scroll_offset
         local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)
@@ -809,7 +811,8 @@ ugui.standard_styler = {
     end,
 
     draw_track = function(control, visual_state, is_horizontal)
-        local rectangle = ugui.internal.get_render_rect(control)
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
         local track_rectangle = {}
         if not is_horizontal then
             track_rectangle = {
@@ -844,7 +847,8 @@ ugui.standard_styler = {
     ---@param is_horizontal boolean Whether the trackbar is horizontal.
     ---@param value number The trackbar's value.
     draw_thumb = function(control, visual_state, is_horizontal, value)
-        local rectangle = ugui.internal.get_render_rect(control)
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
         local head_rectangle = {}
         local effective_bar_height = math.min(
             (is_horizontal and rectangle.height or rectangle.width) * 2,
@@ -877,9 +881,9 @@ ugui.standard_styler = {
     ---Draws a Trackbar with the specified parameters.
     ---@param control Trackbar The control table.
     draw_trackbar = function(control)
-        local rectangle = ugui.internal.get_render_rect(control)
-        local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
+        local visual_state = ugui.get_visual_state(control)
 
         if ugui.internal.mouse_captured_control == control.uid and control._enabled then
             visual_state = ugui.visual_states.active
@@ -1124,7 +1128,8 @@ ugui.standard_styler = {
     ---Draws a ListBox with the specified parameters.
     ---@param control ListBox The control table.
     draw_listbox = function(control)
-        ugui.standard_styler.draw_list(control, ugui.internal.get_render_rect(control))
+        local data = ugui.internal.control_data[control.uid]
+        ugui.standard_styler.draw_list(control, data.render_rect)
     end,
 
     ---Gets the desired bounds of a listbox's content.

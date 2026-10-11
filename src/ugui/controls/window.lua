@@ -74,7 +74,8 @@ end
 local window_uids<const> = window_get_uids()
 
 local function window_draw_rotated_title(control, angle)
-    local rectangle = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
     local p = ugui.internal.painter
     local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
@@ -114,8 +115,9 @@ local function window_draw_rotated_title(control, angle)
 end
 
 local function window_draw_resize_handle(control)
+    local data = ugui.internal.control_data[control.uid]
     ugui.standard_styler.draw_icon(
-        ugui.internal.get_render_rect(control),
+        data.render_rect,
         control.style.border[ugui.visual_states.normal],
         'diagonal_grip_bottom_right')
 end

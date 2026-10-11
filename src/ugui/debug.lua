@@ -433,7 +433,8 @@ ugui.internal.draw_debug_control_state = function(control)
     end
 
     local p = ugui.internal.painter
-    local render_rect = ugui.internal.get_render_rect(control)
+    local data = ugui.internal.control_data[control.uid]
+    local render_rect = data.render_rect
     if ugui.internal.keyboard_captured_control == control.uid then
         local rectangle = {
             x = render_rect.x - 4,

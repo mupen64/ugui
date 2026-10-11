@@ -104,7 +104,7 @@ ugui.spinner = function(control, fn)
         value = data.value
 
         local textbox_width = control.w - button_size * 2
-        local render_rect = ugui.internal.get_render_rect(control)
+        local render_rect = data.render_rect
         local textbox_render_rect = {
             x = render_rect.x,
             y = render_rect.y,
