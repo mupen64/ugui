@@ -238,12 +238,54 @@ ugui.end_frame = function()
             "Tried to call end_frame() while a frame wasn't already in progress. Start a frame with begin_frame() before ending an in-progress one.")
     end
 
-    -- ugui.internal.foreach_scene_node(function(node)
-    --     if not node.control then
-    --         return
-    --     end
-    --     node.control._desired_size = ugui.internal.measure(node.control, {x = math.huge, y = math.huge})
-    -- end, true)
+    -- 1. Measure
+    ugui.internal.foreach_scene_node(function(node)
+        local desired_size = nil
+        if node.control.measure then
+            desired_size = node.control.measure(node.control, {x = math.huge, y = math.huge})
+        end
+
+        node.control._desired_size = desired_size
+    end, true)
+
+    -- Resolve auto sizing for pre-determined sizing (simple case)
+    ugui.internal.foreach_scene_node(function(node)
+        if not node.control._desired_size then
+            return
+        end
+
+        if node.control.w == 'auto' then
+            node.control._render_rect.width = node.control._desired_size.x
+        end
+        if node.control.h == 'auto' then
+            node.control._render_rect.height = node.control._desired_size.y
+        end
+    end, true)
+
+    -- Resolve auto sizing for "child fit" sizing
+    -- We try to fit all the children
+    ugui.internal.foreach_scene_node(function(node)
+        if node.control._desired_size then
+            return
+        end
+
+        if node.control.w == 'auto' then
+            local max_child = 0
+            for i = 1, #node.children, 1 do
+                local child_edge = node.children[i].control.x + node.children[i].control._render_rect.width
+                max_child = math.max(max_child, child_edge)
+            end
+            node.control._render_rect.width = max_child
+        end
+        if node.control.h == 'auto' then
+            local max_child = 0
+            for i = 1, #node.children, 1 do
+                local child_edge = node.children[i].control.y + node.children[i].control._render_rect.height
+                max_child = math.max(max_child, child_edge)
+            end
+            node.control._render_rect.height = max_child
+        end
+    end, true)
 
     if ugui.DEBUG then
         ugui.internal.add_debug_overlay_controls()

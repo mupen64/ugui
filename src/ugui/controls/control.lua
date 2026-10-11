@@ -39,8 +39,6 @@
 
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
 
----@alias UguiUnit number
-
 ugui.tooltip_style = {
     delay = 0.2,
     padding = 4,
@@ -55,10 +53,10 @@ ugui.tooltip_style = {
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
 ---@field public style any? Freeform style data. When provided, the table is merged into `ugui.<type>_style`, if it exists. That is then used by the control.
 ---@field public rectangle UguiRect? **Deprecated. Use `x`/`y`/`w`/`h`.** The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
----@field public x UguiUnit? The control's x offset from its parent's origin. Defaults to `0`.
----@field public y UguiUnit? The control's y offset from its parent's origin. Defaults to `0`.
----@field public w UguiUnit? The control's width. Defaults to `0`.
----@field public h UguiUnit? The control's height. Defaults to `0`.
+---@field public x number? The control's x offset from its parent's origin. Defaults to `0`.
+---@field public y number? The control's y offset from its parent's origin. Defaults to `0`.
+---@field public w (number|"auto")? The control's width. Defaults to `"auto"`.
+---@field public h (number|"auto")? The control's height. Defaults to `"auto"`.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.

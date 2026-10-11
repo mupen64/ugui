@@ -3,6 +3,7 @@
 ### ✨ Features
 
 - Added the `checkbox` control.
+- Added auto sizing.
 
 ### ⚡ Performance
 
