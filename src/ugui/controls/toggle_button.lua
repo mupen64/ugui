@@ -98,9 +98,6 @@ ugui.toggle_button = function(control, fn)
             text_color = text_color,
             w = control.w,
             h = control.h,
-            text_wrap = control.text_wrap,
-            text_clip = control.text_clip ~= false,
-            text_fit = control.text_fit,
         })
         if fn then
             fn()
