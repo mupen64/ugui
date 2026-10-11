@@ -37,6 +37,7 @@ local amalgamation_sources = {
     'src/ugui/controls/numberbox.lua',
     'src/ugui/controls/spinner.lua',
     'src/ugui/controls/window.lua',
+    'src/ugui/controls/checkbox.lua',
     'src/ugui/epilogue.lua',
 }
 local hot_reload_poll_interval = 0.5
