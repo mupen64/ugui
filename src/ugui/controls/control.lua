@@ -56,6 +56,13 @@ ugui.tooltip_style = {
 ---@field public y number? The control's y offset from its parent's origin. Defaults to `0`.
 ---@field public w (number|"auto")? The control's width. Defaults to `"auto"`.
 ---@field public h (number|"auto")? The control's height. Defaults to `"auto"`.
+---@field public pl number? Left padding. Defaults to `0`.
+---@field public pr number? Right padding. Defaults to `0`.
+---@field public pt number? Top padding. Defaults to `0`.
+---@field public pb number? Bottom padding. Defaults to `0`.
+---@field public px number? Left/right padding. Equivalent to setting `pl` and `pr` to the same value. Defaults to `0`.
+---@field public py number? Top/bottom padding. Equivalent to setting `pt` and `pb` to the same value. Defaults to `0`.
+---@field public p number? Left/right/top/bottom padding. Equivalent to setting `pl`, `pr`, `pt`, and `pb` to the same value. Defaults to `0`.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.

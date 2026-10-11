@@ -4,6 +4,7 @@
 
 - Added the `checkbox` control.
 - Added auto sizing.
+- Added padding support.
 
 ### ⚡ Performance
 

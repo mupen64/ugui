@@ -273,6 +273,16 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlCoreOpacityCombobox = enum_next(ugui.combobox_uids()),
         ControlCoreOpacityTrackbar = enum_next(ugui.trackbar_uids()),
         ControlCoreOpacityLabel = enum_next(ugui.label_uids()),
+        CardCorePadding = enum_next(card_uid_count),
+        ControlCorePaddingButton = enum_next(ugui.button_uids()),
+        ControlCorePaddingPlTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCorePaddingPtTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCorePaddingPrTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCorePaddingPbTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCorePaddingPlLabel = enum_next(ugui.label_uids()),
+        ControlCorePaddingPtLabel = enum_next(ugui.label_uids()),
+        ControlCorePaddingPrLabel = enum_next(ugui.label_uids()),
+        ControlCorePaddingPbLabel = enum_next(ugui.label_uids()),
         CardCheckboxChecked = enum_next(card_uid_count),
         ControlCheckboxChecked = enum_next(ugui.checkbox_uids()),
         ControlCheckboxWidthTrackbar = enum_next(ugui.trackbar_uids()),
@@ -337,6 +347,7 @@ local state = {
     front_button_on_top = true,
     combobox_opacity = 1,
     combobox_opacity_selected_index = 1,
+    button_padding = {pl = 0, pt = 0, pr = 0, pb = 0},
     inherited_text_wrap = false,
     inherited_text_clip = false,
     inherited_text_fit = false,
@@ -519,10 +530,9 @@ local function make_cards(view_width)
                 local front_z = state.front_button_on_top and 1 or 0
                 ugui.button({
                     uid = UID.ControlCoreBackButton,
-                    x = group_x,
+                    x = group_x + 20,
                     y = 88,
-                    w = 170,
-                    h = 42,
+                    p = 10,
                     text = 'Rear button',
                     fill = {r = 219, g = 231, b = 250},
                     z_index = rear_z,
@@ -531,8 +541,7 @@ local function make_cards(view_width)
                     uid = UID.ControlCoreFrontButton,
                     x = group_x + 85,
                     y = 88,
-                    w = 170,
-                    h = 42,
+                    p = 10,
                     text = 'Front button',
                     z_index = front_z,
                 })
@@ -831,6 +840,105 @@ local function make_cards(view_width)
                     selected_index = state.combobox_opacity_selected_index,
                     opacity = state.combobox_opacity,
                 })
+            end)
+        add('CorePadding', 'Button padding',
+            'Adjust the trackbars to change the left, top, right, and bottom padding of the button.', 280,
+            function(width)
+                ugui.button({
+                    uid = UID.ControlCorePaddingButton,
+                    x = 10,
+                    y = 70,
+                    text = 'Padding Demo',
+                    pl = state.button_padding.pl,
+                    pt = state.button_padding.pt,
+                    pr = state.button_padding.pr,
+                    pb = state.button_padding.pb,
+                })
+
+                local trackbar_x = 18
+                local trackbar_width = math.max(100, width - trackbar_x - 18)
+                local row_height = 28
+                local label_width = 60
+
+                ugui.label({
+                    uid = UID.ControlCorePaddingPlLabel,
+                    x = trackbar_x,
+                    y = 155,
+                    w = label_width,
+                    h = row_height,
+                    text = 'Left:',
+                    text_color = black,
+                })
+                local pl_value = (state.button_padding.pl - 0) / (60 - 0)
+                local pl_new = ugui.trackbar({
+                    uid = UID.ControlCorePaddingPlTrackbar,
+                    x = trackbar_x + label_width + 12,
+                    y = 155,
+                    w = trackbar_width - label_width - 12,
+                    h = 16,
+                    value = pl_value,
+                })
+                state.button_padding.pl = math.floor(0 + pl_new * (60 - 0) + 0.5)
+
+                ugui.label({
+                    uid = UID.ControlCorePaddingPtLabel,
+                    x = trackbar_x,
+                    y = 190,
+                    w = label_width,
+                    h = row_height,
+                    text = 'Top:',
+                    text_color = black,
+                })
+                local pt_value = (state.button_padding.pt - 0) / (60 - 0)
+                local pt_new = ugui.trackbar({
+                    uid = UID.ControlCorePaddingPtTrackbar,
+                    x = trackbar_x + label_width + 12,
+                    y = 190,
+                    w = trackbar_width - label_width - 12,
+                    h = 16,
+                    value = pt_value,
+                })
+                state.button_padding.pt = math.floor(0 + pt_new * (60 - 0) + 0.5)
+
+                ugui.label({
+                    uid = UID.ControlCorePaddingPrLabel,
+                    x = trackbar_x,
+                    y = 225,
+                    w = label_width,
+                    h = row_height,
+                    text = 'Right:',
+                    text_color = black,
+                })
+                local pr_value = (state.button_padding.pr - 0) / (60 - 0)
+                local pr_new = ugui.trackbar({
+                    uid = UID.ControlCorePaddingPrTrackbar,
+                    x = trackbar_x + label_width + 12,
+                    y = 225,
+                    w = trackbar_width - label_width - 12,
+                    h = 16,
+                    value = pr_value,
+                })
+                state.button_padding.pr = math.floor(0 + pr_new * (60 - 0) + 0.5)
+
+                ugui.label({
+                    uid = UID.ControlCorePaddingPbLabel,
+                    x = trackbar_x,
+                    y = 260,
+                    w = label_width,
+                    h = row_height,
+                    text = 'Bottom:',
+                    text_color = black,
+                })
+                local pb_value = (state.button_padding.pb - 0) / (60 - 0)
+                local pb_new = ugui.trackbar({
+                    uid = UID.ControlCorePaddingPbTrackbar,
+                    x = trackbar_x + label_width + 12,
+                    y = 260,
+                    w = trackbar_width - label_width - 12,
+                    h = 16,
+                    value = pb_value,
+                })
+                state.button_padding.pb = math.floor(0 + pb_new * (60 - 0) + 0.5)
             end)
         add('CoreEnabled', 'Enabled inheritance',
             'Control disabling is forcibly inherited all the way down the tree.',
