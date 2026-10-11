@@ -132,8 +132,7 @@ ugui.checkbox = function(control, fn)
             h = control.h,
             text = control.text or '',
             text_color = text_color,
-            text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
-                or ugui.alignment.start,
+            text_align_x = ugui.alignment.start,
             hittestable = false,
         })
 
