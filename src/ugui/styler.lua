@@ -510,10 +510,10 @@ ugui.standard_styler = {
             rectangle = rect,
             align_x = ugui.alignment.start,
             text = item,
-            color = control.text_color or control.style.item_text[visual_state],
-            plaintext = control.plaintext,
-            text_antialiased = control.text_antialiased,
-            icon_size = control.icon_size,
+            color = control.style.item_text[visual_state],
+            plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext'),
+            text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased'),
+            icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
             wrap = false,
         })
     end,
@@ -676,7 +676,8 @@ ugui.standard_styler = {
             if item.enabled == false then
                 visual_state = ugui.visual_states.disabled
             end
-            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state, control.text_antialiased, control.style)
+            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state,
+                ugui.internal.get_inherited_prop_value(control, 'text_antialiased'), control.style)
 
             y = y + control.style.item_height
         end
@@ -687,6 +688,7 @@ ugui.standard_styler = {
     ---@param visual_state VisualState The visual state.
     draw_textbox = function(control, visual_state)
         local data = ugui.internal.control_data[control.uid]
+        local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
         local rectangle = control._render_rect
         local text<const> = data.text
         local scroll_offset = data.scroll_offset
@@ -737,7 +739,7 @@ ugui.standard_styler = {
             slant = 'normal',
             align_x = 'left',
             align_y = 'top',
-            antialiased = control.text_antialiased ~= false,
+            antialiased = text_antialiased ~= false,
             overflow = 'visible',
             clip = false,
         }

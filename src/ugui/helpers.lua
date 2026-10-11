@@ -480,12 +480,15 @@ end
 ---@param property string
 ---@return any?
 ugui.internal.get_inherited_prop_value = function(control, property)
+    -- TODO: Cache these in `control._computed_props`
+
     local value = control[property]
     if value ~= nil then
         return value
     end
 
-    local parent = ugui.internal.current_parent
+    local node = ugui.internal.scene_nodes_by_uid[control.uid]
+    local parent = node and node.control == control and node.parent or ugui.internal.current_parent
     while parent and parent ~= ugui.internal.scene_root do
         value = parent.control[property]
         if value ~= nil then

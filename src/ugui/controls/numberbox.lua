@@ -158,6 +158,7 @@ ugui.numberbox_draw = function(control)
     local rectangle = control._render_rect
     local font_size = ugui.standard_styler.params.font_size * control.style.font_scale
     local font_name = ugui.standard_styler.params.monospace_font_name
+    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
     local p = ugui.internal.painter
 
@@ -175,7 +176,7 @@ ugui.numberbox_draw = function(control)
         slant = 'normal',
         align_x = 'center',
         align_y = 'center',
-        antialiased = control.text_antialiased ~= false,
+        antialiased = text_antialiased ~= false,
         overflow = 'visible',
         clip = false,
     }

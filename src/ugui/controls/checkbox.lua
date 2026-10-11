@@ -78,7 +78,7 @@ ugui.checkbox_draw = function(control)
     local rectangle = control._render_rect
     local indicator_size = math.min(
         math.max(0, rectangle.height),
-        control.icon_size + 4
+        ugui.internal.get_inherited_prop_value(control, 'icon_size') + 4
     )
     local indicator_rectangle = {
         x = rectangle.x,
@@ -107,10 +107,11 @@ ugui.checkbox = function(control, fn)
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]
         local visual_state = ugui.get_visual_state(control)
-        local text_color = control.text_color or control.style.text[visual_state]
+        local text_color = control.style.text[visual_state]
+        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local indicator_size = math.min(
             math.max(0, control._render_rect.height),
-            control.icon_size + 4
+            icon_size + 4
         )
         local text_x = indicator_size + control.style.gap
 
@@ -131,7 +132,8 @@ ugui.checkbox = function(control, fn)
             h = control.h,
             text = control.text or '',
             text_color = text_color,
-            text_align_x = control.text_align_x or ugui.alignment.start,
+            text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
+                or ugui.alignment.start,
             hittestable = false,
         })
 

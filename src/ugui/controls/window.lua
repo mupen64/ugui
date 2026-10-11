@@ -76,6 +76,17 @@ local window_uids<const> = window_get_uids()
 local function window_draw_rotated_title(control, angle)
     local rectangle = control._render_rect
     local p = ugui.internal.painter
+    local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+    local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
+    local text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
+    local text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
+    local text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit')
+    local text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip')
     p:save()
     p:translate(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2)
     p:rotate(angle)
@@ -87,17 +98,17 @@ local function window_draw_rotated_title(control, angle)
             height = rectangle.width,
         },
         text = control.text,
-        color = control.text_color,
-        plaintext = control.plaintext,
-        font_name = control.font_name,
-        font_size = control.font_size,
-        icon_size = control.icon_size,
-        text_antialiased = control.text_antialiased,
-        align_x = control.text_align_x or ugui.alignment.start,
-        align_y = control.text_align_y or ugui.alignment.center,
-        wrap = control.text_wrap or false,
-        fit = control.text_fit,
-        clip = control.text_clip ~= false,
+        color = text_color,
+        plaintext = plaintext,
+        font_name = font_name,
+        font_size = font_size,
+        icon_size = icon_size,
+        text_antialiased = text_antialiased,
+        align_x = text_align_x or ugui.alignment.start,
+        align_y = text_align_y or ugui.alignment.center,
+        wrap = text_wrap or false,
+        fit = text_fit,
+        clip = text_clip ~= false,
     })
     p:restore()
 end
@@ -226,7 +237,7 @@ ugui.window = function(control, fn)
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
-                    text_color = control.text_color or control.style.border[ugui.visual_states.normal],
+                    text_color = control.style.border[ugui.visual_states.normal],
                     opacity = control.opacity,
                 })
                 title_start = 26
@@ -252,12 +263,7 @@ ugui.window = function(control, fn)
                 w = title_rectangle.width,
                 h = title_rectangle.height,
                 text = control.title,
-                text_color = control.text_color or control.style.text[ugui.visual_states.normal],
-                text_align_x = control.text_align_x or ugui.alignment.start,
-                text_align_y = control.text_align_y or ugui.alignment.center,
-                text_wrap = control.text_wrap,
-                text_clip = control.text_clip ~= false,
-                text_fit = control.text_fit,
+                text_color = control.style.text[ugui.visual_states.normal],
                 opacity = control.opacity,
             }
             if vertical_titlebar then

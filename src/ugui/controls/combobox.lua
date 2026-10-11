@@ -133,14 +133,16 @@ ugui.combobox = function(control, fn)
         end
         control.fill = control.fill or control.style.back[visual_state]
         control.stroke = control.stroke or control.style.border[visual_state]
-        local text_color = control.text_color or control.style.text[visual_state]
+        local text_color = control.style.text[visual_state]
         local selected_index = data.selected_index
         if selected_index ~= nil and data.filtered_to_original then
             selected_index = data.filtered_to_original[selected_index] or selected_index
         end
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
         local padding = control.style.padding.x
-        local icon_size = control.icon_size
+        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+        local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
 
         ugui.label({
             uid = label_text_uid,
@@ -149,8 +151,8 @@ ugui.combobox = function(control, fn)
             h = control.h,
             text = selected_text,
             text_color = text_color,
-            plaintext = control.plaintext,
-            text_align_x = control.text_align_x or ugui.alignment.start,
+            plaintext = plaintext,
+            text_align_x = text_align_x or ugui.alignment.start,
         })
         ugui.label({
             uid = label_icon_uid,
@@ -166,6 +168,7 @@ ugui.combobox = function(control, fn)
         end
     end, initialize_combobox_data)
     local data = ugui.internal.control_data[control.uid]
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
 
     -- TODO: Move the editable textbox/button mode controls to be a child of combobox
     if control.editable then
@@ -271,8 +274,7 @@ ugui.combobox = function(control, fn)
             items = items_to_show,
             selected_index = data.selected_index,
             style = listbox_style,
-            text_color = control.text_color,
-            plaintext = control.plaintext,
+            plaintext = plaintext,
             opacity = control.opacity,
             z_index = math.maxinteger,
         }

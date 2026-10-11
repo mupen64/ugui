@@ -63,15 +63,17 @@ ugui.tabcontrol = function(control, fn)
     ugui.internal.control(control, 'tabcontrol', function()
         local x = 0
         local y = 0
+        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
 
         for i = 1, #control.items do
             local item = control.items[i]
             local width = ugui.standard_styler.compute_rich_text(
                 item,
-                control.plaintext,
+                plaintext,
                 ugui.standard_styler.params.font_name,
                 ugui.standard_styler.params.font_size,
-                control.icon_size
+                icon_size
             ).size.x + 10
 
             -- If it would overflow, wrap onto a new line.

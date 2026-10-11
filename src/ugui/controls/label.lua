@@ -16,42 +16,61 @@ ugui.label_uids = function()
 end
 
 
-local label_measure = function(control, constraint)
-    local font_name = control.font_name or ugui.standard_styler.params.font_name
-    local font_size = control.font_size or ugui.standard_styler.params.font_size
+local function get_label_text_properties(control)
+    return {
+        text_color = ugui.internal.get_inherited_prop_value(control, 'text_color'),
+        font_size = ugui.internal.get_inherited_prop_value(control, 'font_size'),
+        font_name = ugui.internal.get_inherited_prop_value(control, 'font_name'),
+        icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
+        text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x'),
+        text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y'),
+        text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap'),
+        text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip'),
+        text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit'),
+    }
+end
 
-    if control.plaintext or control.text:find('[', 1, true) == nil then
-        local text_constraints = control.text_wrap and {w = constraint.x} or nil
+local label_measure = function(control, constraint)
+    local properties = get_label_text_properties(control)
+    local font_name = properties.font_name or ugui.standard_styler.params.font_name
+    local font_size = properties.font_size or ugui.standard_styler.params.font_size
+
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    if plaintext or control.text:find('[', 1, true) == nil then
+        local text_constraints = properties.text_wrap and {w = constraint.x} or nil
         local size = painter.measure_text(control.text, {family = font_name, size = font_size}, text_constraints)
         return {x = size.w, y = size.h}
     end
 
     return ugui.standard_styler.compute_rich_text(
         control.text,
-        control.plaintext,
+        plaintext,
         font_name,
         font_size,
-        control.icon_size
+        properties.icon_size
     ).size
 end
 
 ---Provides custom drawing for Label.
 ---@param control Label
 ugui.label_draw = function(control)
+    local properties = get_label_text_properties(control)
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     ugui.standard_styler.draw_rich_text({
         rectangle = control._render_rect,
-        align_x = control.text_align_x,
-        align_y = control.text_align_y,
+        align_x = properties.text_align_x,
+        align_y = properties.text_align_y,
         text = control.text,
-        color = control.text_color,
-        plaintext = control.plaintext,
-        font_name = control.font_name,
-        font_size = control.font_size,
-        icon_size = control.icon_size,
-        text_antialiased = control.text_antialiased,
-        wrap = control.text_wrap,
-        fit = control.text_fit,
-        clip = control.text_clip,
+        color = properties.text_color,
+        plaintext = plaintext,
+        font_name = properties.font_name,
+        font_size = properties.font_size,
+        icon_size = properties.icon_size,
+        text_antialiased = text_antialiased,
+        wrap = properties.text_wrap,
+        fit = properties.text_fit,
+        clip = properties.text_clip,
     })
 end
 
@@ -60,31 +79,28 @@ end
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 ugui.label = function(control, fn)
-    control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
-    control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
-    control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
-    control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
-    control.text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip')
-    control.text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit')
-
+    local properties = get_label_text_properties(control)
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    ugui.internal.assert(type(control.text_color) == 'table' or type(control.text_color) == 'string' or (type(control.text_color) == 'number' and math.type(control.text_color) == 'integer'), 'expected text_color to be a color source')
-    ugui.internal.assert(type(control.font_size) == 'number' or control.font_size == nil, 'expected font_size to be number or nil')
-    ugui.internal.assert(type(control.font_name) == 'string' or control.font_name == nil, 'expected font_name to be string or nil')
-    ugui.internal.assert(type(control.icon_size) == 'number', 'expected icon_size to be number')
-    ugui.internal.assert(type(control.text_align_x) == 'number' or control.text_align_x == nil,
+    ugui.internal.assert(type(properties.text_color) == 'table' or type(properties.text_color) == 'string'
+        or (type(properties.text_color) == 'number' and math.type(properties.text_color) == 'integer'),
+        'expected text_color to be a color source')
+    ugui.internal.assert(type(properties.font_size) == 'number' or properties.font_size == nil,
+        'expected font_size to be number or nil')
+    ugui.internal.assert(type(properties.font_name) == 'string' or properties.font_name == nil,
+        'expected font_name to be string or nil')
+    ugui.internal.assert(type(properties.icon_size) == 'number', 'expected icon_size to be number')
+    ugui.internal.assert(type(properties.text_align_x) == 'number' or properties.text_align_x == nil,
         'expected text_align_x to be number or nil')
-    ugui.internal.assert(type(control.text_align_y) == 'number' or control.text_align_y == nil,
+    ugui.internal.assert(type(properties.text_align_y) == 'number' or properties.text_align_y == nil,
         'expected text_align_y to be number or nil')
-    ugui.internal.assert(type(control.text_wrap) == 'boolean' or control.text_wrap == nil,
+    ugui.internal.assert(type(properties.text_wrap) == 'boolean' or properties.text_wrap == nil,
         'expected text_wrap to be boolean or nil')
-    ugui.internal.assert(type(control.text_clip) == 'boolean' or control.text_clip == nil,
+    ugui.internal.assert(type(properties.text_clip) == 'boolean' or properties.text_clip == nil,
         'expected text_clip to be boolean or nil')
-    ugui.internal.assert(type(control.text_fit) == 'boolean' or control.text_fit == nil,
+    ugui.internal.assert(type(properties.text_fit) == 'boolean' or properties.text_fit == nil,
         'expected text_fit to be boolean or nil')
+    ugui.internal.assert(type(plaintext) == 'boolean', 'expected plaintext to be boolean')
     if control.hittestable == nil then
         control.hittestable = false
     end

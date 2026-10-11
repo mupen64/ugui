@@ -561,17 +561,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
 
-    -- Compute inherited props
-    control.text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-    control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
-    control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
-    control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    control.plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
-    control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
+    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
 
     local enabled = control.is_enabled ~= false
     ugui.internal.walk_up(parent_node, function(parent)
@@ -582,7 +572,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end)
     control._enabled = enabled
 
-    ugui.internal.assert(type(control.text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
+    ugui.internal.assert(type(text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
     local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
 
     local execution_start = ugui.DEBUG and os.clock()
@@ -658,16 +648,21 @@ local control_impl = function(control, control_type, fn, initialize_data)
     if control.tooltip and control.uid == ugui.internal.hovered_control
         and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
         local padding = ugui.tooltip_style.padding
-        local font_name = control.font_name or ugui.standard_styler.params.font_name
-        local font_size = control.font_size or ugui.standard_styler.params.font_size
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+            or ugui.standard_styler.params.font_name
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+            or ugui.standard_styler.params.font_size
+        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+        local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
         local text_width = 0
         local text_height = 0
         local lines = {}
         local text = control.tooltip:gsub('\r\n?', '\n')
         for line in (text .. '\n'):gmatch('(.-)\n') do
-            local size = ugui.standard_styler.compute_rich_text(line, control.plaintext,
-                font_name, font_size, control.icon_size).size
-            local height = math.max(size.y, control.icon_size)
+            local size = ugui.standard_styler.compute_rich_text(line, plaintext,
+                font_name, font_size, icon_size).size
+            local height = math.max(size.y, icon_size)
             text_width = math.max(text_width, size.x)
             text_height = text_height + height
             lines[#lines + 1] = {text = line, height = height}
@@ -693,8 +688,11 @@ local control_impl = function(control, control_type, fn, initialize_data)
             fill = ugui.menu_style.back[ugui.visual_states.normal],
             stroke = ugui.menu_style.border[ugui.visual_states.normal],
             text_color = ugui.menu_style.item_text[ugui.visual_states.normal],
-            text_antialiased = control.text_antialiased,
-            icon_size = control.icon_size,
+            text_antialiased = text_antialiased,
+            font_name = font_name,
+            font_size = font_size,
+            plaintext = plaintext,
+            icon_size = icon_size,
             z_index = math.huge,
         }, function()
             ugui.label({
@@ -704,7 +702,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                 w = w - padding * 2,
                 h = text_height,
                 text = control.tooltip,
-                plaintext = control.plaintext,
+                plaintext = plaintext,
                 align_x = ugui.alignment.start,
                 draw = function(label)
                     local y = label._render_rect.y
@@ -720,12 +718,12 @@ local control_impl = function(control, control_type, fn, initialize_data)
                             align_x = ugui.alignment.start,
                             align_y = ugui.alignment.center,
                             text = line.text,
-                            color = label.text_color,
-                            plaintext = label.plaintext,
-                            font_name = label.font_name,
-                            font_size = label.font_size,
-                            text_antialiased = label.text_antialiased,
-                            icon_size = label.icon_size,
+                            color = ugui.menu_style.item_text[ugui.visual_states.normal],
+                            plaintext = plaintext,
+                            font_name = font_name,
+                            font_size = font_size,
+                            text_antialiased = text_antialiased,
+                            icon_size = icon_size,
                         })
                         y = y + line.height
                     end

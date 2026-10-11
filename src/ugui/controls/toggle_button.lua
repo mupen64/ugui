@@ -90,7 +90,7 @@ ugui.toggle_button = function(control, fn)
 
         control.fill = control.fill or control.style.back[visual_state]
         control.stroke = control.stroke or control.style.border[visual_state]
-        local text_color<const> = control.text_color or control.style.text[visual_state]
+        local text_color<const> = control.style.text[visual_state]
 
         ugui.label({
             uid = control.uid + toggle_button_uids.label,
