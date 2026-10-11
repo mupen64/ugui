@@ -13,6 +13,7 @@
 ugui.numberbox_style = {
     font_scale = 1.5,
     selection = ugui.color_source_to_rgba8('#0078D7'),
+    font_name = 'Consolas',
     back = ugui.textbox_style.back,
     border = ugui.textbox_style.border,
     text = ugui.textbox_style.text,
@@ -48,8 +49,8 @@ local function numberbox_get_return_value(control, data)
     data.value = math.abs(control.value)
 
     local function get_caret_index_at_relative_x(x)
-        local font_size = ugui.standard_styler.params.font_size * control.style.font_scale
-        local font_name = ugui.standard_styler.params.monospace_font_name
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.style.font_scale
+        local font_name = control.style.font_name
         local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
 
         -- award for most painful basic geometry
@@ -156,8 +157,8 @@ end
 ugui.numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = control._render_rect
-    local font_size = ugui.standard_styler.params.font_size * control.style.font_scale
-    local font_name = ugui.standard_styler.params.monospace_font_name
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.style.font_scale
+    local font_name = control.style.font_name
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
     local p = ugui.internal.painter
