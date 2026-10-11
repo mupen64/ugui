@@ -15,6 +15,10 @@ TBD
 
 ### ⛔ Breaking changes
 
+#### `ugui.begin_frame` requires a root control
+
+Pass the user-owned root control table as the second argument to `ugui.begin_frame`
+
 #### Label text layout
 
 Moved `Label.wrap`, `clip`, `fit`, `align_x`, and `align_y` to inherited `UguiControl` properties named `text_wrap`, `text_clip`, `text_fit`, `text_align_x`, and `text_align_y`.

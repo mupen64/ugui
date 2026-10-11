@@ -38,6 +38,8 @@ local icon_gallery_labels = {
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
+        Root = enum_next(ugui.panel_uids()),
+
         TabCore = enum_next(ugui.button_uids()),
         TabButton = enum_next(ugui.button_uids()),
         TabToggleButton = enum_next(ugui.button_uids()),
@@ -2174,11 +2176,29 @@ local function draw_content(window_width, window_height)
     end)
 end
 
+local root_control = {
+    uid = UID.Root,
+    text_antialiased = true,
+    text_color = '#000000',
+    font_size = 12,
+    font_name = 'Segoe UI',
+    text_wrap = false,
+    icon_size = 16,
+    plaintext = false,
+    text_align_x = ugui.alignment.center,
+    text_align_y = ugui.alignment.center,
+    text_clip = false,
+    text_fit = false,
+}
+
 emu.atpaint(function()
-    begin_frame()
     local window = wgui.info()
     local window_width = window.width
     local window_height = window.height - 23
+    root_control.w = window_width
+    root_control.h = window_height
+    begin_frame(root_control)
+
 
     local header_text<const> = 'ugui demo'
     ugui.label({
@@ -2188,7 +2208,6 @@ emu.atpaint(function()
         h = 26,
         text = header_text,
         text_color = {r = 35, g = 42, b = 54},
-        font_size = 16,
         text_align_x = ugui.alignment.center,
         hittestable = false,
     })

@@ -123,6 +123,8 @@ ugui.internal.add_debug_overlay_controls = function()
         stroke = '#526273',
         stroke_style = {width = 1},
         border_radius = {x = 6, y = 6},
+
+        plaintext = false,
         hittestable = true,
         z_index = math.maxinteger,
     }, function()

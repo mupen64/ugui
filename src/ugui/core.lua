@@ -107,12 +107,35 @@ end
 
 ---Begins a new frame.
 ---@param environment Environment The environment for the current frame.
-ugui.begin_frame = function(environment)
+---@param root_control UguiControl The user-owned root control, also placed by the caller during this frame. It must provide all inherited text properties.
+ugui.begin_frame = function(environment, root_control)
     if ugui.internal.frame_in_progress then
         error(
             'Tried to call begin_frame() while a frame is already in progress. End the previous frame with end_frame() before starting a new one.')
     end
+    if type(root_control) ~= 'table' or type(root_control.uid) ~= 'number' then
+        error('begin_frame() requires a root control table with a numeric uid as its second argument.', 2)
+    end
 
+    local function assert_root_property(property, expected_type)
+        ugui.internal.assert(type(root_control[property]) == expected_type,
+            string.format('root_control.%s must be a %s.', property, expected_type))
+    end
+    assert_root_property('text_antialiased', 'boolean')
+    ugui.internal.assert(type(root_control.text_color) == 'table' or type(root_control.text_color) == 'string'
+        or (type(root_control.text_color) == 'number' and math.type(root_control.text_color) == 'integer'),
+        'root_control.text_color must be a color source.')
+    assert_root_property('font_size', 'number')
+    assert_root_property('font_name', 'string')
+    assert_root_property('icon_size', 'number')
+    assert_root_property('plaintext', 'boolean')
+    assert_root_property('text_align_x', 'number')
+    assert_root_property('text_align_y', 'number')
+    assert_root_property('text_wrap', 'boolean')
+    assert_root_property('text_clip', 'boolean')
+    assert_root_property('text_fit', 'boolean')
+
+    ugui.internal.root_control = root_control
     ugui.internal.painter = painter.current()
 
     local scale = ugui.internal.update_debug_scale(environment)
@@ -459,6 +482,7 @@ ugui.end_frame = function()
     ugui.internal.scene_root.sorted_children = nil
     ugui.internal.scene_nodes_by_uid = {}
     ugui.internal.current_parent = nil
+    ugui.internal.root_control = nil
     ugui.internal.last_control_rectangle = nil
 
     local frame_end_time = os.clock()

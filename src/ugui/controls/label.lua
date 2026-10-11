@@ -60,25 +60,18 @@ end
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 ugui.label = function(control, fn)
-    control.text_color = ugui.internal.get_inherited_prop_value(
-        control,
-        'text_color',
-        ugui.standard_styler.text_color
-    )
+    control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size',
-        ugui.standard_styler.params.icon_size)
+    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
     control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
     control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
     control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
     control.text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip')
     control.text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit')
+
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    local text_color_type = type(control.text_color)
-    ugui.internal.assert(text_color_type == 'table' or text_color_type == 'string'
-        or (text_color_type == 'number' and math.type(control.text_color) == 'integer'),
-        'expected text_color to be a color source')
+    ugui.internal.assert(type(control.text_color) == 'table' or type(control.text_color) == 'string' or (type(control.text_color) == 'number' and math.type(control.text_color) == 'integer'), 'expected text_color to be a color source')
     ugui.internal.assert(type(control.font_size) == 'number' or control.font_size == nil, 'expected font_size to be number or nil')
     ugui.internal.assert(type(control.font_name) == 'string' or control.font_name == nil, 'expected font_name to be string or nil')
     ugui.internal.assert(type(control.icon_size) == 'number', 'expected icon_size to be number')

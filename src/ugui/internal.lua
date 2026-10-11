@@ -30,6 +30,9 @@ ugui.internal = {
     ---@type SceneRoot
     scene_root = {children = {}},
 
+    ---The user-owned root control providing inherited properties to scene-root controls.
+    root_control = nil,
+
     ---@type table<UID, SceneNode>
     ---Current scene nodes indexed by their control UID.
     scene_nodes_by_uid = {},
@@ -559,14 +562,13 @@ local control_impl = function(control, control_type, fn, initialize_data)
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
 
     -- Compute inherited props
-    control.text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased', true)
+    control.text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     control.text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     control.font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     control.text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
     control.font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size',
-        ugui.standard_styler.params.icon_size)
+    control.icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
     control.plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     control.text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
     control.text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')

@@ -36,7 +36,7 @@ UIDProvider = {
     allocate_once = allocate_once,
 }
 
-function begin_frame()
+function begin_frame(root_control)
     local window_size = wgui.info()
 
     local p = painter.current()
@@ -60,7 +60,7 @@ function begin_frame()
             y = window_size.height - 23,
         },
         shift = mup_input.shift,
-    })
+    }, root_control)
     mouse_wheel = 0
 end
 
