@@ -221,6 +221,23 @@ ugui.listbox_draw = function(control)
     ugui.standard_styler.draw_listbox(control)
 end
 
+---@param control ListBox
+local listbox_measure = function(control)
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local w = 0
+    if control.horizontal_scroll then
+        for i = 1, #control.items, 1 do
+            local result = ugui.standard_styler.compute_rich_text(control.items[i], plaintext, font_name, font_size, icon_size)
+            w = math.max(w, result.size.x)
+        end
+    end
+    local h = #control.items * control.style.item_height
+    return {x = w, y = h}
+end
+
 ---Places a ListBox.
 ---@param control ListBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
@@ -233,6 +250,7 @@ ugui.listbox = function(control, fn)
         'expected horizontal_scroll to be boolean or nil')
     control.style = ugui.internal.deep_merge(ugui.listbox_style, control.style)
     control.draw = control.draw or ugui.listbox_draw
+    control.measure = control.measure or listbox_measure
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     local width = control.w or 0
     local height = control.h or 0
