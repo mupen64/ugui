@@ -98,30 +98,31 @@ ugui.carrousel_button = function(control, fn)
     control.get_return_value = control.get_return_value or carrousel_button_get_return_value
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
+
         control.fill = control.fill or control.style.back[visual_state]
         control.stroke = control.stroke or control.style.border[visual_state]
-        local color = control.text_color or control.style.text[visual_state]
+        local text_color = control.text_color or control.style.text[visual_state]
+
         local icon_size = ugui.standard_styler.params.icon_size
         local padding = control.style.padding.x
-        local height = control.h
         local data = ugui.internal.control_data[control.uid]
 
         ugui.label({
             uid = label_left_uid,
             x = padding,
             w = icon_size,
-            h = height,
+            h = control.h,
             text = '[icon:arrow_left]',
-            text_color = color,
+            text_color = text_color,
         })
 
         ugui.label({
             uid = label_text_uid,
             x = padding + icon_size,
             w = math.max(0, control.w - (padding + icon_size) * 2),
-            h = height,
+            h = control.h,
             text = data.selected_index and control.items[data.selected_index] or '',
-            text_color = color,
+            text_color = text_color,
             plaintext = control.plaintext,
         })
 
@@ -129,9 +130,9 @@ ugui.carrousel_button = function(control, fn)
             uid = label_right_uid,
             x = control.w - padding - icon_size,
             w = icon_size,
-            h = height,
+            h = control.h,
             text = '[icon:arrow_right]',
-            text_color = color,
+            text_color = text_color,
         })
 
         if fn then
