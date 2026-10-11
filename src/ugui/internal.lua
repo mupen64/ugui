@@ -552,6 +552,11 @@ ugui.internal = {
 ---@param initialize_data fun(control: UguiControl, data: any)? Initializes control-specific data on first placement.
 ---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
+    control.x = control.x or 0
+    control.y = control.y or 0
+    control.w = control.w or "auto"
+    control.h = control.h or "auto"
+
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
     if (control.uid == ugui.internal.context_menu_uid or control.uid == ugui.internal.tooltip_uid
             or control.uid == ugui.internal.tooltip_label_uid)
@@ -577,7 +582,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
-    ugui.internal.normalize_control_geometry(control)
     local render_rect = ugui.internal.compute_render_rect(control)
     control._render_rect = render_rect
 

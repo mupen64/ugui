@@ -232,18 +232,19 @@ ugui.listbox = function(control, fn)
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
     control.style = ugui.internal.deep_merge(ugui.listbox_style, control.style)
-    ugui.internal.normalize_control_geometry(control)
     control.draw = control.draw or ugui.listbox_draw
     local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local x_overflow = content_bounds.width > control.w
-    local y_overflow = content_bounds.height > control.h
+    local width = control.w or 0
+    local height = control.h or 0
+    local x_overflow = content_bounds.width > width
+    local y_overflow = content_bounds.height > height
 
     -- If we need scrollbars, we shrink the control bounds to accomodate them.
     if x_overflow then
-        control.h = control.h - control.style.scrollbar.thickness
+        control.h = height - control.style.scrollbar.thickness
     end
     if y_overflow then
-        control.w = control.w - control.style.scrollbar.thickness
+        control.w = width - control.style.scrollbar.thickness
     end
 
     control.get_return_value = control.get_return_value or listbox_get_return_value

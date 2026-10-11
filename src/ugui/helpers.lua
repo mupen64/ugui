@@ -553,57 +553,13 @@ ugui.internal.hittest_node = function(point, node)
 end
 
 
-local helpers_legacy_layout_fields = {
-    {field = 'x', rectangle_field = 'x'},
-    {field = 'y', rectangle_field = 'y'},
-    {field = 'w', rectangle_field = 'width'},
-    {field = 'h', rectangle_field = 'height'},
-}
-local helpers_normalized_layout_fields = setmetatable({}, {__mode = 'k'})
-
----@param control UguiControl
-ugui.internal.normalize_control_geometry = function(control)
-    local rectangle = control.rectangle
-    local normalized = helpers_normalized_layout_fields[control]
-    if not normalized then
-        normalized = {}
-        helpers_normalized_layout_fields[control] = normalized
-    end
-
-    for i = 1, #helpers_legacy_layout_fields do
-        local fields = helpers_legacy_layout_fields[i]
-        local field = fields.field
-        local previous = normalized[field]
-        local frame_index = ugui.internal.frame_index
-        local value = control[field]
-
-        if previous and previous.source == 'legacy' and previous.frame_index == frame_index then
-        elseif previous and previous.source == 'legacy' then
-            value = rectangle and rectangle[fields.rectangle_field] or 0
-            previous.frame_index = frame_index
-        elseif value == nil then
-            value = rectangle and rectangle[fields.rectangle_field] or 0
-            normalized[field] = {
-                source = rectangle and 'legacy' or 'default',
-                frame_index = frame_index,
-            }
-        elseif previous and previous.source == 'default' and value == 0 and rectangle then
-            value = rectangle[fields.rectangle_field] or 0
-            normalized[field] = {source = 'legacy', frame_index = frame_index}
-        elseif previous and previous.source == 'default' and value ~= 0 then
-            normalized[field] = {source = 'explicit'}
-        end
-
-        control[field] = value
-    end
-end
 
 local function render_rectangle_from_parent(control, parent_rectangle)
     return {
-        x = parent_rectangle.x + control.x,
-        y = parent_rectangle.y + control.y,
-        width = control.w,
-        height = control.h,
+        x = parent_rectangle.x + (control.x or 0),
+        y = parent_rectangle.y + (control.y or 0),
+        width = control.w or 0,
+        height = control.h or 0,
     }
 end
 
