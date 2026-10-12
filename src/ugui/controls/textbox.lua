@@ -122,11 +122,11 @@ local function textbox_get_return_value(control, data)
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     local padding_x<const> = control.textbox_padding.x
     local visible_width<const> = math.max(0, rectangle.width - padding_x * 2)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
-    local font_name<const> = ugui.standard_styler.params.font_name
-    local font_size<const> = ugui.standard_styler.params.font_size
     local clicked<const> = ugui.internal.clicked_control == control.uid
     local double_clicked<const> = ugui.internal.doubleclicked_control == control.uid
     local triple_clicked<const> = ugui.internal.tripleclicked_control == control.uid
@@ -162,8 +162,8 @@ local function textbox_get_return_value(control, data)
     end
 
     local text_style<const> = {
-        family = ugui.standard_styler.params.font_name,
-        size = ugui.standard_styler.params.font_size,
+        family = font_name,
+        size = font_size,
     }
     local function width_from_offset(offset, target_index)
         if target_index <= offset then
@@ -214,8 +214,23 @@ local function textbox_get_return_value(control, data)
             mouse_x = ugui.internal.clamp(mouse_x, rectangle.x + padding_x,
                 rectangle.x + padding_x + visible_width)
         end
-        index_at_mouse = ugui.internal.get_caret_index(data.text, data.scroll_offset,
-            mouse_x - rectangle.x - text_x_align_offset, control.textbox_padding.x)
+
+        local first_visible_index = math.max(1, data.scroll_offset)
+        local visible_text = data.text:sub(first_visible_index)
+        local hit = painter.hittest_text_position(
+            visible_text,
+            (mouse_x - rectangle.x - text_x_align_offset) - (control.textbox_padding.x or ugui.textbox_mixin.textbox_padding.x),
+            0,
+            {
+                family = font_name,
+                size = font_size,
+            },
+            {
+                wrap = 'none',
+                clip = false,
+            }
+        )
+        index_at_mouse = hit.index + first_visible_index - 1
     end
 
     if triple_clicked then
@@ -528,9 +543,12 @@ end
 
 
 local textbox_measure = function(control)
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+
     local size = painter.measure_text(control.text, {
-        family = ugui.standard_styler.params.font_name,
-        size = ugui.standard_styler.params.font_size,
+        family = font_name,
+        size = font_size,
     })
     return {x = size.w, y = size.h}
 end

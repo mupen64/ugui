@@ -282,33 +282,7 @@ ugui.internal = {
         }
     end,
 
-    ---Gets the caret index for the specified relative x position in a textbox.
-    ---Considers font_size and font_name, as provided by the styler.
-    ---@param text string The textbox's text.
-    ---@param scroll_offset integer The 1-based scroll offset.
-    ---@param relative_x number The x position relative to the textbox's left edge.
-    ---@param padding_x number? The textbox's horizontal padding.
-    ---@return integer The caret index.
-    get_caret_index = function(text, scroll_offset, relative_x, padding_x)
-        local font_size = ugui.standard_styler.params.font_size
-        local font_name = ugui.standard_styler.params.font_name
-        local first_visible_index = math.max(1, scroll_offset)
-        local visible_text = text:sub(first_visible_index)
-        local hit = painter.hittest_text_position(
-            visible_text,
-            relative_x - (padding_x or ugui.textbox_mixin.textbox_padding.x),
-            0,
-            {
-                family = font_name,
-                size = font_size,
-            },
-            {
-                wrap = 'none',
-                clip = false,
-            }
-        )
-        return hit.index + first_visible_index - 1
-    end,
+
 
 
     ---Handles transitions between signal change state.
