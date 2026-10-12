@@ -64,7 +64,7 @@ end
 ---@return table layout
 ugui.internal.get_debug_overlay_layout = function()
     local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
-    local debug_font_size = ugui.standard_styler.params.font_size + 2
+    local debug_font_size = 12 + 2
     local available_width = math.max(1, window_size.x - 16)
     local desired_radius = math.max(1, math.min(48, (available_width - 40) / 2))
     local panel_width = math.min(available_width, math.max(256, desired_radius * 2 + 40))
@@ -136,7 +136,7 @@ ugui.internal.add_debug_overlay_controls = function()
             h = 26,
             text = 'Control timings',
             text_color = {r = 38, g = 48, b = 60, a = 255},
-            font_size = ugui.standard_styler.params.font_size + 2,
+            font_size = 12 + 2,
             text_align_x = ugui.alignment.start,
             text_align_y = ugui.alignment.center,
             plaintext = true,
@@ -159,7 +159,7 @@ ugui.internal.add_debug_overlay_controls = function()
                     h = 18,
                     text = text,
                     text_color = {r = 62, g = 72, b = 84, a = 255},
-                    font_size = ugui.standard_styler.params.font_size,
+                    font_size = 12,
                     align_x = ugui.alignment.start,
                     align_y = ugui.alignment.center,
                     plaintext = true,
@@ -479,7 +479,7 @@ ugui.internal.draw_debug_overlay = function()
     end
 
     local p = ugui.internal.painter
-    local debug_font_size = ugui.standard_styler.params.font_size + 2
+    local debug_font_size = 12 + 2
     local layout = ugui.internal.get_debug_overlay_layout()
 
     if ugui.internal.debug_panel_collapsed then

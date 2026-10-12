@@ -31,9 +31,6 @@ ugui.standard_styler = {
 
         --- The color filter used for rendering controls. Only applies to cached control rendering.
         color_filter = ugui.color_source_to_rgba8('#FFFFFFFF'),
-
-        --- The font size.
-        font_size = 12,
     },
 
     ---Draws an icon with the specified parameters.
