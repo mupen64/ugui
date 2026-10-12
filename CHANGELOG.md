@@ -88,6 +88,15 @@ Other changes related to this:
 - Moved `ugui.standard_styler.draw_icon` to `ugui.draw_icon`.
 - `ugui.standard_styler.compute_rich_text` and `ugui.standard_styler.draw_rich_text` are no longer available publicly.
 
+#### Styler lookups in rich text no longer available
+
+You can no longer look up styler params in rich text. There is no alternative to this functionality, but you can still specify colors directly.
+
+```diff
+- text = '[icon:arrow_up:textbox.selection]',
++ text = '[icon:arrow_up:#0000FF]',
+```
+
 ### 💡 Tips
 
 #### Replace `UguiControl.rectangle` with `x/y/w/h`.

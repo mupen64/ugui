@@ -27,7 +27,7 @@
 ---    [icon:arrow_left] Go Back
 ---    Move up [icon:arrow_up]
 ---    Down [icon:arrow_down:#FFFF00]
----    [icon:arrow_right:textbox.selection] Go Forward
+---    [icon:arrow_right:#2D6CDF] Go Forward
 ---    Hello World!
 
 ---@alias RichTextSegment { type: ["text"|"icon"], value: string, color: string? }

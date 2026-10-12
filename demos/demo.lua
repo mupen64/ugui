@@ -1549,7 +1549,7 @@ local function make_cards(view_width)
                     y = 76,
                     w = width - 404,
                     h = 150,
-                    text = '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:textbox.selection]',
+                    text = '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:#2D6CDF]',
                     text_color = black,
                     text_align_x = state.richtext_align_x,
                     text_align_y = state.richtext_align_y,
