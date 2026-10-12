@@ -14,11 +14,6 @@ local tab_names = {
     'checkbox',
 }
 
-local tab_uid_names = {
-    'TabCore', 'TabStress', 'TabButton', 'TabToggleButton', 'TabTextbox', 'TabJoystick',
-    'TabListbox', 'TabScrollbar', 'TabCombobox', 'TabCarrouselButton', 'TabPanel',
-    'TabNumberbox', 'TabLabel', 'TabSpinner', 'TabTabcontrol', 'TabWindow', 'TabCheckbox',
-}
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 local window_titlebar_positions = {'top', 'left', 'right', 'bottom'}
 local icon_gallery = {
@@ -40,23 +35,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
     return {
         Root = enum_next(ugui.panel_uids()),
 
-        TabCore = enum_next(ugui.button_uids()),
-        TabButton = enum_next(ugui.button_uids()),
-        TabToggleButton = enum_next(ugui.button_uids()),
-        TabTextbox = enum_next(ugui.button_uids()),
-        TabJoystick = enum_next(ugui.button_uids()),
-        TabListbox = enum_next(ugui.button_uids()),
-        TabScrollbar = enum_next(ugui.button_uids()),
-        TabCombobox = enum_next(ugui.button_uids()),
-        TabCarrouselButton = enum_next(ugui.button_uids()),
-        TabPanel = enum_next(ugui.button_uids()),
-        TabNumberbox = enum_next(ugui.button_uids()),
-        TabLabel = enum_next(ugui.button_uids()),
-        TabStress = enum_next(ugui.button_uids()),
-        TabSpinner = enum_next(ugui.button_uids()),
-        TabTabcontrol = enum_next(ugui.button_uids()),
-        TabWindow = enum_next(ugui.button_uids()),
-        TabCheckbox = enum_next(ugui.button_uids()),
+        MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
 
         CardCoreOverlap = enum_next(card_uid_count),
         CardCoreChildPosition = enum_next(card_uid_count),
@@ -2020,34 +1999,6 @@ local function make_cards(view_width)
     return cards
 end
 
-local function draw_tabs(window_width)
-    local tab_widths = {}
-    local total_width = 0
-    local gap = 2
-    for i = 1, #tab_names do
-        local text_width = painter.measure_text(tab_names[i], {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
-        }).w
-        tab_widths[i] = text_width + 18
-        total_width = total_width + tab_widths[i]
-    end
-    total_width = total_width + gap * (#tab_names - 1)
-    local x = math.max(8, (window_width - total_width) / 2)
-
-    for i = 1, #tab_names do
-        local selected = state.selected_tab == i
-        if ugui.button({
-                uid = UID[tab_uid_names[i]],
-                x = x, y = 42, w = tab_widths[i], h = 26,
-                text = tab_names[i],
-            }) then
-            state.selected_tab = i
-        end
-        x = x + tab_widths[i] + gap
-    end
-end
-
 local stress_tabcontrol_uid_count = ugui.tabcontrol_uids(#stress_tab_items)
 
 local stress_control_builders = {
@@ -2206,7 +2157,7 @@ local function place_stress_nested_panels(level, width, height)
 end
 
 local function draw_stress_content(window_width, window_height)
-    local viewport_y = 82
+    local viewport_y = 8
     local viewport_width = math.max(1, window_width - 16)
     local viewport_height = math.max(1, window_height - viewport_y - 8)
     ugui.panel({
@@ -2224,18 +2175,18 @@ local function draw_stress_content(window_width, window_height)
     end)
 end
 
-local function draw_content(window_width, window_height)
+local function draw_tab_content(window_width, window_height)
     if state.selected_tab == 2 then
         draw_stress_content(window_width, window_height)
         return
     end
 
     local cards = make_cards(0)
-    local content_width = math.min(900, window_width - 32)
-    local viewport_width = content_width - 22
+    local content_width = math.max(1, math.min(900, window_width - 16))
+    local viewport_width = math.max(1, content_width - 22)
     local viewport_x = (window_width - content_width) / 2
-    local viewport_y = 82
-    local viewport_height = math.max(100, window_height - viewport_y - 16)
+    local viewport_y = 8
+    local viewport_height = math.max(1, window_height - viewport_y - 8)
     local total_height = 14
     for i = 1, #cards do
         total_height = total_height + cards[i].height + 12
@@ -2283,6 +2234,24 @@ local function draw_content(window_width, window_height)
             y = y + card.height + 12
         end
     end)
+end
+
+local function draw_content(window_width, window_height)
+    local tabcontrol_width = math.max(1, window_width - 16)
+    local tabcontrol_height = math.max(1, window_height - 50)
+    local content_height = math.max(1, tabcontrol_height - ugui.tabcontrol_style.rail_size)
+    local result = ugui.tabcontrol({
+        uid = UID.MainTabcontrol,
+        x = 8,
+        y = 42,
+        w = tabcontrol_width,
+        h = tabcontrol_height,
+        items = tab_names,
+        selected_index = state.selected_tab,
+    }, function()
+        draw_tab_content(tabcontrol_width, content_height)
+    end)
+    state.selected_tab = result.selected_index
 end
 
 local root_control = {
@@ -2348,7 +2317,6 @@ emu.atpaint(function()
         background_repeat = 'no-repeat',
         background_size = {x = image_size, y = image_size},
     })
-    draw_tabs(window_width)
     draw_content(window_width, window_height)
 
     end_frame()
