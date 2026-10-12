@@ -83,6 +83,10 @@ ugui.button({ ..., button_back_colors = { [ugui.visual_state.normal] = "#FF0000"
 
 Simple huh? The table you provide is merged in, so values you don't provide (so [ugui.visual_state.hovered] and its friends in this contrived example) are filled in automatically with the base values.
 
+Other changes related to this:
+
+- Moved `ugui.standard_styler.draw_icon` to `ugui.draw_icon`
+
 ### 💡 Tips
 
 #### Replace `UguiControl.rectangle` with `x/y/w/h`.

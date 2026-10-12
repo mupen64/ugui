@@ -120,7 +120,7 @@ end
 
 local function window_draw_resize_handle(control)
     local data = ugui.internal.control_data[control.uid]
-    ugui.standard_styler.draw_icon(
+    ugui.draw_icon(
         data.render_rect,
         control.window_border_colors[ugui.visual_states.normal],
         'diagonal_grip_bottom_right')
