@@ -238,6 +238,10 @@ ugui.end_frame = function()
             "Tried to call end_frame() while a frame wasn't already in progress. Start a frame with begin_frame() before ending an in-progress one.")
     end
 
+    if ugui.DEBUG then
+        ugui.internal.add_debug_overlay_controls()
+    end
+
     -- 1. Measure
     ugui.internal.foreach_scene_node(function(node)
         local desired_size = nil
@@ -370,10 +374,6 @@ ugui.end_frame = function()
         data.render_rect.x = data.render_rect.x + p.pl + p.pr
         data.render_rect.y = data.render_rect.y + p.pt + p.pb
     end)
-
-    if ugui.DEBUG then
-        ugui.internal.add_debug_overlay_controls()
-    end
 
     -- 1. Input processing pass
     local section_start = ugui.DEBUG and os.clock()
