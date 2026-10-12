@@ -225,7 +225,85 @@ end
 ---Provides custom drawing for ListBox.
 ---@param control ListBox
 ugui.listbox_draw = function(control)
-    ugui.standard_styler.draw_listbox(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
+
+    local visual_state = ugui.get_visual_state(control)
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+    p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
+
+    local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
+    local scroll_x = data.scroll_x and data.scroll_x or 0
+    local scroll_y = data.scroll_y and data.scroll_y or 0
+
+    local index_begin = (scroll_y * (content_bounds.height - rectangle.height)) / control.listbox_item_height
+    local index_end = (rectangle.height + (scroll_y * (content_bounds.height - rectangle.height))) / control.listbox_item_height
+    index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
+    index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
+
+    local x_offset = math.max((content_bounds.width - rectangle.width) * scroll_x, 0)
+
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+
+    p:save()
+    p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+
+    for i = index_begin, index_end, 1 do
+        local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * (content_bounds.height - rectangle.height))
+
+        local item_visual_state = ugui.visual_states.normal
+        if not control._enabled then
+            item_visual_state = ugui.visual_states.disabled
+        end
+
+        if data.selected_index == i and control._enabled then
+            item_visual_state = ugui.visual_states.active
+        end
+
+        if not control.items[i] then
+            goto continue
+        end
+
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect({
+            x = rectangle.x - x_offset,
+            y = rectangle.y + y_offset,
+            width = math.max(content_bounds.width, rectangle.width),
+            height = control.listbox_item_height,
+        }))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[item_visual_state]))
+
+        local rect = {
+            x = (rectangle.x - x_offset) + 2,
+            y = rectangle.y + y_offset,
+            width = math.max(content_bounds.width, rectangle.width) - 4,
+            height = control.listbox_item_height,
+        }
+        ugui.internal.draw_rich_text({
+            rectangle = rect,
+            align_x = ugui.alignment.start,
+            text = control.items[i],
+            color = control.listbox_item_text_colors[item_visual_state],
+            plaintext = plaintext,
+            text_antialiased = text_antialiased,
+            font_name = font_name,
+            font_size = font_size,
+            icon_size = icon_size,
+            wrap = false,
+        })
+        ::continue::
+    end
+
+    p:restore()
 end
 
 ---@param control ListBox
