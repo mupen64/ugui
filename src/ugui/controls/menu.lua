@@ -79,11 +79,13 @@ end
 ---@param items MenuItem[]
 ---@param control Menu
 local function menu_size(items, control)
+    local font_name = ugui.internal.get_inherited_prop_value(control, "font_name")
+    local font_size = ugui.internal.get_inherited_prop_value(control, "font_size")
     local max_text_width = 0
     for i = 1, #items do
         local size = painter.measure_text(items[i].text, {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
+            family = font_name,
+            size = font_size,
         })
         max_text_width = math.max(max_text_width, size.w)
     end
