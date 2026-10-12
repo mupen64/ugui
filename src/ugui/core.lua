@@ -285,26 +285,6 @@ ugui.end_frame = function()
         end
     end, true)
 
-    -- Arrange
-    ugui.internal.foreach_scene_node(function(node)
-        local data = ugui.internal.control_data[node.control.uid]
-
-        local parent_render_rect
-        if node.parent and node.parent.control then
-            local parent_data = ugui.internal.control_data[node.parent.control.uid]
-            parent_render_rect = parent_data.render_rect
-        else
-            parent_render_rect = {
-                x = 0,
-                y = 0,
-                width = ugui.internal.environment.window_size.x,
-                height = ugui.internal.environment.window_size.y,
-            }
-        end
-        data.render_rect.x = node.control.x + parent_render_rect.x
-        data.render_rect.y = node.control.y + parent_render_rect.y
-    end)
-
 
     ---@param control UguiControl?
     ---@return { pl: number, pr: number, pt: number, pb: number }
@@ -343,15 +323,28 @@ ugui.end_frame = function()
     ugui.internal.foreach_scene_node(function(node)
         local data = ugui.internal.control_data[node.control.uid]
         local p = normalize_padding(node.control)
-        data.render_rect.width = data.render_rect.width + (p.pl + p.pr) * 2
-        data.render_rect.height = data.render_rect.height + (p.pt + p.pb) * 2
+        data.render_rect.width = data.render_rect.width + p.pl + p.pr
+        data.render_rect.height = data.render_rect.height + p.pt + p.pb
     end, true)
 
     ugui.internal.foreach_scene_node(function(node)
         local data = ugui.internal.control_data[node.control.uid]
-        local p = normalize_padding(node.parent and node.parent.control or nil)
-        data.render_rect.x = data.render_rect.x + p.pl + p.pr
-        data.render_rect.y = data.render_rect.y + p.pt + p.pb
+        local parent_control = node.parent and node.parent.control
+        local p = normalize_padding(parent_control)
+
+        local parent_render_rect
+        if parent_control then
+            parent_render_rect = ugui.internal.control_data[parent_control.uid].render_rect
+        else
+            parent_render_rect = {
+                x = 0,
+                y = 0,
+                width = ugui.internal.environment.window_size.x,
+                height = ugui.internal.environment.window_size.y,
+            }
+        end
+        data.render_rect.x = node.control.x + parent_render_rect.x + p.pl
+        data.render_rect.y = node.control.y + parent_render_rect.y + p.pt
     end)
 
     -- 1. Input processing pass
