@@ -17,17 +17,53 @@ TBD
 
 ### ⛔ Breaking changes
 
-#### `ugui.begin_frame` requires a root control
+#### `ugui.begin_frame` requires root properties as second parameter
 
-Pass the user-owned root control table as the second argument to `ugui.begin_frame`
+The second parameter of `ugui.begin_frame` is now the root control
+
+#### Property inheritance
+
+Some properties on `UguiControl` are now "inherited".
+
+This means that child controls inherit properties from the closest control in the parent chain, which is the the control chain from said control all the way to the scene root.
+
+Here's a visualization:
+
+```lua
+ugui.begin_frame(
+    { ... }, -- environment
+    { ..., font_name = "Consolas" } -- root properties
+)
+ugui.label({ ... }) -- The effective font_name for this control is `Consolas`, not `nil`!
+```
+
+```lua
+ugui.begin_frame(
+    { ... }, -- environment
+    { ..., font_name = "Consolas" } -- root properties
+)
+ugui.label({ ..., font_name = "Segoe UI" }) -- The effective font_name for this control is `Segoe UI`.
+```
+
+```lua
+ugui.begin_frame(
+    { ... }, -- environment
+    { ... } -- root properties
+)
+ugui.label({ ... }) -- Error, couldn't resolve font_name to anything because it wasn't specified in the root properties set.
+```
 
 #### Label text layout
 
 Moved `Label.wrap`, `clip`, `fit`, `align_x`, and `align_y` to inherited `UguiControl` properties named `text_wrap`, `text_clip`, `text_fit`, `text_align_x`, and `text_align_y`.
 
-#### `ugui.apply_nineslice`, `ugui.free` removed
+`Label.color` has moved to `UguiControl.text_color`, and `Label.font_size` and `Label.font_name` have moved to `UguiControl`.
 
-Nineslice support has been removed. There is currently no alternative to this.
+You can leverage the inherited nature of these properties to reduce code duplication in certain cases.
+
+#### Nineslice support removed
+
+`ugui.apply_nineslice`, `ugui.free` have been removed. There is currently no alternative to this.
 
 TODO: Reimplement in a nicer way for 6.0.0
 
@@ -43,14 +79,6 @@ If you're using them for text and icon sizes, switch to `UguiControl.text_<...>`
 
 If you're using them for per-control styling, switch to overriding `UguiControl.style` and reading from `ugui.<type>_style`.
 
-#### Label text properties changed
-
-`Label.color` has moved to `UguiControl.text_color`, and `Label.font_size` and `Label.font_name` have moved to `UguiControl`.
-
-All three properties are inherited by child controls, similar to `is_enabled`.
-
-You can leverage the cascading nature of these properties to reduce code duplication in certain cases.
-
 #### Styler fields moved
 
 `standard_styler.params.cleartype` was moved to `UguiControl.text_antialiased`.
@@ -61,9 +89,11 @@ You can leverage the cascading nature of this property to reduce code duplicatio
 
 ### 💡 Tips
 
-#### Replace `Control.rectangle ` with `x/y/w/h`.
+#### Replace `UguiControl.rectangle` with `x/y/w/h`.
 
-Replace `Control.rectangle ` with the individual fields `x/y/w/h`. They're all nullable and have sensible defaults.
+Replace `UguiControl.rectangle ` with the individual fields `x/y/w/h`. They're all nullable, unlike the rectangle fields, which means you can omit those you dont need.
+
+`w`/`h` even default to `"auto"`, which is a much more sensible default.
 
 # 5.1.0
 
