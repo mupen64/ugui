@@ -38,10 +38,6 @@ ugui.standard_styler = {
 
         --- The font size.
         font_size = 12,
-
-        --- The default icon size.
-        icon_size = 12,
-
     },
 
     ---Draws an icon with the specified parameters.
@@ -198,9 +194,11 @@ ugui.standard_styler = {
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string The font name to use for the text.
     ---@param font_size number The font size to use for the text.
-    ---@param icon_size number? The rich-text icon size. If nil, the standard styler default is used.
+    ---@param icon_size number The icon size.
     ---@return { segment_data: { segment: RichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
     compute_rich_text = function(text, plaintext, font_name, font_size, icon_size)
+        ugui.internal.assert(icon_size ~= nil, 'expected icon_size to be number')
+
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
         end
@@ -229,7 +227,6 @@ ugui.standard_styler = {
         end
 
         local segment_data = {}
-        icon_size = icon_size or ugui.standard_styler.params.icon_size
         local x = 0
         local max_height = 0
 
@@ -298,7 +295,7 @@ ugui.standard_styler = {
         local fit = params.fit
         local clip = params.clip
         local text_antialiased = params.text_antialiased ~= false
-        local icon_size = params.icon_size or ugui.standard_styler.params.icon_size
+        local icon_size = params.icon_size
 
         align_x = align_x or ugui.alignment.center
         align_y = align_y or ugui.alignment.center
