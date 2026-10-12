@@ -237,7 +237,7 @@ local listbox_measure = function(control)
     local w = 0
     if control.horizontal_scroll then
         for i = 1, #control.items, 1 do
-            local result = ugui.standard_styler.compute_rich_text(control.items[i], plaintext, font_name, font_size, icon_size)
+            local result = ugui.internal.compute_rich_text(control.items[i], plaintext, font_name, font_size, icon_size)
             w = math.max(w, result.size.x)
         end
     end

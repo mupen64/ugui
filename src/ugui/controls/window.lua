@@ -95,7 +95,7 @@ local function window_draw_rotated_title(control, angle)
     p:save()
     p:translate(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2)
     p:rotate(angle)
-    ugui.standard_styler.draw_rich_text({
+    ugui.internal.draw_rich_text({
         rectangle = {
             x = -rectangle.height / 2,
             y = -rectangle.width / 2,

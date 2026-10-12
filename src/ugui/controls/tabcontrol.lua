@@ -75,7 +75,7 @@ ugui.tabcontrol = function(control, fn)
         local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
         for i = 1, #control.items do
             local item = control.items[i]
-            local width = ugui.standard_styler.compute_rich_text(
+            local width = ugui.internal.compute_rich_text(
                 item,
                 plaintext,
                 font_name,

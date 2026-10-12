@@ -85,7 +85,8 @@ Simple huh? The table you provide is merged in, so values you don't provide (so 
 
 Other changes related to this:
 
-- Moved `ugui.standard_styler.draw_icon` to `ugui.draw_icon`
+- Moved `ugui.standard_styler.draw_icon` to `ugui.draw_icon`.
+- `ugui.standard_styler.compute_rich_text` and `ugui.standard_styler.draw_rich_text` are no longer available publicly.
 
 ### 💡 Tips
 

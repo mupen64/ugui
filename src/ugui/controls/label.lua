@@ -40,7 +40,7 @@ local label_measure = function(control, constraint)
         return {x = size.w, y = size.h}
     end
 
-    return ugui.standard_styler.compute_rich_text(
+    return ugui.internal.compute_rich_text(
         control.text,
         plaintext,
         properties.font_name,
@@ -56,7 +56,7 @@ ugui.label_draw = function(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local data = ugui.internal.control_data[control.uid]
-    ugui.standard_styler.draw_rich_text({
+    ugui.internal.draw_rich_text({
         rectangle = data.render_rect,
         align_x = properties.text_align_x,
         align_y = properties.text_align_y,
