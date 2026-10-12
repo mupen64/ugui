@@ -79,8 +79,8 @@ end
 ---@param items MenuItem[]
 ---@param control Menu
 local function menu_size(items, control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, "font_name")
-    local font_size = ugui.internal.get_inherited_prop_value(control, "font_size")
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     local max_text_width = 0
     for i = 1, #items do
         local size = painter.measure_text(items[i].text, {
@@ -242,9 +242,95 @@ end
 ugui.menu_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
+    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+
     for i = 1, #visible_menus do
         local menu = visible_menus[i]
-        ugui.standard_styler.draw_menu(control, menu.rectangle, data.hovered_path[menu.depth])
+        local rectangle = menu.rectangle
+        local hovered_index = data.hovered_path[menu.depth]
+        local visual_state = ugui.get_visual_state(control)
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_border_colors[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_colors[visual_state]))
+        if hovered_index == nil then
+            hovered_index = ugui.internal.control_data[control.uid].hovered_index
+        end
+
+        local y = rectangle.y
+
+        for item_index = 1, #control.items do
+            local item = control.items[item_index]
+            local item_rectangle = ugui.internal.inflate_rect({
+                x = rectangle.x,
+                y = y,
+                width = rectangle.width,
+                height = control.menu_item_height,
+            }, -1)
+
+            local item_visual_state = ugui.visual_states.normal
+            if hovered_index == item_index then
+                item_visual_state = ugui.visual_states.hovered
+            end
+            if item.enabled == false then
+                item_visual_state = ugui.visual_states.disabled
+            end
+
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect(item_rectangle))
+            p:fill(ugui.internal.color_source_to_painter_color(control.menu_item_back_colors[item_visual_state]))
+            local text_color = control.menu_item_text_colors[item_visual_state]
+            p:save()
+            p:clip(ugui.internal.rect_to_painter_rect(item_rectangle))
+
+            if item.checked then
+                local icon_rect = ugui.internal.inflate_rect({
+                    x = item_rectangle.x + (control.menu_item_left_padding - item_rectangle.height) * 0.5,
+                    y = item_rectangle.y,
+                    width = item_rectangle.height,
+                    height = item_rectangle.height,
+                }, -3)
+                ugui.draw_icon(icon_rect, text_color, 'checkmark')
+            end
+
+            if item.items then
+                local icon_rect = ugui.internal.inflate_rect({
+                    x = item_rectangle.x + item_rectangle.width - control.menu_item_right_padding,
+                    y = item_rectangle.y,
+                    width = control.menu_item_right_padding,
+                    height = item_rectangle.height,
+                }, -3)
+                ugui.draw_icon(icon_rect, text_color, 'arrow_right')
+            end
+
+            local text_rect = {
+                x = item_rectangle.x + control.menu_item_left_padding,
+                y = item_rectangle.y,
+                width = 9999999,
+                height = item_rectangle.height,
+            }
+
+            p:begin_path()
+            p:text(item.text, ugui.internal.rect_to_painter_rect(text_rect), {
+                family = font_name,
+                size = font_size,
+                weight = 400,
+                slant = 'normal',
+                align_x = 'left',
+                align_y = 'center',
+                antialiased = text_antialiased ~= false,
+                overflow = 'visible',
+                clip = false,
+            })
+            p:fill(ugui.internal.color_source_to_painter_color(text_color))
+            p:restore()
+            y = y + control.menu_item_height
+        end
     end
 end
 
