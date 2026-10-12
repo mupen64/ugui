@@ -21,18 +21,6 @@
 
 --- The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
-
-    --- The fallback text color for controls without an inherited or explicit text color.
-    text_color = '#000000',
-
-    params = {
-        --- The monospace variant font name.
-        monospace_font_name = 'Consolas',
-
-        --- The color filter used for rendering controls. Only applies to cached control rendering.
-        color_filter = ugui.color_source_to_rgba8('#FFFFFFFF'),
-    },
-
     ---Draws an icon with the specified parameters.
     ---@param rectangle UguiRect The icon's bounds.
     ---@param color UguiColorSource? The icon's fill color.
