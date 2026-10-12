@@ -2283,10 +2283,7 @@ emu.atpaint(function()
         text_align_x = ugui.alignment.center,
         hittestable = false,
     })
-    local title_width = painter.measure_text(header_text, {
-        family = ugui.standard_styler.params.font_name,
-        size = 16,
-    }).w
+    local title_width = 120
     local image_size = 22
     local image_gap = 8
     local group_width = title_width + image_size * 2 + image_gap * 2

@@ -630,9 +630,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
         and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
         local padding = ugui.tooltip_style.padding
         local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-            or ugui.standard_styler.params.font_name
         local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-            or ugui.standard_styler.params.font_size
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')

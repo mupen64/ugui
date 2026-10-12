@@ -11,9 +11,9 @@
 ---@field text RichText The rich text.
 ---@field color UguiColorSource The rich text's color. If a rich text segment contains a color, it is used instead.
 ---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
----@field font_name string? The font name to use for the text. If nil, the default is assumed.
----@field font_size number? The font size to use for the text. If nil, the default is assumed.
----@field icon_size number? The rich-text icon size. If nil, the standard styler default is used.
+---@field font_name string The font name to use for the text. If nil, the default is assumed.
+---@field font_size number The font size to use for the text. If nil, the default is assumed.
+---@field icon_size number The rich-text icon size. If nil, the standard styler default is used.
 ---@field wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
 ---@field fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
 ---@field clip boolean? Whether the text is clipped to the rectangle. If nil, false is assumed.
@@ -26,10 +26,6 @@ ugui.standard_styler = {
     text_color = '#000000',
 
     params = {
-
-        --- The font name.
-        font_name = 'MS Shell Dlg 2',
-
         --- The monospace variant font name.
         monospace_font_name = 'Consolas',
 
@@ -299,8 +295,6 @@ ugui.standard_styler = {
 
         align_x = align_x or ugui.alignment.center
         align_y = align_y or ugui.alignment.center
-        font_name = font_name or ugui.standard_styler.params.font_name
-        font_size = font_size or ugui.standard_styler.params.font_size
 
         local clip_painter
         if clip then
@@ -597,6 +591,9 @@ ugui.standard_styler = {
     ---@param text_antialiased boolean? Whether the text is anti-aliased. If nil, true is assumed.
     ---@param control Menu The menu control.
     draw_menu_item = function(item, rectangle, visual_state, text_antialiased, control)
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -634,8 +631,8 @@ ugui.standard_styler = {
 
         p:begin_path()
         p:text(item.text, ugui.internal.rect_to_painter_rect(text_rect), {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
+            family = font_name,
+            size = font_size,
             weight = 400,
             slant = 'normal',
             align_x = 'left',
@@ -691,6 +688,8 @@ ugui.standard_styler = {
     draw_textbox = function(control, visual_state)
         local data = ugui.internal.control_data[control.uid]
         local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
         local rectangle = data.render_rect
         local text<const> = data.text
         local scroll_offset = data.scroll_offset
@@ -716,8 +715,8 @@ ugui.standard_styler = {
             height = rectangle.height,
         }))
         local text_style = {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
+            family = font_name,
+            size = font_size,
         }
         local text_x_align = control.text_x_align
         if scroll_offset == 1 and
@@ -751,7 +750,7 @@ ugui.standard_styler = {
         local caret_x
         local selection_start_x
         local selection_width
-        local caret_height<const> = ugui.standard_styler.params.font_size * 1.5
+        local caret_height<const> = font_size * 1.5
 
         if should_visualize_selection or should_draw_caret then
             local first_visible_index = math.max(1, scroll_offset)
@@ -1143,6 +1142,8 @@ ugui.standard_styler = {
     ---@param control table A table abiding by the ugui control contract
     ---@return _ table A rectangle specifying the desired bounds of the content as `{x = 0, y = 0, width: number, height: number}`.
     get_desired_listbox_content_bounds = function(control)
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
         local item_height = control.listbox_item_height or ugui.listbox_mixin.listbox_item_height
         -- Since horizontal content bounds measuring is expensive, we only do this if explicitly enabled.
         local max_width = 0
@@ -1150,8 +1151,8 @@ ugui.standard_styler = {
             for i = 1, #control.items do
                 local value = control.items[i]
                 local width = painter.measure_text(value, {
-                    family = ugui.standard_styler.params.font_name,
-                    size = ugui.standard_styler.params.font_size,
+                    family = font_name,
+                    size = font_size,
                 }).w
 
                 if width > max_width then

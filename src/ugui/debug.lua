@@ -548,7 +548,7 @@ ugui.internal.draw_debug_overlay = function()
     local function draw_debug_text(text, rectangle, align_x, align_y, color)
         p:begin_path()
         p:text(text, ugui.internal.rect_to_painter_rect(rectangle), {
-            family = ugui.standard_styler.params.font_name,
+            family = 'MS Shell Dlg 2',
             size = debug_font_size,
             align_x = align_x or 'center',
             align_y = align_y or 'top',
