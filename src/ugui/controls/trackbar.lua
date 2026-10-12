@@ -74,7 +74,62 @@ end
 ---Provides custom drawing for Trackbar.
 ---@param control Trackbar
 ugui.trackbar_draw = function(control)
-    ugui.standard_styler.draw_trackbar(control)
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
+    local visual_state = ugui.get_visual_state(control)
+
+    if ugui.internal.mouse_captured_control == control.uid and control._enabled then
+        visual_state = ugui.visual_states.active
+    end
+
+    local is_horizontal = rectangle.width > rectangle.height
+    local track_rectangle = {}
+    if not is_horizontal then
+        track_rectangle = {
+            x = rectangle.x + rectangle.width / 2 - control.trackbar_track_thickness / 2,
+            y = rectangle.y,
+            width = control.trackbar_track_thickness,
+            height = rectangle.height,
+        }
+    else
+        track_rectangle = {
+            x = rectangle.x,
+            y = rectangle.y + rectangle.height / 2 - control.trackbar_track_thickness / 2,
+            width = rectangle.width,
+            height = control.trackbar_track_thickness,
+        }
+    end
+
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(track_rectangle, 1)))
+    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_border_colors[visual_state]))
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(track_rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_back_colors[visual_state]))
+
+    local effective_bar_height = math.min(
+        (is_horizontal and rectangle.height or rectangle.width) * 2,
+        control.trackbar_bar_height)
+    local head_rectangle = {}
+    if not is_horizontal then
+        head_rectangle = {
+            x = rectangle.x + rectangle.width / 2 - effective_bar_height / 2,
+            y = rectangle.y + (data.value * rectangle.height) - control.trackbar_bar_width / 2,
+            width = effective_bar_height,
+            height = control.trackbar_bar_width,
+        }
+    else
+        head_rectangle = {
+            x = rectangle.x + (data.value * rectangle.width) - control.trackbar_bar_width / 2,
+            y = rectangle.y + rectangle.height / 2 - effective_bar_height / 2,
+            width = control.trackbar_bar_width,
+            height = effective_bar_height,
+        }
+    end
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(head_rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_thumb_colors[visual_state]))
 end
 
 ---Places a Trackbar.
