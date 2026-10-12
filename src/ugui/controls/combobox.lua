@@ -174,8 +174,10 @@ ugui.combobox = function(control, fn)
             fn()
         end
     end, initialize_combobox_data)
+
     local data = ugui.internal.control_data[control.uid]
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local render_rect = data.render_rect
 
     -- TODO: Move the editable textbox/button mode controls to be a child of combobox
     if control.editable then
@@ -244,38 +246,14 @@ ugui.combobox = function(control, fn)
             data.filtered_to_original = nil
         end
 
-        local listbox_measure_control = ugui.internal.deep_merge(control.combobox_listbox_mixin, {
-            items = items_to_show,
-        })
-        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(listbox_measure_control)
-
-        local data = ugui.internal.control_data[control.uid]
-        local render_rect = data.render_rect
-        local width = control.w
-        if render_rect.x + width > ugui.internal.environment.window_size.x then
-            width = ugui.internal.environment.window_size.x - render_rect.x
-        end
-
-        local height = content_bounds.height
-        if render_rect.y + height > ugui.internal.environment.window_size.y then
-            height = ugui.internal.environment.window_size.y - render_rect.y -
-                listbox_measure_control.listbox_item_height * 2
-        end
-
-        local list_rect = {
-            x = render_rect.x,
-            y = render_rect.y + control.h,
-            width = width,
-            height = height,
-        }
+        -- FIXME: Reimplement out-of-bounds avoidance for tall/wide listboxes that'd escape window_size
 
         -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
         local listbox = ugui.internal.deep_merge(control.combobox_listbox_mixin, {
             uid = listbox_uid,
-            x = list_rect.x,
-            y = list_rect.y,
-            w = list_rect.width,
-            h = list_rect.height,
+            x = render_rect.x,
+            y = render_rect.y,
+            w = render_rect.width,
             items = items_to_show,
             selected_index = data.selected_index,
             plaintext = plaintext,

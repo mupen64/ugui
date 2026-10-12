@@ -90,9 +90,16 @@ local function listbox_get_return_value(control, data)
         width = render_rect.width,
         height = render_rect.height,
     }
-    local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local x_overflow = content_bounds.width > rectangle.width
-    local y_overflow = content_bounds.height > rectangle.height
+
+    if not data.desired_size then
+        return {
+            primary = data.selected_index,
+            meta = {signal_change = ugui.signal_change_states.none},
+        }
+    end
+
+    local x_overflow = data.desired_size.x > rectangle.width
+    local y_overflow = data.desired_size.y > rectangle.height
 
     if x_overflow then
         rectangle.height = rectangle.height - control.listbox_scrollbar_mixin.scrollbar_thickness
@@ -237,16 +244,15 @@ ugui.listbox_draw = function(control)
     p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
     p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
 
-    local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     local scroll_x = data.scroll_x and data.scroll_x or 0
     local scroll_y = data.scroll_y and data.scroll_y or 0
 
-    local index_begin = (scroll_y * (content_bounds.height - rectangle.height)) / control.listbox_item_height
-    local index_end = (rectangle.height + (scroll_y * (content_bounds.height - rectangle.height))) / control.listbox_item_height
+    local index_begin = (scroll_y * (data.desired_size.y - rectangle.height)) / control.listbox_item_height
+    local index_end = (rectangle.height + (scroll_y * (data.desired_size.y - rectangle.height))) / control.listbox_item_height
     index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
     index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
 
-    local x_offset = math.max((content_bounds.width - rectangle.width) * scroll_x, 0)
+    local x_offset = math.max((data.desired_size.x - rectangle.width) * scroll_x, 0)
 
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
@@ -258,7 +264,7 @@ ugui.listbox_draw = function(control)
     p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
 
     for i = index_begin, index_end, 1 do
-        local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * (content_bounds.height - rectangle.height))
+        local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * (data.desired_size.y - rectangle.height))
 
         local item_visual_state = ugui.visual_states.normal
         if not control._enabled then
@@ -277,7 +283,7 @@ ugui.listbox_draw = function(control)
         p:rect(ugui.internal.rect_to_painter_rect({
             x = rectangle.x - x_offset,
             y = rectangle.y + y_offset,
-            width = math.max(content_bounds.width, rectangle.width),
+            width = math.max(data.desired_size.x, rectangle.width),
             height = control.listbox_item_height,
         }))
         p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[item_visual_state]))
@@ -285,7 +291,7 @@ ugui.listbox_draw = function(control)
         local rect = {
             x = (rectangle.x - x_offset) + 2,
             y = rectangle.y + y_offset,
-            width = math.max(content_bounds.width, rectangle.width) - 4,
+            width = math.max(data.desired_size.x, rectangle.width) - 4,
             height = control.listbox_item_height,
         }
         ugui.internal.draw_rich_text({
@@ -336,56 +342,46 @@ ugui.listbox = function(control, fn)
     control = ugui.internal.deep_merge(ugui.listbox_mixin, control)
     control.draw = control.draw or ugui.listbox_draw
     control.measure = control.measure or listbox_measure
-    local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local width = control.w or 0
-    local height = control.h or 0
-    local x_overflow = content_bounds.width > width
-    local y_overflow = content_bounds.height > height
-
-    -- If we need scrollbars, we shrink the control bounds to accomodate them.
-    if x_overflow then
-        control.h = height - control.listbox_scrollbar_mixin.scrollbar_thickness
-    end
-    if y_overflow then
-        control.w = width - control.listbox_scrollbar_mixin.scrollbar_thickness
-    end
-
     control.get_return_value = control.get_return_value or listbox_get_return_value
-    local result = ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
-    local data = ugui.internal.control_data[control.uid]
 
     local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1
     local scrollbar_2_uid<const> = control.uid + listbox_uids.scrollbar_2
 
-    if x_overflow then
-        data.scroll_x = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_mixin, {
-            uid = scrollbar_1_uid,
-            is_enabled = control._enabled,
-            opacity = control.opacity,
-            x = control.x,
-            y = control.y + control.h,
-            w = control.w,
-            h = control.listbox_scrollbar_mixin.scrollbar_thickness,
-            value = data.scroll_x,
-            ratio = 1 / (content_bounds.width / control.w),
-            z_index = control.z_index,
-        }))
-    end
+    local result = ugui.internal.control(control, 'listbox', function()
+        local data = ugui.internal.control_data[control.uid]
+        if data.desired_size then
+            local x_overflow<const> = data.desired_size.x > data.render_rect.width
+            local y_overflow<const> = data.desired_size.y > data.render_rect.height
 
-    if y_overflow then
-        data.scroll_y = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_mixin, {
-            uid = scrollbar_2_uid,
-            is_enabled = control._enabled,
-            opacity = control.opacity,
-            x = control.x + control.w,
-            y = control.y,
-            w = control.listbox_scrollbar_mixin.scrollbar_thickness,
-            h = control.h,
-            value = data.scroll_y,
-            ratio = 1 / (content_bounds.height / control.h),
-            z_index = control.z_index,
-        }))
-    end
+            if x_overflow then
+                data.scroll_x = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_mixin, {
+                    uid = scrollbar_1_uid,
+                    x = 0,
+                    y = data.render_rect.height,
+                    w = data.render_rect.width,
+                    h = control.listbox_scrollbar_mixin.scrollbar_thickness,
+                    value = data.scroll_x,
+                    ratio = 1 / (data.desired_size.x / data.render_rect.width),
+                }))
+            end
+
+            if y_overflow then
+                data.scroll_y = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_mixin, {
+                    uid = scrollbar_2_uid,
+                    x = data.render_rect.width,
+                    y = 0,
+                    w = control.listbox_scrollbar_mixin.scrollbar_thickness,
+                    h = data.render_rect.height,
+                    value = data.scroll_y,
+                    ratio = 1 / (data.desired_size.y / data.render_rect.height),
+                }))
+            end
+        end
+
+        if fn then
+            fn()
+        end
+    end, initialize_listbox_data)
 
     return result.primary, result.meta
 end
