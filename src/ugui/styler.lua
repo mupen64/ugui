@@ -24,19 +24,7 @@ ugui.standard_styler = {
 
 
 
-    ---Draws a list frame with the specified parameters.
-    ---@param rectangle UguiRect The control bounds.
-    ---@param visual_state VisualState The control's visual state.
-    ---@param control ListBox The listbox control.
-    draw_list_frame = function(rectangle, visual_state, control)
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
-    end,
+
 
     ---Draws a scrollbar with the specified parameters.
     ---@param control ScrollBar
@@ -90,10 +78,16 @@ ugui.standard_styler = {
     ---@param control ListBox The control table.
     ---@param rectangle UguiRect The list item's bounds.
     draw_list = function(control, rectangle)
+        local p = ugui.internal.painter
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
 
-        ugui.standard_styler.draw_list_frame(rectangle, visual_state, control)
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
 
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
         -- item y position:
