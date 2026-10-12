@@ -242,27 +242,50 @@ ugui.end_frame = function()
         ugui.internal.add_debug_overlay_controls()
     end
 
-    -- 1. Measure
+    -- Measure
     ugui.internal.foreach_scene_node(function(node)
-        local desired_size = nil
-        if node.control.measure then
-            desired_size = node.control.measure(node.control, {x = math.huge, y = math.huge})
+        local control = node.control
+        local data = ugui.internal.control_data[control.uid]
+        local rect = data.render_rect
+
+        local desired_size
+        if control.measure then
+            desired_size = control.measure(control, {x = math.huge, y = math.huge})
+        end
+        data.desired_size = desired_size
+
+        local auto_width = control.w == 'auto'
+        local auto_height = control.h == 'auto'
+        local content_width, content_height = 0, 0
+        if desired_size then
+            content_width = desired_size.x
+            content_height = desired_size.y
+        elseif auto_width or auto_height then
+            for i = 1, #node.children do
+                local child = node.children[i].control
+                local child_rect = ugui.internal.control_data[child.uid].render_rect
+                if auto_width then
+                    content_width = math.max(content_width, child.x + child_rect.width)
+                end
+                if auto_height then
+                    content_height = math.max(content_height, child.y + child_rect.height)
+                end
+            end
         end
 
-        ugui.internal.control_data[node.control.uid].desired_size = desired_size
+        if auto_width then
+            rect.width = content_width
+        else
+            rect.width = control.w
+        end
+        if auto_height then
+            rect.height = content_height
+        else
+            rect.height = control.h
+        end
     end, true)
 
-    ugui.internal.foreach_scene_node(function(node)
-        local data = ugui.internal.control_data[node.control.uid]
-
-        if node.control.w ~= 'auto' then
-            data.render_rect.width = node.control.w
-        end
-        if node.control.h ~= 'auto' then
-            data.render_rect.height = node.control.h
-        end
-    end, true)
-
+    -- Arrange
     ugui.internal.foreach_scene_node(function(node)
         local data = ugui.internal.control_data[node.control.uid]
 
@@ -282,50 +305,6 @@ ugui.end_frame = function()
         data.render_rect.y = node.control.y + parent_render_rect.y
     end)
 
-    -- Resolve auto sizing for pre-determined sizing (simple case)
-    ugui.internal.foreach_scene_node(function(node)
-        local data = ugui.internal.control_data[node.control.uid]
-        if not data.desired_size then
-            return
-        end
-
-        if node.control.w == 'auto' then
-            data.render_rect.width = data.desired_size.x
-        end
-        if node.control.h == 'auto' then
-            data.render_rect.height = data.desired_size.y
-        end
-    end, true)
-
-    -- Resolve auto sizing for "child fit" sizing
-    -- We try to fit all the children
-    ugui.internal.foreach_scene_node(function(node)
-        local data = ugui.internal.control_data[node.control.uid]
-        if data.desired_size then
-            return
-        end
-
-        if node.control.w == 'auto' then
-            local max_child = 0
-            for i = 1, #node.children, 1 do
-                local child = node.children[i].control
-                local child_data = ugui.internal.control_data[child.uid]
-                local child_edge = child.x + child_data.render_rect.width
-                max_child = math.max(max_child, child_edge)
-            end
-            data.render_rect.width = max_child
-        end
-        if node.control.h == 'auto' then
-            local max_child = 0
-            for i = 1, #node.children, 1 do
-                local child = node.children[i].control
-                local child_data = ugui.internal.control_data[child.uid]
-                local child_edge = child.y + child_data.render_rect.height
-                max_child = math.max(max_child, child_edge)
-            end
-            data.render_rect.height = max_child
-        end
-    end, true)
 
     ---@param control UguiControl?
     ---@return { pl: number, pr: number, pt: number, pb: number }
