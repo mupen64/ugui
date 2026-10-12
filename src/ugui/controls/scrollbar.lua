@@ -90,6 +90,7 @@ end
 ---Provides custom drawing for ScrollBar.
 ---@param control ScrollBar
 ugui.scrollbar_draw = function(control)
+    local visual_state = ugui.get_visual_state(control)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = data.render_rect
     local is_horizontal = rectangle.width > rectangle.height
@@ -117,7 +118,13 @@ ugui.scrollbar_draw = function(control)
         }
     end
 
-    ugui.standard_styler.draw_scrollbar(control, thumb_rectangle)
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_back_colors[visual_state]))
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_thumb_colors[visual_state]))
 end
 
 ---Places a ScrollBar.

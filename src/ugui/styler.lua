@@ -26,191 +26,15 @@ ugui.standard_styler = {
 
 
 
-    ---Draws a scrollbar with the specified parameters.
-    ---@param control ScrollBar
-    ---@param thumb_rectangle UguiRect The scrollbar thumb's bounds.
-    draw_scrollbar = function(control, thumb_rectangle)
-        local visual_state = ugui.get_visual_state(control)
-        local data = ugui.internal.control_data[control.uid]
-        local rectangle = data.render_rect
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_back_colors[visual_state]))
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_thumb_colors[visual_state]))
-    end,
 
-    ---Draws a list item with the specified parameters.
-    ---@param control ListBox The associated list control.
-    ---@param item string The list item's text.
-    ---@param rectangle UguiRect The list item's bounds.
-    ---@param visual_state VisualState The control's visual state.
-    draw_list_item = function(control, item, rectangle, visual_state)
-        if not item then
-            return
-        end
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[visual_state]))
 
-        local rect = {
-            x = rectangle.x + 2,
-            y = rectangle.y,
-            width = rectangle.width - 4,
-            height = rectangle.height,
-        }
-        ugui.internal.draw_rich_text({
-            rectangle = rect,
-            align_x = ugui.alignment.start,
-            text = item,
-            color = control.listbox_item_text_colors[visual_state],
-            plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext'),
-            text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased'),
-            icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
-            wrap = false,
-        })
-    end,
 
-    ---Draws a list with the specified parameters.
-    ---@param control ListBox The control table.
-    ---@param rectangle UguiRect The list item's bounds.
-    draw_list = function(control, rectangle)
-        local p = ugui.internal.painter
-        local visual_state = ugui.get_visual_state(control)
-        local data = ugui.internal.control_data[control.uid]
 
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
 
-        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-        -- item y position:
-        -- y = (20 * (i - 1)) - (scroll_y * ((20 * #control.items) - rectangle.height))
-        local scroll_x = data.scroll_x and data.scroll_x or 0
-        local scroll_y = data.scroll_y and data.scroll_y or 0
 
-        local index_begin = (scroll_y *
-                (content_bounds.height - rectangle.height)) /
-            control.listbox_item_height
 
-        local index_end = (rectangle.height + (scroll_y *
-                (content_bounds.height - rectangle.height))) /
-            control.listbox_item_height
 
-        index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
-        index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
 
-        local x_offset = math.max((content_bounds.width - rectangle.width) * scroll_x, 0)
-
-        local p = ugui.internal.painter
-        p:save()
-        p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-
-        for i = index_begin, index_end, 1 do
-            local y_offset = (control.listbox_item_height * (i - 1)) -
-                (scroll_y * (content_bounds.height - rectangle.height))
-
-            local item_visual_state = ugui.visual_states.normal
-            if not control._enabled then
-                item_visual_state = ugui.visual_states.disabled
-            end
-
-            if data.selected_index == i and control._enabled then
-                item_visual_state = ugui.visual_states.active
-            end
-
-            ugui.standard_styler.draw_list_item(control, control.items[i], {
-                x = rectangle.x - x_offset,
-                y = rectangle.y + y_offset,
-                width = math.max(content_bounds.width, rectangle.width),
-                height = control.listbox_item_height,
-            }, item_visual_state)
-        end
-
-        p:restore()
-    end,
-
-    ---Draws a menu frame with the specified parameters.
-    ---@param rectangle UguiRect The control's bounds.
-    ---@param visual_state VisualState The control's visual state.
-    ---@param control Menu The menu control.
-    draw_menu_frame = function(rectangle, visual_state, control)
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.menu_border_colors[visual_state]))
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_colors[visual_state]))
-    end,
-
-    ---Draws a menu item with the specified parameters.
-    ---@param item MenuItem The menu item.
-    ---@param rectangle UguiRect The control's bounds.
-    ---@param visual_state VisualState The control's visual state.
-    ---@param text_antialiased boolean? Whether the text is anti-aliased. If nil, true is assumed.
-    ---@param control Menu The menu control.
-    draw_menu_item = function(item, rectangle, visual_state, text_antialiased, control)
-        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.menu_item_back_colors[visual_state]))
-        local text_color = control.menu_item_text_colors[visual_state]
-        p:save()
-        p:clip(ugui.internal.rect_to_painter_rect(rectangle))
-
-        if item.checked then
-            local icon_rect = ugui.internal.inflate_rect({
-                x = rectangle.x + (control.menu_item_left_padding - rectangle.height) * 0.5,
-                y = rectangle.y,
-                width = rectangle.height,
-                height = rectangle.height,
-            }, -3)
-            ugui.draw_icon(icon_rect, text_color, 'checkmark')
-        end
-
-        if item.items then
-            local icon_rect = ugui.internal.inflate_rect({
-                x = rectangle.x + rectangle.width - (control.menu_item_right_padding),
-                y = rectangle.y,
-                width = control.menu_item_right_padding,
-                height = rectangle.height,
-            }, -3)
-            ugui.draw_icon(icon_rect, text_color, 'arrow_right')
-        end
-
-        local text_rect = {
-            x = rectangle.x + control.menu_item_left_padding,
-            y = rectangle.y,
-            width = 9999999,
-            height = rectangle.height,
-        }
-
-        p:begin_path()
-        p:text(item.text, ugui.internal.rect_to_painter_rect(text_rect), {
-            family = font_name,
-            size = font_size,
-            weight = 400,
-            slant = 'normal',
-            align_x = 'left',
-            align_y = 'center',
-            antialiased = text_antialiased ~= false,
-            overflow = 'visible',
-            clip = false,
-        })
-        p:fill(ugui.internal.color_source_to_painter_color(text_color))
-
-        p:restore()
-    end,
 
     ---Draws a menu with the specified parameters.
     ---@param control Menu The menu control.
@@ -218,12 +42,22 @@ ugui.standard_styler = {
     ---@param hovered_index integer? The item to highlight for this menu level.
     draw_menu = function(control, rectangle, hovered_index)
         local visual_state = ugui.get_visual_state(control)
-        ugui.standard_styler.draw_menu_frame(rectangle, visual_state, control)
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_border_colors[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_colors[visual_state]))
         if hovered_index == nil then
             hovered_index = ugui.internal.control_data[control.uid].hovered_index
         end
 
         local y = rectangle.y
+
+        local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
 
         for i = 1, #control.items do
             local item = control.items[i]
@@ -241,8 +75,56 @@ ugui.standard_styler = {
             if item.enabled == false then
                 visual_state = ugui.visual_states.disabled
             end
-            ugui.standard_styler.draw_menu_item(item, rectangle, visual_state,
-                ugui.internal.get_inherited_prop_value(control, 'text_antialiased'), control)
+
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+            p:fill(ugui.internal.color_source_to_painter_color(control.menu_item_back_colors[visual_state]))
+            local text_color = control.menu_item_text_colors[visual_state]
+            p:save()
+            p:clip(ugui.internal.rect_to_painter_rect(rectangle))
+
+            if item.checked then
+                local icon_rect = ugui.internal.inflate_rect({
+                    x = rectangle.x + (control.menu_item_left_padding - rectangle.height) * 0.5,
+                    y = rectangle.y,
+                    width = rectangle.height,
+                    height = rectangle.height,
+                }, -3)
+                ugui.draw_icon(icon_rect, text_color, 'checkmark')
+            end
+
+            if item.items then
+                local icon_rect = ugui.internal.inflate_rect({
+                    x = rectangle.x + rectangle.width - (control.menu_item_right_padding),
+                    y = rectangle.y,
+                    width = control.menu_item_right_padding,
+                    height = rectangle.height,
+                }, -3)
+                ugui.draw_icon(icon_rect, text_color, 'arrow_right')
+            end
+
+            local text_rect = {
+                x = rectangle.x + control.menu_item_left_padding,
+                y = rectangle.y,
+                width = 9999999,
+                height = rectangle.height,
+            }
+
+            p:begin_path()
+            p:text(item.text, ugui.internal.rect_to_painter_rect(text_rect), {
+                family = font_name,
+                size = font_size,
+                weight = 400,
+                slant = 'normal',
+                align_x = 'left',
+                align_y = 'center',
+                antialiased = text_antialiased ~= false,
+                overflow = 'visible',
+                clip = false,
+            })
+            p:fill(ugui.internal.color_source_to_painter_color(text_color))
+
+            p:restore()
 
             y = y + control.menu_item_height
         end
@@ -701,7 +583,84 @@ ugui.standard_styler = {
     ---@param control ListBox The control table.
     draw_listbox = function(control)
         local data = ugui.internal.control_data[control.uid]
-        ugui.standard_styler.draw_list(control, data.render_rect)
+        local rectangle = data.render_rect
+
+        local visual_state = ugui.get_visual_state(control)
+        local p = ugui.internal.painter
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
+        p:begin_path()
+        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
+
+        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
+        local scroll_x = data.scroll_x and data.scroll_x or 0
+        local scroll_y = data.scroll_y and data.scroll_y or 0
+
+        local index_begin = (scroll_y * (content_bounds.height - rectangle.height)) / control.listbox_item_height
+        local index_end = (rectangle.height + (scroll_y * (content_bounds.height - rectangle.height))) / control.listbox_item_height
+        index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
+        index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
+
+        local x_offset = math.max((content_bounds.width - rectangle.width) * scroll_x, 0)
+
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+        local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+
+        p:save()
+        p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+
+        for i = index_begin, index_end, 1 do
+            local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * (content_bounds.height - rectangle.height))
+
+            local item_visual_state = ugui.visual_states.normal
+            if not control._enabled then
+                item_visual_state = ugui.visual_states.disabled
+            end
+
+            if data.selected_index == i and control._enabled then
+                item_visual_state = ugui.visual_states.active
+            end
+
+            if not control.items[i] then
+                goto continue
+            end
+
+            p:begin_path()
+            p:rect(ugui.internal.rect_to_painter_rect({
+                x = rectangle.x - x_offset,
+                y = rectangle.y + y_offset,
+                width = math.max(content_bounds.width, rectangle.width),
+                height = control.listbox_item_height,
+            }))
+            p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[item_visual_state]))
+
+            local rect = {
+                x = (rectangle.x - x_offset) + 2,
+                y = rectangle.y + y_offset,
+                width = math.max(content_bounds.width, rectangle.width) - 4,
+                height = control.listbox_item_height,
+            }
+            ugui.internal.draw_rich_text({
+                rectangle = rect,
+                align_x = ugui.alignment.start,
+                text = control.items[i],
+                color = control.listbox_item_text_colors[item_visual_state],
+                plaintext = plaintext,
+                text_antialiased = text_antialiased,
+                font_name = font_name,
+                font_size = font_size,
+                icon_size = icon_size,
+                wrap = false,
+            })
+            ::continue::
+        end
+
+        p:restore()
     end,
 
     ---Gets the desired bounds of a listbox's content.

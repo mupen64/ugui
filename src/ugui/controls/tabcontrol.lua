@@ -128,10 +128,7 @@ ugui.tabcontrol = function(control, fn)
     local data = ugui.internal.control_data[control.uid]
 
     if control.tabcontrol_draw_frame then
-        local clone = ugui.internal.deep_merge(control.tabcontrol_listbox_mixin,
-            ugui.internal.deep_clone(control))
-        clone.items = {}
-        ugui.standard_styler.draw_list(clone, data.render_rect)
+        -- FIXME: Reimplement
     end
 
     data.selected_index = selected_index
