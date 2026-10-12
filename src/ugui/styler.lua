@@ -22,23 +22,6 @@
 ---The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
 
-    ---Draws a raised frame with the specified parameters.
-    ---@param control Joystick The control table.
-    ---@param visual_state VisualState The control's visual state.
-    draw_raised_frame = function(control, visual_state)
-        local data = ugui.internal.control_data[control.uid]
-        local rectangle = data.render_rect
-        local back = control.joystick_frame_back_colors or control.joystick_back_colors
-            or ugui.joystick_mixin.joystick_back_colors
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.joystick_border_colors[visual_state]))
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(back[visual_state]))
-    end,
-
     ---Draws an edit frame with the specified parameters.
     ---@param rectangle UguiRect The control bounds.
     ---@param visual_state VisualState The control's visual state.
