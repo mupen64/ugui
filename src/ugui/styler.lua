@@ -22,20 +22,7 @@
 ---The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
 
-    ---Draws an edit frame with the specified parameters.
-    ---@param rectangle UguiRect The control bounds.
-    ---@param visual_state VisualState The control's visual state.
-    ---@param back_colors table<integer, UguiColorSource> The background colors.
-    ---@param border_colors table<integer, UguiColorSource> The border colors.
-    draw_edit_frame = function(rectangle, visual_state, back_colors, border_colors)
-        local p = ugui.internal.painter
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(border_colors[visual_state]))
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(back_colors[visual_state]))
-    end,
+
 
     ---Draws a list frame with the specified parameters.
     ---@param rectangle UguiRect The control bounds.

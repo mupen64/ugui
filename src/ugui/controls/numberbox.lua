@@ -175,12 +175,12 @@ ugui.numberbox_draw = function(control)
     if ugui.internal.keyboard_captured_control == control.uid then
         visual_state = ugui.visual_states.active
     end
-    ugui.standard_styler.draw_edit_frame(
-        rectangle,
-        visual_state,
-        control.numberbox_back_colors,
-        control.numberbox_border_colors
-    )
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.numberbox_border_colors[visual_state]))
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+    p:fill(ugui.internal.color_source_to_painter_color(control.numberbox_back_colors[visual_state]))
 
     local painter_rectangle = ugui.internal.rect_to_painter_rect(rectangle)
     local text_style = {

@@ -92,12 +92,13 @@ ugui.checkbox_draw = function(control)
         height = indicator_size,
     }
 
-    ugui.standard_styler.draw_edit_frame(
-        indicator_rectangle,
-        visual_state,
-        control.checkbox_back_colors,
-        control.checkbox_border_colors
-    )
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(indicator_rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.checkbox_border_colors[visual_state]))
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(indicator_rectangle, -1)))
+    p:fill(ugui.internal.color_source_to_painter_color(control.checkbox_back_colors[visual_state]))
 end
 
 ---Places a CheckBox.

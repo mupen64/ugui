@@ -565,12 +565,13 @@ ugui.textbox_draw = function(control)
         visual_state = ugui.visual_states.active
     end
 
-    ugui.standard_styler.draw_edit_frame(
-        rectangle,
-        visual_state,
-        control.textbox_back_colors,
-        control.textbox_border_colors
-    )
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
+    p:fill(ugui.internal.color_source_to_painter_color(control.textbox_border_colors[visual_state]))
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+    p:fill(ugui.internal.color_source_to_painter_color(control.textbox_back_colors[visual_state]))
     ugui.standard_styler.draw_textbox(control, visual_state)
 end
 
