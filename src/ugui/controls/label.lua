@@ -32,21 +32,19 @@ end
 
 local label_measure = function(control, constraint)
     local properties = get_label_text_properties(control)
-    local font_name = properties.font_name or ugui.standard_styler.params.font_name
-    local font_size = properties.font_size or ugui.standard_styler.params.font_size
 
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     if plaintext or control.text:find('[', 1, true) == nil then
         local text_constraints = properties.text_wrap and {w = constraint.x} or nil
-        local size = painter.measure_text(control.text, {family = font_name, size = font_size}, text_constraints)
+        local size = painter.measure_text(control.text, {family = properties.font_name, size = properties.font_size}, text_constraints)
         return {x = size.w, y = size.h}
     end
 
     return ugui.standard_styler.compute_rich_text(
         control.text,
         plaintext,
-        font_name,
-        font_size,
+        properties.font_name,
+        properties.font_size,
         properties.icon_size
     ).size
 end
