@@ -85,7 +85,7 @@ ugui.tooltip_style = {
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.
----@field public border_radius UguiVector2? The control's border radii. Applies to `fill`/`stroke`, but not to styler-drawn control graphics. If nil, the control has square corners.
+---@field public border_radius UguiVector2? The control's border radii. Applies to `fill`/`stroke`, but not to custom-drawn control graphics. If nil, the control has square corners.
 ---@field public background_image (string | PainterImage)? Background image. Drawn before the control graphics. If nil, no background image will be drawn.
 ---@field public background_repeat UguiBackgroundRepeat? Background image repetition mode. Defaults to `"repeat"`. Requires `background_image`.
 ---@field public background_position UguiVector2? Background image offset in pixels from the control's top-left corner. Requires `background_image`.

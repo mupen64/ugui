@@ -609,10 +609,10 @@ ugui.internal = {
     ---@field align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
     ---@field text RichText The rich text.
     ---@field color UguiColorSource The rich text's color. If a rich text segment contains a color, it is used instead.
-    ---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
-    ---@field font_name string The font name to use for the text. If nil, the default is assumed.
-    ---@field font_size number The font size to use for the text. If nil, the default is assumed.
-    ---@field icon_size number The rich-text icon size. If nil, the standard styler default is used.
+    ---@field plaintext boolean Whether the text is drawn without rich formatting.
+    ---@field font_name string The font name to use for the text.
+    ---@field font_size number The font size to use for the text.
+    ---@field icon_size number The rich-text icon size.
     ---@field wrap boolean? Whether the text wraps at the rectangle's edges. If nil, false is assumed.
     ---@field fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
     ---@field clip boolean? Whether the text is clipped to the rectangle. If nil, false is assumed.

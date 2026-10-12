@@ -17,7 +17,6 @@ local amalgamation_sources = {
     'src/ugui/core.lua',
     'src/ugui/internal.lua',
     'src/ugui/helpers.lua',
-    'src/ugui/styler.lua',
     'src/ugui/debug.lua',
     'src/ugui/controls/control.lua',
     'src/ugui/controls/panel.lua',

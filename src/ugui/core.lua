@@ -43,7 +43,7 @@
 
 
 ---@enum VisualState
--- The possible states of a control, which are used by the styler for drawing.
+---The possible visual states of a control.
 ugui.visual_states = {
     --- The control doesn't accept user interactions.
     disabled = 0,
