@@ -71,21 +71,21 @@ TODO: Reimplement in a nicer way for 6.0.0
 
 Per-control style params like `ugui.standard_styler.params.<type>.<part>.<visual_state>` have been moved to `ugui.<type>_style.<part>.<visual_state>`. Some of them have been extended too.
 
-#### Styler mixins removed
+#### Styler and styler mixins removed
 
-Styler mixins have been removed.
+The styler concept has been removed completely along with styler mixins.
 
-If you're using them for text and icon sizes, switch to `UguiControl.text_<...>`.
+If you're using styler mixins for changing text or icon sizes, switch to just using the text properties in `UguiControl`.
 
-If you're using them for per-control styling, switch to overriding `UguiControl.style` and reading from `ugui.<type>_style`.
+If you're using styler mixins for changing how a control looks (i.e. background color), switch to just passing in the appropriate override fields for the control. Consult the control's implementation in `ugui.<type>_mixin` for this.
 
-#### Styler fields moved
+Here's how you'd do that for a button:
 
-`standard_styler.params.cleartype` was moved to `UguiControl.text_antialiased`.
+```lua
+ugui.button({ ..., button_back_colors = { [ugui.visual_state.normal] = "#FF0000" }})
+```
 
-This property is inherited by child controls, similar to `is_enabled`.
-
-You can leverage the cascading nature of this property to reduce code duplication in certain cases.
+Simple huh? The table you provide is merged in, so values you don't provide (so [ugui.visual_state.hovered] and its friends in this contrived example) are filled in automatically with the base values.
 
 ### 💡 Tips
 
