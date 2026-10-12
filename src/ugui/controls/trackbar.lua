@@ -6,25 +6,31 @@
 
 ---@class Trackbar : UguiControl
 ---@field public value number The current value in the range 0-1.
+---@field public trackbar_track_thickness? number The track thickness.
+---@field public trackbar_bar_width? number The thumb width.
+---@field public trackbar_bar_height? number The thumb height.
+---@field public trackbar_back_colors? table<integer, UguiColorSource> Per-visual-state track colors.
+---@field public trackbar_border_colors? table<integer, UguiColorSource> Per-visual-state track border colors.
+---@field public trackbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
 ---A trackbar which can have its value adjusted.
 
-ugui.trackbar_style = {
-    track_thickness = 2,
-    bar_width = 6,
-    bar_height = 16,
-    back = {
+ugui.trackbar_mixin = {
+    trackbar_track_thickness = 2,
+    trackbar_bar_width = 6,
+    trackbar_bar_height = 16,
+    trackbar_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E7EAEA'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E7EAEA'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#E7EAEA'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#E7EAEA'),
     },
-    border = {
+    trackbar_border_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#D6D6D6'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#D6D6D6'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#D6D6D6'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#D6D6D6'),
     },
-    thumb = {
+    trackbar_thumb_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#007AD9'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
@@ -77,7 +83,7 @@ end
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
-    control.style = ugui.internal.deep_merge(ugui.trackbar_style, control.style)
+    control = ugui.internal.deep_merge(ugui.trackbar_mixin, control)
     control.draw = control.draw or ugui.trackbar_draw
     control.get_return_value = control.get_return_value or trackbar_get_return_value
     local result = ugui.internal.control(control, 'trackbar', fn)

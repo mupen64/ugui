@@ -8,16 +8,23 @@
 ---@field public selected_index integer? The index of the currently selected item into the items array. If nil, no item is selected.
 ---@field public editable boolean? Whether the user can type in the combobox to filter the items.
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
+---@field public combobox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
+---@field public combobox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
+---@field public combobox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
+---@field public combobox_padding? UguiVector2 The horizontal padding.
+---@field public combobox_button_mixin? table Style mixin for the drop-down button.
+---@field public combobox_textbox_mixin? table Style mixin for the editable textbox.
+---@field public combobox_listbox_mixin? table Style mixin for the item list.
 ---A combobox which allows the user to choose from a list of items.
 
-ugui.combobox_style = {
-    back = ugui.button_style.back,
-    border = ugui.button_style.border,
-    text = ugui.button_style.text,
-    padding = {x = 2, y = 0},
-    button = ugui.button_style,
-    textbox = ugui.textbox_style,
-    listbox = ugui.listbox_style,
+ugui.combobox_mixin = {
+    combobox_back_colors = ugui.button_mixin.button_back_colors,
+    combobox_border_colors = ugui.button_mixin.button_border_colors,
+    combobox_text_colors = ugui.button_mixin.button_text_colors,
+    combobox_padding = {x = 2, y = 0},
+    combobox_button_mixin = ugui.button_mixin,
+    combobox_textbox_mixin = ugui.textbox_mixin,
+    combobox_listbox_mixin = ugui.listbox_mixin,
 }
 
 local function combobox_get_uids()
@@ -112,7 +119,7 @@ ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
-    control.style = ugui.internal.deep_merge(ugui.combobox_style, control.style)
+    control = ugui.internal.deep_merge(ugui.combobox_mixin, control)
     control.draw = control.draw or ugui.combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
@@ -131,15 +138,15 @@ ugui.combobox = function(control, fn)
         if visual_state ~= ugui.visual_states.disabled and data.open then
             visual_state = ugui.visual_states.active
         end
-        control.fill = control.fill or control.style.back[visual_state]
-        control.stroke = control.stroke or control.style.border[visual_state]
-        local text_color = control.style.text[visual_state]
+        control.fill = control.fill or control.combobox_back_colors[visual_state]
+        control.stroke = control.stroke or control.combobox_border_colors[visual_state]
+        local text_color = control.combobox_text_colors[visual_state]
         local selected_index = data.selected_index
         if selected_index ~= nil and data.filtered_to_original then
             selected_index = data.filtered_to_original[selected_index] or selected_index
         end
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
-        local padding = control.style.padding.x
+        local padding = control.combobox_padding.x
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
@@ -174,7 +181,7 @@ ugui.combobox = function(control, fn)
     if control.editable then
         local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         local current_text = (data.search_text or control.items[selected_index]) or ''
-        local search_text = ugui.textbox({
+        local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_mixin, {
             uid = textbox_uid,
             x = control.x,
             y = control.y,
@@ -182,11 +189,10 @@ ugui.combobox = function(control, fn)
             h = control.h,
             is_enabled = control._enabled,
             opacity = control.opacity,
-            style = control.style.textbox,
             text = current_text,
-        })
+        }))
 
-        if ugui.button({
+        if ugui.button(ugui.internal.deep_merge(control.combobox_button_mixin, {
                 uid = button_uid,
                 x = control.x + control.w - button_size,
                 y = control.y,
@@ -194,9 +200,8 @@ ugui.combobox = function(control, fn)
                 h = control.h,
                 is_enabled = control._enabled,
                 opacity = control.opacity,
-                style = control.style.button,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
-            }) then
+            })) then
             data.open = not data.open
             data.update_filter = data.open
             data.search_text = current_text
@@ -239,11 +244,10 @@ ugui.combobox = function(control, fn)
             data.filtered_to_original = nil
         end
 
-        local listbox_style = control.style.listbox
-        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds({
+        local listbox_measure_control = ugui.internal.deep_merge(control.combobox_listbox_mixin, {
             items = items_to_show,
-            style = listbox_style,
         })
+        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(listbox_measure_control)
 
         local data = ugui.internal.control_data[control.uid]
         local render_rect = data.render_rect
@@ -255,7 +259,7 @@ ugui.combobox = function(control, fn)
         local height = content_bounds.height
         if render_rect.y + height > ugui.internal.environment.window_size.y then
             height = ugui.internal.environment.window_size.y - render_rect.y -
-                control.style.listbox.item_height * 2
+                listbox_measure_control.listbox_item_height * 2
         end
 
         local list_rect = {
@@ -266,7 +270,7 @@ ugui.combobox = function(control, fn)
         }
 
         -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
-        local listbox = {
+        local listbox = ugui.internal.deep_merge(control.combobox_listbox_mixin, {
             uid = listbox_uid,
             x = list_rect.x,
             y = list_rect.y,
@@ -274,11 +278,10 @@ ugui.combobox = function(control, fn)
             h = list_rect.height,
             items = items_to_show,
             selected_index = data.selected_index,
-            style = listbox_style,
             plaintext = plaintext,
             opacity = control.opacity,
             z_index = math.maxinteger,
-        }
+        })
         local restore_keyboard_capture = ugui.internal.keyboard_captured_control
         ugui.internal.keyboard_captured_control = listbox_uid
         local selected_index = ugui.internal.with_parent(ugui.internal.scene_root, function()

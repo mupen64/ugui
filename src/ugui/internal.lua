@@ -287,16 +287,16 @@ ugui.internal = {
     ---@param text string The textbox's text.
     ---@param scroll_offset integer The 1-based scroll offset.
     ---@param relative_x number The x position relative to the textbox's left edge.
-    ---@param style table? The textbox style.
+    ---@param padding_x number? The textbox's horizontal padding.
     ---@return integer The caret index.
-    get_caret_index = function(text, scroll_offset, relative_x, style)
+    get_caret_index = function(text, scroll_offset, relative_x, padding_x)
         local font_size = ugui.standard_styler.params.font_size
         local font_name = ugui.standard_styler.params.font_name
         local first_visible_index = math.max(1, scroll_offset)
         local visible_text = text:sub(first_visible_index)
         local hit = painter.hittest_text_position(
             visible_text,
-            relative_x - (style or ugui.textbox_style).padding.x,
+            relative_x - (padding_x or ugui.textbox_mixin.textbox_padding.x),
             0,
             {
                 family = font_name,
@@ -678,9 +678,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
         local w = math.min(text_width + padding * 2, window_size.x)
         local h = math.min(text_height + padding * 2, window_size.y)
         local x = ugui.internal.environment.mouse_position.x
-        local y = ugui.internal.environment.mouse_position.y + ugui.menu_style.item_height
+        local y = ugui.internal.environment.mouse_position.y + ugui.menu_mixin.menu_item_height
         if y + h > window_size.y then
-            y = y - ugui.menu_style.item_height * 2 - h
+            y = y - ugui.menu_mixin.menu_item_height * 2 - h
         end
 
         local previous_parent = ugui.internal.current_parent
@@ -692,9 +692,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
             y = math.max(0, math.min(y, window_size.y - h)),
             w = w,
             h = h,
-            fill = ugui.menu_style.back[ugui.visual_states.normal],
-            stroke = ugui.menu_style.border[ugui.visual_states.normal],
-            text_color = ugui.menu_style.item_text[ugui.visual_states.normal],
+            fill = ugui.menu_mixin.menu_back_colors[ugui.visual_states.normal],
+            stroke = ugui.menu_mixin.menu_border_colors[ugui.visual_states.normal],
+            text_color = ugui.menu_mixin.menu_item_text_colors[ugui.visual_states.normal],
             text_antialiased = text_antialiased,
             font_name = font_name,
             font_size = font_size,
@@ -726,7 +726,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                             align_x = ugui.alignment.start,
                             align_y = ugui.alignment.center,
                             text = line.text,
-                            color = ugui.menu_style.item_text[ugui.visual_states.normal],
+                            color = ugui.menu_mixin.menu_item_text_colors[ugui.visual_states.normal],
                             plaintext = plaintext,
                             font_name = font_name,
                             font_size = font_size,
@@ -753,13 +753,15 @@ local control_impl = function(control, control_type, fn, initialize_data)
             local previous_parent = ugui.internal.current_parent
             ugui.internal.current_parent = ugui.internal.scene_root
             ugui.internal.placing_reserved_uid = true
-            local ok, menu_result = pcall(ugui.menu, {
+            ---@type any
+            local context_menu = {
                 uid = ugui.internal.context_menu_uid,
                 x = context_menu_state.position.x,
                 y = context_menu_state.position.y,
                 items = items,
                 z_index = math.huge,
-            })
+            }
+            local ok, menu_result = pcall(ugui.menu, context_menu)
             ugui.internal.placing_reserved_uid = false
             ugui.internal.current_parent = previous_parent
             if not ok then

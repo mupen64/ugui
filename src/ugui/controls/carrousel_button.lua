@@ -7,14 +7,18 @@
 ---@class CarrouselButton : UguiControl
 ---@field public items string[] The items contained in the carrousel button.
 ---@field public selected_index integer The index of the currently selected item into the items array.
+---@field public carrousel_button_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
+---@field public carrousel_button_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
+---@field public carrousel_button_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
+---@field public carrousel_button_padding? UguiVector2 The horizontal padding.
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
-ugui.carrousel_button_style = {
-    back = ugui.button_style.back,
-    border = ugui.button_style.border,
-    text = ugui.button_style.text,
-    padding = {x = 2, y = 0},
+ugui.carrousel_button_mixin = {
+    carrousel_button_back_colors = ugui.button_mixin.button_back_colors,
+    carrousel_button_border_colors = ugui.button_mixin.button_border_colors,
+    carrousel_button_text_colors = ugui.button_mixin.button_text_colors,
+    carrousel_button_padding = {x = 2, y = 0},
 }
 
 local function carrousel_button_get_uids()
@@ -89,7 +93,7 @@ end
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control.style = ugui.internal.deep_merge(ugui.carrousel_button_style, control.style)
+    control = ugui.internal.deep_merge(ugui.carrousel_button_mixin, control)
     control.draw = control.draw or ugui.carrousel_button_draw
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
@@ -100,12 +104,12 @@ ugui.carrousel_button = function(control, fn)
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
 
-        control.fill = control.fill or control.style.back[visual_state]
-        control.stroke = control.stroke or control.style.border[visual_state]
-        local text_color = control.style.text[visual_state]
+        control.fill = control.fill or control.carrousel_button_back_colors[visual_state]
+        control.stroke = control.stroke or control.carrousel_button_border_colors[visual_state]
+        local text_color = control.carrousel_button_text_colors[visual_state]
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-        local padding = control.style.padding.x
+        local padding = control.carrousel_button_padding.x
         local data = ugui.internal.control_data[control.uid]
 
         ugui.label({

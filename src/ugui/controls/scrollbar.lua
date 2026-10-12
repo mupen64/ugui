@@ -7,17 +7,20 @@
 ---@class ScrollBar : UguiControl
 ---@field public value number The scroll proportion in the range 0-1.
 ---@field public ratio number The overflow ratio, which is calculated by dividing the desired content dimensions by the relevant attached control's (e.g.: a listbox's) dimensions.
+---@field public scrollbar_thickness? number The scrollbar thickness.
+---@field public scrollbar_back_colors? table<integer, UguiColorSource> Per-visual-state track colors.
+---@field public scrollbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
-ugui.scrollbar_style = {
-    thickness = 17,
-    back = {
+ugui.scrollbar_mixin = {
+    scrollbar_thickness = 17,
+    scrollbar_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F0F0F0'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F0F0F0'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F0F0F0'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F0F0F0'),
     },
-    thumb = {
+    scrollbar_thumb_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CDCDCD'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#A6A6A6'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#606060'),
@@ -124,7 +127,7 @@ end
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
-    control.style = ugui.internal.deep_merge(ugui.scrollbar_style, control.style)
+    control = ugui.internal.deep_merge(ugui.scrollbar_mixin, control)
     control.draw = control.draw or ugui.scrollbar_draw
     control.get_return_value = control.get_return_value or scrollbar_get_return_value
     local result = ugui.internal.control(control, 'scrollbar', fn)

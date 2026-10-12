@@ -10,12 +10,15 @@
 ---@field public minimum_value number? The minimum value.
 ---@field public maximum_value number? The maximum value.
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
+---@field public spinner_button_size? number The size of the increment buttons.
+---@field public spinner_textbox_mixin? table Style mixin for the value textbox.
+---@field public spinner_button_mixin? table Style mixin for the increment buttons.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
-ugui.spinner_style = {
-    button_size = 15,
-    textbox = ugui.textbox_style,
-    button = ugui.button_style,
+ugui.spinner_mixin = {
+    spinner_button_size = 15,
+    spinner_textbox_mixin = ugui.textbox_mixin,
+    spinner_button_mixin = ugui.button_mixin,
 }
 
 local function spinner_get_uids()
@@ -71,7 +74,7 @@ ugui.spinner = function(control, fn)
         'expected maximum_value to be number or nil')
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
-    control.style = ugui.internal.deep_merge(ugui.spinner_style, control.style)
+    control = ugui.internal.deep_merge(ugui.spinner_mixin, control)
     control.get_return_value = control.get_return_value or spinner_get_return_value
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
@@ -96,7 +99,7 @@ ugui.spinner = function(control, fn)
         return candidate
     end
 
-    local button_size<const> = control.style.button_size
+    local button_size<const> = control.spinner_button_size
     local data
     local value
     local result = ugui.internal.control(control, 'spinner', function()
@@ -112,15 +115,14 @@ ugui.spinner = function(control, fn)
             height = control.h,
         }
 
-        local new_text = ugui.textbox({
+        local new_text = ugui.textbox(ugui.internal.deep_merge(control.spinner_textbox_mixin, {
             uid = textbox_uid,
             w = textbox_width,
             h = control.h,
             is_enabled = control._enabled,
             opacity = control.opacity,
             text = tostring(value),
-            style = control.style.textbox,
-        })
+        }))
 
         local new_number = tonumber(new_text)
         if new_number then
@@ -137,7 +139,7 @@ ugui.spinner = function(control, fn)
         end
 
         if control.is_horizontal then
-            if ugui.button({
+            if ugui.button(ugui.internal.deep_merge(control.spinner_button_mixin, {
                     uid = button_1_uid,
                     is_enabled = control._enabled and not (value == control.minimum_value),
                     opacity = control.opacity,
@@ -145,13 +147,12 @@ ugui.spinner = function(control, fn)
                     w = button_size,
                     h = control.h,
                     text = '-',
-                    style = control.style.button,
-                })
+                }))
             then
                 value = clamp_value(value - increment)
             end
 
-            if ugui.button({
+            if ugui.button(ugui.internal.deep_merge(control.spinner_button_mixin, {
                     uid = button_2_uid,
                     is_enabled = control._enabled and not (value == control.maximum_value),
                     opacity = control.opacity,
@@ -159,13 +160,12 @@ ugui.spinner = function(control, fn)
                     w = button_size,
                     h = control.h,
                     text = '+',
-                    style = control.style.button,
-                })
+                }))
             then
                 value = clamp_value(value + increment)
             end
         else
-            if ugui.button({
+            if ugui.button(ugui.internal.deep_merge(control.spinner_button_mixin, {
                     uid = button_1_uid,
                     is_enabled = control._enabled and not (value == control.maximum_value),
                     opacity = control.opacity,
@@ -173,13 +173,12 @@ ugui.spinner = function(control, fn)
                     w = button_size * 2,
                     h = control.h / 2,
                     text = '+',
-                    style = control.style.button,
-                })
+                }))
             then
                 value = clamp_value(value + increment)
             end
 
-            if ugui.button({
+            if ugui.button(ugui.internal.deep_merge(control.spinner_button_mixin, {
                     uid = button_2_uid,
                     is_enabled = control._enabled and not (value == control.minimum_value),
                     opacity = control.opacity,
@@ -188,8 +187,7 @@ ugui.spinner = function(control, fn)
                     w = button_size * 2,
                     h = control.h / 2,
                     text = '-',
-                    style = control.style.button,
-                })
+                }))
             then
                 value = clamp_value(value - increment)
             end

@@ -17,38 +17,47 @@
 
 ---@class Menu : UguiControl
 ---@field public items MenuItem[] The items contained in the menu.
+---@field public menu_overlap_size? any Style mixin override.
+---@field public menu_back_colors? any Style mixin override.
+---@field public menu_border_colors? any Style mixin override.
+---@field public menu_item_height? any Style mixin override.
+---@field public menu_item_left_padding? any Style mixin override.
+---@field public menu_item_right_padding? any Style mixin override.
+---@field public menu_item_back_colors? any Style mixin override.
+---@field public menu_item_border_colors? any Style mixin override.
+---@field public menu_item_text_colors? any Style mixin override.
 ---A menu, which allows the user to choose from a list of items.
 
-ugui.menu_style = {
-    overlap_size = 3,
-    back = {
+ugui.menu_mixin = {
+    menu_overlap_size = 3,
+    menu_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
     },
-    border = {
+    menu_border_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
     },
-    item_height = 22,
-    item_left_padding = 32,
-    item_right_padding = 32,
-    item_back = {
+    menu_item_height = 22,
+    menu_item_left_padding = 32,
+    menu_item_right_padding = 32,
+    menu_item_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
     },
-    item_border = {
+    menu_item_border_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
     },
-    item_text = {
+    menu_item_text_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
@@ -67,8 +76,9 @@ local function menu_init(_, data)
     data.hovered_path = {}
 end
 
-local function menu_size(items, style)
-    style = style or ugui.menu_style
+---@param items MenuItem[]
+---@param control Menu
+local function menu_size(items, control)
     local max_text_width = 0
     for i = 1, #items do
         local size = painter.measure_text(items[i].text, {
@@ -78,15 +88,17 @@ local function menu_size(items, style)
         max_text_width = math.max(max_text_width, size.w)
     end
     return {
-        width = max_text_width + style.item_left_padding + style.item_right_padding,
-        height = #items * style.item_height,
+        width = max_text_width + control.menu_item_left_padding + control.menu_item_right_padding,
+        height = #items * control.menu_item_height,
     }
 end
 
-local function menu_fit(rectangle, parent_rectangle, style)
-    style = style or ugui.menu_style
+---@param rectangle UguiRect
+---@param parent_rectangle UguiRect?
+---@param control Menu
+local function menu_fit(rectangle, parent_rectangle, control)
     local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
-    local overlap = style.overlap_size
+    local overlap = control.menu_overlap_size
     if rectangle.x + rectangle.width > window_size.x then
         if parent_rectangle then
             rectangle.x = parent_rectangle.x - rectangle.width + overlap
@@ -104,7 +116,6 @@ end
 ---@param hovered_path integer[]
 ---@return {items: MenuItem[], rectangle: UguiRect, depth: integer}[]
 local function menu_get_visible(control, hovered_path)
-    local style = control.style
     local visible = {}
     local data = ugui.internal.control_data[control.uid]
     local rectangle = ugui.internal.deep_clone(data.render_rect)
@@ -118,16 +129,16 @@ local function menu_get_visible(control, hovered_path)
             break
         end
 
-        local size = menu_size(item.items, style)
-        local item_height = style.item_height
-        local overlap = style.overlap_size
+        local size = menu_size(item.items, control)
+        local item_height = control.menu_item_height
+        local overlap = control.menu_overlap_size
         local child_rectangle = {
             x = parent.rectangle.x + parent.rectangle.width - overlap,
             y = parent.rectangle.y + (item_index - 1) * item_height,
             width = size.width,
             height = size.height,
         }
-        menu_fit(child_rectangle, parent.rectangle, style)
+        menu_fit(child_rectangle, parent.rectangle, control)
         visible[#visible + 1] = {
             items = item.items,
             rectangle = child_rectangle,
@@ -192,7 +203,7 @@ local function menu_get_return_value(control, data)
 
     local hovered_item_index
     if hovered_menu then
-        local item_height = control.style.item_height
+        local item_height = control.menu_item_height
         local item_index = math.floor((mouse_position.y - hovered_menu.rectangle.y) / item_height) + 1
         if item_index >= 1 and item_index <= #hovered_menu.items then
             local hovered_path = {}
@@ -240,11 +251,13 @@ end
 ---@return MenuResult, Meta # The menu result.
 ugui.menu = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    control.style = ugui.internal.deep_merge(ugui.menu_style, control.style)
+    local items = control.items
+    control = ugui.internal.deep_merge(ugui.menu_mixin, control)
+    control.items = items
 
     control.z_index = control.z_index or 1000
 
-    local size = menu_size(control.items, control.style)
+    local size = menu_size(control.items, control)
     control.w = size.width
     control.h = size.height
     control.draw = control.draw or ugui.menu_draw

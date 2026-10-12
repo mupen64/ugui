@@ -7,23 +7,27 @@
 ---@class CheckBox : UguiControl
 ---@field public checked boolean? Whether the checkbox is checked. If nil, it is unchecked.
 ---@field public text RichText? The accompanying text.
+---@field public checkbox_gap? number The gap between the indicator and text.
+---@field public checkbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
+---@field public checkbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
+---@field public checkbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---A checkbox which can be toggled on and off.
 
-ugui.checkbox_style = {
-    gap = 4,
-    back = {
+ugui.checkbox_mixin = {
+    checkbox_gap = 4,
+    checkbox_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
     },
-    border = {
+    checkbox_border_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
     },
-    text = {
+    checkbox_text_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
@@ -88,7 +92,12 @@ ugui.checkbox_draw = function(control)
         height = indicator_size,
     }
 
-    ugui.standard_styler.draw_edit_frame(control, indicator_rectangle, visual_state)
+    ugui.standard_styler.draw_edit_frame(
+        indicator_rectangle,
+        visual_state,
+        control.checkbox_back_colors,
+        control.checkbox_border_colors
+    )
 end
 
 ---Places a CheckBox.
@@ -101,20 +110,20 @@ ugui.checkbox = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string' or control.text == nil,
         'expected text to be string or nil')
 
-    control.style = ugui.internal.deep_merge(ugui.checkbox_style, control.style)
+    control = ugui.internal.deep_merge(ugui.checkbox_mixin, control)
     control.draw = control.draw or ugui.checkbox_draw
     control.get_return_value = control.get_return_value or checkbox_get_return_value
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]
         local visual_state = ugui.get_visual_state(control)
-        local text_color = control.style.text[visual_state]
+        local text_color = control.checkbox_text_colors[visual_state]
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local indicator_size = math.min(
             math.max(0, data.render_rect.height),
             icon_size + 4
         )
-        local text_x = indicator_size + control.style.gap
+        local text_x = indicator_size + control.checkbox_gap
 
         ugui.label({
             uid = control.uid + checkbox_uids.label_checkmark,

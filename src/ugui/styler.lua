@@ -427,46 +427,49 @@ ugui.standard_styler = {
     end,
 
     ---Draws a raised frame with the specified parameters.
-    ---@param control UguiControl The control table.
+    ---@param control Joystick The control table.
     ---@param visual_state VisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
         local data = ugui.internal.control_data[control.uid]
         local rectangle = data.render_rect
-        local back = control.style.frame_back or control.style.back
+        local back = control.joystick_frame_back_colors or control.joystick_back_colors
+            or ugui.joystick_mixin.joystick_back_colors
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.joystick_border_colors[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
         p:fill(ugui.internal.color_source_to_painter_color(back[visual_state]))
     end,
 
     ---Draws an edit frame with the specified parameters.
-    ---@param control UguiControl The control table.
+    ---@param rectangle UguiRect The control bounds.
     ---@param visual_state VisualState The control's visual state.
-    draw_edit_frame = function(control, rectangle, visual_state)
+    ---@param back_colors table<integer, UguiColorSource> The background colors.
+    ---@param border_colors table<integer, UguiColorSource> The border colors.
+    draw_edit_frame = function(rectangle, visual_state, back_colors, border_colors)
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(border_colors[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(back_colors[visual_state]))
     end,
 
     ---Draws a list frame with the specified parameters.
     ---@param rectangle UguiRect The control bounds.
     ---@param visual_state VisualState The control's visual state.
-    draw_list_frame = function(rectangle, visual_state, style)
-        style = style or ugui.listbox_style
+    ---@param control ListBox The listbox control.
+    draw_list_frame = function(rectangle, visual_state, control)
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(style.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(style.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
     end,
 
     ---Draws a scrollbar with the specified parameters.
@@ -479,14 +482,14 @@ ugui.standard_styler = {
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_back_colors[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.thumb[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_thumb_colors[visual_state]))
     end,
 
     ---Draws a list item with the specified parameters.
-    ---@param control UguiControl The associated list control.
+    ---@param control ListBox The associated list control.
     ---@param item string The list item's text.
     ---@param rectangle UguiRect The list item's bounds.
     ---@param visual_state VisualState The control's visual state.
@@ -497,7 +500,7 @@ ugui.standard_styler = {
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.item_back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[visual_state]))
 
         local rect = {
             x = rectangle.x + 2,
@@ -509,7 +512,7 @@ ugui.standard_styler = {
             rectangle = rect,
             align_x = ugui.alignment.start,
             text = item,
-            color = control.style.item_text[visual_state],
+            color = control.listbox_item_text_colors[visual_state],
             plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext'),
             text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased'),
             icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
@@ -524,7 +527,7 @@ ugui.standard_styler = {
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
 
-        ugui.standard_styler.draw_list_frame(rectangle, visual_state, control.style)
+        ugui.standard_styler.draw_list_frame(rectangle, visual_state, control)
 
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
         -- item y position:
@@ -534,11 +537,11 @@ ugui.standard_styler = {
 
         local index_begin = (scroll_y *
                 (content_bounds.height - rectangle.height)) /
-            control.style.item_height
+            control.listbox_item_height
 
         local index_end = (rectangle.height + (scroll_y *
                 (content_bounds.height - rectangle.height))) /
-            control.style.item_height
+            control.listbox_item_height
 
         index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
         index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
@@ -550,7 +553,7 @@ ugui.standard_styler = {
         p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
 
         for i = index_begin, index_end, 1 do
-            local y_offset = (control.style.item_height * (i - 1)) -
+            local y_offset = (control.listbox_item_height * (i - 1)) -
                 (scroll_y * (content_bounds.height - rectangle.height))
 
             local item_visual_state = ugui.visual_states.normal
@@ -566,7 +569,7 @@ ugui.standard_styler = {
                 x = rectangle.x - x_offset,
                 y = rectangle.y + y_offset,
                 width = math.max(content_bounds.width, rectangle.width),
-                height = control.style.item_height,
+                height = control.listbox_item_height,
             }, item_visual_state)
         end
 
@@ -576,15 +579,15 @@ ugui.standard_styler = {
     ---Draws a menu frame with the specified parameters.
     ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
-    draw_menu_frame = function(rectangle, visual_state, style)
-        style = style or ugui.menu_style
+    ---@param control Menu The menu control.
+    draw_menu_frame = function(rectangle, visual_state, control)
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(style.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_border_colors[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(style.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_colors[visual_state]))
     end,
 
     ---Draws a menu item with the specified parameters.
@@ -592,19 +595,19 @@ ugui.standard_styler = {
     ---@param rectangle UguiRect The control's bounds.
     ---@param visual_state VisualState The control's visual state.
     ---@param text_antialiased boolean? Whether the text is anti-aliased. If nil, true is assumed.
-    draw_menu_item = function(item, rectangle, visual_state, text_antialiased, style)
-        style = style or ugui.menu_style
+    ---@param control Menu The menu control.
+    draw_menu_item = function(item, rectangle, visual_state, text_antialiased, control)
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(style.item_back[visual_state]))
-        local text_color = style.item_text[visual_state]
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_item_back_colors[visual_state]))
+        local text_color = control.menu_item_text_colors[visual_state]
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(rectangle))
 
         if item.checked then
             local icon_rect = ugui.internal.inflate_rect({
-                x = rectangle.x + (style.item_left_padding - rectangle.height) * 0.5,
+                x = rectangle.x + (control.menu_item_left_padding - rectangle.height) * 0.5,
                 y = rectangle.y,
                 width = rectangle.height,
                 height = rectangle.height,
@@ -614,16 +617,16 @@ ugui.standard_styler = {
 
         if item.items then
             local icon_rect = ugui.internal.inflate_rect({
-                x = rectangle.x + rectangle.width - (style.item_right_padding),
+                x = rectangle.x + rectangle.width - (control.menu_item_right_padding),
                 y = rectangle.y,
-                width = style.item_right_padding,
+                width = control.menu_item_right_padding,
                 height = rectangle.height,
             }, -3)
             ugui.standard_styler.draw_icon(icon_rect, text_color, 'arrow_right')
         end
 
         local text_rect = {
-            x = rectangle.x + style.item_left_padding,
+            x = rectangle.x + control.menu_item_left_padding,
             y = rectangle.y,
             width = 9999999,
             height = rectangle.height,
@@ -652,7 +655,7 @@ ugui.standard_styler = {
     ---@param hovered_index integer? The item to highlight for this menu level.
     draw_menu = function(control, rectangle, hovered_index)
         local visual_state = ugui.get_visual_state(control)
-        ugui.standard_styler.draw_menu_frame(rectangle, visual_state, control.style)
+        ugui.standard_styler.draw_menu_frame(rectangle, visual_state, control)
         if hovered_index == nil then
             hovered_index = ugui.internal.control_data[control.uid].hovered_index
         end
@@ -665,7 +668,7 @@ ugui.standard_styler = {
                 x = rectangle.x,
                 y = y,
                 width = rectangle.width,
-                height = control.style.item_height,
+                height = control.menu_item_height,
             }, -1)
 
             local visual_state = ugui.visual_states.normal
@@ -676,14 +679,14 @@ ugui.standard_styler = {
                 visual_state = ugui.visual_states.disabled
             end
             ugui.standard_styler.draw_menu_item(item, rectangle, visual_state,
-                ugui.internal.get_inherited_prop_value(control, 'text_antialiased'), control.style)
+                ugui.internal.get_inherited_prop_value(control, 'text_antialiased'), control)
 
-            y = y + control.style.item_height
+            y = y + control.menu_item_height
         end
     end,
 
     ---Draws a TextBox with the specified parameters.
-    ---@param control TextBox The control table.
+    ---@param control TextBox The textbox control.
     ---@param visual_state VisualState The visual state.
     draw_textbox = function(control, visual_state)
         local data = ugui.internal.control_data[control.uid]
@@ -703,7 +706,7 @@ ugui.standard_styler = {
             and data.selection_start ~= data.selection_end
             and keyboard_captured
 
-        local padding_x = control.style.padding.x
+        local padding_x = control.textbox_padding.x
         local text_x = rectangle.x + padding_x
         local available_width = math.max(0, rectangle.width - padding_x * 2)
         p:clip(ugui.internal.rect_to_painter_rect({
@@ -742,7 +745,7 @@ ugui.standard_styler = {
             overflow = 'visible',
             clip = false,
         }
-        local text_color = control.style.text[visual_state]
+        local text_color = control.textbox_text_colors[visual_state]
         local should_draw_caret = visual_state == ugui.visual_states.active and not should_visualize_selection
             and math.floor((os.clock() - (data.caret_blink_start or 0)) * 2) % 2 == 0
         local caret_x
@@ -776,7 +779,7 @@ ugui.standard_styler = {
                 width = selection_width,
                 height = caret_height,
             }))
-            p:fill(ugui.internal.color_source_to_painter_color(control.style.selection))
+            p:fill(ugui.internal.color_source_to_painter_color(control.textbox_selection_color))
         end
         p:begin_path()
         p:text(scrolled_text, text_rect, draw_text_style)
@@ -801,12 +804,15 @@ ugui.standard_styler = {
         if should_draw_caret then
             p:begin_path()
             p:line(caret_x, rectangle.y + 3, caret_x, rectangle.y + caret_height - 3)
-            p:stroke(ugui.internal.color_source_to_painter_color(control.style.caret), {width = 1})
+            p:stroke(ugui.internal.color_source_to_painter_color(control.textbox_caret_color), {width = 1})
         end
 
         p:restore()
     end,
 
+    ---@param control Trackbar The trackbar control.
+    ---@param visual_state VisualState The visual state.
+    ---@param is_horizontal boolean Whether the track is horizontal.
     draw_track = function(control, visual_state, is_horizontal)
         local data = ugui.internal.control_data[control.uid]
         local rectangle = data.render_rect
@@ -814,28 +820,28 @@ ugui.standard_styler = {
         if not is_horizontal then
             track_rectangle = {
                 x = rectangle.x + rectangle.width / 2 -
-                    control.style.track_thickness / 2,
+                    control.trackbar_track_thickness / 2,
                 y = rectangle.y,
-                width = control.style.track_thickness,
+                width = control.trackbar_track_thickness,
                 height = rectangle.height,
             }
         else
             track_rectangle = {
                 x = rectangle.x,
                 y = rectangle.y + rectangle.height / 2 -
-                    control.style.track_thickness / 2,
+                    control.trackbar_track_thickness / 2,
                 width = rectangle.width,
-                height = control.style.track_thickness,
+                height = control.trackbar_track_thickness,
             }
         end
 
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(track_rectangle, 1)))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.border[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_border_colors[visual_state]))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(track_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_back_colors[visual_state]))
     end,
 
     ---Draws a Trackbar's thumb with the specified parameters.
@@ -849,30 +855,30 @@ ugui.standard_styler = {
         local head_rectangle = {}
         local effective_bar_height = math.min(
             (is_horizontal and rectangle.height or rectangle.width) * 2,
-            control.style.bar_height)
+            control.trackbar_bar_height)
         if not is_horizontal then
             head_rectangle = {
                 x = rectangle.x + rectangle.width / 2 -
                     effective_bar_height / 2,
                 y = rectangle.y + (value * rectangle.height) -
-                    control.style.bar_width / 2,
+                    control.trackbar_bar_width / 2,
                 width = effective_bar_height,
-                height = control.style.bar_width,
+                height = control.trackbar_bar_width,
             }
         else
             head_rectangle = {
                 x = rectangle.x + (value * rectangle.width) -
-                    control.style.bar_width / 2,
+                    control.trackbar_bar_width / 2,
                 y = rectangle.y + rectangle.height / 2 -
                     effective_bar_height / 2,
-                width = control.style.bar_width,
+                width = control.trackbar_bar_width,
                 height = effective_bar_height,
             }
         end
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(head_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.thumb[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_thumb_colors[visual_state]))
     end,
 
     ---Draws a Trackbar with the specified parameters.
@@ -902,6 +908,8 @@ ugui.standard_styler = {
     ---@param value number The selected value in the range 0-1.
     ---@param band_position string The side of the square occupied by the band.
     draw_colorpicker = function(control, square, band, hue, hue_color, saturation, value, band_position)
+        ---@type any
+        local colorpicker_style = control
         local p = ugui.internal.painter
         local square_painter_rect = ugui.internal.rect_to_painter_rect(square)
 
@@ -918,13 +926,13 @@ ugui.standard_styler = {
                 x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
                 y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
                 stops = {
-                    {offset = 0, color = control.style.hue_colors[1]},
-                    {offset = 1 / 6, color = control.style.hue_colors[2]},
-                    {offset = 2 / 6, color = control.style.hue_colors[3]},
-                    {offset = 3 / 6, color = control.style.hue_colors[4]},
-                    {offset = 4 / 6, color = control.style.hue_colors[5]},
-                    {offset = 5 / 6, color = control.style.hue_colors[6]},
-                    {offset = 1, color = control.style.hue_colors[7]},
+                    {offset = 0, color = colorpicker_style.colorpicker_hue_colors[1]},
+                    {offset = 1 / 6, color = colorpicker_style.colorpicker_hue_colors[2]},
+                    {offset = 2 / 6, color = colorpicker_style.colorpicker_hue_colors[3]},
+                    {offset = 3 / 6, color = colorpicker_style.colorpicker_hue_colors[4]},
+                    {offset = 4 / 6, color = colorpicker_style.colorpicker_hue_colors[5]},
+                    {offset = 5 / 6, color = colorpicker_style.colorpicker_hue_colors[6]},
+                    {offset = 1, color = colorpicker_style.colorpicker_hue_colors[7]},
                 },
             })
 
@@ -939,19 +947,19 @@ ugui.standard_styler = {
             else
                 p:line(band.x, hue_marker, band.x + band.width, hue_marker)
             end
-            p:stroke(control.style.marker_border, {width = 3})
+            p:stroke(colorpicker_style.colorpicker_marker_border, {width = 3})
             p:begin_path()
             if band_is_horizontal then
                 p:line(hue_marker, band.y, hue_marker, band.y + band.height)
             else
                 p:line(band.x, hue_marker, band.x + band.width, hue_marker)
             end
-            p:stroke(control.style.marker_fill, {width = 1})
+            p:stroke(colorpicker_style.colorpicker_marker_fill, {width = 1})
             p:restore()
 
             p:begin_path()
             p:rect(band_painter_rect)
-            p:stroke(control.style.outline, {width = 1})
+            p:stroke(colorpicker_style.colorpicker_outline, {width = 1})
         end
 
         p:begin_path()
@@ -967,8 +975,8 @@ ugui.standard_styler = {
             x1 = square.x + square.width,
             y1 = square.y,
             stops = {
-                {offset = 0, color = control.style.white},
-                {offset = 1, color = control.style.transparent_white},
+                {offset = 0, color = colorpicker_style.colorpicker_white},
+                {offset = 1, color = colorpicker_style.colorpicker_transparent_white},
             },
         })
 
@@ -981,8 +989,8 @@ ugui.standard_styler = {
             x1 = square.x,
             y1 = square.y + square.height,
             stops = {
-                {offset = 0, color = control.style.transparent_black},
-                {offset = 1, color = control.style.black},
+                {offset = 0, color = colorpicker_style.colorpicker_transparent_black},
+                {offset = 1, color = colorpicker_style.colorpicker_black},
             },
         })
 
@@ -992,16 +1000,16 @@ ugui.standard_styler = {
         p:clip(square_painter_rect)
         p:begin_path()
         p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
-        p:stroke(control.style.marker_border, {width = 2})
+        p:stroke(colorpicker_style.colorpicker_marker_border, {width = 2})
         p:begin_path()
         p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
-        p:stroke(control.style.marker_fill, {width = 1})
+        p:stroke(colorpicker_style.colorpicker_marker_fill, {width = 1})
         p:restore()
 
         p:begin_path()
         p:rect(square_painter_rect)
-        p:stroke(control.is_enabled == false and control.style.disabled_outline or
-            control.style.outline, {width = 1})
+        p:stroke(control.is_enabled == false and colorpicker_style.colorpicker_disabled_outline or
+            colorpicker_style.colorpicker_outline, {width = 1})
     end,
 
     ---Draws a hue/saturation color wheel with a value band.
@@ -1013,6 +1021,8 @@ ugui.standard_styler = {
     ---@param value number The selected value in the range 0-1.
     ---@param band_position string The side of the wheel occupied by the value band.
     draw_colorpicker_circle = function(control, circle, band, hue, saturation, value, band_position)
+        ---@type any
+        local colorpicker_style = control
         local p = ugui.internal.painter
         local painter_rect = ugui.internal.rect_to_painter_rect(circle)
         local center_x = circle.x + circle.width / 2
@@ -1053,8 +1063,8 @@ ugui.standard_styler = {
                         radius_x = wheel_radius,
                         radius_y = wheel_radius,
                         stops = {
-                            {offset = 0, color = control.style.white},
-                            {offset = 1, color = control.style.transparent_white},
+                            {offset = 0, color = colorpicker_style.colorpicker_white},
+                            {offset = 1, color = colorpicker_style.colorpicker_transparent_white},
                         },
                     })
                 end)
@@ -1071,7 +1081,7 @@ ugui.standard_styler = {
             local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
             local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
             local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
-            local dark_color = control.style.black
+            local dark_color = colorpicker_style.colorpicker_black
             p:begin_path()
             p:rect(band_painter_rect)
             p:fill({
@@ -1096,12 +1106,12 @@ ugui.standard_styler = {
             else
                 p:line(band.x, value_marker, band.x + band.width, value_marker)
             end
-            p:stroke(control.style.marker_border, {width = 3})
-            p:stroke(control.style.marker_fill, {width = 1})
+            p:stroke(colorpicker_style.colorpicker_marker_border, {width = 3})
+            p:stroke(colorpicker_style.colorpicker_marker_fill, {width = 1})
             p:restore()
             p:begin_path()
             p:rect(band_painter_rect)
-            p:stroke(control.style.outline, {width = 1})
+            p:stroke(colorpicker_style.colorpicker_outline, {width = 1})
         end
 
         local marker_x = center_x + math.cos(hue * 2 * math.pi) * saturation * radius
@@ -1110,16 +1120,16 @@ ugui.standard_styler = {
         p:clip(painter_rect)
         p:begin_path()
         p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
-        p:stroke(control.style.marker_border, {width = 2})
+        p:stroke(colorpicker_style.colorpicker_marker_border, {width = 2})
         p:begin_path()
         p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
-        p:stroke(control.style.marker_fill, {width = 1})
+        p:stroke(colorpicker_style.colorpicker_marker_fill, {width = 1})
         p:restore()
 
         p:begin_path()
         p:circle(painter_rect)
-        p:stroke(control.is_enabled == false and control.style.disabled_outline or
-            control.style.outline, {width = 1})
+        p:stroke(control.is_enabled == false and colorpicker_style.colorpicker_disabled_outline or
+            colorpicker_style.colorpicker_outline, {width = 1})
     end,
 
     ---Draws a ListBox with the specified parameters.
@@ -1133,7 +1143,7 @@ ugui.standard_styler = {
     ---@param control table A table abiding by the ugui control contract
     ---@return _ table A rectangle specifying the desired bounds of the content as `{x = 0, y = 0, width: number, height: number}`.
     get_desired_listbox_content_bounds = function(control)
-        local style = control.style or ugui.listbox_style
+        local item_height = control.listbox_item_height or ugui.listbox_mixin.listbox_item_height
         -- Since horizontal content bounds measuring is expensive, we only do this if explicitly enabled.
         local max_width = 0
         if control.horizontal_scroll == true then
@@ -1154,7 +1164,7 @@ ugui.standard_styler = {
             x = 0,
             y = 0,
             width = max_width,
-            height = style.item_height * (control.items and #control.items or 0),
+            height = item_height * (control.items and #control.items or 0),
         }
     end,
 }

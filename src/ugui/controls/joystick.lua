@@ -9,49 +9,59 @@
 ---@field public mag number? The joystick's magnitude circle radius with the range `0-128`. If nil, no magnitude circle will be drawn.
 ---@field public x_snap integer? The snap distance to 0 on the X axis. If nil, no snap will be applied.
 ---@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
+---@field public joystick_tip_size? number The joystick tip size.
+---@field public joystick_border_colors? table<integer, UguiColorSource> Per-visual-state frame border colors.
+---@field public joystick_frame_back_colors? table<integer, UguiColorSource> Per-visual-state frame background colors.
+---@field public joystick_back_colors? table<integer, UguiColorSource> Per-visual-state joystick background colors.
+---@field public joystick_outline_colors? table<integer, UguiColorSource> Per-visual-state outline colors.
+---@field public joystick_tip_colors? table<integer, UguiColorSource> Per-visual-state tip colors.
+---@field public joystick_line_colors? table<integer, UguiColorSource> Per-visual-state line colors.
+---@field public joystick_inner_mag_colors? table<integer, UguiColorSource> Per-visual-state magnitude fill colors.
+---@field public joystick_outer_mag_colors? table<integer, UguiColorSource> Per-visual-state magnitude outline colors.
+---@field public joystick_mag_thicknesses? table<integer, number> Per-visual-state magnitude outline thicknesses.
 ---A joystick which can be interacted with.
 
-ugui.joystick_style = {
-    tip_size = 8,
-    border = ugui.button_style.border,
-    frame_back = ugui.button_style.back,
-    back = {
+ugui.joystick_mixin = {
+    joystick_tip_size = 8,
+    joystick_border_colors = ugui.button_mixin.button_border_colors,
+    joystick_frame_back_colors = ugui.button_mixin.button_back_colors,
+    joystick_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
     },
-    outline = {
+    joystick_outline_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#000000'),
     },
-    tip = {
+    joystick_tip_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
     },
-    line = {
+    joystick_line_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#0000FF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0000FF'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0000FF'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#8080FF'),
     },
-    inner_mag = {
+    joystick_inner_mag_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF000022'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF000022'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF000022'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
     },
-    outer_mag = {
+    joystick_outer_mag_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
     },
-    mag_thicknesses = {
+    joystick_mag_thicknesses = {
         [ugui.visual_states.normal] = 2,
         [ugui.visual_states.hovered] = 2,
         [ugui.visual_states.active] = 2,
@@ -126,13 +136,13 @@ ugui.joystick_draw = function(control)
     }
 
     local visual_state = joystick_visual_state(control)
-    local outline_color = control.style.outline[visual_state]
+    local outline_color = control.joystick_outline_colors[visual_state]
     local p = ugui.internal.painter
     local inner_rect = ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1))
 
     p:begin_path()
     p:circle(inner_rect)
-    p:fill(ugui.internal.color_source_to_painter_color(control.style.back[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.joystick_back_colors[visual_state]))
     p:begin_path()
     p:circle(inner_rect)
     p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
@@ -147,28 +157,28 @@ ugui.joystick_draw = function(control)
     p:line(center_x - guide_radius, center_y, center_x + guide_radius, center_y)
     p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
 
-    local mag_thickness = control.style.mag_thicknesses[visual_state]
+    local mag_thickness = control.joystick_mag_thicknesses[visual_state]
     local r = position.r - mag_thickness
     if r > 0 then
         p:begin_path()
         p:circle({x = center_x - r / 2, y = center_y - r / 2, w = r, h = r})
-        p:fill(ugui.internal.color_source_to_painter_color(control.style.inner_mag[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.joystick_inner_mag_colors[visual_state]))
         r = position.r
 
         p:begin_path()
         p:circle({x = center_x - r / 2, y = center_y - r / 2, w = r, h = r})
-        p:stroke(ugui.internal.color_source_to_painter_color(control.style.outer_mag[visual_state]),
+        p:stroke(ugui.internal.color_source_to_painter_color(control.joystick_outer_mag_colors[visual_state]),
             {width = mag_thickness})
     end
 
     p:begin_path()
     p:line(center_x, center_y, position.x, position.y)
-    p:stroke(ugui.internal.color_source_to_painter_color(control.style.line[visual_state]), {width = 3})
+    p:stroke(ugui.internal.color_source_to_painter_color(control.joystick_line_colors[visual_state]), {width = 3})
 
-    local tip_size = control.style.tip_size
+    local tip_size = control.joystick_tip_size or ugui.joystick_mixin.joystick_tip_size
     p:begin_path()
     p:circle({x = position.x - tip_size / 2, y = position.y - tip_size / 2, w = tip_size, h = tip_size})
-    p:fill(ugui.internal.color_source_to_painter_color(control.style.tip[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.joystick_tip_colors[visual_state]))
 end
 
 ---Places a Joystick.
@@ -185,14 +195,14 @@ ugui.joystick = function(control, fn)
         'expected x_snap to be nil or number')
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
-    control.style = ugui.internal.deep_merge(ugui.joystick_style, control.style)
+    control = ugui.internal.deep_merge(ugui.joystick_mixin, control)
     control.draw = control.draw or ugui.joystick_draw
     control.get_return_value = control.get_return_value or joystick_get_return_value
     local result = ugui.internal.control(control, 'joystick', function()
         local visual_state = joystick_visual_state(control)
-        local frame_back = control.style.frame_back or control.style.back
+        local frame_back = control.joystick_frame_back_colors or control.joystick_back_colors
         control.fill = control.fill or frame_back[visual_state]
-        control.stroke = control.stroke or control.style.border[visual_state]
+        control.stroke = control.stroke or control.joystick_border_colors[visual_state]
         if fn then fn() end
     end)
     return result.primary, result.meta

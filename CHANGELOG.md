@@ -67,10 +67,6 @@ You can leverage the inherited nature of these properties to reduce code duplica
 
 TODO: Reimplement in a nicer way for 6.0.0
 
-#### Per-control styler params moved to `ugui.<type>_style`
-
-Per-control style params like `ugui.standard_styler.params.<type>.<part>.<visual_state>` have been moved to `ugui.<type>_style.<part>.<visual_state>`. Some of them have been extended too.
-
 #### Styler and styler mixins removed
 
 The styler concept has been removed completely along with styler mixins.

@@ -765,16 +765,14 @@ local function make_cards(view_width)
                     w = button_width,
                     h = 42,
                     text = 'Partial override',
-                    style = {
-                        back = {
-                            [ugui.visual_states.normal] = {r = 205, g = 230, b = 255},
-                        },
-                        text = {
-                            [ugui.visual_states.normal] = '#E53935',
-                            [ugui.visual_states.hovered] = '#F57C00',
-                            [ugui.visual_states.active] = '#7B1FA2',
-                            [ugui.visual_states.disabled] = '#1976D2',
-                        },
+                    button_back_colors = {
+                        [ugui.visual_states.normal] = {r = 205, g = 230, b = 255},
+                    },
+                    button_text_colors = {
+                        [ugui.visual_states.normal] = '#E53935',
+                        [ugui.visual_states.hovered] = '#F57C00',
+                        [ugui.visual_states.active] = '#7B1FA2',
+                        [ugui.visual_states.disabled] = '#1976D2',
                     },
                 })
             end)
@@ -2237,7 +2235,7 @@ end
 local function draw_content(window_width, window_height)
     local tabcontrol_width = math.max(1, window_width - 16)
     local tabcontrol_height = math.max(1, window_height - 50)
-    local content_height = math.max(1, tabcontrol_height - ugui.tabcontrol_style.rail_size)
+    local content_height = math.max(1, tabcontrol_height - ugui.tabcontrol_mixin.tabcontrol_rail_size)
     local result = ugui.tabcontrol({
         uid = UID.MainTabcontrol,
         x = 8,

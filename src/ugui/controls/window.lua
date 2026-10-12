@@ -16,13 +16,17 @@
 ---@field public minimizable boolean? Whether the window can be minimized. Defaults to `true`.
 ---@field public maximizable boolean? Whether the window can be maximized. Defaults to `true`.
 ---@field public closable boolean? Whether the window can be closed. Defaults to `true`.
+---@field public window_back_colors? table<integer, UguiColorSource> Per-visual-state titlebar background colors.
+---@field public window_border_colors? table<integer, UguiColorSource> Per-visual-state titlebar border colors.
+---@field public window_text_colors? table<integer, UguiColorSource> Per-visual-state titlebar text colors.
+---@field public window_button_mixin? table Style mixin for titlebar buttons.
 ---A window that hosts content in its slot.
 
-ugui.window_style = {
-    back = ugui.button_style.back,
-    border = ugui.button_style.border,
-    text = ugui.button_style.text,
-    button = ugui.button_style,
+ugui.window_mixin = {
+    window_back_colors = ugui.button_mixin.button_back_colors,
+    window_border_colors = ugui.button_mixin.button_border_colors,
+    window_text_colors = ugui.button_mixin.button_text_colors,
+    window_button_mixin = ugui.button_mixin,
 }
 
 ---@class UguiWindowResult
@@ -118,7 +122,7 @@ local function window_draw_resize_handle(control)
     local data = ugui.internal.control_data[control.uid]
     ugui.standard_styler.draw_icon(
         data.render_rect,
-        control.style.border[ugui.visual_states.normal],
+        control.window_border_colors[ugui.visual_states.normal],
         'diagonal_grip_bottom_right')
 end
 
@@ -153,7 +157,7 @@ ugui.window = function(control, fn)
     ugui.internal.assert(type(control.closable) == 'boolean' or control.closable == nil,
         'expected closable to be boolean or nil')
 
-    control.style = ugui.internal.deep_merge(ugui.window_style, control.style)
+    control = ugui.internal.deep_merge(ugui.window_mixin, control)
 
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
@@ -221,8 +225,8 @@ ugui.window = function(control, fn)
             y = titlebar_rectangle.y,
             w = titlebar_rectangle.width,
             h = titlebar_rectangle.height,
-            fill = control.style.back[ugui.visual_states.normal],
-            stroke = control.style.border[ugui.visual_states.normal],
+            fill = control.window_back_colors[ugui.visual_states.normal],
+            stroke = control.window_border_colors[ugui.visual_states.normal],
             stroke_style = {width = 1},
             hittestable = control.draggable ~= false,
             opacity = control.opacity,
@@ -239,7 +243,7 @@ ugui.window = function(control, fn)
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
-                    text_color = control.style.border[ugui.visual_states.normal],
+                    text_color = control.window_border_colors[ugui.visual_states.normal],
                     opacity = control.opacity,
                 })
                 title_start = 26
@@ -265,7 +269,7 @@ ugui.window = function(control, fn)
                 w = title_rectangle.width,
                 h = title_rectangle.height,
                 text = control.title,
-                text_color = control.style.text[ugui.visual_states.normal],
+                text_color = control.window_text_colors[ugui.visual_states.normal],
                 opacity = control.opacity,
             }
             if vertical_titlebar then
@@ -289,17 +293,16 @@ ugui.window = function(control, fn)
                     width = button_size,
                     height = titlebar_size,
                 }
-                local pressed = ugui.button({
+                local pressed = ugui.button(ugui.internal.deep_merge(control.window_button_mixin, {
                     uid = control.uid + button.uid,
                     x = button_rectangle.x,
                     y = button_rectangle.y,
                     w = button_rectangle.width,
                     h = button_rectangle.height,
                     text = button.text,
-                    style = control.style.button,
                     is_enabled = is_enabled,
                     opacity = control.opacity,
-                })
+                }))
                 if button.action == 'minimize' then
                     minimized = pressed
                 elseif button.action == 'maximize' then
@@ -326,7 +329,7 @@ ugui.window = function(control, fn)
                 y = rectangle.height - resize_handle_size,
                 w = resize_handle_size,
                 h = resize_handle_size,
-                style = control.style,
+                window_border_colors = control.window_border_colors,
                 draw = window_draw_resize_handle,
                 hittestable = true,
                 opacity = control.opacity,

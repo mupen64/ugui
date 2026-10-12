@@ -7,15 +7,21 @@
 ---@class TabControl : UguiControl
 ---@field public items RichText[] The tab headers.
 ---@field public selected_index integer The index of the currently selected tab.
+---@field public tabcontrol_rail_size? number The height of each tab header.
+---@field public tabcontrol_draw_frame? boolean Whether to draw the frame around the content.
+---@field public tabcontrol_gap_x? number The horizontal gap between tab headers.
+---@field public tabcontrol_gap_y? number The vertical gap between rows of tab headers.
+---@field public tabcontrol_toggle_button_mixin? table Style mixin for tab headers.
+---@field public tabcontrol_listbox_mixin? table Style mixin for the content frame.
 ---A tab control, which allows the user to choose from a list of tabs.
 
-ugui.tabcontrol_style = {
-    rail_size = 17,
-    draw_frame = true,
-    gap_x = 0,
-    gap_y = 0,
-    toggle_button = ugui.toggle_button_style,
-    listbox = ugui.listbox_style,
+ugui.tabcontrol_mixin = {
+    tabcontrol_rail_size = 17,
+    tabcontrol_draw_frame = true,
+    tabcontrol_gap_x = 0,
+    tabcontrol_gap_y = 0,
+    tabcontrol_toggle_button_mixin = ugui.toggle_button_mixin,
+    tabcontrol_listbox_mixin = ugui.listbox_mixin,
 }
 
 ---@class TabControlResult
@@ -54,7 +60,7 @@ end
 ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control.style = ugui.internal.deep_merge(ugui.tabcontrol_style, control.style)
+    control = ugui.internal.deep_merge(ugui.tabcontrol_mixin, control)
     local selected_index = control.selected_index
     local content_rectangle
     local current_uid = control.uid + 1
@@ -79,32 +85,31 @@ ugui.tabcontrol = function(control, fn)
             -- If it would overflow, wrap onto a new line.
             if x + width > control.w then
                 x = 0
-                y = y + control.style.rail_size
-                    + control.style.gap_y
+                y = y + control.tabcontrol_rail_size
+                    + control.tabcontrol_gap_y
             end
 
-            local _, meta = ugui.toggle_button({
+            local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_mixin, {
                 uid = current_uid,
                 is_enabled = control._enabled,
                 opacity = control.opacity,
                 x = x,
                 y = y,
                 w = width,
-                h = control.style.rail_size,
+                h = control.tabcontrol_rail_size,
                 text = item,
-                style = control.style.toggle_button,
                 is_checked = selected_index == i,
-            })
+            }))
 
             if meta.signal_change == ugui.signal_change_states.started then
                 selected_index = i
             end
 
-            x = x + width + control.style.gap_x
+            x = x + width + control.tabcontrol_gap_x
             current_uid = current_uid + ugui.toggle_button_uids()
         end
 
-        local rail_size = control.style.rail_size
+        local rail_size = control.tabcontrol_rail_size
         content_rectangle = {
             x = 0,
             y = rail_size + y,
@@ -121,10 +126,10 @@ ugui.tabcontrol = function(control, fn)
     end, initialize_tabcontrol_data)
     local data = ugui.internal.control_data[control.uid]
 
-    if control.style.draw_frame then
-        local clone = ugui.internal.deep_clone(control)
+    if control.tabcontrol_draw_frame then
+        local clone = ugui.internal.deep_merge(control.tabcontrol_listbox_mixin,
+            ugui.internal.deep_clone(control))
         clone.items = {}
-        clone.style = control.style.listbox
         ugui.standard_styler.draw_list(clone, data.render_rect)
     end
 

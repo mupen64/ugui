@@ -8,16 +8,23 @@
 ---@field public value integer The value.
 ---@field public places integer The amount of digits the value is padded to.
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
+---@field public numberbox_font_scale? number The font size multiplier.
+---@field public numberbox_selection_color? UguiColorSource The selected digit background color.
+---@field public numberbox_font_name? string The font family.
+---@field public numberbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
+---@field public numberbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
+---@field public numberbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
+---@field public numberbox_button_mixin? table Style mixin for the sign button.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
-ugui.numberbox_style = {
-    font_scale = 1.5,
-    selection = ugui.color_source_to_rgba8('#0078D7'),
-    font_name = 'Consolas',
-    back = ugui.textbox_style.back,
-    border = ugui.textbox_style.border,
-    text = ugui.textbox_style.text,
-    button = ugui.button_style,
+ugui.numberbox_mixin = {
+    numberbox_font_scale = 1.5,
+    numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
+    numberbox_font_name = 'Consolas',
+    numberbox_back_colors = ugui.textbox_mixin.textbox_back_colors,
+    numberbox_border_colors = ugui.textbox_mixin.textbox_border_colors,
+    numberbox_text_colors = ugui.textbox_mixin.textbox_text_colors,
+    numberbox_button_mixin = ugui.button_mixin,
 }
 
 local function numberbox_get_uids()
@@ -50,8 +57,8 @@ local function numberbox_get_return_value(control, data)
     data.value = math.abs(control.value)
 
     local function get_caret_index_at_relative_x(x)
-        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.style.font_scale
-        local font_name = control.style.font_name
+        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
+        local font_name = control.numberbox_font_name
         local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
 
         -- award for most painful basic geometry
@@ -158,8 +165,8 @@ end
 ugui.numberbox_draw = function(control)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = data.render_rect
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.style.font_scale
-    local font_name = control.style.font_name
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
+    local font_name = control.numberbox_font_name
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
     local p = ugui.internal.painter
@@ -168,7 +175,12 @@ ugui.numberbox_draw = function(control)
     if ugui.internal.keyboard_captured_control == control.uid then
         visual_state = ugui.visual_states.active
     end
-    ugui.standard_styler.draw_edit_frame(control, rectangle, visual_state)
+    ugui.standard_styler.draw_edit_frame(
+        rectangle,
+        visual_state,
+        control.numberbox_back_colors,
+        control.numberbox_border_colors
+    )
 
     local painter_rectangle = ugui.internal.rect_to_painter_rect(rectangle)
     local text_style = {
@@ -185,7 +197,7 @@ ugui.numberbox_draw = function(control)
 
     p:begin_path()
     p:text(text, painter_rectangle, text_style)
-    local text_color = ugui.color_source_to_rgbaf(control.style.text[visual_state])
+    local text_color = ugui.color_source_to_rgbaf(control.numberbox_text_colors[visual_state])
     p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
 
     local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), {
@@ -215,14 +227,14 @@ ugui.numberbox_draw = function(control)
     if ugui.internal.keyboard_captured_control == control.uid then
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
-        local selection_color = ugui.color_source_to_rgbaf(control.style.selection)
+        local selection_color = ugui.color_source_to_rgbaf(control.numberbox_selection_color)
         p:fill(ugui.internal.rgbaf_to_painter_color(selection_color))
 
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
         p:begin_path()
         p:text(text, painter_rectangle, text_style)
-        local inverted_text_color = ugui.invert_color(control.style.text[visual_state])
+        local inverted_text_color = ugui.invert_color(control.numberbox_text_colors[visual_state])
         p:fill(ugui.internal.rgbaf_to_painter_color(inverted_text_color))
         p:restore()
     end
@@ -237,7 +249,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
     ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,
         'expected show_negative to be boolean or nil')
-    control.style = ugui.internal.deep_merge(ugui.numberbox_style, control.style)
+    control = ugui.internal.deep_merge(ugui.numberbox_mixin, control)
     control.draw = control.draw or ugui.numberbox_draw
     control.get_return_value = control.get_return_value or numberbox_get_return_value
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
@@ -248,7 +260,7 @@ ugui.numberbox = function(control, fn)
         control.x = control.x + negative_button_size
         control.w = control.w - negative_button_size
 
-        if ugui.button({
+        if ugui.button(ugui.internal.deep_merge(control.numberbox_button_mixin, {
                 uid = control.uid + numberbox_uids.button_1,
                 is_enabled = control._enabled,
                 opacity = control.opacity,
@@ -257,8 +269,7 @@ ugui.numberbox = function(control, fn)
                 w = negative_button_size,
                 h = control.h,
                 text = data.value >= 0 and '+' or '-',
-                style = control.style.button,
-            }) then
+            })) then
             data.value = -data.value
         end
     end
