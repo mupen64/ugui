@@ -44,7 +44,23 @@ ugui.tooltip_style = {
     padding = 4,
 }
 
----@class UguiControl
+---@class UguiCoreProperties
+---@field public is_enabled boolean? Whether controls are enabled. If nil or true, controls are enabled. A disabled ancestor or frame disables its controls too.
+---@field public opacity number? The opacity in range [0, 1]. Limits child opacity. Defaults to 1.
+---@field public plaintext boolean? Whether text content is drawn as plain text without rich rendering.
+---@field public text_antialiased boolean? Whether text is anti-aliased.
+---@field public text_color UguiColorSource? The text color. Note that not all controls use this.
+---@field public font_size number? The text font size.
+---@field public font_name string? The text font family.
+---@field public icon_size number? The size of rich-text icons.
+---@field public text_wrap boolean? Whether text wraps at control bounds.
+---@field public text_clip boolean? Whether text is clipped to control bounds.
+---@field public text_fit boolean? Whether text is scaled to fit control bounds.
+---@field public text_align_x UguiAlignment? Horizontal text alignment.
+---@field public text_align_y UguiAlignment? Vertical text alignment.
+---Properties that are inherited to children.
+
+---@class UguiControl : UguiCoreProperties
 ---@field public uid UID The unique identifier of the control.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `local data = ugui.internal.control_data[control.uid]; data.render_rect` for absolute bounds.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
@@ -64,22 +80,9 @@ ugui.tooltip_style = {
 ---@field public py number? Top/bottom padding. Equivalent to setting `pt` and `pb` to the same value. Defaults to `0`.
 ---@field public p number? Left/right/top/bottom padding. Equivalent to setting `pl`, `pr`, `pt`, and `pb` to the same value. Defaults to `0`.
 ---@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
----@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
----@field public plaintext boolean? Whether the control's text content is drawn as plain text without rich rendering.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
----@field public opacity number? The control's opacity in range [0, 1]. Affects children multiplicatively. Defaults to 1.
----@field public text_antialiased boolean? Whether the control's text is anti-aliased. Inherited by children. Defaults to `true`.
----@field public text_color UguiColorSource? The control's text color. Note that not all controls use this. Inherited by children. If no value is inherited and none is provided, `#000000` is assumed.
----@field public font_size number? The control's text font size. Inherited by children. If `nil`, the standard styler default is used.
----@field public font_name string? The control's text font family. Inherited by children. If `nil`, the standard styler default is used.
----@field public icon_size number? The size of rich-text icons. Inherited by children. If `nil`, the standard styler default is used.
----@field public text_wrap boolean? Whether text wraps at control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
----@field public text_clip boolean? Whether text is clipped to control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
----@field public text_fit boolean? Whether text is scaled to fit control bounds. Inherited by children. If no value can be resolved, `false` is assumed.
----@field public text_align_x UguiAlignment? Horizontal text alignment. Inherited by children. If no value can be resolved, `alignment.center` is assumed.
----@field public text_align_y UguiAlignment? Vertical text alignment. Inherited by children. If no value can be resolved, `alignment.center` is assumed.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.

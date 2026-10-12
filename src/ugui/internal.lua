@@ -34,8 +34,8 @@ ugui.internal = {
     ---@type SceneRoot
     scene_root = {children = {}},
 
-    ---The user-owned root control providing inherited properties to scene-root controls.
-    root_control = nil,
+    ---@type UguiCoreProperties?
+    core_properties = nil,
 
     ---@type table<UID, SceneNode>
     ---Current scene nodes indexed by their control UID.
@@ -572,7 +572,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
 
-    local enabled = control.is_enabled ~= false
+    local enabled = control.is_enabled ~= false and ugui.internal.core_properties.is_enabled ~= false
     ugui.internal.walk_up(parent_node, function(parent)
         if parent.control and parent.control.is_enabled == false then
             enabled = false
@@ -632,8 +632,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
         parent = parent_node,
         children = {},
         order = ugui.internal.scene_node_order,
-        is_enabled = control.is_enabled ~= false
-            and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),
+        is_enabled = enabled,
     }
     parent_node.children[#parent_node.children + 1] = scene_node
     parent_node.sorted_children = nil

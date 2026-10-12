@@ -33,8 +33,6 @@ local icon_gallery_labels = {
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
-        Root = enum_next(ugui.panel_uids()),
-
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
 
         CardCoreOverlap = enum_next(card_uid_count),
@@ -2254,8 +2252,8 @@ local function draw_content(window_width, window_height)
     state.selected_tab = result.selected_index
 end
 
-local root_control = {
-    uid = UID.Root,
+---@type UguiCoreProperties
+local core_properties = {
     text_antialiased = true,
     text_color = '#000000',
     font_size = 12,
@@ -2273,9 +2271,7 @@ emu.atpaint(function()
     local window = wgui.info()
     local window_width = window.width
     local window_height = window.height - 23
-    root_control.w = window_width
-    root_control.h = window_height
-    begin_frame(root_control)
+    begin_frame(core_properties)
 
 
     local header_text<const> = 'ugui demo'
