@@ -8,6 +8,7 @@
 - Added `UguiControl.rotate_z`.
 - Added unit support
 - Added `UguiControl.x_overflow` and `UguiControl.y_overflow`
+- Added `UguiControl.stack` and `UguiControl.stack_gap`
 
 ### ⚡ Performance
 

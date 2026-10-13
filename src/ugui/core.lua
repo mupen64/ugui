@@ -616,6 +616,11 @@ function ugui.end_frame()
         local data = ugui.internal.control_data[control.uid]
         local rect = data.render_rect
 
+        ugui.internal.assert(control.stack == nil or control.stack == 'h' or control.stack == 'v',
+            'expected stack to be h, v, or nil')
+        ugui.internal.assert(control.stack_gap == nil or type(control.stack_gap) == 'number',
+            'expected stack_gap to be number or nil')
+
         local width_expression = control._w_expression
         local height_expression = control._h_expression
         if width_expression and not is_auto_unit(width_expression) then
@@ -657,14 +662,25 @@ function ugui.end_frame()
             content_width = desired_size.x
             content_height = desired_size.y
         elseif auto_width or auto_height then
+            local stack_extent = 0
             for i = 1, #node.children do
                 local child = node.children[i].control
                 local child_rect = ugui.internal.control_data[child.uid].render_rect
+                if control.stack and i > 1 then
+                    stack_extent = stack_extent + (control.stack_gap or 0)
+                end
+                if control.stack == 'h' then
+                    stack_extent = stack_extent + child.x + child_rect.width
+                elseif control.stack == 'v' then
+                    stack_extent = stack_extent + child.y + child_rect.height
+                end
                 if auto_width then
-                    content_width = math.max(content_width, child.x + child_rect.width)
+                    content_width = control.stack == 'h' and math.max(content_width, stack_extent)
+                        or math.max(content_width, child.x + child_rect.width)
                 end
                 if auto_height then
-                    content_height = math.max(content_height, child.y + child_rect.height)
+                    content_height = control.stack == 'v' and math.max(content_height, stack_extent)
+                        or math.max(content_height, child.y + child_rect.height)
                 end
             end
         end
@@ -746,8 +762,20 @@ function ugui.end_frame()
         if y_expression then
             node.control.y = resolve_unit(y_expression, parent_height)
         end
-        data.render_rect.x = node.control.x + parent_render_rect.x + p.pl
-        data.render_rect.y = node.control.y + parent_render_rect.y + p.pt
+        local x, y = control.x, control.y
+        if parent_control and parent_control.stack then
+            local offset = node.parent.stack_offset or 0
+            if parent_control.stack == 'h' then
+                x = offset + x
+                node.parent.stack_offset = x + data.render_rect.width + (parent_control.stack_gap or 0)
+            else
+                y = offset + y
+                node.parent.stack_offset = y + data.render_rect.height + (parent_control.stack_gap or 0)
+            end
+        end
+        data.render_rect.x = x + parent_render_rect.x + p.pl
+        data.render_rect.y = y + parent_render_rect.y + p.pt
+        node.stack_offset = 0
     end)
 
     local function update_scroll_metrics(node)

@@ -30,7 +30,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV30', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV31', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
@@ -318,6 +318,10 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV30', function
         ControlCoreOverflowYCarrousel = enum_next(ugui.carrousel_button_uids()),
         ControlCoreOverflowXLabel = enum_next(ugui.label_uids()),
         ControlCoreOverflowYLabel = enum_next(ugui.label_uids()),
+        CardCoreStacks = enum_next(card_uid_count),
+        ControlCoreStackPanels = enum_next(ugui.panel_uids() * 2),
+        ControlCoreStackLabels = enum_next(ugui.label_uids() * 2),
+        ControlCoreStackButtons = enum_next(ugui.button_uids() * 4),
     }
 end)
 
@@ -622,6 +626,48 @@ local function make_cards(view_width)
                         text = 'Child button',
                     })
                 end)
+            end)
+        add('CoreStacks', 'Horizontal and vertical stacks',
+            'Panels arrange auto-sized children with stack = "h" or "v" and a numeric stack_gap.',
+            function(width)
+                local directions = {'h', 'v'}
+                local gaps = {8, 12}
+                for index, direction in ipairs(directions) do
+                    ugui.panel({
+                        uid = UID.ControlCoreStackPanels + (index - 1) * ugui.panel_uids(),
+                        x = 18,
+                        y = index == 1 and 76 or 140,
+                        w = ugui.auto(),
+                        h = ugui.auto(),
+                        p = 10,
+                        stack = direction,
+                        stack_gap = gaps[index],
+                        fill = {r = 238, g = 246, b = 255},
+                        stroke = {r = 45, g = 100, b = 175},
+                        stroke_style = {width = 1},
+                    }, function()
+                        ugui.label({
+                            uid = UID.ControlCoreStackLabels + (index - 1) * ugui.label_uids(),
+                            x = math.sin(os.clock() * 5) * 20,
+                            y = math.sin(os.clock() * 5) * 20,
+                            w = ugui.auto(),
+                            h = ugui.auto(),
+                            text = string.format('%s stack: %d px gap', direction, gaps[index]),
+                            text_color = black,
+                            hittestable = false,
+                        })
+                        for button_index, text in ipairs({'Short', 'Longer button'}) do
+                            ugui.button({
+                                uid = UID.ControlCoreStackButtons
+                                    + ((index - 1) * 2 + button_index - 1) * ugui.button_uids(),
+                                w = ugui.auto(),
+                                h = ugui.auto(),
+                                p = 8,
+                                text = text,
+                            })
+                        end
+                    end)
+                end
             end)
         add('CoreLengthArithmetic', 'Calculated child position',
             'x = ugui.pct(percent) - ugui.px(offset); at 100%, the button edge is inset by the pixel offset.',
