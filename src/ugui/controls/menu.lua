@@ -78,6 +78,7 @@ local function menu_get_visible(control, hovered_path)
     local visible = {}
     local data = ugui.internal.control_data[control.uid]
     local rectangle = ugui.internal.deep_clone(data.render_rect)
+    menu_fit(rectangle, nil, control)
     visible[1] = {items = control.items, rectangle = rectangle, depth = 1}
 
     for depth = 1, #hovered_path do
