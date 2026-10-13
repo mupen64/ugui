@@ -1019,3 +1019,18 @@ function ugui.end_frame()
     ugui.internal.painter = nil
     ugui.internal.frame_in_progress = false
 end
+
+---Allows placing controls under a specific parent control, or the scene root when uid is omitted.
+---@param params { uid: UID? }
+---@param fn fun(): ...
+---@return ...
+function ugui.portal(params, fn)
+    local parent = ugui.internal.scene_root
+    if params.uid ~= nil then
+        parent = ugui.internal.find_node(params.uid)
+        if not parent then
+            error(string.format('Portal parent UID %s has not been placed in the current frame.', tostring(params.uid)), 2)
+        end
+    end
+    return ugui.internal.with_parent(parent, fn)
+end

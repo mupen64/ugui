@@ -245,7 +245,7 @@ function ugui.combobox(control, fn)
 
         -- FIXME: Reimplement out-of-bounds avoidance for tall/wide listboxes that'd escape window_size
 
-        -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
+        -- Parent the listbox to the scene root to avoid drawing priority issues
         local listbox = ugui.internal.deep_merge(control.combobox_listbox_base, {
             uid = listbox_uid,
             x = render_rect.x,
@@ -259,7 +259,7 @@ function ugui.combobox(control, fn)
         })
         local restore_keyboard_capture = ugui.internal.keyboard_captured_control
         ugui.internal.keyboard_captured_control = listbox_uid
-        local selected_index = ugui.internal.with_parent(ugui.internal.scene_root, function()
+        local selected_index = ugui.portal({}, function()
             return ugui.listbox(listbox)
         end)
         ugui.internal.keyboard_captured_control = restore_keyboard_capture

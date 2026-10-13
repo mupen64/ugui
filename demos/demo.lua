@@ -1199,8 +1199,8 @@ local function make_cards(view_width)
     elseif state.selected_tab == 3 then
         add('ButtonBasic', 'Button states', 'Some buttons.', 128,
             function()
-                ugui.button({uid = UID.ControlButtonBasic, x = 18, y = 76, w = 180, h = 36, text = 'Enabled button'})
-                ugui.button({uid = UID.ControlButtonDisabled, x = 220, y = 76, w = 180, h = 36, text = 'Disabled button', is_enabled = false})
+                ugui.button({uid = UID.ControlButtonBasic, x = 18, y = 76, text = 'Enabled button'})
+                ugui.button({uid = UID.ControlButtonDisabled, x = 220, y = 76, text = 'Disabled button', is_enabled = false})
             end)
         add('ButtonCustom', 'Custom drawing', 'Users can provide a `Button.draw` callback to draw their own button graphics.', 150,
             function()
@@ -1402,11 +1402,11 @@ local function make_cards(view_width)
     elseif state.selected_tab == 9 then
         add('ComboBasic', 'Choose from a list', 'Open the list and select an item.', 135,
             function()
-                state.selected_index = ugui.combobox({uid = UID.ControlComboBasic, x = 18, y = 76, w = 240, h = 28, items = items, selected_index = state.selected_index})
+                state.selected_index = ugui.combobox({uid = UID.ControlComboBasic, x = 18, y = 76, items = items, selected_index = state.selected_index})
             end)
         add('ComboEditable', 'Editable and searchable', 'Type to filter the choices, then confirm a selection.', 135,
             function()
-                state.selected_index = ugui.combobox({uid = UID.ControlComboEditable, x = 18, y = 76, w = 280, h = 28, items = items, selected_index = state.selected_index, editable = true})
+                state.selected_index = ugui.combobox({uid = UID.ControlComboEditable, x = 18, y = 76, items = items, selected_index = state.selected_index, editable = true})
             end)
         add('ComboFontSize', 'Larger font', 'The selected value uses an explicit larger font size.', 145,
             function()
@@ -1414,8 +1414,6 @@ local function make_cards(view_width)
                     uid = UID.ControlComboFontSize,
                     x = 18,
                     y = 76,
-                    w = 320,
-                    h = 36,
                     items = items,
                     selected_index = state.combo_font_size_index,
                     font_size = 18,
@@ -1427,8 +1425,6 @@ local function make_cards(view_width)
                     uid = UID.ControlComboboxChildSlot,
                     x = 18,
                     y = 76,
-                    w = 300,
-                    h = 52,
                     items = {'First item', 'Second item'},
                     selected_index = 1,
                 }, function()
@@ -1438,7 +1434,7 @@ local function make_cards(view_width)
     elseif state.selected_tab == 10 then
         add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.', 135,
             function()
-                state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, x = 18, y = 76, w = 280, h = 30, items = items, selected_index = state.carousel_index})
+                state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, x = 18, y = 76, items = items, selected_index = state.carousel_index})
             end)
         add('CarouselChildSlot', 'Slot', 'A label is placed inside the carousel button through its child callback.', 150,
             function()
