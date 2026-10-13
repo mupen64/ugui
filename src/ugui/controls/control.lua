@@ -66,6 +66,97 @@ ugui.tooltip_style = {
 ---@field [string] any User data.
 ---Represents cross-frame persistent data for a control.
 
+---@alias UguiEventType "mousedown" | "mouseup" | "mousemove" | "mouseenter" | "mouseleave" | "click" | "wheel" | "keydown" | "keyup" | "text" | "focus" | "focuslost"
+
+---@class UguiEvent
+---@field public type UguiEventType The event type.
+---@field public target UguiControl The control the event originated from.
+---@field public target_data UguiControlData The target control's persistent data.
+---@field public current UguiControl The control whose handler is currently running. Equals `target` for direct delivery.
+---@field public cancelable boolean Whether the default action can be prevented.
+---@field public handled boolean Set to `true` to prevent further propagation.
+---@field public cancelled boolean Set to `true` to prevent the default action.
+
+---@class UguiInputEvent : UguiEvent
+---@field public ctrl boolean Whether the Ctrl key was held when the event occurred.
+---@field public alt boolean Whether the Alt key was held when the event occurred.
+---@field public shift boolean Whether the Shift key was held when the event occurred.
+---@field public meta boolean Whether the Meta key was held when the event occurred.
+
+---@class UguiMouseEvent : UguiInputEvent
+---@field public position UguiVector2 The mouse position relative to `Control.rectangle`'s origin.
+
+---@class UguiMouseButtonEvent : UguiMouseEvent
+---@field public button MouseButton The mouse button.
+---@field public click_count integer The consecutive click count, i.e. `1` for a single click, `2` for a double-click, `3` for a triple-click, etc...
+
+---@class UguiMouseDownEvent : UguiMouseButtonEvent
+---@field public type "mousedown"
+---A mouse button was pressed, before the control's default press action.
+
+---@class UguiMouseUpEvent : UguiMouseButtonEvent
+---@field public type "mouseup"
+---A mouse button was released, before the control's default release action.
+
+---@class UguiMouseMoveEvent : UguiMouseEvent
+---@field public type "mousemove"
+---The mouse moved over the control, or while the control had mouse capture.
+
+---@class UguiMouseEnterEvent : UguiMouseEvent
+---@field public type "mouseenter"
+---The mouse entered the control.
+
+---@class UguiMouseLeaveEvent : UguiMouseEvent
+---@field public type "mouseleave"
+---The mouse left the control.
+
+---@class UguiClickEvent : UguiMouseButtonEvent
+---@field public type "click"
+---The control was clicked.
+
+---@class UguiWheelEvent : UguiMouseEvent
+---@field public type "wheel"
+---@field public delta UguiVector2 The scroll delta, with components being either `-1`, `0`, or `1`.
+---The mouse wheel scrolled.
+
+---@class UguiKeyEvent : UguiInputEvent
+---@field public keycode Keycode? The pressed key.
+
+---@class UguiKeyDownEvent : UguiKeyEvent
+---@field public type "keydown"
+---@field public is_repeat boolean Whether this is an auto-repeated key down.
+---A key was pressed.
+
+---@class UguiKeyUpEvent : UguiKeyEvent
+---@field public type "keyup"
+---A key was released.
+
+---@class UguiTextEvent : UguiInputEvent
+---@field public type "text"
+---@field public text string The text.
+---A block of text was typed.
+
+---@class UguiFocusEvent : UguiEvent
+---@field public type "focus"
+---The control gained keyboard focus.
+
+---@class UguiUnfocusEvent : UguiEvent
+---@field public type "focuslost"
+---The control lost keyboard focus.
+
+---@alias UguiMouseDownHandler fun(e: UguiMouseDownEvent)
+---@alias UguiMouseUpHandler fun(e: UguiMouseUpEvent)
+---@alias UguiMouseMoveHandler fun(e: UguiMouseMoveEvent)
+---@alias UguiMouseEnterHandler fun(e: UguiMouseEnterEvent)
+---@alias UguiMouseLeaveHandler fun(e: UguiMouseLeaveEvent)
+---@alias UguiClickHandler fun(e: UguiClickEvent)
+---@alias UguiWheelHandler fun(e: UguiWheelEvent)
+---@alias UguiKeyDownHandler fun(e: UguiKeyDownEvent)
+---@alias UguiKeyUpHandler fun(e: UguiKeyUpEvent)
+---@alias UguiTextHandler fun(e: UguiTextEvent)
+---@alias UguiFocusHandler fun(e: UguiFocusEvent)
+---@alias UguiUnfocusHandler fun(e: UguiUnfocusEvent)
+
 ---@class UguiControl : UguiCoreProperties
 ---@field public uid UID The unique identifier of the control.
 ---@field public draw (fun(control: UguiControl, data: UguiControlData))? Draws the control.
@@ -102,6 +193,30 @@ ugui.tooltip_style = {
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
+---@field public onmousedown UguiMouseDownHandler? Handler for mouse button presses.
+---@field public onmousedowncapture UguiMouseDownHandler? Capture handler for mouse button presses.
+---@field public onmouseup UguiMouseUpHandler? Handler for mouse button releases.
+---@field public onmouseupcapture UguiMouseUpHandler? Capture handler for mouse button releases.
+---@field public onmousemove UguiMouseMoveHandler? Handler for mouse movement.
+---@field public onmousemovecapture UguiMouseMoveHandler? Capture handler for mouse movement.
+---@field public onmouseenter UguiMouseEnterHandler? Handler for the mouse entering the control.
+---@field public onmouseentercapture UguiMouseEnterHandler? Capture handler for the mouse entering the control.
+---@field public onmouseleave UguiMouseLeaveHandler? Handler for the mouse leaving the control.
+---@field public onmouseleavecapture UguiMouseLeaveHandler? Capture handler for the mouse leaving the control.
+---@field public onclick UguiClickHandler? Handler for clicks.
+---@field public onclickcapture UguiClickHandler? Capture handler for clicks.
+---@field public onwheel UguiWheelHandler? Handler for mouse wheel scrolling.
+---@field public onwheelcapture UguiWheelHandler? Capture handler for mouse wheel scrolling.
+---@field public onkeydown UguiKeyDownHandler? Handler for key presses.
+---@field public onkeydowncapture UguiKeyDownHandler? Capture handler for key presses.
+---@field public onkeyup UguiKeyUpHandler? Handler for key releases.
+---@field public onkeyupcapture UguiKeyUpHandler? Capture handler for key releases.
+---@field public ontext UguiTextHandler? Handler for text input.
+---@field public ontextcapture UguiTextHandler? Capture handler for text input.
+---@field public onfocus UguiFocusHandler? Handler for gaining keyboard focus.
+---@field public onfocuscapture UguiFocusHandler? Capture handler for gaining keyboard focus.
+---@field public onfocuslost UguiUnfocusHandler? Handler for losing keyboard focus.
+---@field public onfocuslostcapture UguiUnfocusHandler? Capture handler for losing keyboard focus.
 ---@field public _enabled boolean? **Internal. Don't read or write.**
 ---@field public _x_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _y_expression UguiUnit? **Internal. Don't read or write.**

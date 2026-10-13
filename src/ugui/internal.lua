@@ -56,6 +56,10 @@ ugui.internal = {
     ---@type integer
     frame_index = 0,
 
+    ---@type { frame: integer, fn: fun() }[]
+    ---Callbacks queued for the end of a future frame.
+    next_frame_callbacks = {},
+
     ---@type table<UID, any>
     ---Map of control UIDs to their data.
     control_data = {},
@@ -93,6 +97,30 @@ ugui.internal = {
     ---@type UguiVector2
     -- The position of the mouse the last time the primary button was pressed.
     mouse_down_position = {x = 0, y = 0},
+
+    ---@type table<MouseButton, { uid: UID, click_count: integer }>
+    ---Controls pressed by each mouse button, retained until the corresponding release.
+    mouse_down_controls = {},
+
+    ---@type SceneNode?
+    ---The keyboard-focused node from before the most recent input-processing pass.
+    previous_keyboard_captured_node = nil,
+
+    ---@type SceneNode?
+    ---The most recently keyboard-focused node, retained across frame scene rebuilds.
+    keyboard_captured_node = nil,
+
+    ---@type UID?
+    ---The control hovered before the most recent input-processing pass.
+    previous_hovered_control = nil,
+
+    ---@type SceneNode?
+    ---The most recently hovered node, retained across frame scene rebuilds.
+    hovered_node = nil,
+
+    ---@type SceneNode?
+    ---The hovered node from before the most recent input-processing pass.
+    previous_hovered_node = nil,
 
     ---@type UID?
     ---The control that was clicked this frame.
@@ -190,6 +218,39 @@ ugui.internal = {
 
     base_uids_per_control = function()
         return 2
+    end,
+
+    ---Queues a callback to run after the following frame has ended.
+    ---@param fn fun() The callback to run.
+    on_next_frame = function(fn)
+        if type(fn) ~= 'function' then
+            error('on_next_frame() expects a function.', 2)
+        end
+        local internal = ugui.internal
+        internal.next_frame_callbacks[#internal.next_frame_callbacks + 1] = {
+            frame = internal.frame_index + 1,
+            fn = fn,
+        }
+    end,
+
+    ---Runs callbacks whose scheduled frame has just completed.
+    run_next_frame_callbacks = function()
+        local internal = ugui.internal
+        local due_callbacks = {}
+        local pending_callbacks = {}
+        for i = 1, #internal.next_frame_callbacks do
+            local callback = internal.next_frame_callbacks[i]
+            if callback.frame <= internal.frame_index then
+                due_callbacks[#due_callbacks + 1] = callback.fn
+            else
+                pending_callbacks[#pending_callbacks + 1] = callback
+            end
+        end
+        internal.next_frame_callbacks = pending_callbacks
+
+        for i = 1, #due_callbacks do
+            due_callbacks[i]()
+        end
     end,
 
     ---Runs a callback with a temporary scene parent, then restores the previous parent.
@@ -355,6 +416,8 @@ ugui.internal = {
 
         local mouse_captured_control = ugui.internal.find_node(ugui.internal.mouse_captured_control)
         local keyboard_captured_control = ugui.internal.find_node(ugui.internal.keyboard_captured_control)
+        ugui.internal.previous_keyboard_captured_node = keyboard_captured_control
+            or ugui.internal.keyboard_captured_node
 
         if mouse_captured_control and not mouse_captured_control.is_enabled then
             mouse_captured_control = nil
@@ -364,6 +427,9 @@ ugui.internal = {
         end
 
         local prev_hovered_control = ugui.internal.hovered_control
+        ugui.internal.previous_hovered_control = prev_hovered_control
+        ugui.internal.previous_hovered_node = ugui.internal.find_node(prev_hovered_control)
+            or ugui.internal.hovered_node
         ugui.internal.hovered_control = nil
 
         ugui.internal.foreach_scene_node(function(entry)
@@ -496,6 +562,8 @@ ugui.internal = {
         ugui.internal.mouse_captured_control = mouse_captured_control and mouse_captured_control.control.uid or nil
         ugui.internal.keyboard_captured_control = keyboard_captured_control and keyboard_captured_control.control.uid or
             nil
+        ugui.internal.keyboard_captured_node = keyboard_captured_control
+        ugui.internal.hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
         ugui.internal.clicked_control = clicked_control and clicked_control.uid or nil
         ugui.internal.doubleclicked_control = doubleclicked_control and doubleclicked_control.uid or nil
         ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control.uid or nil
@@ -504,6 +572,217 @@ ugui.internal = {
         if context_menu_state and context_menu_state.opened_frame < ugui.internal.frame_index
             and not ugui.internal.context_menu_owner_seen then
             ugui.internal.context_menu_state = nil
+        end
+    end,
+
+    ---Dispatches an event through the capture and bubble phases for a target node.
+    ---@param event any
+    ---@param target_node SceneNode
+    ---@param screen_position UguiVector2?
+    dispatch_event = function(event, target_node, screen_position)
+        if not target_node then
+            return
+        end
+
+        local path = {}
+        ---@type any
+        local node = target_node
+        while node and node ~= ugui.internal.scene_root do
+            path[#path + 1] = node
+            node = node.parent
+        end
+
+        event.target = target_node.control
+        event.target_data = ugui.internal.control_data[target_node.control.uid]
+        event.current = target_node.control
+
+        local function invoke_handler(current_node, capture)
+            local control = current_node.control
+            event.current = control
+            if screen_position then
+                local position = ugui.internal.normalize_point({x = screen_position.x, y = screen_position.y}, control)
+                local rectangle = ugui.internal.control_data[control.uid].render_rect
+                ---@diagnostic disable-next-line: inject-field
+                event.position = {x = position.x - rectangle.x, y = position.y - rectangle.y}
+            end
+            local handler = control['on' .. event.type .. (capture and 'capture' or '')]
+            if handler then
+                handler(event)
+            end
+        end
+
+        for i = #path, 1, -1 do
+            invoke_handler(path[i], true)
+            if event.handled then
+                return
+            end
+        end
+
+        for i = 1, #path do
+            invoke_handler(path[i], false)
+            if event.handled then
+                return
+            end
+        end
+    end,
+
+    ---Dispatches input events to their relevant controls.
+    dispatch_input_events = function()
+        local internal = ugui.internal
+        local environment = internal.environment
+
+        local function find_mouse_target(point)
+            local target
+            internal.foreach_scene_node(function(node)
+                if node.is_enabled and node.control.hittestable ~= false and internal.hittest_node(point, node) then
+                    target = node
+                    return false
+                end
+            end, true)
+            return target
+        end
+
+        local function make_event(event_type, target, properties, screen_position, cancelable)
+            if not target then
+                return
+            end
+            ---@type any
+            local event = properties or {}
+            event.type = event_type
+            event.target = target.control
+            event.current = target.control
+            event.cancelable = cancelable == true
+            event.handled = false
+            event.cancelled = false
+            internal.dispatch_event(event, target, screen_position)
+        end
+
+        local function mouse_properties(source)
+            return {
+                ctrl = source.ctrl or false,
+                alt = source.alt or false,
+                shift = source.shift or false,
+                meta = source.meta or false,
+            }
+        end
+
+        local previous_focus = internal.previous_keyboard_captured_node
+        local current_focus = internal.find_node(internal.keyboard_captured_control)
+        if previous_focus and (not current_focus or previous_focus.control.uid ~= current_focus.control.uid) then
+            make_event('focuslost', previous_focus, {}, nil, false)
+        end
+        if current_focus and (not previous_focus or previous_focus.control.uid ~= current_focus.control.uid) then
+            make_event('focus', current_focus, {}, nil, false)
+        end
+
+        for i = 1, #environment.mouse_events do
+            local source = environment.mouse_events[i]
+            local point = {x = source.x / internal.scale, y = source.y / internal.scale}
+            local target = find_mouse_target(point)
+            local button = source.button
+            local click_count = source.triple_click and 3 or source.double_click and 2 or 1
+
+            if button ~= nil and source.pressed then
+                local properties = mouse_properties(source)
+                properties.button = button
+                properties.click_count = click_count
+                make_event('mousedown', target, properties, point, true)
+                if target then
+                    internal.mouse_down_controls[button] = {uid = target.control.uid, click_count = click_count}
+                else
+                    internal.mouse_down_controls[button] = nil
+                end
+            elseif button ~= nil and source.pressed == false then
+                local pressed = internal.mouse_down_controls[button]
+                local pressed_node = pressed and internal.find_node(pressed.uid)
+                local release_target = pressed_node or target
+                local properties = mouse_properties(source)
+                properties.button = button
+                properties.click_count = pressed and pressed.click_count or click_count
+                make_event('mouseup', release_target, properties, point, true)
+
+                if pressed_node and pressed_node.is_enabled and internal.hittest_node(point, pressed_node) then
+                    make_event('click', pressed_node, properties, point, true)
+                end
+                internal.mouse_down_controls[button] = nil
+            end
+
+            if source.x_wheel ~= nil or source.y_wheel ~= nil then
+                local properties = mouse_properties(source)
+                properties.delta = {
+                    x = source.x_wheel and internal.sign(source.x_wheel) or 0,
+                    y = source.y_wheel and internal.sign(source.y_wheel) or 0,
+                }
+                make_event('wheel', target, properties, point, true)
+            end
+        end
+
+        if #environment.mouse_events == 0 and
+            (environment._scroll_delta.x ~= 0 or environment._scroll_delta.y ~= 0) then
+            local point = environment.mouse_position
+            make_event('wheel', find_mouse_target(point), {
+                ctrl = false,
+                alt = false,
+                shift = false,
+                meta = false,
+                delta = {x = environment._scroll_delta.x, y = environment._scroll_delta.y},
+            }, point, true)
+        end
+
+        local previous_mouse = internal.previous_environment.mouse_position
+        local current_mouse = environment.mouse_position
+        local mouse_moved = previous_mouse.x ~= current_mouse.x or previous_mouse.y ~= current_mouse.y
+        local mouse_target = internal.find_node(internal.mouse_captured_control)
+            or internal.find_node(internal.hovered_control)
+        if mouse_moved then
+            make_event('mousemove', mouse_target, {
+                ctrl = false,
+                alt = false,
+                shift = environment.shift or false,
+                meta = false,
+            }, current_mouse, true)
+        end
+
+        local previous_hovered = internal.previous_hovered_node
+        local current_hovered = internal.hovered_node
+        if previous_hovered and (not current_hovered or previous_hovered.control.uid ~= current_hovered.control.uid) then
+            make_event('mouseleave', previous_hovered, {
+                ctrl = false,
+                alt = false,
+                shift = environment.shift or false,
+                meta = false,
+            }, previous_mouse, false)
+        end
+        if current_hovered and (not previous_hovered or previous_hovered.control.uid ~= current_hovered.control.uid) then
+            make_event('mouseenter', current_hovered, {
+                ctrl = false,
+                alt = false,
+                shift = environment.shift or false,
+                meta = false,
+            }, current_mouse, false)
+        end
+
+        if current_focus then
+            for i = 1, #environment.key_events do
+                local source = environment.key_events[i]
+                local properties = {
+                    ctrl = source.ctrl or false,
+                    alt = source.alt or false,
+                    shift = source.shift or false,
+                    meta = source.meta or false,
+                }
+                if source.text then
+                    properties.text = source.text
+                    make_event('text', current_focus, properties, nil, true)
+                elseif source.pressed then
+                    properties.keycode = source.keycode2 or source.keycode
+                    properties.is_repeat = source['repeat'] or false
+                    make_event('keydown', current_focus, properties, nil, true)
+                elseif source.pressed == false then
+                    properties.keycode = source.keycode2 or source.keycode
+                    make_event('keyup', current_focus, properties, nil, true)
+                end
+            end
         end
     end,
 

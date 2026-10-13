@@ -911,6 +911,7 @@ function ugui.end_frame()
     -- 1. Input processing pass
     section_start = ugui.DEBUG and os.clock()
     ugui.internal.do_input_processing()
+    ugui.internal.dispatch_input_events()
     if section_start then
         ugui.internal.record_debug_end_frame_time('Input processing', os.clock() - section_start)
     end
@@ -1182,6 +1183,7 @@ function ugui.end_frame()
     end
     ugui.internal.painter = nil
     ugui.internal.frame_in_progress = false
+    ugui.internal.run_next_frame_callbacks()
 end
 
 ---Allows placing controls under a specific parent control, or the scene root when uid is omitted.
