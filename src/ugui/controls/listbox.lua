@@ -33,12 +33,8 @@ end
 local listbox_uids<const> = listbox_get_uids()
 
 local function listbox_initialize_data(control, data)
-    if data.scroll_x == nil then
-        data.scroll_x = 0
-    end
-    if data.scroll_y == nil then
-        data.scroll_y = 0
-    end
+    data.scroll_x = 0
+    data.scroll_y = 0
 end
 
 ---@param control ListBox

@@ -57,30 +57,14 @@ local function textbox_surrounding_word_index(text, from)
 end
 
 local function textbox_initialize_data(control, data)
-    if data.caret_index == nil then
-        data.caret_index = 1
-    end
-    if data.selection_start == nil then
-        data.selection_start = 1
-    end
-    if data.selection_end == nil then
-        data.selection_end = 1
-    end
-    if data.scroll_offset == nil then
-        data.scroll_offset = 1
-    end
-    if data.last_changed_anchor == nil then
-        data.last_changed_anchor = 'caret'
-    end
-    if data.caret_blink_start == nil then
-        data.caret_blink_start = os.clock()
-    end
-    if data.undo_stack == nil then
-        data.undo_stack = {}
-    end
-    if data.redo_stack == nil then
-        data.redo_stack = {}
-    end
+    data.caret_index = 1
+    data.selection_start = 1
+    data.selection_end = 1
+    data.scroll_offset = 1
+    data.last_changed_anchor = 'caret'
+    data.caret_blink_start = os.clock()
+    data.undo_stack = {}
+    data.redo_stack = {}
 end
 
 local textbox_measure = function(control)
