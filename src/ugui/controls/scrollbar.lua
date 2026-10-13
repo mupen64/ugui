@@ -12,7 +12,7 @@
 ---@field public scrollbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
-ugui.scrollbar_mixin = {
+ugui.scrollbar_base = {
     scrollbar_thickness = 17,
     scrollbar_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F0F0F0'),
@@ -127,7 +127,7 @@ end
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
-    control = ugui.internal.deep_merge(ugui.scrollbar_mixin, control)
+    control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
     control.draw = control.draw or ugui.scrollbar_draw
     control.logic = control.logic or ugui.scrollbar_logic
     local result = ugui.internal.control(control, 'scrollbar', fn)

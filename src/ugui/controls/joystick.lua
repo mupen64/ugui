@@ -21,10 +21,10 @@
 ---@field public joystick_mag_thicknesses? table<integer, number> Per-visual-state magnitude outline thicknesses.
 ---A joystick which can be interacted with.
 
-ugui.joystick_mixin = {
+ugui.joystick_base = {
     joystick_tip_size = 8,
-    joystick_border_colors = ugui.button_mixin.button_border_colors,
-    joystick_frame_back_colors = ugui.button_mixin.button_back_colors,
+    joystick_border_colors = ugui.button_base.button_border_colors,
+    joystick_frame_back_colors = ugui.button_base.button_back_colors,
     joystick_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -169,7 +169,7 @@ ugui.joystick_draw = function(control, data)
     p:line(center_x, center_y, position.x, position.y)
     p:stroke(ugui.internal.color_source_to_painter_color(control.joystick_line_colors[visual_state]), {width = 3})
 
-    local tip_size = control.joystick_tip_size or ugui.joystick_mixin.joystick_tip_size
+    local tip_size = control.joystick_tip_size or ugui.joystick_base.joystick_tip_size
     p:begin_path()
     p:circle({x = position.x - tip_size / 2, y = position.y - tip_size / 2, w = tip_size, h = tip_size})
     p:fill(ugui.internal.color_source_to_painter_color(control.joystick_tip_colors[visual_state]))
@@ -189,7 +189,7 @@ ugui.joystick = function(control, fn)
         'expected x_snap to be nil or number')
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
-    control = ugui.internal.deep_merge(ugui.joystick_mixin, control)
+    control = ugui.internal.deep_merge(ugui.joystick_base, control)
     control.draw = control.draw or ugui.joystick_draw
     control.logic = control.logic or ugui.joystick_logic
     local result = ugui.internal.control(control, 'joystick', function()

@@ -17,18 +17,18 @@
 
 ---@class Menu : UguiControl
 ---@field public items MenuItem[] The items contained in the menu.
----@field public menu_overlap_size? any Style mixin override.
----@field public menu_back_colors? any Style mixin override.
----@field public menu_border_colors? any Style mixin override.
----@field public menu_item_height? any Style mixin override.
----@field public menu_item_left_padding? any Style mixin override.
----@field public menu_item_right_padding? any Style mixin override.
----@field public menu_item_back_colors? any Style mixin override.
----@field public menu_item_border_colors? any Style mixin override.
----@field public menu_item_text_colors? any Style mixin override.
+---@field public menu_overlap_size? any Base override.
+---@field public menu_back_colors? any Base override.
+---@field public menu_border_colors? any Base override.
+---@field public menu_item_height? any Base override.
+---@field public menu_item_left_padding? any Base override.
+---@field public menu_item_right_padding? any Base override.
+---@field public menu_item_back_colors? any Base override.
+---@field public menu_item_border_colors? any Base override.
+---@field public menu_item_text_colors? any Base override.
 ---A menu, which allows the user to choose from a list of items.
 
-ugui.menu_mixin = {
+ugui.menu_base = {
     menu_overlap_size = 3,
     menu_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
@@ -335,7 +335,7 @@ end
 ugui.menu = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     local items = control.items
-    control = ugui.internal.deep_merge(ugui.menu_mixin, control)
+    control = ugui.internal.deep_merge(ugui.menu_base, control)
     control.items = items
 
     control.z_index = control.z_index or 1000

@@ -16,7 +16,7 @@
 ---@field public textbox_caret_color? UguiColorSource The caret color.
 ---A textbox which can be edited.
 
-ugui.textbox_mixin = {
+ugui.textbox_base = {
     textbox_padding = {x = 2, y = 0},
     textbox_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -214,7 +214,7 @@ ugui.textbox_logic = function(control, data)
         local visible_text = data.text:sub(first_visible_index)
         local hit = painter.hittest_text_position(
             visible_text,
-            (mouse_x - data.render_rect.x - text_x_align_offset) - (control.textbox_padding.x or ugui.textbox_mixin.textbox_padding.x),
+            (mouse_x - data.render_rect.x - text_x_align_offset) - (control.textbox_padding.x or ugui.textbox_base.textbox_padding.x),
             0,
             {
                 family = font_name,
@@ -694,7 +694,7 @@ ugui.textbox = function(control, fn)
     ugui.internal.assert(control.history_size == nil or
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
-    control = ugui.internal.deep_merge(ugui.textbox_mixin, control)
+    control = ugui.internal.deep_merge(ugui.textbox_base, control)
     control.draw = control.draw or ugui.textbox_draw
     control.measure = control.measure or textbox_measure
     control.logic = control.logic or ugui.textbox_logic

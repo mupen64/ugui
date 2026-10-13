@@ -8,18 +8,18 @@
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape "square"|"circle"? The picker shape. Defaults to "square".
 ---@field public band_position "right"|"top"|"left"|"bottom"|"none"? Where the hue/value band is placed. Defaults to "right".
----@field public colorpicker_hue_colors? any Style mixin override.
----@field public colorpicker_marker_border? any Style mixin override.
----@field public colorpicker_marker_fill? any Style mixin override.
----@field public colorpicker_outline? any Style mixin override.
----@field public colorpicker_disabled_outline? any Style mixin override.
----@field public colorpicker_white? any Style mixin override.
----@field public colorpicker_transparent_white? any Style mixin override.
----@field public colorpicker_black? any Style mixin override.
----@field public colorpicker_transparent_black? any Style mixin override.
+---@field public colorpicker_hue_colors? any Base override.
+---@field public colorpicker_marker_border? any Base override.
+---@field public colorpicker_marker_fill? any Base override.
+---@field public colorpicker_outline? any Base override.
+---@field public colorpicker_disabled_outline? any Base override.
+---@field public colorpicker_white? any Base override.
+---@field public colorpicker_transparent_white? any Base override.
+---@field public colorpicker_black? any Base override.
+---@field public colorpicker_transparent_black? any Base override.
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
-ugui.colorpicker_mixin = {
+ugui.colorpicker_base = {
     colorpicker_hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
     colorpicker_marker_border = '#000000',
     colorpicker_marker_fill = '#FFFFFFFF',
@@ -555,7 +555,7 @@ ugui.colorpicker = function(control, fn)
         (type(control.band_position) == 'string' and valid_band_positions[control.band_position]),
         'expected band_position to be nil, right, top, left, bottom, or none')
 
-    control = ugui.internal.deep_merge(ugui.colorpicker_mixin, control)
+    control = ugui.internal.deep_merge(ugui.colorpicker_base, control)
     control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or ugui.colorpicker_draw
     control.logic = control.logic or ugui.colorpicker_logic

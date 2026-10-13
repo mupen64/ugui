@@ -14,7 +14,7 @@
 ---@field public trackbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
 ---A trackbar which can have its value adjusted.
 
-ugui.trackbar_mixin = {
+ugui.trackbar_base = {
     trackbar_track_thickness = 2,
     trackbar_bar_width = 6,
     trackbar_bar_height = 16,
@@ -134,7 +134,7 @@ end
 ---@return number, Meta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
-    control = ugui.internal.deep_merge(ugui.trackbar_mixin, control)
+    control = ugui.internal.deep_merge(ugui.trackbar_base, control)
     control.draw = control.draw or ugui.trackbar_draw
     control.logic = control.logic or ugui.trackbar_logic
     local result = ugui.internal.control(control, 'trackbar', fn)

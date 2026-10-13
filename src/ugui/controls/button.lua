@@ -36,7 +36,7 @@ ugui.button_logic = function(control, data)
 end
 
 ---Contains additional styling format for Button in an unstructured format.
-ugui.button_mixin = {
+ugui.button_base = {
     button_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
@@ -69,7 +69,7 @@ end
 ---@return boolean, Meta # Whether the button has been pressed.
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    control = ugui.internal.deep_merge(ugui.button_mixin, control)
+    control = ugui.internal.deep_merge(ugui.button_base, control)
     control.logic = control.logic or ugui.button_logic
 
     local result = ugui.internal.control(control, 'button', function()

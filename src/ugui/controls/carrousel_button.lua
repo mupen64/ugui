@@ -14,10 +14,10 @@
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
-ugui.carrousel_button_mixin = {
-    carrousel_button_back_colors = ugui.button_mixin.button_back_colors,
-    carrousel_button_border_colors = ugui.button_mixin.button_border_colors,
-    carrousel_button_text_colors = ugui.button_mixin.button_text_colors,
+ugui.carrousel_button_base = {
+    carrousel_button_back_colors = ugui.button_base.button_back_colors,
+    carrousel_button_border_colors = ugui.button_base.button_border_colors,
+    carrousel_button_text_colors = ugui.button_base.button_text_colors,
     carrousel_button_padding = {x = 2, y = 0},
 }
 
@@ -85,7 +85,7 @@ end
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control = ugui.internal.deep_merge(ugui.carrousel_button_mixin, control)
+    control = ugui.internal.deep_merge(ugui.carrousel_button_base, control)
     control.draw = control.draw or ugui.carrousel_button_draw
     control.logic = control.logic or ugui.carrousel_button_logic
 

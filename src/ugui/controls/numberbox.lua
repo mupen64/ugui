@@ -14,17 +14,17 @@
 ---@field public numberbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
 ---@field public numberbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public numberbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
----@field public numberbox_button_mixin? table Style mixin for the sign button.
+---@field public numberbox_button_base? table Base for the sign button.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
-ugui.numberbox_mixin = {
+ugui.numberbox_base = {
     numberbox_font_scale = 1.5,
     numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
     numberbox_font_name = 'Consolas',
-    numberbox_back_colors = ugui.textbox_mixin.textbox_back_colors,
-    numberbox_border_colors = ugui.textbox_mixin.textbox_border_colors,
-    numberbox_text_colors = ugui.textbox_mixin.textbox_text_colors,
-    numberbox_button_mixin = ugui.button_mixin,
+    numberbox_back_colors = ugui.textbox_base.textbox_back_colors,
+    numberbox_border_colors = ugui.textbox_base.textbox_border_colors,
+    numberbox_text_colors = ugui.textbox_base.textbox_text_colors,
+    numberbox_button_base = ugui.button_base,
 }
 
 local function numberbox_get_uids()
@@ -243,7 +243,7 @@ ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
     ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,
         'expected show_negative to be boolean or nil')
-    control = ugui.internal.deep_merge(ugui.numberbox_mixin, control)
+    control = ugui.internal.deep_merge(ugui.numberbox_base, control)
     control.draw = control.draw or ugui.numberbox_draw
     control.logic = control.logic or ugui.numberbox_logic
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
@@ -254,7 +254,7 @@ ugui.numberbox = function(control, fn)
         control.x = control.x + negative_button_size
         control.w = control.w - negative_button_size
 
-        if ugui.button(ugui.internal.deep_merge(control.numberbox_button_mixin, {
+        if ugui.button(ugui.internal.deep_merge(control.numberbox_button_base, {
                 uid = control.uid + numberbox_uids.button_1,
                 is_enabled = control._enabled,
                 opacity = control.opacity,

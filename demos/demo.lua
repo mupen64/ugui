@@ -2465,7 +2465,7 @@ end
 local function draw_content(window_width, window_height)
     local tabcontrol_width = math.max(1, window_width - 16)
     local tabcontrol_height = math.max(1, window_height - 50)
-    local content_height = math.max(1, tabcontrol_height - ugui.tabcontrol_mixin.tabcontrol_rail_size)
+    local content_height = math.max(1, tabcontrol_height - ugui.tabcontrol_base.tabcontrol_rail_size)
     local result = ugui.tabcontrol({
         uid = UID.MainTabcontrol,
         x = 8,

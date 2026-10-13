@@ -73,7 +73,7 @@ The styler concept has been removed completely along with styler mixins.
 
 If you're using styler mixins for changing text or icon sizes, switch to just using the text properties in `UguiControl`.
 
-If you're using styler mixins for changing how a control looks (i.e. background color), switch to just passing in the appropriate override fields for the control. Consult the control's implementation in `ugui.<type>_mixin` for this.
+If you're using styler mixins for changing how a control looks (i.e. background color), switch to just passing in the appropriate override fields for the control. Consult the control's implementation in `ugui.<type>_base` for this.
 
 Here's how you'd do that for a button:
 

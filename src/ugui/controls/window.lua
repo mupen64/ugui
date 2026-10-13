@@ -19,14 +19,14 @@
 ---@field public window_back_colors? table<integer, UguiColorSource> Per-visual-state titlebar background colors.
 ---@field public window_border_colors? table<integer, UguiColorSource> Per-visual-state titlebar border colors.
 ---@field public window_text_colors? table<integer, UguiColorSource> Per-visual-state titlebar text colors.
----@field public window_button_mixin? table Style mixin for titlebar buttons.
+---@field public window_button_base? table Base for titlebar buttons.
 ---A window that hosts content in its slot.
 
-ugui.window_mixin = {
-    window_back_colors = ugui.button_mixin.button_back_colors,
-    window_border_colors = ugui.button_mixin.button_border_colors,
-    window_text_colors = ugui.button_mixin.button_text_colors,
-    window_button_mixin = ugui.button_mixin,
+ugui.window_base = {
+    window_back_colors = ugui.button_base.button_back_colors,
+    window_border_colors = ugui.button_base.button_border_colors,
+    window_text_colors = ugui.button_base.button_text_colors,
+    window_button_base = ugui.button_base,
 }
 
 ---@class UguiWindowResult
@@ -157,7 +157,7 @@ ugui.window = function(control, fn)
     ugui.internal.assert(type(control.closable) == 'boolean' or control.closable == nil,
         'expected closable to be boolean or nil')
 
-    control = ugui.internal.deep_merge(ugui.window_mixin, control)
+    control = ugui.internal.deep_merge(ugui.window_base, control)
 
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
@@ -293,7 +293,7 @@ ugui.window = function(control, fn)
                     width = button_size,
                     height = titlebar_size,
                 }
-                local pressed = ugui.button(ugui.internal.deep_merge(control.window_button_mixin, {
+                local pressed = ugui.button(ugui.internal.deep_merge(control.window_button_base, {
                     uid = control.uid + button.uid,
                     x = button_rectangle.x,
                     y = button_rectangle.y,

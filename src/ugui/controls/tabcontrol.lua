@@ -11,17 +11,17 @@
 ---@field public tabcontrol_draw_frame? boolean Whether to draw the frame around the content.
 ---@field public tabcontrol_gap_x? number The horizontal gap between tab headers.
 ---@field public tabcontrol_gap_y? number The vertical gap between rows of tab headers.
----@field public tabcontrol_toggle_button_mixin? table Style mixin for tab headers.
----@field public tabcontrol_listbox_mixin? table Style mixin for the content frame.
+---@field public tabcontrol_toggle_button_base? table Base for tab headers.
+---@field public tabcontrol_listbox_base? table Base for the content frame.
 ---A tab control, which allows the user to choose from a list of tabs.
 
-ugui.tabcontrol_mixin = {
+ugui.tabcontrol_base = {
     tabcontrol_rail_size = 17,
     tabcontrol_draw_frame = true,
     tabcontrol_gap_x = 0,
     tabcontrol_gap_y = 0,
-    tabcontrol_toggle_button_mixin = ugui.toggle_button_mixin,
-    tabcontrol_listbox_mixin = ugui.listbox_mixin,
+    tabcontrol_toggle_button_base = ugui.toggle_button_base,
+    tabcontrol_listbox_base = ugui.listbox_base,
 }
 
 ---@class TabControlResult
@@ -56,7 +56,7 @@ end
 ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
-    control = ugui.internal.deep_merge(ugui.tabcontrol_mixin, control)
+    control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
     local selected_index = control.selected_index
     local content_rectangle
     local current_uid = control.uid + 1
@@ -86,7 +86,7 @@ ugui.tabcontrol = function(control, fn)
                     + control.tabcontrol_gap_y
             end
 
-            local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_mixin, {
+            local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_base, {
                 uid = current_uid,
                 is_enabled = control._enabled,
                 opacity = control.opacity,

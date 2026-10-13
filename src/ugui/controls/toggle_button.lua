@@ -44,7 +44,7 @@ ugui.toggle_button_logic = function(control, data)
 end
 
 ---Contains additional styling format for ToggleButton in an unstructured format.
-ugui.toggle_button_mixin = {
+ugui.toggle_button_base = {
     toggle_button_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
@@ -78,7 +78,7 @@ end
 ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
-    control = ugui.internal.deep_merge(ugui.toggle_button_mixin, control)
+    control = ugui.internal.deep_merge(ugui.toggle_button_base, control)
     control.logic = control.logic or ugui.toggle_button_logic
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)

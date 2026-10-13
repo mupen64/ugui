@@ -12,19 +12,19 @@
 ---@field public combobox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public combobox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---@field public combobox_padding? UguiVector2 The horizontal padding.
----@field public combobox_button_mixin? table Style mixin for the drop-down button.
----@field public combobox_textbox_mixin? table Style mixin for the editable textbox.
----@field public combobox_listbox_mixin? table Style mixin for the item list.
+---@field public combobox_button_base? table Base for the drop-down button.
+---@field public combobox_textbox_base? table Base for the editable textbox.
+---@field public combobox_listbox_base? table Base for the item list.
 ---A combobox which allows the user to choose from a list of items.
 
-ugui.combobox_mixin = {
-    combobox_back_colors = ugui.button_mixin.button_back_colors,
-    combobox_border_colors = ugui.button_mixin.button_border_colors,
-    combobox_text_colors = ugui.button_mixin.button_text_colors,
+ugui.combobox_base = {
+    combobox_back_colors = ugui.button_base.button_back_colors,
+    combobox_border_colors = ugui.button_base.button_border_colors,
+    combobox_text_colors = ugui.button_base.button_text_colors,
     combobox_padding = {x = 2, y = 0},
-    combobox_button_mixin = ugui.button_mixin,
-    combobox_textbox_mixin = ugui.textbox_mixin,
-    combobox_listbox_mixin = ugui.listbox_mixin,
+    combobox_button_base = ugui.button_base,
+    combobox_textbox_base = ugui.textbox_base,
+    combobox_listbox_base = ugui.listbox_base,
 }
 
 local function combobox_get_uids()
@@ -117,7 +117,7 @@ ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
-    control = ugui.internal.deep_merge(ugui.combobox_mixin, control)
+    control = ugui.internal.deep_merge(ugui.combobox_base, control)
     control.draw = control.draw or ugui.combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
@@ -181,7 +181,7 @@ ugui.combobox = function(control, fn)
     if control.editable then
         local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         local current_text = (data.search_text or control.items[selected_index]) or ''
-        local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_mixin, {
+        local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_base, {
             uid = textbox_uid,
             x = control.x,
             y = control.y,
@@ -192,7 +192,7 @@ ugui.combobox = function(control, fn)
             text = current_text,
         }))
 
-        if ugui.button(ugui.internal.deep_merge(control.combobox_button_mixin, {
+        if ugui.button(ugui.internal.deep_merge(control.combobox_button_base, {
                 uid = button_uid,
                 x = control.x + control.w - button_size,
                 y = control.y,
@@ -247,7 +247,7 @@ ugui.combobox = function(control, fn)
         -- FIXME: Reimplement out-of-bounds avoidance for tall/wide listboxes that'd escape window_size
 
         -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
-        local listbox = ugui.internal.deep_merge(control.combobox_listbox_mixin, {
+        local listbox = ugui.internal.deep_merge(control.combobox_listbox_base, {
             uid = listbox_uid,
             x = render_rect.x,
             y = render_rect.y,

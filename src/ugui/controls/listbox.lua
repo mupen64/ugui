@@ -11,7 +11,7 @@
 ---@field public listbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
 ---@field public listbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public listbox_item_height? number The height of each item.
----@field public listbox_scrollbar_mixin? table Style mixin for the scrollbars.
+---@field public listbox_scrollbar_base? table Base for the scrollbars.
 ---@field public listbox_item_back_colors? table<integer, UguiColorSource> Per-visual-state item background colors.
 ---@field public listbox_item_text_colors? table<integer, UguiColorSource> Per-visual-state item text colors.
 ---A listbox which allows the user to choose from a list of items.
@@ -19,7 +19,7 @@
 ---If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
-ugui.listbox_mixin = {
+ugui.listbox_base = {
     listbox_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -33,7 +33,7 @@ ugui.listbox_mixin = {
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
     },
     listbox_item_height = 15,
-    listbox_scrollbar_mixin = ugui.scrollbar_mixin,
+    listbox_scrollbar_base = ugui.scrollbar_base,
     listbox_item_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -97,10 +97,10 @@ ugui.listbox_logic = function(control, data)
     local y_overflow = data.desired_size.y > rectangle.height
 
     if x_overflow then
-        rectangle.height = rectangle.height - control.listbox_scrollbar_mixin.scrollbar_thickness
+        rectangle.height = rectangle.height - control.listbox_scrollbar_base.scrollbar_thickness
     end
     if y_overflow then
-        rectangle.width = rectangle.width - control.listbox_scrollbar_mixin.scrollbar_thickness
+        rectangle.width = rectangle.width - control.listbox_scrollbar_base.scrollbar_thickness
     end
 
     local one_item_scroll_y<const> = 1 / #control.items
@@ -331,7 +331,7 @@ ugui.listbox = function(control, fn)
         'expected selected_index to be number or nil')
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
-    control = ugui.internal.deep_merge(ugui.listbox_mixin, control)
+    control = ugui.internal.deep_merge(ugui.listbox_base, control)
     control.draw = control.draw or ugui.listbox_draw
     control.measure = control.measure or listbox_measure
     control.logic = control.logic or ugui.listbox_logic
@@ -346,23 +346,23 @@ ugui.listbox = function(control, fn)
             local y_overflow<const> = data.desired_size.y > data.render_rect.height
 
             if x_overflow then
-                data.scroll_x = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_mixin, {
+                data.scroll_x = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_base, {
                     uid = scrollbar_1_uid,
                     x = 0,
                     y = data.render_rect.height,
                     w = data.render_rect.width,
-                    h = control.listbox_scrollbar_mixin.scrollbar_thickness,
+                    h = control.listbox_scrollbar_base.scrollbar_thickness,
                     value = data.scroll_x,
                     ratio = 1 / (data.desired_size.x / data.render_rect.width),
                 }))
             end
 
             if y_overflow then
-                data.scroll_y = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_mixin, {
+                data.scroll_y = ugui.scrollbar(ugui.internal.deep_merge(control.listbox_scrollbar_base, {
                     uid = scrollbar_2_uid,
                     x = data.render_rect.width,
                     y = 0,
-                    w = control.listbox_scrollbar_mixin.scrollbar_thickness,
+                    w = control.listbox_scrollbar_base.scrollbar_thickness,
                     h = data.render_rect.height,
                     value = data.scroll_y,
                     ratio = 1 / (data.desired_size.y / data.render_rect.height),

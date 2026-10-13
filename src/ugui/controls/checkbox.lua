@@ -13,7 +13,7 @@
 ---@field public checkbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---A checkbox which can be toggled on and off.
 
-ugui.checkbox_mixin = {
+ugui.checkbox_base = {
     checkbox_gap = 4,
     checkbox_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -105,7 +105,7 @@ ugui.checkbox = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string' or control.text == nil,
         'expected text to be string or nil')
 
-    control = ugui.internal.deep_merge(ugui.checkbox_mixin, control)
+    control = ugui.internal.deep_merge(ugui.checkbox_base, control)
     control.draw = control.draw or ugui.checkbox_draw
     control.logic = control.logic or ugui.checkbox_logic
 

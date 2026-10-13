@@ -887,9 +887,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
         local w = math.min(text_width + padding * 2, window_size.x)
         local h = math.min(text_height + padding * 2, window_size.y)
         local x = ugui.internal.environment.mouse_position.x
-        local y = ugui.internal.environment.mouse_position.y + ugui.menu_mixin.menu_item_height
+        local y = ugui.internal.environment.mouse_position.y + ugui.menu_base.menu_item_height
         if y + h > window_size.y then
-            y = y - ugui.menu_mixin.menu_item_height * 2 - h
+            y = y - ugui.menu_base.menu_item_height * 2 - h
         end
 
         local previous_parent = ugui.internal.current_parent
@@ -901,9 +901,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
             y = math.max(0, math.min(y, window_size.y - h)),
             w = w,
             h = h,
-            fill = ugui.menu_mixin.menu_back_colors[ugui.visual_states.normal],
-            stroke = ugui.menu_mixin.menu_border_colors[ugui.visual_states.normal],
-            text_color = ugui.menu_mixin.menu_item_text_colors[ugui.visual_states.normal],
+            fill = ugui.menu_base.menu_back_colors[ugui.visual_states.normal],
+            stroke = ugui.menu_base.menu_border_colors[ugui.visual_states.normal],
+            text_color = ugui.menu_base.menu_item_text_colors[ugui.visual_states.normal],
             text_antialiased = text_antialiased,
             font_name = font_name,
             font_size = font_size,
@@ -935,7 +935,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                             align_x = ugui.alignment.start,
                             align_y = ugui.alignment.center,
                             text = line.text,
-                            color = ugui.menu_mixin.menu_item_text_colors[ugui.visual_states.normal],
+                            color = ugui.menu_base.menu_item_text_colors[ugui.visual_states.normal],
                             plaintext = plaintext,
                             font_name = font_name,
                             font_size = font_size,
