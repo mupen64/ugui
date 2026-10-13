@@ -20,7 +20,7 @@
 ---@param text string The text to search.
 ---@param from integer The index to start searching from.
 ---@return integer, integer The index of the surrounding words.
-local function surrounding_word_index(text, from)
+local function textbox_surrounding_word_index(text, from)
     local lo = 1
     local hi = #text + 1
 
@@ -56,7 +56,7 @@ local function surrounding_word_index(text, from)
     return lo, hi
 end
 
-local function initialize_textbox_data(control, data)
+local function textbox_initialize_data(control, data)
     if data.caret_index == nil then
         data.caret_index = 1
     end
@@ -246,7 +246,7 @@ function ugui.textbox_logic(control, data)
         data.caret_index = data.selection_end
         data.last_changed_anchor = 'selection_end'
     elseif double_clicked then
-        local word_start<const>, word_end<const> = surrounding_word_index(data.text, index_at_mouse)
+        local word_start<const>, word_end<const> = textbox_surrounding_word_index(data.text, index_at_mouse)
         data.selection_mode = 'word'
         data.selection_word_start = word_start
         data.selection_word_end = word_end
@@ -274,11 +274,11 @@ function ugui.textbox_logic(control, data)
     if dragging then
         if data.selection_mode == 'word' then
             if index_at_mouse < data.selection_word_start then
-                local word_start<const> = surrounding_word_index(data.text, index_at_mouse + 1)
+                local word_start<const> = textbox_surrounding_word_index(data.text, index_at_mouse + 1)
                 data.selection_start = data.selection_word_end
                 data.selection_end = word_start
             elseif index_at_mouse > data.selection_word_end then
-                local _, word_end<const> = surrounding_word_index(data.text, index_at_mouse)
+                local _, word_end<const> = textbox_surrounding_word_index(data.text, index_at_mouse)
                 data.selection_start = data.selection_word_start
                 data.selection_end = word_end
             else
@@ -346,7 +346,7 @@ function ugui.textbox_logic(control, data)
                                 data.last_changed_anchor = 'caret'
                             end
 
-                            local prev_word<const>, _ = surrounding_word_index(data.text, data.caret_index)
+                            local prev_word<const>, _ = textbox_surrounding_word_index(data.text, data.caret_index)
                             data.text = ugui.internal.remove_range(data.text, prev_word, data.caret_index)
                             data.caret_index = prev_word
                             data.selection_start = prev_word
@@ -382,13 +382,13 @@ function ugui.textbox_logic(control, data)
                     elseif e.keycode2 == Mupen.keycode.SDLK_LEFT then
                         if e.ctrl then
                             if e.shift then
-                                local prev_word<const>, _ = surrounding_word_index(data.text, data.caret_index)
+                                local prev_word<const>, _ = textbox_surrounding_word_index(data.text, data.caret_index)
                                 data.caret_index = prev_word
                                 data.selection_start = math.min(anchor, prev_word)
                                 data.selection_end = math.max(anchor, prev_word)
                                 data.last_changed_anchor = 'caret'
                             else
-                                local prev_word<const>, _ = surrounding_word_index(data.text, lower_selection)
+                                local prev_word<const>, _ = textbox_surrounding_word_index(data.text, lower_selection)
                                 data.selection_start = prev_word
                                 data.selection_end = prev_word
                                 data.caret_index = prev_word
@@ -416,13 +416,13 @@ function ugui.textbox_logic(control, data)
                     elseif e.keycode2 == Mupen.keycode.SDLK_RIGHT then
                         if e.ctrl then
                             if e.shift then
-                                local _, next_word<const> = surrounding_word_index(data.text, data.caret_index)
+                                local _, next_word<const> = textbox_surrounding_word_index(data.text, data.caret_index)
                                 data.caret_index = next_word
                                 data.selection_start = math.min(anchor, next_word)
                                 data.selection_end = math.max(anchor, next_word)
                                 data.last_changed_anchor = 'caret'
                             else
-                                local _, next_word<const> = surrounding_word_index(data.text, higher_selection)
+                                local _, next_word<const> = textbox_surrounding_word_index(data.text, higher_selection)
                                 data.selection_start = next_word
                                 data.selection_end = next_word
                                 data.caret_index = next_word
@@ -698,6 +698,6 @@ function ugui.textbox(control, fn)
     control.draw = control.draw or ugui.textbox_draw
     control.measure = control.measure or textbox_measure
     control.logic = control.logic or ugui.textbox_logic
-    local result<const> = ugui.internal.control(control, 'textbox', fn, initialize_textbox_data)
+    local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta
 end

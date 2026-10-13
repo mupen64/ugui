@@ -46,7 +46,7 @@ local function combobox_get_uids()
 end
 local combobox_uids<const> = combobox_get_uids()
 
-local function initialize_combobox_data(control, data)
+local function combobox_initialize_data(control, data)
     data.open = false
     data.was_open = false
     data.selected_index = control.selected_index
@@ -171,7 +171,7 @@ function ugui.combobox(control, fn)
         if fn then
             fn()
         end
-    end, initialize_combobox_data)
+    end, combobox_initialize_data)
 
     local data = ugui.internal.control_data[control.uid]
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')

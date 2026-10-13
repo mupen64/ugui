@@ -27,7 +27,7 @@ local function numberbox_get_uids()
 end
 local numberbox_uids<const> = numberbox_get_uids()
 
-local function initialize_numberbox_data(control, data)
+local function numberbox_initialize_data(control, data)
     data.caret_index = 1
 end
 
@@ -246,7 +246,7 @@ function ugui.numberbox(control, fn)
     control = ugui.internal.deep_merge(ugui.numberbox_base, control)
     control.draw = control.draw or ugui.numberbox_draw
     control.logic = control.logic or ugui.numberbox_logic
-    local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
+    local result = ugui.internal.control(control, 'numberbox', fn, numberbox_initialize_data)
     local data = ugui.internal.control_data[control.uid]
 
     if control.show_negative then

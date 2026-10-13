@@ -31,7 +31,7 @@ local function spinner_get_uids()
 end
 local spinner_uids<const> = spinner_get_uids()
 
-local function initialize_spinner_data(control, data)
+local function spinner_initialize_data(control, data)
     data.value = control.value or 0
 end
 
@@ -192,7 +192,7 @@ function ugui.spinner(control, fn)
         if fn then
             fn()
         end
-    end, initialize_spinner_data)
+    end, spinner_initialize_data)
 
     value = clamp_value(value)
     data.value = value

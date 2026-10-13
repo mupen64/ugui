@@ -32,7 +32,7 @@ local function listbox_get_uids()
 end
 local listbox_uids<const> = listbox_get_uids()
 
-local function initialize_listbox_data(control, data)
+local function listbox_initialize_data(control, data)
     if data.scroll_x == nil then
         data.scroll_x = 0
     end
@@ -373,7 +373,7 @@ function ugui.listbox(control, fn)
         if fn then
             fn()
         end
-    end, initialize_listbox_data)
+    end, listbox_initialize_data)
 
     return result.primary, result.meta
 end

@@ -9,7 +9,7 @@
 
 ---A label that contains text. Color is provided via `UguiControl.text_color`.
 
-local function get_label_text_properties(control)
+local function label_get_text_properties(control)
     return {
         text_color = ugui.internal.get_inherited_prop_value(control, 'text_color'),
         font_size = ugui.internal.get_inherited_prop_value(control, 'font_size'),
@@ -24,7 +24,7 @@ local function get_label_text_properties(control)
 end
 
 local label_measure = function(control, constraint)
-    local properties = get_label_text_properties(control)
+    local properties = label_get_text_properties(control)
 
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     if plaintext or control.text:find('[', 1, true) == nil then
@@ -52,7 +52,7 @@ end
 ---@param control Label
 ---@param data UguiControlData
 function ugui.label_draw(control, data)
-    local properties = get_label_text_properties(control)
+    local properties = label_get_text_properties(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     ugui.internal.draw_rich_text({
@@ -77,7 +77,7 @@ end
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 function ugui.label(control, fn)
-    local properties = get_label_text_properties(control)
+    local properties = label_get_text_properties(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(properties.text_color) == 'table' or type(properties.text_color) == 'string'
