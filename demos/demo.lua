@@ -483,7 +483,7 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         uid = uid,
         y = rectangle.y,
         w = rectangle.width,
-        h = rectangle.height,
+        pb = 16,
         fill = {r = 255, g = 255, b = 255},
         stroke = {r = 215, g = 220, b = 228},
         stroke_style = {width = 1},
@@ -513,7 +513,7 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
             hittestable = false,
             wrap = true,
         })
-        draw_contents(rectangle.width, rectangle.height)
+        draw_contents(rectangle.width)
     end)
 end
 
@@ -535,19 +535,18 @@ end
 
 local function make_cards(view_width)
     local cards = {}
-    local function add(id, title, subtitle, height, draw)
+    local function add(id, title, subtitle, draw)
         cards[#cards + 1] = {
             uid = UID['Card' .. id],
             title = title,
             subtitle = subtitle,
-            height = height,
             draw = draw,
         }
     end
 
     if state.selected_tab == 1 then
         add('CoreOverlap', 'Z-Index',
-            'Sibling controls can specify a Z-index to influence how they are ordered.', 155,
+            'Sibling controls can specify a Z-index to influence how they are ordered.',
             function(width)
                 local group_x = (width - 380) / 2
                 local rear_z = state.front_button_on_top and 0 or 1
@@ -578,7 +577,7 @@ local function make_cards(view_width)
                 end
             end)
         add('CoreChildPosition', 'Child positioning',
-            'The child button is positioned relative to its moving parent panel.', 172,
+            'The child button is positioned relative to its moving parent panel.',
             function(width)
                 local moving_x = 18 + (math.sin(os.clock()) + 1) * math.max(0, math.min(130, width - 390))
                 ugui.panel({
@@ -612,7 +611,7 @@ local function make_cards(view_width)
                 end)
             end)
         add('CoreLengthArithmetic', 'Calculated child position',
-            'x = ugui.pct(percent) - ugui.px(offset); at 100%, the button edge is inset by the pixel offset.', 264,
+            'x = ugui.pct(percent) - ugui.px(offset); at 100%, the button edge is inset by the pixel offset.',
             function(width)
                 local preview_width = math.max(1, math.min(480, width - 36))
                 local button_width = math.min(120, preview_width * 0.3)
@@ -679,7 +678,7 @@ local function make_cards(view_width)
                 }) * offset_max + 0.5)
             end)
         add('CoreRotation', 'Rotated panel and children',
-            'Drag the trackbar to rotate the panel and its child controls. The button remains clickable as it rotates.', 290,
+            'Drag the trackbar to rotate the panel and its child controls. The button remains clickable as it rotates.',
             function(width)
                 local panel_width = 250
                 local panel_x = (width - panel_width) / 2
@@ -745,7 +744,7 @@ local function make_cards(view_width)
                 })
             end)
         add('CoreClipChildren', 'Child clipping',
-            'The child button extends beyond the panel, but the panel clips anything outside its bounds.', 172,
+            'The child button extends beyond the panel, but the panel clips anything outside its bounds.',
             function()
                 ugui.panel({
                     uid = UID.ControlCoreClipPanel,
@@ -769,7 +768,7 @@ local function make_cards(view_width)
                 end)
             end)
         add('CoreFontInheritance', 'Inherited font properties',
-            'Children inherit font properties; wrap, clip, fit, and alignment apply directly to the child label.', 290,
+            'Children inherit font properties; wrap, clip, fit, and alignment apply directly to the child label.',
             function(width)
                 local parent_width = math.min(400, width - 36)
                 ugui.button({
@@ -849,7 +848,7 @@ local function make_cards(view_width)
                 })
             end)
         add('CoreTextColorInheritance', 'Inherited text properties',
-            'Each panel sets a text property; its child label leaves that property unset and inherits it.', 150,
+            'Each panel sets a text property; its child label leaves that property unset and inherits it.',
             function(width)
                 local panel_width = math.max(1, (width - 84) / 5)
                 local panel_y = 76
@@ -916,7 +915,6 @@ local function make_cards(view_width)
             end)
         add('CoreStyleMerge', 'Partial style overrides',
             'The second button overrides its normal fill and adds a rainbow text palette; other fills and borders stay default.',
-            150,
             function(width)
                 local button_width = math.max(1, math.min(220, (width - 48) / 2))
                 local gap = 12
@@ -948,7 +946,7 @@ local function make_cards(view_width)
                 })
             end)
         add('CoreComboboxOpacity', 'Opacity',
-            'Adjust the trackbar to change the opacity.', 150,
+            'Adjust the trackbar to change the opacity.',
             function(width)
                 local combo_x = 18
                 local combo_y = 92
@@ -988,7 +986,7 @@ local function make_cards(view_width)
                 })
             end)
         add('CorePadding', 'Button padding',
-            'Adjust the trackbars to change the left, top, right, and bottom padding of the button.', 280,
+            'Adjust the trackbars to change the left, top, right, and bottom padding of the button.',
             function(width)
                 ugui.button({
                     uid = UID.ControlCorePaddingButton,
@@ -1088,14 +1086,12 @@ local function make_cards(view_width)
             end)
         add('CoreEnabled', 'Enabled inheritance',
             'Control disabling is forcibly inherited all the way down the tree.',
-            150,
             function(width)
                 ugui.panel({
                     uid = UID.ControlCoreEnabledPanel,
                     x = 18,
                     y = 76,
-                    w = math.min(360, width - 36),
-                    h = 58,
+                    p = 8,
                     fill = {r = 245, g = 245, b = 230},
                     stroke = {r = 100, g = 100, b = 70},
                     stroke_style = {width = 1},
@@ -1105,14 +1101,13 @@ local function make_cards(view_width)
                         uid = UID.ControlCoreEnabledButton,
                         x = 10,
                         y = 10,
-                        w = 165,
-                        h = 38,
-                        text = state.enabled_outer and 'Enabled parent' or 'Disabled parent',
+                        p = 20,
+                        text = '',
                         is_enabled = state.enabled_outer,
                     }, function()
                         if ugui.button({
                                 uid = UID.ControlCoreClipButton,
-                                x = 12, y = 5, w = 130, h = 27,
+                                p = 4,
                                 text = 'Nested action',
                             }) then
                             state.moving_button = state.moving_button + 1
@@ -1137,7 +1132,7 @@ local function make_cards(view_width)
                     hittestable = false,
                 })
             end)
-        add('CoreTooltips', 'Tooltips', 'Hover each button to compare a short, long, and multiline tooltip.', 155,
+        add('CoreTooltips', 'Tooltips', 'Hover each button to compare a short, long, and multiline tooltip.',
             function(width)
                 local button_width = 160
                 local gap = 16
@@ -1171,7 +1166,7 @@ local function make_cards(view_width)
                     tooltip = '[icon:checkmark:#2E8B57] First line of the tooltip.\n[icon:arrow_left:#2D6CDF] Second line follows.\n[icon:checkmark:#D28B00] Third line adds more height.\n[icon:arrow_left:#9B59B6] Fourth line keeps going.\n[icon:checkmark:#E74C3C] Fifth line makes it tall.\n[icon:arrow_left:#16A085] Sixth line completes the example.',
                 })
             end)
-        add('CoreContextMenu', 'Nested context menu', 'Right-click to explore many entries, checkable items, and deeply nested submenus.', 155,
+        add('CoreContextMenu', 'Nested context menu', 'Right-click to explore many entries, checkable items, and deeply nested submenus.',
             function(width)
                 local button_width = 240
                 local _, meta = ugui.button({
@@ -1188,12 +1183,12 @@ local function make_cards(view_width)
                 end
             end)
     elseif state.selected_tab == 3 then
-        add('ButtonBasic', 'Button states', 'Some buttons.', 128,
+        add('ButtonBasic', 'Button states', 'Some buttons.',
             function()
                 ugui.button({uid = UID.ControlButtonBasic, x = 18, y = 76, text = 'Enabled button'})
                 ugui.button({uid = UID.ControlButtonDisabled, x = 220, y = 76, text = 'Disabled button', is_enabled = false})
             end)
-        add('ButtonCustom', 'Custom drawing', 'Users can provide a `Button.draw` callback to draw their own button graphics.', 150,
+        add('ButtonCustom', 'Custom drawing', 'Users can provide a `Button.draw` callback to draw their own button graphics.',
             function()
                 ugui.button({
                     uid = UID.ControlButtonCustom,
@@ -1232,7 +1227,7 @@ local function make_cards(view_width)
                     end,
                 })
             end)
-        add('ButtonChildSlot', 'Slot', 'A label is placed inside the button through its child callback.', 150,
+        add('ButtonChildSlot', 'Slot', 'A label is placed inside the button through its child callback.',
             function()
                 ugui.button({
                     uid = UID.ControlButtonChildSlot,
@@ -1246,11 +1241,11 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 4 then
-        add('ToggleChecked', 'Checked state', 'Toggle the value and observe the checked visual state.', 125,
+        add('ToggleChecked', 'Checked state', 'Toggle the value and observe the checked visual state.',
             function()
                 state.checked = ugui.toggle_button({uid = UID.ControlToggleChecked, x = 18, y = 76, w = 240, h = 38, text = 'Remember this choice', is_checked = state.checked})
             end)
-        add('ToggleChildSlot', 'Slot', 'A label is placed inside the toggle button through its child callback.', 150,
+        add('ToggleChildSlot', 'Slot', 'A label is placed inside the toggle button through its child callback.',
             function()
                 ugui.toggle_button({
                     uid = UID.ControlToggleChildSlot,
@@ -1265,7 +1260,7 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 5 then
-        add('TextAlignment', 'Text alignment and editing', 'Edit each field. The same text is shown with start, centered, and end alignment.', 190,
+        add('TextAlignment', 'Text alignment and editing', 'Edit each field. The same text is shown with start, centered, and end alignment.',
             function(width)
                 local alignments = {nil, ugui.alignment.center, ugui.alignment['end']}
                 local captions = {'Start', 'Center', 'End'}
@@ -1278,7 +1273,7 @@ local function make_cards(view_width)
                 end
             end)
         add('TextSelection', 'Text selection',
-            'Select text to see the standard highlight color.', 145,
+            'Select text to see the standard highlight color.',
             function(width)
                 state.text_selection = ugui.textbox({
                     uid = UID.ControlTextSelection,
@@ -1289,7 +1284,7 @@ local function make_cards(view_width)
                     text = state.text_selection,
                 })
             end)
-        add('TextboxChildSlot', 'Slot', 'A label is placed inside the textbox through its child callback.', 150,
+        add('TextboxChildSlot', 'Slot', 'A label is placed inside the textbox through its child callback.',
             function()
                 ugui.textbox({
                     uid = UID.ControlTextboxChildSlot,
@@ -1303,13 +1298,13 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 6 then
-        add('StickPositions', 'Joysticks', 'A few joysticks.', 230,
+        add('StickPositions', 'Joysticks', 'A few joysticks.',
             function()
                 state.joystick = ugui.joystick({uid = UID.ControlStickCenter, x = 18, y = 74, w = 120, h = 80, position = state.joystick})
                 ugui.joystick({uid = UID.ControlStickUpper, x = 168, y = 74, w = 90, h = 80, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
                 ugui.joystick({uid = UID.ControlStickLower, x = 278, y = 74, w = 90, h = 140, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
             end)
-        add('JoystickChildSlot', 'Slot', 'A label is placed inside the joystick through its child callback.', 150,
+        add('JoystickChildSlot', 'Slot', 'A label is placed inside the joystick through its child callback.',
             function()
                 ugui.joystick({
                     uid = UID.ControlJoystickChildSlot,
@@ -1323,11 +1318,11 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 7 then
-        add('ListLong', 'Long list and scrolling', 'Select an item and scroll through the full list.', 230,
+        add('ListLong', 'Long list and scrolling', 'Select an item and scroll through the full list.',
             function()
                 state.selected_index = ugui.listbox({uid = UID.ControlListLong, x = 18, y = 74, w = 300, h = 150, items = items, selected_index = state.selected_index})
             end)
-        add('ListHorizontal', 'Horizontal scrolling', 'Enable horizontal scrolling to inspect rows wider than the listbox.', 190,
+        add('ListHorizontal', 'Horizontal scrolling', 'Enable horizontal scrolling to inspect rows wider than the listbox.',
             function()
                 ugui.listbox({
                     uid = UID.ControlListHorizontal,
@@ -1340,7 +1335,7 @@ local function make_cards(view_width)
                     horizontal_scroll = true,
                 })
             end)
-        add('ListNoSelection', 'No selected item', 'A non-empty list can start with selected_index = nil.', 142,
+        add('ListNoSelection', 'No selected item', 'A non-empty list can start with selected_index = nil.',
             function()
                 state.no_selection_index = ugui.listbox({
                     uid = UID.ControlListNoSelection,
@@ -1352,11 +1347,11 @@ local function make_cards(view_width)
                     selected_index = state.no_selection_index,
                 })
             end)
-        add('ListEmpty', 'Empty list', 'An empty list remains a valid, inert control.', 142,
+        add('ListEmpty', 'Empty list', 'An empty list remains a valid, inert control.',
             function()
                 ugui.listbox({uid = UID.ControlListEmpty, x = 18, y = 74, w = 220, h = 52, items = {}, selected_index = nil})
             end)
-        add('ListboxChildSlot', 'Slot', 'A label is placed inside the listbox through its child callback.', 150,
+        add('ListboxChildSlot', 'Slot', 'A label is placed inside the listbox through its child callback.',
             function()
                 ugui.listbox({
                     uid = UID.ControlListboxChildSlot,
@@ -1371,12 +1366,12 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 8 then
-        add('ScrollAxes', 'Horizontal and vertical scrollbars', 'Drag either thumb or click on its track while holding Shift.', 300,
+        add('ScrollAxes', 'Horizontal and vertical scrollbars', 'Drag either thumb or click on its track while holding Shift.',
             function()
                 state.scroll_vertical = ugui.scrollbar({uid = UID.ControlScrollVertical, x = 24, y = 74, w = 14, h = 150, value = state.scroll_vertical, ratio = 0.35})
                 state.scroll_horizontal = ugui.scrollbar({uid = UID.ControlScrollHorizontal, x = 58, y = 88, w = 320, h = 14, value = state.scroll_horizontal, ratio = 0.55})
             end)
-        add('ScrollbarChildSlot', 'Slot', 'A label is placed inside the scrollbar through its child callback.', 150,
+        add('ScrollbarChildSlot', 'Slot', 'A label is placed inside the scrollbar through its child callback.',
             function()
                 ugui.scrollbar({
                     uid = UID.ControlScrollbarChildSlot,
@@ -1391,15 +1386,15 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 9 then
-        add('ComboBasic', 'Choose from a list', 'Open the list and select an item.', 135,
+        add('ComboBasic', 'Choose from a list', 'Open the list and select an item.',
             function()
                 state.selected_index = ugui.combobox({uid = UID.ControlComboBasic, x = 18, y = 76, items = items, selected_index = state.selected_index})
             end)
-        add('ComboEditable', 'Editable and searchable', 'Type to filter the choices, then confirm a selection.', 135,
+        add('ComboEditable', 'Editable and searchable', 'Type to filter the choices, then confirm a selection.',
             function()
                 state.selected_index = ugui.combobox({uid = UID.ControlComboEditable, x = 18, y = 76, items = items, selected_index = state.selected_index, editable = true})
             end)
-        add('ComboFontSize', 'Larger font', 'The selected value uses an explicit larger font size.', 145,
+        add('ComboFontSize', 'Larger font', 'The selected value uses an explicit larger font size.',
             function()
                 state.combo_font_size_index = ugui.combobox({
                     uid = UID.ControlComboFontSize,
@@ -1410,7 +1405,7 @@ local function make_cards(view_width)
                     font_size = 18,
                 })
             end)
-        add('ComboboxChildSlot', 'Slot', 'A label is placed inside the combobox through its child callback.', 150,
+        add('ComboboxChildSlot', 'Slot', 'A label is placed inside the combobox through its child callback.',
             function()
                 ugui.combobox({
                     uid = UID.ControlComboboxChildSlot,
@@ -1423,11 +1418,11 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 10 then
-        add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.', 135,
+        add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.',
             function()
                 state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, x = 18, y = 76, items = items, selected_index = state.carousel_index})
             end)
-        add('CarouselChildSlot', 'Slot', 'A label is placed inside the carousel button through its child callback.', 150,
+        add('CarouselChildSlot', 'Slot', 'A label is placed inside the carousel button through its child callback.',
             function()
                 ugui.carrousel_button({
                     uid = UID.ControlCarouselChildSlot,
@@ -1442,7 +1437,7 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 11 then
-        add('PanelStyles', 'Panel fills, borders, and corners', 'Compare a solid fill, a dashed outline, and a textured panel with its own fill and border.', 166,
+        add('PanelStyles', 'Panel fills, borders, and corners', 'Compare a solid fill, a dashed outline, and a textured panel with its own fill and border.',
             function(width)
                 local gap = 16
                 local panel_width = math.min(250, (width - 36 - gap * 2) / 3)
@@ -1485,7 +1480,7 @@ local function make_cards(view_width)
                     border_radius = {x = 12, y = 12},
                 })
             end)
-        add('PanelImages', 'Panel background image configurations', 'Explore repeat modes, image position and size, cover, contain, and nine-slice backgrounds.', 326,
+        add('PanelImages', 'Panel background image configurations', 'Explore repeat modes, image position and size, cover, contain, and nine-slice backgrounds.',
             function(width)
                 local column_width = (width - 60) / 3
                 local examples = {
@@ -1595,7 +1590,7 @@ local function make_cards(view_width)
                     })
                 end
             end)
-        add('PanelChildSlot', 'Slot', 'A label is placed inside the panel through its child callback.', 150,
+        add('PanelChildSlot', 'Slot', 'A label is placed inside the panel through its child callback.',
             function()
                 ugui.panel({
                     uid = UID.ControlPanelChildSlot,
@@ -1610,12 +1605,12 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 12 then
-        add('NumberValues', 'Number editing and sign', 'Use arrow keys or the wheel to change the selected digit. The second control also toggles sign.', 150,
+        add('NumberValues', 'Number editing and sign', 'Use arrow keys or the wheel to change the selected digit. The second control also toggles sign.',
             function()
                 state.number = ugui.numberbox({uid = UID.ControlNumberPositive, x = 18, y = 76, w = 170, h = 30, value = state.number, places = 4})
                 state.negative_number = ugui.numberbox({uid = UID.ControlNumberNegative, x = 210, y = 76, w = 170, h = 30, value = state.negative_number, places = 4, show_negative = true})
             end)
-        add('NumberboxChildSlot', 'Slot', 'A label is placed inside the numberbox through its child callback.', 150,
+        add('NumberboxChildSlot', 'Slot', 'A label is placed inside the numberbox through its child callback.',
             function()
                 ugui.numberbox({
                     uid = UID.ControlNumberboxChildSlot,
@@ -1630,12 +1625,12 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 13 then
-        add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.', 155,
+        add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.',
             function()
                 ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, w = 150, h = 30, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
                 ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, w = 200, h = 30, text = 'Hit-testable label', text_color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
-        add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.', 300,
+        add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.',
             function(width)
                 local columns = 3
                 local cell_width = (width - 36) / columns
@@ -1658,7 +1653,7 @@ local function make_cards(view_width)
             end)
 
         add('LabelRichText', 'Rich text and alignment',
-            'Combine text and inline icons. Change alignment or toggle plaintext to compare rendering modes.', 245,
+            'Combine text and inline icons. Change alignment or toggle plaintext to compare rendering modes.',
             function(width)
                 ugui.button({
                     uid = UID.ControlRichTextButton,
@@ -1727,7 +1722,7 @@ local function make_cards(view_width)
                 })
             end)
         add('LabelRichTextFit', 'Text fitting',
-            '`Label.fit` makes text fit to the control rectangle.', 300,
+            '`Label.fit` makes text fit to the control rectangle.',
             function(width)
                 local time = os.clock()
                 local max_fit_width = math.max(80, math.min(width - 36, 360))
@@ -1741,7 +1736,7 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlPlaintextFit, x = 18, y = 148, w = plaintext_width, h = plaintext_height, text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]', text_color = black, font_size = 30, plaintext = true, fit = true, stroke = {r = 220, g = 45, b = 45}})
                 ugui.label({uid = UID.ControlSimpleTextFit, x = 18, y = 220, w = simple_width, h = simple_height, text = 'Simple text fit', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
             end)
-        add('LabelChildSlot', 'Slot', 'A label is placed inside the label through its child callback.', 150,
+        add('LabelChildSlot', 'Slot', 'A label is placed inside the label through its child callback.',
             function()
                 ugui.label({
                     uid = UID.ControlLabelChildSlot,
@@ -1757,7 +1752,7 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 14 then
-        add('Spinner', 'Spinner configurations', 'Edit values directly or use the increment buttons; the bounded spinner clamps to its limits.', 230,
+        add('Spinner', 'Spinner configurations', 'Edit values directly or use the increment buttons; the bounded spinner clamps to its limits.',
             function()
                 state.spinner_values[1] = ugui.spinner({
                     uid = UID.ControlSpinnerDefault,
@@ -1794,7 +1789,7 @@ local function make_cards(view_width)
                 })
                 ugui.label({uid = UID.ControlSpinnerHorizontalLabel, x = 246, y = 168, w = 430, h = 32, text = 'Increment 5 with horizontal buttons', text_color = black, hittestable = false})
             end)
-        add('SpinnerChildSlot', 'Slot', 'A label is placed inside the spinner through its child callback.', 150,
+        add('SpinnerChildSlot', 'Slot', 'A label is placed inside the spinner through its child callback.',
             function()
                 ugui.spinner({
                     uid = UID.ControlSpinnerChildSlot,
@@ -1808,7 +1803,7 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 15 then
-        add('Tabcontrol', 'Tabcontrol and page content', 'Switch tabs to see the callback-built content panel update with the selected page.', 230,
+        add('Tabcontrol', 'Tabcontrol and page content', 'Switch tabs to see the callback-built content panel update with the selected page.',
             function(width)
                 local control_width = math.min(560, width - 36)
                 local page_colors = {
@@ -1849,7 +1844,7 @@ local function make_cards(view_width)
                 end)
                 state.tabcontrol_index = result.selected_index
             end)
-        add('TabcontrolChildSlot', 'Slot', 'A label is placed in the selected tab through the tabcontrol child callback.', 150,
+        add('TabcontrolChildSlot', 'Slot', 'A label is placed in the selected tab through the tabcontrol child callback.',
             function()
                 ugui.tabcontrol({
                     uid = UID.ControlTabcontrolChildSlot,
@@ -1864,8 +1859,7 @@ local function make_cards(view_width)
                 end)
             end)
     elseif state.selected_tab == 16 then
-        local window_card_height = 400
-        add('Window', 'Window with hosted content', 'Drag the titlebar to move the window and the lower-right grip to resize it.', window_card_height,
+        add('Window', 'Window with hosted content', 'Drag the titlebar to move the window and the lower-right grip to resize it.',
             function(width)
                 local window_width = 560
                 local option_x = 18 + window_width + 16
@@ -2082,7 +2076,7 @@ local function make_cards(view_width)
                 })
             end)
     elseif state.selected_tab == 17 then
-        add('CheckboxChecked', 'Checked state', 'Use the sliders to adjust the checkbox dimensions, or disable it with the togglebutton.', 275,
+        add('CheckboxChecked', 'Checked state', 'Use the sliders to adjust the checkbox dimensions, or disable it with the togglebutton.',
             function(width)
                 local checkbox_width_min = 80
                 local checkbox_width_max = 480
@@ -2159,7 +2153,7 @@ local function make_cards(view_width)
             end)
     elseif state.selected_tab == 18 then
         add('Colorpicker', 'Color picker configurations',
-            'Choose a square or circular picker, move its hue/value band, and drag the picker to select a color.', 520,
+            'Choose a square or circular picker, move its hue/value band, and drag the picker to select a color.',
             function(width)
                 local shape_items = {'Square', 'Circle'}
                 local band_items = {'Right', 'Top', 'Left', 'Bottom', 'None'}
@@ -2237,7 +2231,7 @@ local function make_cards(view_width)
             end)
     elseif state.selected_tab == 19 then
         add('Trackbar', 'Trackbar configuration',
-            'Adjust the value, orientation, track thickness, thumb dimensions, and visual palette.', 430,
+            'Adjust the value, orientation, track thickness, thumb dimensions, and visual palette.',
             function(width)
                 local orientation_items = {'Horizontal', 'Vertical'}
                 local palette_items = {'Blue', 'Green', 'Monochrome'}
@@ -2561,10 +2555,7 @@ local function draw_tab_content(window_width, window_height)
     local viewport_x = (window_width - content_width) / 2
     local viewport_y = 8
     local viewport_height = math.max(1, window_height - viewport_y - 8)
-    local total_height = 14
-    for i = 1, #cards do
-        total_height = total_height + cards[i].height + 12
-    end
+    local total_height = 1080
     local scroll_max = math.max(0, total_height - viewport_height)
     local scroll = state.scroll[state.selected_tab] or 0
 
@@ -2603,9 +2594,11 @@ local function draw_tab_content(window_width, window_height)
         local y = 14 - scroll * scroll_max
         for i = 1, #cards do
             local card = cards[i]
-            make_card(card.uid, {y = y, width = viewport_width - 4, height = card.height},
+            local data = ugui.internal.control_data[card.uid]
+            local height = data and data.render_rect and data.render_rect.height or 0
+            make_card(card.uid, {y = y, width = viewport_width - 4},
                 card.title, card.subtitle, card.draw)
-            y = y + card.height + 12
+            y = y + height + 12
         end
     end)
 end
