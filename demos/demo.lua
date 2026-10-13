@@ -607,7 +607,7 @@ local function make_cards(view_width)
             function(width)
                 local panel_width = 250
                 local panel_x = (width - panel_width) / 2
-                local rotation_degrees = state.core_rotation_value * 90 - 45
+                local rotation_degrees = state.core_rotation_value * 360
                 ugui.panel({
                     uid = UID.ControlCoreRotationPanel,
                     x = panel_x,
