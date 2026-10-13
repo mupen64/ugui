@@ -112,6 +112,7 @@ end
 ---@return boolean
 local function menu_hittest(control, point)
     local data = ugui.internal.control_data[control.uid]
+
     local hovered_path = data and data.hovered_path or {}
     local visible_menus = menu_get_visible(control, hovered_path)
     for i = 1, #visible_menus do
@@ -171,7 +172,7 @@ function ugui.menu_logic(control, data)
     data.hovered_path = data.hovered_path or {}
     local result = {item = nil, dismissed = false}
     local visible_menus = menu_get_visible(control, data.hovered_path)
-    local mouse_position = ugui.internal.environment.mouse_position
+    local mouse_position = ugui.internal.normalize_point(ugui.internal.environment.mouse_position, control)
 
     if data.dismissed == 2 then
         data.dismissed = 0
@@ -180,7 +181,7 @@ function ugui.menu_logic(control, data)
         data.dismissed = 2
     end
 
-    local mouse_down_position = ugui.internal.mouse_down_position
+    local mouse_down_position = ugui.internal.normalize_point(ugui.internal.mouse_down_position, control)
     if ugui.internal.is_mouse_just_down() then
         local inside_menu = false
         for i = 1, #visible_menus do

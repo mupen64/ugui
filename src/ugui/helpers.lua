@@ -227,6 +227,48 @@ function ugui.internal.inflate_rect(rectangle, amount)
     }
 end
 
+---Normalizes a point to screen space.
+---@param point UguiVector2
+---@param control UguiControl
+---@return UguiVector2 point
+function ugui.internal.normalize_point(point, control)
+    local chain = {}
+    local node = ugui.internal.find_node(control.uid)
+    if node and node.control == control then
+        while node and node ~= ugui.internal.scene_root do
+            chain[#chain + 1] = node.control
+            node = node.parent
+        end
+    else
+        chain[#chain + 1] = control
+        node = ugui.internal.current_parent
+        while node and node ~= ugui.internal.scene_root do
+            chain[#chain + 1] = node.control
+            node = node.parent
+        end
+    end
+
+    for i = #chain, 1, -1 do
+        local transformed_control = chain[i]
+        local angle = transformed_control.rotate_z or 0
+        local data = ugui.internal.control_data[transformed_control.uid]
+        if angle ~= 0 and data and data.render_rect then
+            local rect = data.render_rect
+            local center_x = rect.x + rect.width / 2
+            local center_y = rect.y + rect.height / 2
+            local dx = point.x - center_x
+            local dy = point.y - center_y
+            local cos_angle = math.cos(angle)
+            local sin_angle = math.sin(angle)
+            point = {
+                x = center_x + dx * cos_angle + dy * sin_angle,
+                y = center_y - dx * sin_angle + dy * cos_angle,
+            }
+        end
+    end
+    return point
+end
+
 ---@param point UguiVector2
 ---@param rect UguiRect
 ---@return boolean inside
@@ -285,7 +327,6 @@ function ugui.internal.deep_clone(obj, seen)
     end
     return res
 end
-
 
 ---Removes a range of characters from a string.
 ---@param string string The string to remove characters from.
@@ -515,7 +556,8 @@ function ugui.internal.is_point_inside_clip_ancestors(point, node)
         local control = ancestor.control
         if control.clip_children then
             local data = ugui.internal.control_data[control.uid]
-            if not ugui.internal.point_in_rect(point, data.render_rect) then
+            local test_point = ugui.internal.normalize_point(point, control)
+            if not ugui.internal.point_in_rect(test_point, data.render_rect) then
                 return false
             end
         end
@@ -542,7 +584,6 @@ function ugui.internal.walk_up(node, callback)
     return false
 end
 
-
 ---Checks a scene node's own bounds and all clipping ancestor bounds.
 ---@param point UguiVector2
 ---@param node SceneNode
@@ -552,19 +593,18 @@ function ugui.internal.hittest_node(point, node)
         and ugui.internal.is_point_inside_clip_ancestors(point, node)
 end
 
-
 ---Checks whether a point is inside the control's custom hit region, or its render rectangle by default.
 ---@param point UguiVector2
 ---@param control UguiControl
 ---@return boolean
 function ugui.internal.hittest(point, control)
+    local unrotated_point = ugui.internal.normalize_point(point, control)
     if control.hittest then
-        return control.hittest(control, point)
+        return control.hittest(control, unrotated_point)
     end
     local data = ugui.internal.control_data[control.uid]
-    return ugui.internal.point_in_rect(point, data.render_rect)
+    return ugui.internal.point_in_rect(unrotated_point, data.render_rect)
 end
-
 
 ---Limits a value to a range.
 ---@param value number The value.

@@ -72,6 +72,7 @@ end
 local function colorpicker_hittest(control, point)
     local data = ugui.internal.control_data[control.uid]
     local rectangle = data.render_rect
+
     if (control.shape or 'square') ~= 'circle' then
         return ugui.internal.point_in_rect(point, rectangle)
     end
@@ -111,7 +112,7 @@ function ugui.colorpicker_logic(control, data)
 
     local selection_changed = false
     if ugui.internal.clicked_control == control.uid then
-        local mouse_down_position = ugui.internal.mouse_down_position
+        local mouse_down_position = ugui.internal.normalize_point(ugui.internal.mouse_down_position, control)
         if shape == 'circle' then
             if square.width > 0 and ugui.internal.point_in_circle(mouse_down_position, square) then
                 data.drag_mode = 'circle'
@@ -130,7 +131,7 @@ function ugui.colorpicker_logic(control, data)
     end
 
     if ugui.internal.mouse_captured_control == control.uid then
-        local mouse_position = ugui.internal.environment.mouse_position
+        local mouse_position = ugui.internal.normalize_point(ugui.internal.environment.mouse_position, control)
         if data.drag_mode == 'circle' and square.width > 0 then
             local center_x = square.x + square.width / 2
             local center_y = square.y + square.height / 2
@@ -173,7 +174,7 @@ function ugui.colorpicker_logic(control, data)
         data.drag_mode = nil
     end
 
-    local mouse_position = ugui.internal.environment.mouse_position
+    local mouse_position = ugui.internal.normalize_point(ugui.internal.environment.mouse_position, control)
     local circle_is_active = shape == 'circle' and (
         ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'circle' or
         ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and

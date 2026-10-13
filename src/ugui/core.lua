@@ -681,6 +681,17 @@ function ugui.end_frame()
         end)
 
         current_painter:save()
+        local rotate_angle = control.rotate_z or 0
+        if rotate_angle ~= 0 then
+            local rotate_data = ugui.internal.control_data[control.uid]
+            local rotate_rect = rotate_data.render_rect
+            local center_x = rotate_rect.x + rotate_rect.width / 2
+            local center_y = rotate_rect.y + rotate_rect.height / 2
+            current_painter:translate(center_x, center_y)
+            current_painter:rotate(rotate_angle)
+            current_painter:translate(-center_x, -center_y)
+        end
+        current_painter:save()
         current_painter:set_alpha(opacity)
         draw_control_background(control)
         if control.draw then
@@ -709,6 +720,7 @@ function ugui.end_frame()
         if control.clip_children then
             current_painter:restore()
         end
+        current_painter:restore()
     end
 
     local scene_nodes = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)

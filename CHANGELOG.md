@@ -5,6 +5,7 @@
 - Added the `checkbox` control.
 - Added auto sizing.
 - Added padding support.
+- Added `UguiControl.rotate_z`.
 
 ### ⚡ Performance
 

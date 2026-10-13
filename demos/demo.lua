@@ -295,6 +295,13 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlTrackbarThicknessLabel = enum_next(ugui.label_uids()),
         ControlTrackbarBarWidthLabel = enum_next(ugui.label_uids()),
         ControlTrackbarBarHeightLabel = enum_next(ugui.label_uids()),
+        CardCoreRotation = enum_next(card_uid_count),
+        ControlCoreRotationPanel = enum_next(ugui.panel_uids()),
+        ControlCoreRotationLabel = enum_next(ugui.label_uids()),
+        ControlCoreRotationButton = enum_next(ugui.button_uids()),
+        ControlCoreRotationCheckbox = enum_next(ugui.checkbox_uids()),
+        ControlCoreRotationAngleLabel = enum_next(ugui.label_uids()),
+        ControlCoreRotationTrackbar = enum_next(ugui.trackbar_uids()),
     }
 end)
 
@@ -360,6 +367,9 @@ local state = {
     trackbar_thickness = 2,
     trackbar_bar_width = 6,
     trackbar_bar_height = 16,
+    core_rotation_value = 0.5,
+    core_rotation_clicks = 0,
+    core_rotation_checked = true,
 }
 
 local richtext_alignments = {
@@ -566,8 +576,8 @@ local function make_cards(view_width)
                     uid = UID.ControlCoreMovingPanel,
                     x = moving_x,
                     y = 76,
-                    w = "auto",
-                    h = "auto",
+                    w = 'auto',
+                    h = 'auto',
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 2},
@@ -591,6 +601,72 @@ local function make_cards(view_width)
                         text = 'Child button',
                     })
                 end)
+            end)
+        add('CoreRotation', 'Rotated panel and children',
+            'Drag the trackbar to rotate the panel and its child controls. The button remains clickable as it rotates.', 290,
+            function(width)
+                local panel_width = 250
+                local panel_x = (width - panel_width) / 2
+                local rotation_degrees = state.core_rotation_value * 90 - 45
+                ugui.panel({
+                    uid = UID.ControlCoreRotationPanel,
+                    x = panel_x,
+                    y = 68,
+                    w = panel_width,
+                    h = 118,
+                    rotate_z = math.rad(rotation_degrees),
+                    fill = {r = 238, g = 246, b = 255},
+                    stroke = {r = 45, g = 100, b = 175},
+                    stroke_style = {width = 2},
+                }, function()
+                    ugui.label({
+                        uid = UID.ControlCoreRotationLabel,
+                        x = 12,
+                        y = 8,
+                        w = panel_width - 24,
+                        h = 24,
+                        text = 'Children rotate with their parent',
+                        text_color = black,
+                        hittestable = false,
+                    })
+                    if ugui.button({
+                            uid = UID.ControlCoreRotationButton,
+                            x = 12,
+                            y = 42,
+                            w = 128,
+                            h = 38,
+                            text = 'Clicks: ' .. state.core_rotation_clicks,
+                        }) then
+                        state.core_rotation_clicks = state.core_rotation_clicks + 1
+                    end
+                    state.core_rotation_checked = ugui.checkbox({
+                        uid = UID.ControlCoreRotationCheckbox,
+                        x = 148,
+                        y = 47,
+                        w = 90,
+                        h = 28,
+                        text = 'Enabled',
+                        checked = state.core_rotation_checked,
+                    })
+                end)
+                ugui.label({
+                    uid = UID.ControlCoreRotationAngleLabel,
+                    x = 18,
+                    y = 207,
+                    w = width - 36,
+                    h = 18,
+                    text = string.format('Rotation: %.0f°', rotation_degrees),
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.core_rotation_value = ugui.trackbar({
+                    uid = UID.ControlCoreRotationTrackbar,
+                    x = 18,
+                    y = 233,
+                    w = width - 36,
+                    h = 16,
+                    value = state.core_rotation_value,
+                })
             end)
         add('CoreClipChildren', 'Child clipping',
             'The child button extends beyond the panel, but the panel clips anything outside its bounds.', 172,
@@ -2157,16 +2233,25 @@ local function make_cards(view_width)
 
                 local palettes = {
                     {
-                        back = '#E7EAEA', border = '#D6D6D6', thumb = '#007AD9',
-                        hover = '#171717', active = '#CCCCCC',
+                        back = '#E7EAEA',
+                        border = '#D6D6D6',
+                        thumb = '#007AD9',
+                        hover = '#171717',
+                        active = '#CCCCCC',
                     },
                     {
-                        back = '#E5EFE8', border = '#BDD2C2', thumb = '#178A45',
-                        hover = '#116B35', active = '#8BC99F',
+                        back = '#E5EFE8',
+                        border = '#BDD2C2',
+                        thumb = '#178A45',
+                        hover = '#116B35',
+                        active = '#8BC99F',
                     },
                     {
-                        back = '#EEEEEE', border = '#999999', thumb = '#333333',
-                        hover = '#000000', active = '#777777',
+                        back = '#EEEEEE',
+                        border = '#999999',
+                        thumb = '#333333',
+                        hover = '#000000',
+                        active = '#777777',
                     },
                 }
                 local palette = palettes[state.trackbar_palette_index]

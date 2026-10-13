@@ -90,6 +90,7 @@ ugui.tooltip_style = {
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
+---@field public rotate_z number? Rotation around the Z axis in radians, applied around the control's center. Affects the control and its descendants during rendering and hittesting. Defaults to `0`.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.
