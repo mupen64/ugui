@@ -70,46 +70,6 @@ local function window_get_uids()
 end
 local window_uids<const> = window_get_uids()
 
-local function window_draw_rotated_title(control, angle)
-    local data = ugui.internal.control_data[control.uid]
-    local rectangle = data.render_rect
-    local p = ugui.internal.painter
-    local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-    local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
-    local text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y')
-    local text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap')
-    local text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit')
-    local text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip')
-    p:save()
-    p:translate(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2)
-    p:rotate(angle)
-    ugui.internal.draw_rich_text({
-        rectangle = {
-            x = -rectangle.height / 2,
-            y = -rectangle.width / 2,
-            width = rectangle.height,
-            height = rectangle.width,
-        },
-        text = control.text,
-        color = text_color,
-        plaintext = plaintext,
-        font_name = font_name,
-        font_size = font_size,
-        icon_size = icon_size,
-        text_antialiased = text_antialiased,
-        align_x = text_align_x or ugui.alignment.start,
-        align_y = text_align_y or ugui.alignment.center,
-        wrap = text_wrap or false,
-        fit = text_fit,
-        clip = text_clip ~= false,
-    })
-    p:restore()
-end
 
 local function window_draw_resize_handle(control)
     local data = ugui.internal.control_data[control.uid]
@@ -229,7 +189,6 @@ function ugui.window(control, fn)
             stroke = control.window_border_colors[ugui.visual_states.normal],
             stroke_style = {width = 1},
             hittestable = control.draggable ~= false,
-            opacity = control.opacity,
         }, function()
             local title_start = 8
             if control.draggable ~= false then
@@ -244,39 +203,32 @@ function ugui.window(control, fn)
                     h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
                     text_color = control.window_border_colors[ugui.visual_states.normal],
-                    opacity = control.opacity,
                 })
                 title_start = 26
             end
 
-            local title_rectangle = vertical_titlebar and {
-                x = 0,
-                y = title_start,
-                width = titlebar_size,
-                height = math.max(0,
-                    rectangle.height - buttons_height - resize_handle_reserve - title_start - 4),
-            } or {
-                x = title_start,
-                y = 0,
-                width = math.max(0,
-                    rectangle.width - buttons_width - resize_handle_reserve - title_start - 4),
+            local title_length = math.max(0,
+                (vertical_titlebar and rectangle.height or rectangle.width)
+                    - (vertical_titlebar and buttons_height or buttons_width)
+                    - resize_handle_reserve - title_start - 4)
+            local title_rectangle = {
+                x = vertical_titlebar and (titlebar_size - title_length) / 2 or title_start,
+                y = vertical_titlebar and title_start + (title_length - titlebar_size) / 2 or 0,
+                width = title_length,
                 height = titlebar_size,
             }
 
-            local draw_label = function(title_control)
-                window_draw_rotated_title(title_control,
-                    titlebar_position == 'left' and -math.pi / 2 or math.pi / 2)
-            end
             ugui.label({
                 uid = control.uid + window_uids.title,
-                draw = vertical_titlebar and draw_label or nil,
+                rotate_z = vertical_titlebar
+                    and (titlebar_position == 'left' and -math.pi / 2 or math.pi / 2) or nil,
                 x = title_rectangle.x,
                 y = title_rectangle.y,
                 w = title_rectangle.width,
                 h = title_rectangle.height,
                 text = control.title,
                 text_color = control.window_text_colors[ugui.visual_states.normal],
-                opacity = control.opacity,
+                text_fit = true,
             })
 
             for i = 1, button_count do
@@ -300,7 +252,6 @@ function ugui.window(control, fn)
                     h = button_rectangle.height,
                     text = button.text,
                     is_enabled = is_enabled,
-                    opacity = control.opacity,
                 }))
                 if button.action == 'minimize' then
                     minimized = pressed
@@ -318,7 +269,6 @@ function ugui.window(control, fn)
             y = content_rectangle.y,
             w = content_rectangle.width,
             h = content_rectangle.height,
-            opacity = control.opacity,
         }, fn)
 
         if control.resizable ~= false then
@@ -331,7 +281,6 @@ function ugui.window(control, fn)
                 window_border_colors = control.window_border_colors,
                 draw = window_draw_resize_handle,
                 hittestable = true,
-                opacity = control.opacity,
             })
         end
     end)
