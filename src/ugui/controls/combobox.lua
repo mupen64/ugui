@@ -147,25 +147,61 @@ function ugui.combobox(control, fn)
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
 
-        ugui.label({
-            uid = label_text_uid,
-            x = padding * 2,
-            w = math.max(0, control.w - icon_size - padding * 4),
-            h = control.h,
-            text = selected_text,
-            text_color = text_color,
-            plaintext = plaintext,
-            text_align_x = text_align_x or ugui.alignment.start,
-        })
-        ugui.label({
-            uid = label_icon_uid,
-            x = control.w - icon_size - padding * 2,
-            w = icon_size,
-            h = control.h,
-            text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
-            text_color = text_color,
-            text_align_x = ugui.alignment.center,
-        })
+        if control.editable then
+            local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
+            local current_text = (data.search_text or control.items[selected_index]) or ''
+            local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_base, {
+                uid = textbox_uid,
+                w = ugui.pct(1) - ugui.px(button_size),
+                h = ugui.pct(1),
+                is_enabled = control._enabled,
+                opacity = control.opacity,
+                text = current_text,
+            }))
+
+            if ugui.button(ugui.internal.deep_merge(control.combobox_button_base, {
+                    uid = button_uid,
+                    x = ugui.pct(1) - ugui.px(button_size),
+                    w = ugui.px(button_size),
+                    h = ugui.pct(1),
+                    is_enabled = control._enabled,
+                    opacity = control.opacity,
+                    text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
+                })) then
+                data.open = not data.open
+                data.update_filter = data.open
+                data.search_text = current_text
+            end
+
+            if search_text ~= current_text then
+                data.update_filter = true
+                data.open = true
+                data.search_text = search_text
+            end
+        else
+            ugui.label({
+                uid = label_text_uid,
+                x = ugui.px(padding * 2),
+                w = ugui.pct(1) - ugui.px(icon_size + padding * 4),
+                h = ugui.pct(1),
+                text = selected_text,
+                text_color = text_color,
+                plaintext = plaintext,
+                text_align_x = text_align_x or ugui.alignment.start,
+                text_clip = true,
+                text_wrap = false,
+            })
+            ugui.label({
+                uid = label_icon_uid,
+                x = ugui.pct(1) - ugui.px(icon_size + padding * 2),
+                w = ugui.px(icon_size),
+                h = ugui.pct(1),
+                text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
+                text_color = text_color,
+                text_align_x = ugui.alignment.center,
+            })
+        end
+
         if fn then
             fn()
         end
@@ -175,42 +211,7 @@ function ugui.combobox(control, fn)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local render_rect = data.render_rect
 
-    -- TODO: Move the editable textbox/button mode controls to be a child of combobox
-    if control.editable then
-        local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
-        local current_text = (data.search_text or control.items[selected_index]) or ''
-        local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_base, {
-            uid = textbox_uid,
-            x = control.x,
-            y = control.y,
-            w = control.w - button_size,
-            h = control.h,
-            is_enabled = control._enabled,
-            opacity = control.opacity,
-            text = current_text,
-        }))
 
-        if ugui.button(ugui.internal.deep_merge(control.combobox_button_base, {
-                uid = button_uid,
-                x = control.x + control.w - button_size,
-                y = control.y,
-                w = button_size,
-                h = control.h,
-                is_enabled = control._enabled,
-                opacity = control.opacity,
-                text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
-            })) then
-            data.open = not data.open
-            data.update_filter = data.open
-            data.search_text = current_text
-        end
-
-        if search_text ~= current_text then
-            data.update_filter = true
-            data.open = true
-            data.search_text = search_text
-        end
-    end
 
     if data.open then
         local items_to_show = control.items
@@ -248,7 +249,7 @@ function ugui.combobox(control, fn)
         local listbox = ugui.internal.deep_merge(control.combobox_listbox_base, {
             uid = listbox_uid,
             x = render_rect.x,
-            y = render_rect.y,
+            y = render_rect.y + render_rect.height,
             w = render_rect.width,
             items = items_to_show,
             selected_index = data.selected_index,
