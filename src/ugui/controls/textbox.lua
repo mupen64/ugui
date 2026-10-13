@@ -8,7 +8,6 @@
 ---@field public text string The text contained in the textbox.
 ---@field public text_x_align Alignment? The text's horizontal alignment. Defaults to `alignment.start`.
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
----@field public textbox_padding? UguiVector2 The textbox padding.
 ---@field public textbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
 ---@field public textbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public textbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
@@ -79,7 +78,6 @@ local textbox_measure = function(control)
 end
 
 ugui.textbox_base = {
-    textbox_padding = {x = 2, y = 0},
     textbox_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -100,6 +98,8 @@ ugui.textbox_base = {
     },
     textbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
     textbox_caret_color = '#000000',
+    px = 4,
+    py = 2,
 }
 
 ---Gets the number of UID slots reserved by a TextBox.
@@ -116,8 +116,7 @@ function ugui.textbox_logic(control, data)
 
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local padding_x<const> = control.textbox_padding.x
-    local visible_width<const> = math.max(0, data.render_rect.width - padding_x * 2)
+    local visible_width<const> = math.max(0, data.render_rect.width)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
     local clicked<const> = ugui.internal.clicked_control == control.uid
     local double_clicked<const> = ugui.internal.doubleclicked_control == control.uid
@@ -201,15 +200,15 @@ function ugui.textbox_logic(control, data)
         end
         local mouse_x = mouse_position.x
         if dragging then
-            mouse_x = ugui.internal.clamp(mouse_x, data.render_rect.x + padding_x,
-                data.render_rect.x + padding_x + visible_width)
+            mouse_x = ugui.internal.clamp(mouse_x, data.render_rect.x,
+                data.render_rect.x + visible_width)
         end
 
         local first_visible_index = math.max(1, data.scroll_offset)
         local visible_text = data.text:sub(first_visible_index)
         local hit = painter.hittest_text_position(
             visible_text,
-            (mouse_x - data.render_rect.x - text_x_align_offset) - (control.textbox_padding.x or ugui.textbox_base.textbox_padding.x),
+            (mouse_x - data.render_rect.x - text_x_align_offset),
             0,
             {
                 family = font_name,
@@ -562,9 +561,8 @@ function ugui.textbox_draw(control, data)
         and data.selection_start ~= data.selection_end
         and keyboard_captured
 
-    local padding_x = control.textbox_padding.x
-    local text_x = rectangle.x + padding_x
-    local available_width = math.max(0, rectangle.width - padding_x * 2)
+    local text_x = rectangle.x
+    local available_width = math.max(0, rectangle.width)
     p:clip(ugui.internal.rect_to_painter_rect({
         x = text_x,
         y = rectangle.y,

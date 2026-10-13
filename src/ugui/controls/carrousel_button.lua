@@ -10,7 +10,6 @@
 ---@field public carrousel_button_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
 ---@field public carrousel_button_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public carrousel_button_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
----@field public carrousel_button_padding? UguiVector2 The horizontal padding.
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
@@ -34,7 +33,7 @@ ugui.carrousel_button_base = {
     carrousel_button_back_colors = ugui.button_base.button_back_colors,
     carrousel_button_border_colors = ugui.button_base.button_border_colors,
     carrousel_button_text_colors = ugui.button_base.button_text_colors,
-    carrousel_button_padding = {x = 2, y = 0},
+    px = 2,
 }
 
 ---Gets the number of UID slots reserved by a CarrouselButton.
@@ -100,12 +99,10 @@ function ugui.carrousel_button(control, fn)
         local text_color = control.carrousel_button_text_colors[visual_state]
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-        local padding = control.carrousel_button_padding.x
         local data = ugui.internal.control_data[control.uid]
 
         ugui.label({
             uid = label_left_uid,
-            x = ugui.px(padding),
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_left]',
@@ -114,8 +111,8 @@ function ugui.carrousel_button(control, fn)
 
         ugui.label({
             uid = label_text_uid,
-            x = ugui.px(padding + icon_size),
-            w = ugui.pct(1) - ugui.px((padding + icon_size) * 2),
+            x = ugui.px(icon_size),
+            w = ugui.pct(1) - ugui.px(icon_size * 2),
             h = ugui.pct(1),
             text = data.selected_index and control.items[data.selected_index] or '',
             text_color = text_color,
@@ -126,7 +123,7 @@ function ugui.carrousel_button(control, fn)
 
         ugui.label({
             uid = label_right_uid,
-            x = ugui.pct(1) - ugui.px(icon_size - padding),
+            x = ugui.pct(1) - ugui.px(icon_size),
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_right]',

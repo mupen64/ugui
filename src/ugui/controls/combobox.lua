@@ -11,7 +11,6 @@
 ---@field public combobox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
 ---@field public combobox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public combobox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
----@field public combobox_padding? UguiVector2 The horizontal padding.
 ---@field public combobox_button_base? table Base for the drop-down button.
 ---@field public combobox_textbox_base? table Base for the editable textbox.
 ---@field public combobox_listbox_base? table Base for the item list.
