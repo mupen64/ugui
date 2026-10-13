@@ -1022,8 +1022,7 @@ end
 
 ---Allows placing controls under a specific parent control, or the scene root when uid is omitted.
 ---@param params { uid: UID? }
----@param fn fun(): ...
----@return ...
+---@param fn fun()
 function ugui.portal(params, fn)
     local parent = ugui.internal.scene_root
     if params.uid ~= nil then
@@ -1032,5 +1031,8 @@ function ugui.portal(params, fn)
             error(string.format('Portal parent UID %s has not been placed in the current frame.', tostring(params.uid)), 2)
         end
     end
-    return ugui.internal.with_parent(parent, fn)
+    local previous_parent = ugui.internal.current_parent
+    ugui.internal.current_parent = parent
+    fn()
+    ugui.internal.current_parent = previous_parent
 end

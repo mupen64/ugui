@@ -259,11 +259,10 @@ function ugui.combobox(control, fn)
         })
         local restore_keyboard_capture = ugui.internal.keyboard_captured_control
         ugui.internal.keyboard_captured_control = listbox_uid
-        local selected_index = ugui.portal({}, function()
-            return ugui.listbox(listbox)
+        ugui.portal({}, function()
+            data.selected_index = ugui.listbox(listbox)
         end)
         ugui.internal.keyboard_captured_control = restore_keyboard_capture
-        data.selected_index = selected_index
         data.primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
 
         local enter_pressed = false
