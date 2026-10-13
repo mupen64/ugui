@@ -77,8 +77,8 @@ ugui.tooltip_style = {
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
 ---@field public x (number|UguiUnit)? The control's x offset from its parent's origin. See `UguiUnit` for how to construct a complex unit. Defaults to `0`.
 ---@field public y (number|UguiUnit)? The control's y offset from its parent's origin. See `UguiUnit` for how to construct a complex unit. Defaults to `0`.
----@field public w (number|"auto")? The control's width. Defaults to `"auto"`.
----@field public h (number|"auto")? The control's height. Defaults to `"auto"`.
+---@field public w (number|UguiUnit)? The control's width. Defaults to `ugui.auto()`.
+---@field public h (number|UguiUnit)? The control's height. Defaults to `ugui.auto()`.
 ---@field public pl number? Left padding. Defaults to `0`.
 ---@field public pr number? Right padding. Defaults to `0`.
 ---@field public pt number? Top padding. Defaults to `0`.
@@ -104,5 +104,7 @@ ugui.tooltip_style = {
 ---@field public _enabled boolean? **Internal. Don't read or write.**
 ---@field public _x_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _y_expression UguiUnit? **Internal. Don't read or write.**
+---@field public _w_expression UguiUnit? **Internal. Don't read or write.**
+---@field public _h_expression UguiUnit? **Internal. Don't read or write.**
 
 ---The base class for all controls.

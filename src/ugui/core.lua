@@ -82,13 +82,28 @@ ugui.alignment = {
 }
 
 ---@class UguiUnit
----@field public pixels number
----@field public percent number
+---@field public pixels number? Pixel component of a numeric unit.
+---@field public percent number? Parent-size fraction of a numeric unit.
+---@field public auto boolean? True for the auto-size unit returned by `ugui.auto()`.
 ---Public API: don't construct this manually.
----Start with `ugui.px` or `ugui.pct` instead and use arithmetic operators to combine them.
+---Start with `ugui.px`, `ugui.pct`, or `ugui.auto` and use arithmetic operators to combine them.
 
 local unit_mt = {}
 unit_mt.__index = unit_mt
+
+local auto_size = setmetatable({auto = true}, unit_mt)
+
+---@param value any
+---@return boolean
+local function is_auto_unit(value)
+    return type(value) == 'table' and getmetatable(value) == unit_mt and value.auto == true
+end
+
+---Returns a unit that automatically sizes a control from its contents.
+---@return UguiUnit
+function ugui.auto()
+    return auto_size
+end
 
 ---Creates a pixel unit.
 ---@param value number
@@ -108,7 +123,7 @@ end
 
 ---@param value number|UguiUnit
 ---@return UguiUnit
-local function core_as_unit(value)
+local function coerce_unit(value)
     if type(value) == 'number' then
         return ugui.px(value)
     end
@@ -116,21 +131,36 @@ local function core_as_unit(value)
     return value
 end
 
+---@param value number|UguiUnit
+---@return UguiUnit
+local function core_as_unit(value)
+    value = coerce_unit(value)
+    ugui.internal.assert(not is_auto_unit(value), 'auto units cannot be scaled')
+    return value
+end
+
 unit_mt.__add = function(left, right)
-    left = core_as_unit(left)
-    right = core_as_unit(right)
+    left = coerce_unit(left)
+    right = coerce_unit(right)
+    local left_auto = is_auto_unit(left)
+    local right_auto = is_auto_unit(right)
+    ugui.internal.assert(not (left_auto and right_auto), 'cannot add two auto units')
     return setmetatable({
-        pixels = left.pixels + right.pixels,
-        percent = left.percent + right.percent,
+        pixels = (left.pixels or 0) + (right.pixels or 0),
+        percent = (left.percent or 0) + (right.percent or 0),
+        auto = left_auto or right_auto or nil,
     }, unit_mt)
 end
 
 unit_mt.__sub = function(left, right)
-    left = core_as_unit(left)
-    right = core_as_unit(right)
+    left = coerce_unit(left)
+    right = coerce_unit(right)
+    local left_auto = is_auto_unit(left)
+    ugui.internal.assert(not is_auto_unit(right), 'cannot subtract an auto unit')
     return setmetatable({
-        pixels = left.pixels - right.pixels,
-        percent = left.percent - right.percent,
+        pixels = (left.pixels or 0) - (right.pixels or 0),
+        percent = (left.percent or 0) - (right.percent or 0),
+        auto = left_auto or nil,
     }, unit_mt)
 end
 
@@ -166,36 +196,40 @@ local function resolve_unit(value, extent)
     if type(value) == 'number' then
         return value
     end
-    ugui.internal.assert(getmetatable(value) == unit_mt, 'expected a number or UguiUnit')
+    ugui.internal.assert(getmetatable(value) == unit_mt and not is_auto_unit(value),
+        'expected a number or resolvable UguiUnit')
     return value.percent * extent + value.pixels
 end
 
+---@param parent_node (SceneNode|SceneRoot)?
 ---@param axis 'x'|'y'
 ---@return number
-local function provisional_parent_extent(axis)
-    local parent = ugui.internal.current_parent
-    local parent_control = parent and parent.control
+local function parent_content_extent(parent_node, axis)
+    local parent_control = parent_node and parent_node.control
     if not parent_control then
         local dimension = axis == 'x' and 'x' or 'y'
         return ugui.internal.environment.window_size[dimension]
     end
 
     local dimension = axis == 'x' and 'w' or 'h'
-    local extent = parent_control[dimension]
-    if type(extent) == 'number' then
-        return extent
+    local expression_key = axis == 'x' and '_w_expression' or '_h_expression'
+    local expression = parent_control[expression_key]
+    if is_auto_unit(expression) then
+        ugui.internal.assert(false,
+            'percentage-based dimensions or positions cannot depend on an auto-sized parent')
+    end
+    if expression then
+        if expression.percent == 0 then
+            return resolve_unit(expression, 0)
+        end
+        return resolve_unit(expression, parent_content_extent(parent_node and parent_node.parent, axis))
     end
 
-    local data = ugui.internal.control_data[parent_control.uid]
-    extent = data and data.render_rect and data.render_rect[axis == 'x' and 'width' or 'height'] or 0
-    if axis == 'x' then
-        extent = extent - (parent_control.pl or parent_control.px or parent_control.p or 0)
-            - (parent_control.pr or parent_control.px or parent_control.p or 0)
-    else
-        extent = extent - (parent_control.pt or parent_control.py or parent_control.p or 0)
-            - (parent_control.pb or parent_control.py or parent_control.p or 0)
-    end
-    return extent
+    ugui.internal.assert(not is_auto_unit(parent_control[dimension]),
+        'percentage-based dimensions or positions cannot depend on an auto-sized parent')
+    ugui.internal.assert(type(parent_control[dimension]) == 'number',
+        'expected parent dimension to be a number')
+    return parent_control[dimension]
 end
 
 ---@param control UguiControl
@@ -209,7 +243,33 @@ function ugui._prepare_position(control, axis)
     end
 
     control[axis == 'x' and '_x_expression' or '_y_expression'] = value
-    return resolve_unit(value, provisional_parent_extent(axis))
+    local extent = value.percent == 0 and 0 or parent_content_extent(ugui.internal.current_parent, axis)
+    return resolve_unit(value, extent)
+end
+
+---@param control UguiControl
+---@param axis 'w'|'h'
+---@return number|UguiUnit
+function ugui._prepare_dimension(control, axis)
+    local expression_key = axis == 'w' and '_w_expression' or '_h_expression'
+    local value = control[axis]
+    if is_auto_unit(value) then
+        local expression = value == auto_size and control[expression_key] or value
+        control[expression_key] = is_auto_unit(expression) and expression ~= auto_size and expression or nil
+        return auto_size
+    end
+
+    local expression = getmetatable(value) == unit_mt and value or control[expression_key]
+    if not expression then
+        control[expression_key] = nil
+        return value
+    end
+
+    control[expression_key] = expression
+    local position_axis = axis == 'w' and 'x' or 'y'
+    local extent = expression.percent == 0 and 0
+        or parent_content_extent(ugui.internal.current_parent, position_axis)
+    return resolve_unit(expression, extent)
 end
 
 ---Gets the basic visual state of a control.
@@ -527,14 +587,27 @@ function ugui.end_frame()
         local data = ugui.internal.control_data[control.uid]
         local rect = data.render_rect
 
+        local width_expression = control._w_expression
+        local height_expression = control._h_expression
+        if width_expression and not is_auto_unit(width_expression) then
+            local extent = width_expression.percent == 0 and 0
+                or parent_content_extent(node.parent, 'x')
+            control.w = resolve_unit(width_expression, extent)
+        end
+        if height_expression and not is_auto_unit(height_expression) then
+            local extent = height_expression.percent == 0 and 0
+                or parent_content_extent(node.parent, 'y')
+            control.h = resolve_unit(height_expression, extent)
+        end
+
         local desired_size
         if control.measure then
             desired_size = control.measure(control, {x = math.huge, y = math.huge})
         end
         data.desired_size = desired_size
 
-        local auto_width = control.w == 'auto'
-        local auto_height = control.h == 'auto'
+        local auto_width = is_auto_unit(control.w)
+        local auto_height = is_auto_unit(control.h)
         local content_width, content_height = 0, 0
         if desired_size then
             content_width = desired_size.x
@@ -553,12 +626,26 @@ function ugui.end_frame()
         end
 
         if auto_width then
-            rect.width = content_width
+            local adjustment = 0
+            if width_expression and is_auto_unit(width_expression) then
+                local pixels = width_expression.pixels or 0
+                local percent = width_expression.percent or 0
+                local extent = percent == 0 and 0 or parent_content_extent(node.parent, 'x')
+                adjustment = pixels + percent * extent
+            end
+            rect.width = content_width + adjustment
         else
             rect.width = control.w
         end
         if auto_height then
-            rect.height = content_height
+            local adjustment = 0
+            if height_expression and is_auto_unit(height_expression) then
+                local pixels = height_expression.pixels or 0
+                local percent = height_expression.percent or 0
+                local extent = percent == 0 and 0 or parent_content_extent(node.parent, 'y')
+                adjustment = pixels + percent * extent
+            end
+            rect.height = content_height + adjustment
         else
             rect.height = control.h
         end

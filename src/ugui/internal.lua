@@ -763,8 +763,8 @@ ugui.internal = {
 local control_impl = function(control, control_type, fn, initialize_data)
     control.x = control.x or 0
     control.y = control.y or 0
-    control.w = control.w or 'auto'
-    control.h = control.h or 'auto'
+    control.w = control.w or ugui.auto()
+    control.h = control.h or ugui.auto()
 
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
     if (control.uid == ugui.internal.context_menu_uid or control.uid == ugui.internal.tooltip_uid
@@ -774,6 +774,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
+    control.w = ugui._prepare_dimension(control, 'w')
+    control.h = ugui._prepare_dimension(control, 'h')
     control.x = ugui._prepare_position(control, 'x')
     control.y = ugui._prepare_position(control, 'y')
 
