@@ -83,8 +83,8 @@ function ugui.button(control, fn)
             uid = control.uid + button_uids.label,
             text = control.text,
             text_color = text_color,
-            w = control.w,
-            h = control.h,
+            w = ugui.pct(1),
+            h = ugui.pct(1),
         })
         if fn then
             fn()
