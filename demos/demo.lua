@@ -2293,24 +2293,19 @@ local function make_cards(view_width)
             function(width)
                 local orientation_items = {'Horizontal', 'Vertical'}
                 local palette_items = {'Blue', 'Green', 'Monochrome'}
-                local orientation_width = math.max(1, (width - 48) / 2)
-                local control_width = math.max(1, width - 36)
 
                 state.trackbar_orientation_index = ugui.carrousel_button({
                     uid = UID.ControlTrackbarOrientation,
-                    x = 18,
                     y = 76,
-                    w = orientation_width,
-                    h = 28,
+                    w = ugui.pct(0.5),
                     items = orientation_items,
                     selected_index = state.trackbar_orientation_index,
                 })
                 state.trackbar_palette_index = ugui.carrousel_button({
                     uid = UID.ControlTrackbarPalette,
-                    x = 30 + orientation_width,
+                    x = ugui.pct(0.5),
                     y = 76,
-                    w = orientation_width,
-                    h = 28,
+                    w = ugui.pct(0.5),
                     items = palette_items,
                     selected_index = state.trackbar_palette_index,
                 })
@@ -2320,8 +2315,8 @@ local function make_cards(view_width)
                         uid = label_uid,
                         x = 18,
                         y = y - 19,
-                        w = control_width,
-                        h = 18,
+                        w = ugui.pct(1),
+                        h = 14,
                         text = string.format('%s: %d px', title, value),
                         text_color = black,
                         hittestable = false,
@@ -2330,8 +2325,8 @@ local function make_cards(view_width)
                         uid = uid,
                         x = 18,
                         y = y,
-                        w = control_width,
-                        h = 16,
+                        w = ugui.pct(1),
+                        h = 14,
                         value = (value - minimum) / (maximum - minimum),
                     }) * (maximum - minimum) + 0.5)
                 end
@@ -2390,17 +2385,15 @@ local function make_cards(view_width)
                 }
                 local trackbar_rect
                 if state.trackbar_orientation_index == 1 then
-                    trackbar_rect = {x = 18, y = 310, w = control_width, h = 40}
+                    trackbar_rect = {x = 18, y = 310, w = ugui.pct(1), h = 20}
                 else
-                    local vertical_width = math.min(44, control_width)
-                    trackbar_rect = {x = (width - vertical_width) / 2, y = 310, w = vertical_width, h = 90}
+                    trackbar_rect = {x = (width - 44) / 2, y = 310, w = 20, h = 100}
                 end
                 ugui.label({
                     uid = UID.ControlTrackbarValueLabel,
                     x = 18,
                     y = 280,
-                    w = control_width,
-                    h = 20,
+                    w = ugui.pct(1),
                     text = string.format('Value: %.2f', state.trackbar_value),
                     text_color = black,
                     hittestable = false,
