@@ -49,10 +49,11 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV30', function
         CardButtonCustom = enum_next(card_uid_count),
         CardToggleChecked = enum_next(card_uid_count),
         CardTextAlignment = enum_next(card_uid_count),
-        CardTextSelection = enum_next(card_uid_count),
+        CardTextAuto = enum_next(card_uid_count),
         CardStickPositions = enum_next(card_uid_count),
         CardListLong = enum_next(card_uid_count),
         CardListHorizontal = enum_next(card_uid_count),
+        CardListAuto = enum_next(card_uid_count),
         CardListNoSelection = enum_next(card_uid_count),
         CardListEmpty = enum_next(card_uid_count),
         CardScrollAxes = enum_next(card_uid_count),
@@ -110,12 +111,13 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV30', function
         ControlTextStart = enum_next(ugui.textbox_uids()),
         ControlTextCenter = enum_next(ugui.textbox_uids()),
         ControlTextEnd = enum_next(ugui.textbox_uids()),
-        ControlTextSelection = enum_next(ugui.textbox_uids()),
+        ControlTextAuto = enum_next(ugui.textbox_uids()),
         ControlStickCenter = enum_next(ugui.joystick_uids()),
         ControlStickUpper = enum_next(ugui.joystick_uids()),
         ControlStickLower = enum_next(ugui.joystick_uids()),
         ControlListLong = enum_next(ugui.listbox_uids()),
         ControlListHorizontal = enum_next(ugui.listbox_uids()),
+        ControlListAuto = enum_next(ugui.listbox_uids()),
         ControlListNoSelection = enum_next(ugui.listbox_uids()),
         ControlListEmpty = enum_next(ugui.listbox_uids()),
         ControlRichTextList = enum_next(ugui.listbox_uids()),
@@ -328,7 +330,7 @@ local state = {
     checkbox_height = 13,
     checkbox_enabled = true,
     text = {'Hello world', 'Centered text', 'Right-aligned text'},
-    text_selection = 'Hello World!',
+    text_auto = 'This textbox sizes itself to its text.',
     richtext_align_x = ugui.alignment.center,
     richtext_align_y = ugui.alignment.center,
     richtext_plaintext = false,
@@ -1329,16 +1331,13 @@ local function make_cards(view_width)
                     state.text[i] = ugui.textbox({uid = ({UID.ControlTextStart, UID.ControlTextCenter, UID.ControlTextEnd})[i], x = 18 + (i - 1) * field_width, y = 94, w = field_width - 8, h = 36, text = state.text[i], text_x_align = alignments[i]})
                 end
             end)
-        add('TextSelection', 'Text selection',
-            'Select text to see the standard highlight color.',
-            function(width)
-                state.text_selection = ugui.textbox({
-                    uid = UID.ControlTextSelection,
+        add('TextAuto', 'Auto sizing', 'The textbox sizes itself to fit its text without an explicit width or height.',
+            function()
+                state.text_auto = ugui.textbox({
+                    uid = UID.ControlTextAuto,
                     x = 18,
                     y = 76,
-                    w = math.min(460, width - 36),
-                    h = 38,
-                    text = state.text_selection,
+                    text = state.text_auto,
                 })
             end)
         add('TextboxChildSlot', 'Slot', 'A label is placed inside the textbox through its child callback.',
@@ -1387,6 +1386,17 @@ local function make_cards(view_width)
                     y = 74,
                     w = 360,
                     h = 92,
+                    items = horizontal_list_items,
+                    selected_index = 1,
+                    horizontal_scroll = true,
+                })
+            end)
+        add('ListAuto', 'Auto-sized list', 'The listbox sizes itself to fit the same rows without explicit width or height.',
+            function()
+                ugui.listbox({
+                    uid = UID.ControlListAuto,
+                    x = 18,
+                    y = 74,
                     items = horizontal_list_items,
                     selected_index = 1,
                     horizontal_scroll = true,
