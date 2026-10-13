@@ -2555,7 +2555,7 @@ local function draw_tab_content(window_width, window_height)
     local viewport_x = (window_width - content_width) / 2
     local viewport_y = 8
     local viewport_height = math.max(1, window_height - viewport_y - 8)
-    local total_height = 1080
+    local total_height = 4000
     local scroll_max = math.max(0, total_height - viewport_height)
     local scroll = state.scroll[state.selected_tab] or 0
 
