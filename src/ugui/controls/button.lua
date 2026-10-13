@@ -21,20 +21,6 @@ local function button_get_uids()
 end
 local button_uids<const> = button_get_uids()
 
----Gets the number of UID slots reserved by a Button.
----@return integer
-ugui.button_uids = function()
-    return button_uids.total
-end
-
----@param control Button
----@param data UguiControlData
-ugui.button_logic = function(control, data)
-    local pressed = ugui.internal.clicked_control == control.uid
-    data.primary = pressed
-    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
-end
-
 ---Contains additional styling format for Button in an unstructured format.
 ugui.button_base = {
     button_back_colors = {
@@ -56,6 +42,20 @@ ugui.button_base = {
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
     },
 }
+
+---Gets the number of UID slots reserved by a Button.
+---@return integer
+ugui.button_uids = function()
+    return button_uids.total
+end
+
+---@param control Button
+---@param data UguiControlData
+ugui.button_logic = function(control, data)
+    local pressed = ugui.internal.clicked_control == control.uid
+    data.primary = pressed
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
+end
 
 ---Provides custom drawing for Button.
 ---@param control Button
