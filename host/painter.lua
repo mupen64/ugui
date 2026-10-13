@@ -279,6 +279,48 @@ local function shape_bounds(shape)
     end
 end
 
+local function radial_gradient_mesh(shape, gradient, alpha)
+    local min_x, min_y, max_x, max_y = shape_bounds(shape)
+    if not min_x then return nil end
+    local rx, ry = math.abs(gradient.radius_x), math.abs(gradient.radius_y)
+    if rx < 0.000001 or ry < 0.000001 then return nil end
+    local cx, cy = gradient.center_x, gradient.center_y
+    local x = math.max(math.abs(min_x - cx), math.abs(max_x - cx)) / rx
+    local y = math.max(math.abs(min_y - cy), math.abs(max_y - cy)) / ry
+    local segments = 64
+    local extent = math.sqrt(x * x + y * y) / math.cos(math.pi / segments)
+    local boundaries = {0, extent}
+    for i = 1, #gradient.stops do
+        local offset = gradient.stops[i].offset
+        if offset > 0 and offset < extent then boundaries[#boundaries + 1] = offset end
+    end
+    table.sort(boundaries)
+    local vertices = {}
+    local function vertex(radius, angle, color)
+        return {cx + math.cos(angle) * rx * radius, cy + math.sin(angle) * ry * radius,
+            0, 0, color[1], color[2], color[3], color[4] * alpha}
+    end
+    for i = 1, #boundaries - 1 do
+        local r0, r1 = boundaries[i], boundaries[i + 1]
+        if r1 > r0 then
+            local c0, c1 = {gradient_color(gradient, r0)}, {gradient_color(gradient, r1)}
+            for j = 0, segments - 1 do
+                local a0, a1 = j * math.pi * 2 / segments, (j + 1) * math.pi * 2 / segments
+                local v1, v2 = vertex(r0, a0, c0), vertex(r1, a0, c1)
+                local v3, v4 = vertex(r1, a1, c1), vertex(r0, a1, c0)
+                vertices[#vertices + 1] = v1
+                vertices[#vertices + 1] = v2
+                vertices[#vertices + 1] = v3
+                vertices[#vertices + 1] = v1
+                vertices[#vertices + 1] = v3
+                vertices[#vertices + 1] = v4
+            end
+        end
+    end
+    if #vertices == 0 then return nil end
+    return love.graphics.newMesh(vertices, 'triangles', 'static')
+end
+
 local function gradient_mesh(shape, gradient, alpha)
     local min_x, min_y, max_x, max_y = shape_bounds(shape)
     if not min_x then return nil end
@@ -333,7 +375,12 @@ end
 
 local function draw_gradient(shape, gradient, alpha)
     if shape.kind == 'text' or shape.kind == 'line' or shape.kind == 'polyline' then return end
-    local mesh = gradient_mesh(shape, gradient, alpha)
+    local mesh
+    if gradient.type == 'radial_gradient' then
+        mesh = radial_gradient_mesh(shape, gradient, alpha)
+    else
+        mesh = gradient_mesh(shape, gradient, alpha)
+    end
     if not mesh then return end
     local old_color, old_alpha = shape.color, shape.alpha
     shape.color, shape.alpha = {r = 1, g = 1, b = 1, a = 1}, 1
@@ -474,7 +521,7 @@ function methods:fill(color)
     for i = 1, #self.path do
         local shape = self.path[i]
         shape.color, shape.alpha = color, self.alpha
-        if type(color) == 'table' and color.type == 'linear_gradient' then
+        if type(color) == 'table' and (color.type == 'linear_gradient' or color.type == 'radial_gradient') then
             draw_gradient(shape, color, self.alpha)
         else
             draw_shape(shape, 'fill')
@@ -554,13 +601,21 @@ local function wrap_image(texture)
             end,
             paint = function(self, callback)
                 local old_canvas = love.graphics.getCanvas()
-                love.graphics.setCanvas(self.texture)
-                love.graphics.clear(0, 0, 0, 0)
-                local p = make_painter()
-                active_painter = p
-                callback(p)
-                active_painter = nil
+                local old_painter = active_painter
+                local depth = love.graphics.getStackDepth()
+                love.graphics.push('all')
+                local ok, err = xpcall(function()
+                    love.graphics.reset()
+                    love.graphics.setCanvas({self.texture, stencil = true})
+                    love.graphics.clear(0, 0, 0, 0)
+                    local p = make_painter()
+                    active_painter = p
+                    callback(p)
+                end, debug.traceback)
+                active_painter = old_painter
+                while love.graphics.getStackDepth() > depth do love.graphics.pop() end
                 love.graphics.setCanvas(old_canvas)
+                if not ok then error(err, 0) end
             end,
         },
     })
