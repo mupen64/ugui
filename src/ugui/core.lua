@@ -610,6 +610,8 @@ function ugui.end_frame()
         return p
     end
 
+    local section_start = ugui.DEBUG and os.clock()
+
     -- Measure
     ugui.internal.foreach_scene_node(function(node)
         local control = node.control
@@ -716,6 +718,10 @@ function ugui.end_frame()
         rect.width = rect.width + p.pl + p.pr
         rect.height = rect.height + p.pt + p.pb
     end, true)
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Measure', os.clock() - section_start)
+        section_start = os.clock()
+    end
 
     ugui.internal.foreach_scene_node(function(node)
         local data = ugui.internal.control_data[node.control.uid]
@@ -777,6 +783,10 @@ function ugui.end_frame()
         data.render_rect.y = y + parent_render_rect.y + p.pt
         node.stack_offset = 0
     end)
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Arrange', os.clock() - section_start)
+        section_start = os.clock()
+    end
 
     local function update_scroll_metrics(node)
         local control = node.control
@@ -894,9 +904,12 @@ function ugui.end_frame()
     for i = 1, #ugui.internal.scene_root.children do
         apply_scroll_offsets(ugui.internal.scene_root.children[i], 0, 0)
     end
+    if section_start then
+        ugui.internal.record_debug_end_frame_time('Scroll layout', os.clock() - section_start)
+    end
 
     -- 1. Input processing pass
-    local section_start = ugui.DEBUG and os.clock()
+    section_start = ugui.DEBUG and os.clock()
     ugui.internal.do_input_processing()
     if section_start then
         ugui.internal.record_debug_end_frame_time('Input processing', os.clock() - section_start)
