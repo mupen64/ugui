@@ -37,7 +37,6 @@ ugui.tabcontrol_base = {
 
 ---@class TabControlResult
 ---@field public selected_index integer The index of the selected tab.
----@field public rectangle UguiRect The arranged bounds of the selected tab's content panel. Updated at the end of the frame.
 
 ---Gets the number of UID slots reserved by a TabControl.
 ---@param item_count integer The amount of items passed in to the TabControl.
@@ -125,7 +124,7 @@ function ugui.tabcontrol(control, fn)
             y = content_y,
             w = ugui.pct(1),
             h = ugui.pct(1) - ugui.px(content_y),
-            stroke = content_panel_stroke
+            stroke = content_panel_stroke,
         }, fn)
     end, tabcontrol_initialize_data)
     local data = ugui.internal.control_data[control.uid]
@@ -139,6 +138,5 @@ function ugui.tabcontrol(control, fn)
 
     return {
         selected_index = selected_index,
-        rectangle = ugui.internal.control_data[content_uid].render_rect,
     }, {signal_change = data.signal_change}
 end
