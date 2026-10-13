@@ -576,6 +576,40 @@ function ugui.end_frame()
         ugui.internal.add_debug_overlay_controls()
     end
 
+    ---@param control UguiControl?
+    ---@return { pl: number, pr: number, pt: number, pb: number }
+    local function normalize_padding(control)
+        if not control then return {pl = 0, pr = 0, pt = 0, pb = 0} end
+        local p = {pl = 0, pr = 0, pt = 0, pb = 0}
+        if control.pl then
+            p.pl = control.pl
+        end
+        if control.pr then
+            p.pr = control.pr
+        end
+        if control.pt then
+            p.pt = control.pt
+        end
+        if control.pb then
+            p.pb = control.pb
+        end
+        if control.px then
+            p.pl = control.px
+            p.pr = control.px
+        end
+        if control.py then
+            p.pt = control.py
+            p.pb = control.py
+        end
+        if control.p then
+            p.pl = control.p
+            p.pr = control.p
+            p.pt = control.p
+            p.pb = control.p
+        end
+        return p
+    end
+
     -- Measure
     ugui.internal.foreach_scene_node(function(node)
         local control = node.control
@@ -661,48 +695,10 @@ function ugui.end_frame()
         else
             rect.height = control.h
         end
-    end, true)
 
-
-    ---@param control UguiControl?
-    ---@return { pl: number, pr: number, pt: number, pb: number }
-    local function normalize_padding(control)
-        if not control then return {pl = 0, pr = 0, pt = 0, pb = 0} end
-        local p = {pl = 0, pr = 0, pt = 0, pb = 0}
-        if control.pl then
-            p.pl = control.pl
-        end
-        if control.pr then
-            p.pr = control.pr
-        end
-        if control.pt then
-            p.pt = control.pt
-        end
-        if control.pb then
-            p.pb = control.pb
-        end
-        if control.px then
-            p.pl = control.px
-            p.pr = control.px
-        end
-        if control.py then
-            p.pt = control.py
-            p.pb = control.py
-        end
-        if control.p then
-            p.pl = control.p
-            p.pr = control.p
-            p.pt = control.p
-            p.pb = control.p
-        end
-        return p
-    end
-
-    ugui.internal.foreach_scene_node(function(node)
-        local data = ugui.internal.control_data[node.control.uid]
-        local p = normalize_padding(node.control)
-        data.render_rect.width = data.render_rect.width + p.pl + p.pr
-        data.render_rect.height = data.render_rect.height + p.pt + p.pb
+        local p = normalize_padding(control)
+        rect.width = rect.width + p.pl + p.pr
+        rect.height = rect.height + p.pt + p.pb
     end, true)
 
     ugui.internal.foreach_scene_node(function(node)
