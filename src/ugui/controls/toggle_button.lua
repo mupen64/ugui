@@ -73,7 +73,8 @@ ugui.toggle_button_mixin = {
 
 ---Provides custom drawing for ToggleButton.
 ---@param control ToggleButton
-ugui.toggle_button_draw = function(control)
+---@param data UguiControlData
+ugui.toggle_button_draw = function(control, data)
 end
 
 ---Places a ToggleButton.

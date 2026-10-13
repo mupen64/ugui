@@ -73,8 +73,8 @@ end
 
 ---Provides custom drawing for Trackbar.
 ---@param control Trackbar
-ugui.trackbar_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+---@param data UguiControlData
+ugui.trackbar_draw = function(control, data)
     local rectangle = data.render_rect
     local visual_state = ugui.get_visual_state(control)
 

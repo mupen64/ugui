@@ -160,8 +160,8 @@ end
 
 ---Provides custom drawing for NumberBox.
 ---@param control NumberBox
-ugui.numberbox_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+---@param data UguiControlData
+ugui.numberbox_draw = function(control, data)
     local rectangle = data.render_rect
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
     local font_name = control.numberbox_font_name

@@ -324,11 +324,10 @@ end
 
 ---Provides custom drawing for ColorPicker.
 ---@param control ColorPicker
-ugui.colorpicker_draw = function(control)
+ugui.colorpicker_draw = function(control, data)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
     local band_position = control.band_position or 'right'
-    local data = ugui.internal.control_data[control.uid]
     local square, band = colorpicker_get_geometry(data.render_rect, band_position)
 
     local p = ugui.internal.painter

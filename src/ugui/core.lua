@@ -684,7 +684,8 @@ ugui.end_frame = function()
         current_painter:set_alpha(opacity)
         draw_control_background(control)
         if control.draw then
-            control.draw(control)
+            local data = ugui.internal.control_data[control.uid]
+            control.draw(control, data)
         end
         draw_control_stroke(control)
         current_painter:restore()

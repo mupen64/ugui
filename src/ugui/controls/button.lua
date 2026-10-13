@@ -67,7 +67,8 @@ ugui.button_mixin = {
 
 ---Provides custom drawing for Button.
 ---@param control Button
-ugui.button_draw = function(control)
+---@param data UguiControlData
+ugui.button_draw = function(control, data)
 end
 
 ---Places a Button.

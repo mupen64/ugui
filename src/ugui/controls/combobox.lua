@@ -105,7 +105,8 @@ end
 
 ---Provides custom drawing for ComboBox.
 ---@param control ComboBox
-ugui.combobox_draw = function(control)
+---@param data UguiControlData
+ugui.combobox_draw = function(control, data)
 end
 
 

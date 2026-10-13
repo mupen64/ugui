@@ -228,8 +228,8 @@ end
 
 ---Provides custom drawing for ListBox.
 ---@param control ListBox
-ugui.listbox_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+---@param data UguiControlData
+ugui.listbox_draw = function(control, data)
     local rectangle = data.render_rect
 
     local visual_state = ugui.get_visual_state(control)

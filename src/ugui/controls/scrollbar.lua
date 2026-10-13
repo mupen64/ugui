@@ -86,9 +86,9 @@ end
 
 ---Provides custom drawing for ScrollBar.
 ---@param control ScrollBar
-ugui.scrollbar_draw = function(control)
+---@param data UguiControlData
+ugui.scrollbar_draw = function(control, data)
     local visual_state = ugui.get_visual_state(control)
-    local data = ugui.internal.control_data[control.uid]
     local rectangle = data.render_rect
     local is_horizontal = rectangle.width > rectangle.height
 

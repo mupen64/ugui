@@ -117,8 +117,8 @@ end
 
 ---Provides custom drawing for Joystick.
 ---@param control Joystick
-ugui.joystick_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+---@param data UguiControlData
+ugui.joystick_draw = function(control, data)
     local rectangle = data.render_rect
     local x = control.position and control.position.x or 0
     local y = control.position and control.position.y or 0

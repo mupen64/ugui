@@ -68,7 +68,7 @@ ugui.tooltip_style = {
 
 ---@class UguiControl : UguiCoreProperties
 ---@field public uid UID The unique identifier of the control.
----@field public draw (fun(control: UguiControl))? Draws the control. Use `local data = ugui.internal.control_data[control.uid]; data.render_rect` for absolute bounds.
+---@field public draw (fun(control: UguiControl, data: UguiControlData))? Draws the control.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
 ---@field public get_return_value (fun(control: UguiControl, data: UguiControlData): ControlReturnValue)? Computes the control's current return value and updates its data; use `data.render_rect` for absolute bounds.

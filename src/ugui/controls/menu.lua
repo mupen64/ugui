@@ -239,8 +239,7 @@ end
 
 ---Provides custom drawing for Menu.
 ---@param control Menu
-ugui.menu_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+ugui.menu_draw = function(control, data)
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')

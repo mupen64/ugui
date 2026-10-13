@@ -51,11 +51,11 @@ end
 
 ---Provides custom drawing for Label.
 ---@param control Label
-ugui.label_draw = function(control)
+---@param data UguiControlData
+ugui.label_draw = function(control, data)
     local properties = get_label_text_properties(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-    local data = ugui.internal.control_data[control.uid]
     ugui.internal.draw_rich_text({
         rectangle = data.render_rect,
         align_x = properties.text_align_x,

@@ -81,7 +81,8 @@ end
 
 ---Provides custom drawing for CarrouselButton.
 ---@param control CarrouselButton
-ugui.carrousel_button_draw = function(control)
+---@param data UguiControlData
+ugui.carrousel_button_draw = function(control, data)
 end
 
 ---Places a CarrouselButton.

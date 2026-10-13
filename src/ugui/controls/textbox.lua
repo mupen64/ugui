@@ -553,9 +553,8 @@ end
 
 ---Provides custom drawing for TextBox.
 ---@param control TextBox
-ugui.textbox_draw = function(control)
+ugui.textbox_draw = function(control, data)
     local visual_state = ugui.get_visual_state(control)
-    local data = ugui.internal.control_data[control.uid]
     local rectangle = data.render_rect
 
     -- Special case: if we're capturing the keyboard, we consider ourselves "active"
