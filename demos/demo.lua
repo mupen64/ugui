@@ -1864,26 +1864,18 @@ local function make_cards(view_width)
                     items = tabcontrol_items,
                     selected_index = state.tabcontrol_index,
                 }, function()
-                    ugui.panel({
-                        uid = UID.ControlTabcontrolPanel,
-                        w = control_width,
-                        h = 80,
+                    ugui.label({
+                        uid = UID.ControlTabcontrolLabel,
+                        w = ugui.pct(1),
+                        h = ugui.pct(1),
+                        text = 'Content for: ' .. tabcontrol_items[state.tabcontrol_index],
+                        text_color = black,
+                        font_size = 16,
+                        hittestable = false,
                         fill = page_colors[state.tabcontrol_index],
                         stroke = {r = 130, g = 140, b = 155},
                         stroke_style = {width = 1},
-                    }, function()
-                        ugui.label({
-                            uid = UID.ControlTabcontrolLabel,
-                            x = 14,
-                            y = 14,
-                            w = control_width - 28,
-                            h = 28,
-                            text = 'Content for: ' .. tabcontrol_items[state.tabcontrol_index],
-                            text_color = black,
-                            font_size = 16,
-                            hittestable = false,
-                        })
-                    end)
+                    })
                 end)
                 state.tabcontrol_index = result.selected_index
             end)
