@@ -11,6 +11,7 @@
 ---@field public numberbox_font_scale? number The font size multiplier.
 ---@field public numberbox_selection_color? UguiColorSource The selected digit background color.
 ---@field public numberbox_font_name? string The font family.
+---@field public numberbox_sign_button_size? number The width of the sign button.
 ---@field public numberbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
 ---@field public numberbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
 ---@field public numberbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
@@ -23,7 +24,10 @@ local function numberbox_get_uids()
     local button_1<const> = n
     n = n + ugui.button_uids()
 
-    return {total = n, button_1 = button_1}
+    local numberbox<const> = n
+    n = n + ugui.internal.base_uids_per_control() + 1
+
+    return {total = n, button_1 = button_1, numberbox = numberbox}
 end
 local numberbox_uids<const> = numberbox_get_uids()
 
@@ -31,10 +35,28 @@ local function numberbox_initialize_data(control, data)
     data.caret_index = 1
 end
 
+---@param control NumberBox
+---@return Vector2
+local function numberbox_measure(control)
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
+    local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
+
+    local text_width = painter.measure_text(text, {
+        family = font_name,
+        size = font_size,
+    }).w
+    return {
+        x = text_width,
+        y = font_size,
+    }
+end
+
 ugui.numberbox_base = {
     numberbox_font_scale = 1.5,
     numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
     numberbox_font_name = 'Consolas',
+    numberbox_sign_button_size = 30,
     numberbox_back_colors = ugui.textbox_base.textbox_back_colors,
     numberbox_border_colors = ugui.textbox_base.textbox_border_colors,
     numberbox_text_colors = ugui.textbox_base.textbox_text_colors,
@@ -54,8 +76,8 @@ function ugui.numberbox_logic(control, data)
     data.value = math.abs(control.value)
 
     local function get_caret_index_at_relative_x(x)
+        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
         local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
-        local font_name = control.numberbox_font_name
         local text = string.format('%0' .. tostring(control.places) .. 'd', data.value)
 
         -- award for most painful basic geometry
@@ -158,8 +180,8 @@ end
 ---@param data UguiControlData
 function ugui.numberbox_draw(control, data)
     local rectangle = data.render_rect
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
-    local font_name = control.numberbox_font_name
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
     local p = ugui.internal.painter
@@ -243,30 +265,53 @@ function ugui.numberbox(control, fn)
     ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,
         'expected show_negative to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.numberbox_base, control)
-    control.draw = control.draw or ugui.numberbox_draw
-    control.logic = control.logic or ugui.numberbox_logic
-    local result = ugui.internal.control(control, 'numberbox', fn, numberbox_initialize_data)
-    local data = ugui.internal.control_data[control.uid]
 
-    if control.show_negative then
-        local negative_button_size = control.w / 8
-        control.x = control.x + negative_button_size
-        control.w = control.w - negative_button_size
+    -- FIXME: we should use flex here when we have that... this is a bad hack
+    local has_sign_button = control.show_negative == true
+    local sign_width = has_sign_button and control.numberbox_sign_button_size or 0
+    local width_is_auto = control.w == nil or (type(control.w) == 'table' and control.w.auto == true)
+    local height_is_auto = control.h == nil or (type(control.h) == 'table' and control.h.auto == true)
+    local numberbox_control = ugui.internal.deep_merge(control, {
+        uid = control.uid + numberbox_uids.numberbox,
+        x = sign_width,
+        y = 0,
+        w = width_is_auto and ugui.auto() or ugui.pct(1) - ugui.px(sign_width),
+        h = height_is_auto and ugui.auto() or ugui.pct(1),
+        measure = control.measure or numberbox_measure,
+        draw = control.draw or ugui.numberbox_draw,
+        logic = control.logic or ugui.numberbox_logic,
+    })
 
-        if ugui.button(ugui.internal.deep_merge(control.numberbox_button_base, {
-                uid = control.uid + numberbox_uids.button_1,
-                is_enabled = control._enabled,
-                opacity = control.opacity,
-                x = control.x - negative_button_size,
-                y = control.y,
-                w = negative_button_size,
-                h = control.h,
-                text = data.value >= 0 and '+' or '-',
-            })) then
-            data.value = -data.value
+    local result
+    ugui.panel({
+        uid = control.uid,
+        x = control.x,
+        y = control.y,
+        w = control.w,
+        h = control.h,
+        is_enabled = control.is_enabled,
+        opacity = control.opacity,
+        hittestable = false,
+    }, function()
+        if has_sign_button then
+            if ugui.button(ugui.internal.deep_merge(control.numberbox_button_base, {
+                    uid = control.uid + numberbox_uids.button_1,
+                    is_enabled = control.is_enabled,
+                    opacity = control.opacity,
+                    x = 0,
+                    y = 0,
+                    w = sign_width,
+                    h = ugui.pct(1),
+                    text = numberbox_control.value >= 0 and '+' or '-',
+                })) then
+                numberbox_control.value = -numberbox_control.value
+            end
         end
-    end
 
+        result = ugui.internal.control(numberbox_control, 'numberbox', fn, numberbox_initialize_data)
+    end)
+
+    local data = ugui.internal.control_data[numberbox_control.uid]
     data.primary = data.value
     return math.floor(data.primary), result.meta
 end

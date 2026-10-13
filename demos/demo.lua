@@ -1664,8 +1664,8 @@ local function make_cards(view_width)
     elseif state.selected_tab == 12 then
         add('NumberValues', 'Number editing and sign', 'Use arrow keys or the wheel to change the selected digit. The second control also toggles sign.',
             function()
-                state.number = ugui.numberbox({uid = UID.ControlNumberPositive, x = 18, y = 76, w = 170, h = 30, value = state.number, places = 4})
-                state.negative_number = ugui.numberbox({uid = UID.ControlNumberNegative, x = 210, y = 76, w = 170, h = 30, value = state.negative_number, places = 4, show_negative = true})
+                state.number = ugui.numberbox({uid = UID.ControlNumberPositive, x = 18, y = 76, value = state.number, places = 4})
+                state.negative_number = ugui.numberbox({uid = UID.ControlNumberNegative, x = 210, y = 76, value = state.negative_number, places = 4, show_negative = true})
             end)
         add('NumberboxChildSlot', 'Slot', 'A label is placed inside the numberbox through its child callback.',
             function()
@@ -1673,8 +1673,6 @@ local function make_cards(view_width)
                     uid = UID.ControlNumberboxChildSlot,
                     x = 18,
                     y = 76,
-                    w = 300,
-                    h = 52,
                     value = 42,
                     places = 2,
                 }, function()
@@ -1684,8 +1682,8 @@ local function make_cards(view_width)
     elseif state.selected_tab == 13 then
         add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.',
             function()
-                ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, w = 150, h = 30, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
-                ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, w = 200, h = 30, text = 'Hit-testable label', text_color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
+                ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
+                ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, text = 'Hit-testable label', text_color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
         add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.',
             function(width)
@@ -1698,8 +1696,6 @@ local function make_cards(view_width)
                         uid = UID.ControlLabelIcons + (i - 1) * ugui.label_uids(),
                         x = 18 + column * cell_width,
                         y = 120 + row * 44,
-                        w = 32,
-                        h = 32,
                         text = '[icon:' .. icon_gallery[i] .. ']',
                         text_color = black,
                         fill = {r = 235, g = 242, b = 250},
@@ -1716,8 +1712,6 @@ local function make_cards(view_width)
                     uid = UID.ControlRichTextButton,
                     x = 18,
                     y = 76,
-                    w = 190,
-                    h = 42,
                     text = '[icon:arrow_left] Go Back',
                     tooltip = 'In the [icon:arrow_up] middle',
                     plaintext = state.richtext_plaintext,
@@ -1726,8 +1720,6 @@ local function make_cards(view_width)
                     uid = UID.ControlRichTextHorizontalAlignment,
                     x = 18,
                     y = 130,
-                    w = 180,
-                    h = 28,
                     items = richtext_alignments,
                     selected_index = state.richtext_align_x,
                     plaintext = state.richtext_plaintext,
@@ -1736,8 +1728,6 @@ local function make_cards(view_width)
                     uid = UID.ControlRichTextVerticalAlignment,
                     x = 18,
                     y = 170,
-                    w = 180,
-                    h = 28,
                     items = richtext_alignments,
                     selected_index = state.richtext_align_y,
                     plaintext = state.richtext_plaintext,
@@ -1746,8 +1736,6 @@ local function make_cards(view_width)
                     uid = UID.ControlRichTextPlaintext,
                     x = 18,
                     y = 208,
-                    w = 180,
-                    h = 28,
                     text = 'Plaintext mode',
                     is_checked = state.richtext_plaintext,
                     tooltip = "Draw this control's text without rich rendering.",
@@ -1756,8 +1744,6 @@ local function make_cards(view_width)
                     uid = UID.ControlRichTextList,
                     x = 218,
                     y = 76,
-                    w = 150,
-                    h = 150,
                     items = richtext_items,
                     selected_index = state.richtext_selected_index,
                     plaintext = state.richtext_plaintext,
@@ -1766,8 +1752,6 @@ local function make_cards(view_width)
                     uid = UID.ControlRichTextLabel,
                     x = 386,
                     y = 76,
-                    w = width - 404,
-                    h = 150,
                     text = '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:#2D6CDF]',
                     text_color = black,
                     align_x = state.richtext_align_x,
