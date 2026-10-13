@@ -79,7 +79,6 @@ function ugui.scrollbar_logic(control, data)
     data.primary = data.value
 end
 
-
 ---Provides custom drawing for ScrollBar.
 ---@param control ScrollBar
 ---@param data UguiControlData

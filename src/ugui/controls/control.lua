@@ -106,5 +106,4 @@ ugui.tooltip_style = {
 ---@field public _y_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _w_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _h_expression UguiUnit? **Internal. Don't read or write.**
-
 ---The base class for all controls.

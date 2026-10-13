@@ -217,8 +217,8 @@ function ugui.window(control, fn)
 
             local title_length = math.max(0,
                 (vertical_titlebar and rectangle.height or rectangle.width)
-                    - (vertical_titlebar and buttons_height or buttons_width)
-                    - resize_handle_reserve - title_start - 4)
+                - (vertical_titlebar and buttons_height or buttons_width)
+                - resize_handle_reserve - title_start - 4)
             local title_rectangle = {
                 x = vertical_titlebar and (titlebar_size - title_length) / 2 or title_start,
                 y = vertical_titlebar and title_start + (title_length - titlebar_size) / 2 or 0,

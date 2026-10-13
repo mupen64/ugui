@@ -54,7 +54,6 @@ function ugui.spinner_logic(control, data)
     data.primary = data.value
 end
 
-
 ---Places a Spinner.
 ---@param control Spinner The control table.
 ---@param fn fun()? A callback whose placed controls become children of the spinner.

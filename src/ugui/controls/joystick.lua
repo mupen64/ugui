@@ -110,7 +110,6 @@ function ugui.joystick_logic(control, data)
     data.primary = data.position
 end
 
-
 ---Provides custom drawing for Joystick.
 ---@param control Joystick
 ---@param data UguiControlData

@@ -233,7 +233,6 @@ function ugui.listbox_logic(control, data)
     data.primary = data.selected_index
 end
 
-
 ---Provides custom drawing for ListBox.
 ---@param control ListBox
 ---@param data UguiControlData

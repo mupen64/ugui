@@ -13,7 +13,6 @@ function ugui.panel_uids()
     return 1
 end
 
-
 ---Places a Panel.
 ---@param control Panel The control table.
 ---@param fn fun()? A callback whose placed controls become children of the panel.

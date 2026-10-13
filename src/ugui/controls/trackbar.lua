@@ -66,7 +66,6 @@ function ugui.trackbar_logic(control, data)
     data.primary = data.value
 end
 
-
 ---Provides custom drawing for Trackbar.
 ---@param control Trackbar
 ---@param data UguiControlData

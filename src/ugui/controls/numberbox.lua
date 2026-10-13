@@ -153,7 +153,6 @@ function ugui.numberbox_logic(control, data)
     data.primary = data.value
 end
 
-
 ---Provides custom drawing for NumberBox.
 ---@param control NumberBox
 ---@param data UguiControlData

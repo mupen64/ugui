@@ -99,13 +99,11 @@ function ugui.combobox_logic(control, data)
     data.signal_change = signal_change
 end
 
-
 ---Provides custom drawing for ComboBox.
 ---@param control ComboBox
 ---@param data UguiControlData
 function ugui.combobox_draw(control, data)
 end
-
 
 ---Places a ComboBox.
 ---

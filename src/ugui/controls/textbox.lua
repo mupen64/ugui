@@ -528,7 +528,6 @@ function ugui.textbox_logic(control, data)
     data.primary = data.text
 end
 
-
 ---Provides custom drawing for TextBox.
 ---@param control TextBox
 function ugui.textbox_draw(control, data)

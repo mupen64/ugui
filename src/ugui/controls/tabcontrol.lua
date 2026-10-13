@@ -48,7 +48,6 @@ function ugui.tabcontrol_logic(control, data)
     data.primary = data.selected_index
 end
 
-
 ---Places a TabControl.
 ---@param control TabControl The control table.
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.

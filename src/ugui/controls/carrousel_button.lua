@@ -71,7 +71,6 @@ function ugui.carrousel_button_logic(control, data)
         selected_index ~= control.selected_index)
 end
 
-
 ---Provides custom drawing for CarrouselButton.
 ---@param control CarrouselButton
 ---@param data UguiControlData
