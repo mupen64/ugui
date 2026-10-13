@@ -73,6 +73,7 @@ ugui.tooltip_style = {
 ---@field public target UguiControl The control the event originated from.
 ---@field public target_data UguiControlData The target control's persistent data.
 ---@field public current UguiControl The control whose handler is currently running. Equals `target` for direct delivery.
+---@field public current_data UguiControlData The current control's persistent data.
 ---@field public cancelable boolean Whether the default action can be prevented.
 ---@field public handled boolean Set to `true` to prevent further propagation.
 ---@field public cancelled boolean Set to `true` to prevent the default action.
