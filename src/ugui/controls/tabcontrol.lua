@@ -37,7 +37,7 @@ ugui.tabcontrol_base = {
 
 ---@class TabControlResult
 ---@field public selected_index integer The index of the selected tab.
----@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
+---@field public rectangle UguiRect The arranged bounds of the selected tab's content panel. Updated at the end of the frame.
 
 ---Gets the number of UID slots reserved by a TabControl.
 ---@param item_count integer The amount of items passed in to the TabControl.
@@ -62,13 +62,16 @@ function ugui.tabcontrol(control, fn)
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
     local selected_index = control.selected_index
-    local content_rectangle
+    local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
+        + #control.items * ugui.toggle_button_uids()
     local current_uid = control.uid + ugui.internal.base_uids_per_control() + 1
 
     control.logic = control.logic or ugui.tabcontrol_logic
     ugui.internal.control(control, 'tabcontrol', function()
         local x = 0
         local y = 0
+        local rectangle = ugui.internal.control_data[control.uid].render_rect
+        local available_width = rectangle.width > 0 and rectangle.width or math.huge
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
@@ -84,7 +87,7 @@ function ugui.tabcontrol(control, fn)
             ).size.x + 10
 
             -- If it would overflow, wrap onto a new line.
-            if x + width > control.w then
+            if x > 0 and x + width > available_width then
                 x = 0
                 y = y + control.tabcontrol_rail_size
                     + control.tabcontrol_gap_y
@@ -110,13 +113,7 @@ function ugui.tabcontrol(control, fn)
             current_uid = current_uid + ugui.toggle_button_uids()
         end
 
-        local rail_size = control.tabcontrol_rail_size
-        content_rectangle = {
-            x = 0,
-            y = rail_size + y,
-            width = control.w,
-            height = control.h - y - rail_size,
-        }
+        local content_y = control.tabcontrol_rail_size + y
 
         local content_panel_stroke = nil
         if control.tabcontrol_draw_frame then
@@ -124,10 +121,10 @@ function ugui.tabcontrol(control, fn)
         end
 
         ugui.panel({
-            uid = control.uid + ugui.internal.base_uids_per_control() + 1 + #control.items * ugui.toggle_button_uids(),
-            y = content_rectangle.y,
-            w = content_rectangle.width,
-            h = content_rectangle.height,
+            uid = content_uid,
+            y = content_y,
+            w = ugui.pct(1),
+            h = ugui.pct(1) - ugui.px(content_y),
             stroke = content_panel_stroke
         }, fn)
     end, tabcontrol_initialize_data)
@@ -142,11 +139,6 @@ function ugui.tabcontrol(control, fn)
 
     return {
         selected_index = selected_index,
-        rectangle = {
-            x = control.x + content_rectangle.x,
-            y = control.y + content_rectangle.y,
-            width = content_rectangle.width,
-            height = content_rectangle.height,
-        },
+        rectangle = ugui.internal.control_data[content_uid].render_rect,
     }, {signal_change = data.signal_change}
 end
