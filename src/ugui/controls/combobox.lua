@@ -58,7 +58,6 @@ ugui.combobox_base = {
     combobox_back_colors = ugui.button_base.button_back_colors,
     combobox_border_colors = ugui.button_base.button_border_colors,
     combobox_text_colors = ugui.button_base.button_text_colors,
-    combobox_padding = {x = 2, y = 0},
     combobox_button_base = ugui.button_base,
     combobox_textbox_base = ugui.textbox_base,
     combobox_listbox_base = ugui.listbox_base,
@@ -123,7 +122,6 @@ function ugui.combobox(control, fn)
     local listbox_uid<const> = control.uid + combobox_uids.listbox
     local label_text_uid<const> = control.uid + combobox_uids.label_text
     local label_icon_uid<const> = control.uid + combobox_uids.label_icon
-
     local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
 
     local button_size<const> = 30
@@ -142,7 +140,6 @@ function ugui.combobox(control, fn)
             selected_index = data.filtered_to_original[selected_index] or selected_index
         end
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
-        local padding = control.combobox_padding.x
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
@@ -181,8 +178,7 @@ function ugui.combobox(control, fn)
         else
             ugui.label({
                 uid = label_text_uid,
-                x = ugui.px(padding * 2),
-                w = ugui.pct(1) - ugui.px(icon_size + padding * 4),
+                w = ugui.pct(1) - ugui.px(icon_size),
                 h = ugui.pct(1),
                 text = selected_text,
                 text_color = text_color,
@@ -193,7 +189,7 @@ function ugui.combobox(control, fn)
             })
             ugui.label({
                 uid = label_icon_uid,
-                x = ugui.pct(1) - ugui.px(icon_size + padding * 2),
+                x = ugui.pct(1) - ugui.px(icon_size),
                 w = ugui.px(icon_size),
                 h = ugui.pct(1),
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
