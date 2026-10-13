@@ -203,48 +203,48 @@ end
 
 ---@param parent_node (SceneNode|SceneRoot)?
 ---@param axis 'x'|'y'
----@return number
+---@return number extent
+---@return boolean definite Whether the extent is independent of intrinsic measurement.
 local function parent_content_extent(parent_node, axis)
     local parent_control = parent_node and parent_node.control
     if not parent_control then
         local dimension = axis == 'x' and 'x' or 'y'
-        return ugui.internal.environment.window_size[dimension]
+        return ugui.internal.environment.window_size[dimension], true
     end
 
     local dimension = axis == 'x' and 'w' or 'h'
     local expression_key = axis == 'x' and '_w_expression' or '_h_expression'
     local expression = parent_control[expression_key]
-    if is_auto_unit(expression) then
-        ugui.internal.assert(false,
-            'percentage-based dimensions or positions cannot depend on an auto-sized parent')
+    if is_auto_unit(expression) or is_auto_unit(parent_control[dimension]) then
+        return 0, false
     end
     if expression then
         if expression.percent == 0 then
-            return resolve_unit(expression, 0)
+            return resolve_unit(expression, 0), true
         end
-        return resolve_unit(expression, parent_content_extent(parent_node and parent_node.parent, axis))
+        local extent, definite = parent_content_extent(parent_node.parent, axis)
+        return resolve_unit(expression, extent), definite
     end
 
-    ugui.internal.assert(not is_auto_unit(parent_control[dimension]),
-        'percentage-based dimensions or positions cannot depend on an auto-sized parent')
     ugui.internal.assert(type(parent_control[dimension]) == 'number',
         'expected parent dimension to be a number')
-    return parent_control[dimension]
+    return parent_control[dimension], true
 end
 
 ---@param control UguiControl
 ---@param axis 'x'|'y'
 ---@return number
 function ugui._prepare_position(control, axis)
+    local expression_key = axis == 'x' and '_x_expression' or '_y_expression'
     local value = control[axis]
-    if getmetatable(value) ~= unit_mt then
-        control[axis == 'x' and '_x_expression' or '_y_expression'] = nil
+    local expression = getmetatable(value) == unit_mt and value or control[expression_key]
+    if not expression then
         return value
     end
 
-    control[axis == 'x' and '_x_expression' or '_y_expression'] = value
-    local extent = value.percent == 0 and 0 or parent_content_extent(ugui.internal.current_parent, axis)
-    return resolve_unit(value, extent)
+    control[expression_key] = expression
+    local extent = expression.percent == 0 and 0 or parent_content_extent(ugui.internal.current_parent, axis)
+    return resolve_unit(expression, extent)
 end
 
 ---@param control UguiControl
@@ -600,14 +600,29 @@ function ugui.end_frame()
             control.h = resolve_unit(height_expression, extent)
         end
 
+        -- Reused controls may still have last frame's arranged percentage positions.
+        if control._x_expression then
+            control.x = resolve_unit(control._x_expression, parent_content_extent(node.parent, 'x'))
+        end
+        if control._y_expression then
+            control.y = resolve_unit(control._y_expression, parent_content_extent(node.parent, 'y'))
+        end
+
         local desired_size
         if control.measure then
             desired_size = control.measure(control, {x = math.huge, y = math.huge})
         end
         data.desired_size = desired_size
 
-        local auto_width = is_auto_unit(control.w)
-        local auto_height = is_auto_unit(control.h)
+        local _, definite_width = parent_content_extent(node.parent, 'x')
+        local _, definite_height = parent_content_extent(node.parent, 'y')
+
+        local intrinsic_width = width_expression and (width_expression.percent or 0) ~= 0
+            and not definite_width
+        local intrinsic_height = height_expression and (height_expression.percent or 0) ~= 0
+            and not definite_height
+        local auto_width = is_auto_unit(control.w) or intrinsic_width
+        local auto_height = is_auto_unit(control.h) or intrinsic_height
         local content_width, content_height = 0, 0
         if desired_size then
             content_width = desired_size.x
@@ -625,9 +640,11 @@ function ugui.end_frame()
             end
         end
 
+        data.intrinsic_size = {x = content_width, y = content_height}
+
         if auto_width then
             local adjustment = 0
-            if width_expression and is_auto_unit(width_expression) then
+            if width_expression and (is_auto_unit(width_expression) or intrinsic_width) then
                 local pixels = width_expression.pixels or 0
                 local percent = width_expression.percent or 0
                 local extent = percent == 0 and 0 or parent_content_extent(node.parent, 'x')
@@ -639,7 +656,7 @@ function ugui.end_frame()
         end
         if auto_height then
             local adjustment = 0
-            if height_expression and is_auto_unit(height_expression) then
+            if height_expression and (is_auto_unit(height_expression) or intrinsic_height) then
                 local pixels = height_expression.pixels or 0
                 local percent = height_expression.percent or 0
                 local extent = percent == 0 and 0 or parent_content_extent(node.parent, 'y')
@@ -711,6 +728,25 @@ function ugui.end_frame()
         end
         local parent_width = parent_render_rect.width - p.pl - p.pr
         local parent_height = parent_render_rect.height - p.pt - p.pb
+
+        local control = node.control
+        local own_padding = normalize_padding(control)
+        local function arrange_dimension(axis, extent, padding, intrinsic)
+            local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
+            if is_auto_unit(control[axis]) then
+                local adjustment = expression and (expression.pixels or 0)
+                    + (expression.percent or 0) * extent or 0
+                return intrinsic + adjustment + padding
+            end
+            local size = expression and resolve_unit(expression, extent) or control[axis]
+            control[axis] = size
+            return size + padding
+        end
+        data.render_rect.width = arrange_dimension('w', parent_width,
+            own_padding.pl + own_padding.pr, data.intrinsic_size.x)
+        data.render_rect.height = arrange_dimension('h', parent_height,
+            own_padding.pt + own_padding.pb, data.intrinsic_size.y)
+
         local x_expression = node.control._x_expression
         local y_expression = node.control._y_expression
         if x_expression then
