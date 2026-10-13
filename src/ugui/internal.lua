@@ -774,6 +774,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
+    control.x = ugui._prepare_position(control, 'x')
+    control.y = ugui._prepare_position(control, 'y')
 
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
 

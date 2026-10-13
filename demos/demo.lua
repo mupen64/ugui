@@ -30,7 +30,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV30', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
@@ -302,6 +302,13 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlCoreRotationCheckbox = enum_next(ugui.checkbox_uids()),
         ControlCoreRotationAngleLabel = enum_next(ugui.label_uids()),
         ControlCoreRotationTrackbar = enum_next(ugui.trackbar_uids()),
+        CardCoreLengthArithmetic = enum_next(card_uid_count),
+        ControlCoreLengthPanel = enum_next(ugui.panel_uids()),
+        ControlCoreLengthButton = enum_next(ugui.button_uids()),
+        ControlCoreLengthPercentTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCoreLengthOffsetTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCoreLengthPercentLabel = enum_next(ugui.label_uids()),
+        ControlCoreLengthOffsetLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -370,6 +377,8 @@ local state = {
     core_rotation_value = 0.5,
     core_rotation_clicks = 0,
     core_rotation_checked = true,
+    core_length_percent = 0.55,
+    core_length_offset = 18,
 }
 
 local richtext_alignments = {
@@ -601,6 +610,73 @@ local function make_cards(view_width)
                         text = 'Child button',
                     })
                 end)
+            end)
+        add('CoreLengthArithmetic', 'Calculated child position',
+            'x = ugui.pct(percent) - ugui.px(offset); at 100%, the button edge is inset by the pixel offset.', 264,
+            function(width)
+                local preview_width = math.max(1, math.min(480, width - 36))
+                local button_width = math.min(120, preview_width * 0.3)
+                local percent_min, percent_max = 0, 1
+                local offset_max = 40
+
+                ugui.panel({
+                    uid = UID.ControlCoreLengthPanel,
+                    x = (width - preview_width) / 2,
+                    y = 76,
+                    w = preview_width,
+                    h = 72,
+                    fill = {r = 238, g = 246, b = 255},
+                    stroke = {r = 45, g = 100, b = 175},
+                    stroke_style = {width = 2},
+                    clip_children = true,
+                }, function()
+                    ugui.button({
+                        uid = UID.ControlCoreLengthButton,
+                        x = ugui.pct(state.core_length_percent) - ugui.px(state.core_length_offset),
+                        y = 16,
+                        w = button_width,
+                        h = 38,
+                        text = 'Button',
+                    })
+                end)
+
+                ugui.label({
+                    uid = UID.ControlCoreLengthPercentLabel,
+                    x = 18,
+                    y = 160,
+                    w = width - 36,
+                    h = 18,
+                    text = string.format('Available travel: %.0f%%', state.core_length_percent * 100),
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.core_length_percent = percent_min + ugui.trackbar({
+                    uid = UID.ControlCoreLengthPercentTrackbar,
+                    x = 18,
+                    y = 180,
+                    w = width - 36,
+                    h = 16,
+                    value = (state.core_length_percent - percent_min) / (percent_max - percent_min),
+                }) * (percent_max - percent_min)
+
+                ugui.label({
+                    uid = UID.ControlCoreLengthOffsetLabel,
+                    x = 18,
+                    y = 210,
+                    w = width - 36,
+                    h = 18,
+                    text = string.format('Pixel offset: %d px', state.core_length_offset),
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.core_length_offset = math.floor(ugui.trackbar({
+                    uid = UID.ControlCoreLengthOffsetTrackbar,
+                    x = 18,
+                    y = 230,
+                    w = width - 36,
+                    h = 16,
+                    value = state.core_length_offset / offset_max,
+                }) * offset_max + 0.5)
             end)
         add('CoreRotation', 'Rotated panel and children',
             'Drag the trackbar to rotate the panel and its child controls. The button remains clickable as it rotates.', 290,

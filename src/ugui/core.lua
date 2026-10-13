@@ -81,6 +81,136 @@ ugui.alignment = {
     stretch = 4,
 }
 
+---@class UguiUnit
+---@field public pixels number
+---@field public percent number
+---Public API: don't construct this manually.
+---Start with `ugui.px` or `ugui.pct` instead and use arithmetic operators to combine them.
+
+local unit_mt = {}
+unit_mt.__index = unit_mt
+
+---Creates a pixel unit.
+---@param value number
+---@return UguiUnit
+function ugui.px(value)
+    ugui.internal.assert(type(value) == 'number', 'expected pixel unit to be a number')
+    return setmetatable({pixels = value, percent = 0}, unit_mt)
+end
+
+---Creates a fractional unit relative to the parent size.
+---@param value number The fraction of the parent size in range [0, 1]
+---@return UguiUnit
+function ugui.pct(value)
+    ugui.internal.assert(type(value) == 'number', 'expected percentage unit to be a number')
+    return setmetatable({pixels = 0, percent = value}, unit_mt)
+end
+
+---@param value number|UguiUnit
+---@return UguiUnit
+local function core_as_unit(value)
+    if type(value) == 'number' then
+        return ugui.px(value)
+    end
+    ugui.internal.assert(getmetatable(value) == unit_mt, 'expected a number or UguiUnit')
+    return value
+end
+
+unit_mt.__add = function(left, right)
+    left = core_as_unit(left)
+    right = core_as_unit(right)
+    return setmetatable({
+        pixels = left.pixels + right.pixels,
+        percent = left.percent + right.percent,
+    }, unit_mt)
+end
+
+unit_mt.__sub = function(left, right)
+    left = core_as_unit(left)
+    right = core_as_unit(right)
+    return setmetatable({
+        pixels = left.pixels - right.pixels,
+        percent = left.percent - right.percent,
+    }, unit_mt)
+end
+
+unit_mt.__mul = function(left, right)
+    local value, scalar
+    if type(left) == 'number' then
+        value, scalar = core_as_unit(right), left
+    else
+        value, scalar = core_as_unit(left), right
+    end
+    ugui.internal.assert(type(scalar) == 'number', 'unit multiplication requires a numeric scalar')
+    return setmetatable({
+        pixels = value.pixels * scalar,
+        percent = value.percent * scalar,
+    }, unit_mt)
+end
+
+unit_mt.__div = function(left, right)
+    ugui.internal.assert(type(left) ~= 'number' and type(right) == 'number',
+        'unit division requires a numeric divisor')
+    ugui.internal.assert(right ~= 0, 'unit divisor must not be zero')
+    left = core_as_unit(left)
+    return setmetatable({
+        pixels = left.pixels / right,
+        percent = left.percent / right,
+    }, unit_mt)
+end
+
+---@param value number|UguiUnit
+---@param extent number
+---@return number
+local function resolve_unit(value, extent)
+    if type(value) == 'number' then
+        return value
+    end
+    ugui.internal.assert(getmetatable(value) == unit_mt, 'expected a number or UguiUnit')
+    return value.percent * extent + value.pixels
+end
+
+---@param axis 'x'|'y'
+---@return number
+local function provisional_parent_extent(axis)
+    local parent = ugui.internal.current_parent
+    local parent_control = parent and parent.control
+    if not parent_control then
+        local dimension = axis == 'x' and 'x' or 'y'
+        return ugui.internal.environment.window_size[dimension]
+    end
+
+    local dimension = axis == 'x' and 'w' or 'h'
+    local extent = parent_control[dimension]
+    if type(extent) == 'number' then
+        return extent
+    end
+
+    local data = ugui.internal.control_data[parent_control.uid]
+    extent = data and data.render_rect and data.render_rect[axis == 'x' and 'width' or 'height'] or 0
+    if axis == 'x' then
+        extent = extent - (parent_control.pl or parent_control.px or parent_control.p or 0)
+            - (parent_control.pr or parent_control.px or parent_control.p or 0)
+    else
+        extent = extent - (parent_control.pt or parent_control.py or parent_control.p or 0)
+            - (parent_control.pb or parent_control.py or parent_control.p or 0)
+    end
+    return extent
+end
+
+---@param control UguiControl
+---@param axis 'x'|'y'
+---@return number
+function ugui._prepare_position(control, axis)
+    local value = control[axis]
+    if getmetatable(value) ~= unit_mt then
+        control[axis == 'x' and '_x_expression' or '_y_expression'] = nil
+        return value
+    end
+
+    control[axis == 'x' and '_x_expression' or '_y_expression'] = value
+    return resolve_unit(value, provisional_parent_extent(axis))
+end
 
 ---Gets the basic visual state of a control.
 ---@param control UguiControl The control.
@@ -491,6 +621,16 @@ function ugui.end_frame()
                 width = ugui.internal.environment.window_size.x,
                 height = ugui.internal.environment.window_size.y,
             }
+        end
+        local parent_width = parent_render_rect.width - p.pl - p.pr
+        local parent_height = parent_render_rect.height - p.pt - p.pb
+        local x_expression = node.control._x_expression
+        local y_expression = node.control._y_expression
+        if x_expression then
+            node.control.x = resolve_unit(x_expression, parent_width)
+        end
+        if y_expression then
+            node.control.y = resolve_unit(y_expression, parent_height)
         end
         data.render_rect.x = node.control.x + parent_render_rect.x + p.pl
         data.render_rect.y = node.control.y + parent_render_rect.y + p.pt

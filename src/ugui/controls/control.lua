@@ -75,8 +75,8 @@ ugui.tooltip_style = {
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
 ---@field public logic (fun(control: UguiControl, data: UguiControlData))? Executes control logic. This should update `data.primary` and `data.signal_change` as needed.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
----@field public x number? The control's x offset from its parent's origin. Defaults to `0`.
----@field public y number? The control's y offset from its parent's origin. Defaults to `0`.
+---@field public x (number|UguiUnit)? The control's x offset from its parent's origin. See `UguiUnit` for how to construct a complex unit. Defaults to `0`.
+---@field public y (number|UguiUnit)? The control's y offset from its parent's origin. See `UguiUnit` for how to construct a complex unit. Defaults to `0`.
 ---@field public w (number|"auto")? The control's width. Defaults to `"auto"`.
 ---@field public h (number|"auto")? The control's height. Defaults to `"auto"`.
 ---@field public pl number? Left padding. Defaults to `0`.
@@ -102,5 +102,7 @@ ugui.tooltip_style = {
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
 ---@field public _enabled boolean? **Internal. Don't read or write.**
+---@field public _x_expression UguiUnit? **Internal. Don't read or write.**
+---@field public _y_expression UguiUnit? **Internal. Don't read or write.**
 
 ---The base class for all controls.
