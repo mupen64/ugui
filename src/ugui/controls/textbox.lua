@@ -115,8 +115,7 @@ end
 
 ---@param control TextBox
 ---@param data UguiControlData
----@return ControlReturnValue
-local function textbox_get_return_value(control, data)
+ugui.textbox_logic = function(control, data)
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
@@ -153,10 +152,8 @@ local function textbox_get_return_value(control, data)
         not dragging and not keyboard_input then
         data.next_drag_scroll_time = nil
         data.signal_change = ugui.internal.process_signal_changes(data.signal_change, false)
-        return {
-            primary = data.text,
-            meta = {signal_change = data.signal_change},
-        }
+        data.primary = data.text
+        return
     end
 
     local text_style<const> = {
@@ -533,10 +530,7 @@ local function textbox_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.text ~= data.text)
 
-    return {
-        primary = data.text,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.text
 end
 
 
@@ -703,7 +697,7 @@ ugui.textbox = function(control, fn)
     control = ugui.internal.deep_merge(ugui.textbox_mixin, control)
     control.draw = control.draw or ugui.textbox_draw
     control.measure = control.measure or textbox_measure
-    control.get_return_value = control.get_return_value or textbox_get_return_value
+    control.logic = control.logic or ugui.textbox_logic
     local result<const> = ugui.internal.control(control, 'textbox', fn, initialize_textbox_data)
     return result.primary, result.meta
 end

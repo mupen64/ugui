@@ -36,8 +36,7 @@ end
 
 ---@param control ScrollBar
 ---@param data UguiControlData
----@return ControlReturnValue
-local function scrollbar_get_return_value(control, data)
+ugui.scrollbar_logic = function(control, data)
     data.value = control.value
     local is_horizontal = data.render_rect.width > data.render_rect.height
 
@@ -77,10 +76,7 @@ local function scrollbar_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-    return {
-        primary = data.value,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.value
 end
 
 
@@ -133,8 +129,8 @@ ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
     control = ugui.internal.deep_merge(ugui.scrollbar_mixin, control)
     control.draw = control.draw or ugui.scrollbar_draw
-    control.get_return_value = control.get_return_value or scrollbar_get_return_value
+    control.logic = control.logic or ugui.scrollbar_logic
     local result = ugui.internal.control(control, 'scrollbar', fn)
-    ---@cast result ControlReturnValue
+
     return result.primary, result.meta
 end

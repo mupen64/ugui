@@ -56,8 +56,7 @@ end
 
 ---@param control CheckBox
 ---@param data UguiControlData
----@return ControlReturnValue
-local function checkbox_get_return_value(control, data)
+ugui.checkbox_logic = function(control, data)
     data.checked = control.checked or false
 
     local clicked = ugui.internal.clicked_control == control.uid
@@ -67,12 +66,7 @@ local function checkbox_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, clicked)
 
-    return {
-        primary = data.checked,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
+    data.primary = data.checked
 end
 
 ---Provides custom drawing for CheckBox.
@@ -113,7 +107,7 @@ ugui.checkbox = function(control, fn)
 
     control = ugui.internal.deep_merge(ugui.checkbox_mixin, control)
     control.draw = control.draw or ugui.checkbox_draw
-    control.get_return_value = control.get_return_value or checkbox_get_return_value
+    control.logic = control.logic or ugui.checkbox_logic
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]

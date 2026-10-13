@@ -46,10 +46,9 @@ end
 
 ---@param control Trackbar
 ---@param data UguiControlData
----@return ControlReturnValue
-local function trackbar_get_return_value(control, data)
+ugui.trackbar_logic = function(control, data)
     data.value = control.value
-    local data = ugui.internal.control_data[control.uid]
+
     local rectangle = data.render_rect
 
     if ugui.internal.mouse_captured_control == control.uid then
@@ -64,10 +63,7 @@ local function trackbar_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-    return {
-        primary = data.value,
-        meta = { signal_change = data.signal_change },
-    }
+    data.primary = data.value
 end
 
 
@@ -140,7 +136,7 @@ ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control = ugui.internal.deep_merge(ugui.trackbar_mixin, control)
     control.draw = control.draw or ugui.trackbar_draw
-    control.get_return_value = control.get_return_value or trackbar_get_return_value
+    control.logic = control.logic or ugui.trackbar_logic
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

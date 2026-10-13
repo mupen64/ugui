@@ -29,18 +29,10 @@ end
 
 ---@param control Button
 ---@param data UguiControlData
----@return ControlReturnValue
-local function button_get_return_value(control, data)
+ugui.button_logic = function(control, data)
     local pressed = ugui.internal.clicked_control == control.uid
-
+    data.primary = pressed
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
-
-    return {
-        primary = pressed,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
 end
 
 ---Contains additional styling format for Button in an unstructured format.
@@ -78,7 +70,7 @@ end
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control = ugui.internal.deep_merge(ugui.button_mixin, control)
-    control.get_return_value = control.get_return_value or button_get_return_value
+    control.logic = control.logic or ugui.button_logic
 
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)

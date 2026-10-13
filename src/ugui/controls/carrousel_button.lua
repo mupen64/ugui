@@ -45,8 +45,7 @@ end
 
 ---@param control CarrouselButton
 ---@param data UguiControlData
----@return ControlReturnValue
-local function carrousel_button_get_return_value(control, data)
+ugui.carrousel_button_logic = function(control, data)
     data.selected_index = control.selected_index
 
     if ugui.internal.clicked_control == control.uid then
@@ -67,15 +66,9 @@ local function carrousel_button_get_return_value(control, data)
     local selected_index = (control.items and ugui.internal.clamp(data.selected_index, 1, #control.items) or nil)
     data.selected_index = selected_index
 
+    data.primary = selected_index
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         selected_index ~= control.selected_index)
-
-    return {
-        primary = selected_index,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
 end
 
 
@@ -94,12 +87,12 @@ ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control = ugui.internal.deep_merge(ugui.carrousel_button_mixin, control)
     control.draw = control.draw or ugui.carrousel_button_draw
+    control.logic = control.logic or ugui.carrousel_button_logic
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text
     local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
 
-    control.get_return_value = control.get_return_value or carrousel_button_get_return_value
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
 

@@ -43,13 +43,9 @@ end
 
 ---@param control TabControl
 ---@param data UguiControlData
----@return ControlReturnValue
-local function tabcontrol_get_return_value(control, data)
+ugui.tabcontrol_logic = function(control, data)
     data.selected_index = control.selected_index
-    return {
-        primary = data.selected_index,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.selected_index
 end
 
 
@@ -65,7 +61,7 @@ ugui.tabcontrol = function(control, fn)
     local content_rectangle
     local current_uid = control.uid + 1
 
-    control.get_return_value = control.get_return_value or tabcontrol_get_return_value
+    control.logic = control.logic or ugui.tabcontrol_logic
     ugui.internal.control(control, 'tabcontrol', function()
         local x = 0
         local y = 0
@@ -136,6 +132,7 @@ ugui.tabcontrol = function(control, fn)
         data.signal_change,
         control.selected_index ~= selected_index
     )
+    data.primary = selected_index
 
     return {
         selected_index = selected_index,

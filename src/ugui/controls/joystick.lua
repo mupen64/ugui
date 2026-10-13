@@ -77,8 +77,7 @@ end
 
 ---@param control Joystick
 ---@param data UguiControlData
----@return ControlReturnValue
-local function joystick_get_return_value(control, data)
+ugui.joystick_logic = function(control, data)
     data.position = {x = control.position.x, y = control.position.y}
 
     if ugui.internal.mouse_captured_control == control.uid then
@@ -99,10 +98,7 @@ local function joystick_get_return_value(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.position.x ~= data.position.x or control.position.y ~= data.position.y)
 
-    return {
-        primary = data.position,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.position
 end
 
 
@@ -195,7 +191,7 @@ ugui.joystick = function(control, fn)
         'expected y_snap to be nil or number')
     control = ugui.internal.deep_merge(ugui.joystick_mixin, control)
     control.draw = control.draw or ugui.joystick_draw
-    control.get_return_value = control.get_return_value or joystick_get_return_value
+    control.logic = control.logic or ugui.joystick_logic
     local result = ugui.internal.control(control, 'joystick', function()
         local visual_state = joystick_visual_state(control)
         local frame_back = control.joystick_frame_back_colors or control.joystick_back_colors

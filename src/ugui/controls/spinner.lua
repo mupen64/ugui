@@ -49,13 +49,9 @@ end
 
 ---@param control Spinner
 ---@param data UguiControlData
----@return ControlReturnValue
-local function spinner_get_return_value(control, data)
+ugui.spinner_logic = function(control, data)
     data.value = control.value or 0
-    return {
-        primary = data.value,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.value
 end
 
 
@@ -75,7 +71,7 @@ ugui.spinner = function(control, fn)
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.spinner_mixin, control)
-    control.get_return_value = control.get_return_value or spinner_get_return_value
+    control.logic = control.logic or ugui.spinner_logic
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
     local button_1_uid<const> = control.uid + spinner_uids.button_1
@@ -200,9 +196,10 @@ ugui.spinner = function(control, fn)
 
     value = clamp_value(value)
     data.value = value
+    data.primary = value
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= value)
-    result.primary = value
+    result.primary = data.primary
     result.meta.signal_change = data.signal_change
 
-    return result.primary, result.meta
+    return data.primary, result.meta
 end

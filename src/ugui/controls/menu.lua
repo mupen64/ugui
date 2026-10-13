@@ -167,8 +167,7 @@ end
 
 ---@param control Menu
 ---@param data UguiControlData
----@return ControlReturnValue
-local function menu_get_return_value(control, data)
+ugui.menu_logic = function(control, data)
     data.hovered_path = data.hovered_path or {}
     local result = {item = nil, dismissed = false}
     local visible_menus = menu_get_visible(control, data.hovered_path)
@@ -231,10 +230,7 @@ local function menu_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         result.item ~= nil or result.dismissed)
-    return {
-        primary = result,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = result
 end
 
 ---Provides custom drawing for Menu.
@@ -349,7 +345,7 @@ ugui.menu = function(control)
     control.h = size.height
     control.draw = control.draw or ugui.menu_draw
     control.hittest = control.hittest or menu_hittest
-    control.get_return_value = control.get_return_value or menu_get_return_value
+    control.logic = control.logic or ugui.menu_logic
 
     local result = ugui.internal.control(control, 'menu', nil, menu_init)
     return result.primary, result.meta

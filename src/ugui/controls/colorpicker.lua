@@ -101,8 +101,7 @@ end
 
 ---@param control ColorPicker
 ---@param data UguiControlData
----@return ControlReturnValue
-local function colorpicker_get_return_value(control, data)
+ugui.colorpicker_logic = function(control, data)
     local input_color = control.color
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(input_color)
     local color = ugui.internal.copy_color(input_color)
@@ -316,10 +315,7 @@ local function colorpicker_get_return_value(control, data)
         input_color.r ~= color.r or input_color.g ~= color.g or input_color.b ~= color.b or
         (input_color.a or 1) ~= color.a)
 
-    return {
-        primary = color,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = color
 end
 
 ---Provides custom drawing for ColorPicker.
@@ -562,7 +558,7 @@ ugui.colorpicker = function(control, fn)
     control = ugui.internal.deep_merge(ugui.colorpicker_mixin, control)
     control.hittest = control.hittest or colorpicker_hittest
     control.draw = control.draw or ugui.colorpicker_draw
-    control.get_return_value = control.get_return_value or colorpicker_get_return_value
+    control.logic = control.logic or ugui.colorpicker_logic
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
 end

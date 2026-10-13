@@ -200,15 +200,6 @@ ugui.internal = {
         return unpack_values(results, 1, results.n)
     end,
 
-    default_get_return_value = function()
-        return {
-            primary = nil,
-            meta = {
-                signal_change = ugui.signal_change_states.none,
-            },
-        }
-    end,
-
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
         local value = ugui.internal.environment.is_primary_down and
@@ -796,7 +787,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
     control._enabled = enabled
 
     ugui.internal.assert(type(text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
-    local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
@@ -815,9 +805,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
         initialize_data(control, control_data)
     end
 
-    -- Run the control callback once to stabilize the return value for the first state.
-    if is_new_control then
-        return_value = get_return_value(control, control_data)
+    -- Run the control logic once to stabilize the return value for the first state.
+    if is_new_control and control.logic then
+        control.logic(control, control_data)
     end
 
     local stored_control_type = ugui.internal.control_types[control.uid]
@@ -832,8 +822,15 @@ local control_impl = function(control, control_type, fn, initialize_data)
         end
     end
 
-    -- Run the control callback immediately so callers receive an up-to-date value instead of the previous frame's result.
-    return_value = get_return_value(control, control_data)
+    if control.logic then
+        control.logic(control, control_data)
+    end
+    return_value = {
+        primary = control_data.primary,
+        meta = {
+            signal_change = control_data.signal_change,
+        },
+    }
 
     if execution_start then
         ugui.internal.record_control_execution_time(control.uid, execution_start)

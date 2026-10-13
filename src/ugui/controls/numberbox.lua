@@ -49,8 +49,7 @@ end
 
 ---@param control NumberBox
 ---@param data UguiControlData
----@return ControlReturnValue
-local function numberbox_get_return_value(control, data)
+ugui.numberbox_logic = function(control, data)
     local prev_value_negative = control.value < 0
     data.value = math.abs(control.value)
 
@@ -151,10 +150,7 @@ local function numberbox_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-    return {
-        primary = data.value,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.value
 end
 
 
@@ -249,7 +245,7 @@ ugui.numberbox = function(control, fn)
         'expected show_negative to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.numberbox_mixin, control)
     control.draw = control.draw or ugui.numberbox_draw
-    control.get_return_value = control.get_return_value or numberbox_get_return_value
+    control.logic = control.logic or ugui.numberbox_logic
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
     local data = ugui.internal.control_data[control.uid]
 
@@ -272,5 +268,6 @@ ugui.numberbox = function(control, fn)
         end
     end
 
-    return math.floor(data.value), result.meta
+    data.primary = data.value
+    return math.floor(data.primary), result.meta
 end

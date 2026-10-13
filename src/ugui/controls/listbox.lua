@@ -78,8 +78,7 @@ end
 
 ---@param control ListBox
 ---@param data UguiControlData
----@return ControlReturnValue
-local function listbox_get_return_value(control, data)
+ugui.listbox_logic = function(control, data)
     data.selected_index = control.selected_index
     local rectangle = {
         x = data.render_rect.x,
@@ -89,10 +88,9 @@ local function listbox_get_return_value(control, data)
     }
 
     if not data.desired_size then
-        return {
-            primary = data.selected_index,
-            meta = {signal_change = ugui.signal_change_states.none},
-        }
+        data.primary = data.selected_index
+        data.signal_change = ugui.signal_change_states.none
+        return
     end
 
     local x_overflow = data.desired_size.x > rectangle.width
@@ -219,10 +217,7 @@ local function listbox_get_return_value(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.selected_index ~= data.selected_index)
 
-    return {
-        primary = data.selected_index,
-        meta = {signal_change = data.signal_change},
-    }
+    data.primary = data.selected_index
 end
 
 
@@ -339,7 +334,7 @@ ugui.listbox = function(control, fn)
     control = ugui.internal.deep_merge(ugui.listbox_mixin, control)
     control.draw = control.draw or ugui.listbox_draw
     control.measure = control.measure or listbox_measure
-    control.get_return_value = control.get_return_value or listbox_get_return_value
+    control.logic = control.logic or ugui.listbox_logic
 
     local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1
     local scrollbar_2_uid<const> = control.uid + listbox_uids.scrollbar_2

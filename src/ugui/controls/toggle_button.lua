@@ -29,8 +29,7 @@ end
 
 ---@param control ToggleButton
 ---@param data UguiControlData
----@return ControlReturnValue
-local function toggle_button_get_return_value(control, data)
+ugui.toggle_button_logic = function(control, data)
     data.is_checked = control.is_checked
 
     local pressed = ugui.internal.clicked_control == control.uid
@@ -41,12 +40,7 @@ local function toggle_button_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
 
-    return {
-        primary = data.is_checked,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
+    data.primary = data.is_checked
 end
 
 ---Contains additional styling format for ToggleButton in an unstructured format.
@@ -85,7 +79,7 @@ ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control = ugui.internal.deep_merge(ugui.toggle_button_mixin, control)
-    control.get_return_value = control.get_return_value or toggle_button_get_return_value
+    control.logic = control.logic or ugui.toggle_button_logic
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if visual_state ~= ugui.visual_states.disabled and control.is_checked then
