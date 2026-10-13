@@ -45,7 +45,7 @@ ugui.trackbar_uids = function()
 end
 
 ---@param control Trackbar
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function trackbar_get_return_value(control, data)
     data.value = control.value

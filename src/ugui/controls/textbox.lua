@@ -114,18 +114,16 @@ local function initialize_textbox_data(control, data)
 end
 
 ---@param control TextBox
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function textbox_get_return_value(control, data)
-    local data = ugui.internal.control_data[control.uid]
-    local rectangle = data.render_rect
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     local padding_x<const> = control.textbox_padding.x
-    local visible_width<const> = math.max(0, rectangle.width - padding_x * 2)
+    local visible_width<const> = math.max(0, data.render_rect.width - padding_x * 2)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
     local clicked<const> = ugui.internal.clicked_control == control.uid
     local double_clicked<const> = ugui.internal.doubleclicked_control == control.uid
@@ -176,13 +174,13 @@ local function textbox_get_return_value(control, data)
 
     data.scroll_offset = ugui.internal.clamp(data.scroll_offset, 1, #data.text + 1)
 
-    local outside_left<const> = mouse_position.x < rectangle.x
-    local outside_right<const> = mouse_position.x > rectangle.x + rectangle.width
+    local outside_left<const> = mouse_position.x < data.render_rect.x
+    local outside_right<const> = mouse_position.x > data.render_rect.x + data.render_rect.width
     if dragging and (outside_left or outside_right) then
         local now<const> = os.clock()
         if now >= (data.next_drag_scroll_time or 0) then
-            local distance<const> = outside_left and (rectangle.x - mouse_position.x) or
-                (mouse_position.x - rectangle.x - rectangle.width)
+            local distance<const> = outside_left and (data.render_rect.x - mouse_position.x) or
+                (mouse_position.x - data.render_rect.x - data.render_rect.width)
             local step<const> = math.min(10, 1 + math.floor(distance / math.max(1, text_style.size)))
             if outside_left then
                 data.scroll_offset = math.max(1, data.scroll_offset - step)
@@ -211,15 +209,15 @@ local function textbox_get_return_value(control, data)
         end
         local mouse_x = mouse_position.x
         if dragging then
-            mouse_x = ugui.internal.clamp(mouse_x, rectangle.x + padding_x,
-                rectangle.x + padding_x + visible_width)
+            mouse_x = ugui.internal.clamp(mouse_x, data.render_rect.x + padding_x,
+                data.render_rect.x + padding_x + visible_width)
         end
 
         local first_visible_index = math.max(1, data.scroll_offset)
         local visible_text = data.text:sub(first_visible_index)
         local hit = painter.hittest_text_position(
             visible_text,
-            (mouse_x - rectangle.x - text_x_align_offset) - (control.textbox_padding.x or ugui.textbox_mixin.textbox_padding.x),
+            (mouse_x - data.render_rect.x - text_x_align_offset) - (control.textbox_padding.x or ugui.textbox_mixin.textbox_padding.x),
             0,
             {
                 family = font_name,

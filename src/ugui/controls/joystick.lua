@@ -76,20 +76,18 @@ ugui.joystick_uids = function()
 end
 
 ---@param control Joystick
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function joystick_get_return_value(control, data)
     data.position = {x = control.position.x, y = control.position.y}
-    local data = ugui.internal.control_data[control.uid]
-    local rectangle = data.render_rect
 
     if ugui.internal.mouse_captured_control == control.uid then
         data.position.x = ugui.internal.clamp(
-            ugui.internal.remap(ugui.internal.environment.mouse_position.x - rectangle.x, 0,
-                rectangle.width, -128, 128), -128, 128)
+            ugui.internal.remap(ugui.internal.environment.mouse_position.x - data.render_rect.x, 0,
+                data.render_rect.width, -128, 128), -128, 128)
         data.position.y = ugui.internal.clamp(
-            ugui.internal.remap(ugui.internal.environment.mouse_position.y - rectangle.y, 0,
-                rectangle.height, -128, 128), -128, 128)
+            ugui.internal.remap(ugui.internal.environment.mouse_position.y - data.render_rect.y, 0,
+                data.render_rect.height, -128, 128), -128, 128)
         if control.x_snap and data.position.x > -control.x_snap and data.position.x < control.x_snap then
             data.position.x = 0
         end

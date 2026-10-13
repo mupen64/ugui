@@ -42,7 +42,7 @@ local function initialize_tabcontrol_data(control, data)
 end
 
 ---@param control TabControl
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function tabcontrol_get_return_value(control, data)
     data.selected_index = control.selected_index

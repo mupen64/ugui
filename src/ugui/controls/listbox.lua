@@ -77,18 +77,15 @@ local function initialize_listbox_data(control, data)
 end
 
 ---@param control ListBox
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
-
-    local data = ugui.internal.control_data[control.uid]
-    local render_rect = data.render_rect
     local rectangle = {
-        x = render_rect.x,
-        y = render_rect.y,
-        width = render_rect.width,
-        height = render_rect.height,
+        x = data.render_rect.x,
+        y = data.render_rect.y,
+        width = data.render_rect.width,
+        height = data.render_rect.height,
     }
 
     if not data.desired_size then

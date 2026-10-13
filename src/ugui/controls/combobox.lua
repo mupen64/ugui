@@ -71,7 +71,7 @@ local function initialize_combobox_data(control, data)
 end
 
 ---@param control ComboBox
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function combobox_get_return_value(control, data)
     if not control._enabled then

@@ -35,23 +35,20 @@ ugui.scrollbar_uids = function()
 end
 
 ---@param control ScrollBar
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function scrollbar_get_return_value(control, data)
     data.value = control.value
-    local data = ugui.internal.control_data[control.uid]
-    local rectangle = data.render_rect
-
-    local is_horizontal = rectangle.width > rectangle.height
+    local is_horizontal = data.render_rect.width > data.render_rect.height
 
     local thumb_size = is_horizontal
-        and rectangle.width * control.ratio
-        or rectangle.height * control.ratio
+        and data.render_rect.width * control.ratio
+        or data.render_rect.height * control.ratio
 
     if ugui.internal.clicked_control == control.uid and ugui.internal.environment.shift then
         local mouse_pos = ugui.internal.environment.mouse_position
-        local current_pos = is_horizontal and (mouse_pos.x - rectangle.x) or (mouse_pos.y - rectangle.y)
-        local track_length = (is_horizontal and rectangle.width or rectangle.height) - thumb_size
+        local current_pos = is_horizontal and (mouse_pos.x - data.render_rect.x) or (mouse_pos.y - data.render_rect.y)
+        local track_length = (is_horizontal and data.render_rect.width or data.render_rect.height) - thumb_size
         data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
     else
         if ugui.internal.mouse_captured_control == control.uid then
@@ -60,17 +57,17 @@ local function scrollbar_get_return_value(control, data)
 
             if data.drag_offset == nil then
                 if is_horizontal then
-                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, rectangle.width - thumb_size)
-                    data.drag_offset = mouse_down.x - (rectangle.x + thumb_start)
+                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, data.render_rect.width - thumb_size)
+                    data.drag_offset = mouse_down.x - (data.render_rect.x + thumb_start)
                 else
-                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, rectangle.height - thumb_size)
-                    data.drag_offset = mouse_down.y - (rectangle.y + thumb_start)
+                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, data.render_rect.height - thumb_size)
+                    data.drag_offset = mouse_down.y - (data.render_rect.y + thumb_start)
                 end
             end
 
-            local current_pos = is_horizontal and (mouse_pos.x - rectangle.x - data.drag_offset)
-                or (mouse_pos.y - rectangle.y - data.drag_offset)
-            local track_length = (is_horizontal and rectangle.width or rectangle.height) - thumb_size
+            local current_pos = is_horizontal and (mouse_pos.x - data.render_rect.x - data.drag_offset)
+                or (mouse_pos.y - data.render_rect.y - data.drag_offset)
+            local track_length = (is_horizontal and data.render_rect.width or data.render_rect.height) - thumb_size
 
             data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
         else

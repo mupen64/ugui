@@ -166,7 +166,7 @@ local function menu_hittest(control, point)
 end
 
 ---@param control Menu
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function menu_get_return_value(control, data)
     data.hovered_path = data.hovered_path or {}

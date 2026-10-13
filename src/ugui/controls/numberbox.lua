@@ -48,11 +48,9 @@ local function initialize_numberbox_data(control, data)
 end
 
 ---@param control NumberBox
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function numberbox_get_return_value(control, data)
-    local data = ugui.internal.control_data[control.uid]
-    local rectangle = data.render_rect
     local prev_value_negative = control.value < 0
     data.value = math.abs(control.value)
 
@@ -74,7 +72,7 @@ local function numberbox_get_return_value(control, data)
                 size = font_size,
             }).w
 
-            local left = rectangle.width / 2 - full_width / 2
+            local left = data.render_rect.width / 2 - full_width / 2
             positions[#positions + 1] = width + left
         end
 
@@ -93,7 +91,7 @@ local function numberbox_get_return_value(control, data)
 
     if ugui.internal.clicked_control == control.uid then
         data.caret_index = get_caret_index_at_relative_x(ugui.internal.environment.mouse_position.x -
-            rectangle.x)
+            data.render_rect.x)
     end
 
     if ugui.internal.keyboard_captured_control == control.uid then

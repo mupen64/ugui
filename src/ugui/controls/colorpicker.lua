@@ -100,7 +100,7 @@ local function colorpicker_hittest(control, point)
 end
 
 ---@param control ColorPicker
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function colorpicker_get_return_value(control, data)
     local input_color = control.color
@@ -108,7 +108,6 @@ local function colorpicker_get_return_value(control, data)
     local color = ugui.internal.copy_color(input_color)
     local shape = control.shape or 'square'
     local band_position = control.band_position or 'right'
-    local data = ugui.internal.control_data[control.uid]
     local square, band = colorpicker_get_geometry(data.render_rect, band_position)
 
     local selection_changed = false

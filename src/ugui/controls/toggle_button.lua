@@ -28,7 +28,7 @@ ugui.toggle_button_uids = function()
 end
 
 ---@param control ToggleButton
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function toggle_button_get_return_value(control, data)
     data.is_checked = control.is_checked

@@ -28,7 +28,7 @@ ugui.button_uids = function()
 end
 
 ---@param control Button
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function button_get_return_value(control, data)
     local pressed = ugui.internal.clicked_control == control.uid

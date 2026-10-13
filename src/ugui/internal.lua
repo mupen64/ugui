@@ -767,7 +767,7 @@ ugui.internal = {
 ---@param control UguiControl The control.
 ---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
----@param initialize_data fun(control: UguiControl, data: any)? Initializes control-specific data on first placement.
+---@param initialize_data fun(control: UguiControl, data: UguiControlData)? Initializes control-specific data on first placement.
 ---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
     control.x = control.x or 0

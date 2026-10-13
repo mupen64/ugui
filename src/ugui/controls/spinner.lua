@@ -48,7 +48,7 @@ local function initialize_spinner_data(control, data)
 end
 
 ---@param control Spinner
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function spinner_get_return_value(control, data)
     data.value = control.value or 0

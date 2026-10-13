@@ -55,7 +55,7 @@ ugui.checkbox_uids = function()
 end
 
 ---@param control CheckBox
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function checkbox_get_return_value(control, data)
     data.checked = control.checked or false

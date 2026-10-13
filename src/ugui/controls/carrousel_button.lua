@@ -44,16 +44,14 @@ ugui.carrousel_button_uids = function()
 end
 
 ---@param control CarrouselButton
----@param data any
+---@param data UguiControlData
 ---@return ControlReturnValue
 local function carrousel_button_get_return_value(control, data)
     data.selected_index = control.selected_index
-    local data = ugui.internal.control_data[control.uid]
-    local rectangle = data.render_rect
 
     if ugui.internal.clicked_control == control.uid then
-        local relative_x = ugui.internal.environment.mouse_position.x - rectangle.x
-        if relative_x > rectangle.width / 2 then
+        local relative_x = ugui.internal.environment.mouse_position.x - data.render_rect.x
+        if relative_x > data.render_rect.width / 2 then
             data.selected_index = data.selected_index + 1
             if data.selected_index > #control.items then
                 data.selected_index = 1

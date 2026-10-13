@@ -60,12 +60,18 @@ ugui.tooltip_style = {
 ---@field public text_align_y UguiAlignment? Vertical text alignment.
 ---Properties that are inherited to children.
 
+---@class UguiControlData
+---@field public render_rect UguiRect? The control's bounds in screen coordinates. Takes one frame to stabilize to non-nil after a control is placed.
+---@field public desired_size UguiVector2? The control's desired size. Takes one frame to stabilize to non-nil after a control is placed.
+---@field [string] any User data.
+---Represents cross-frame persistent data for a control.
+
 ---@class UguiControl : UguiCoreProperties
 ---@field public uid UID The unique identifier of the control.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `local data = ugui.internal.control_data[control.uid]; data.render_rect` for absolute bounds.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
----@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `data.render_rect` for absolute bounds.
+---@field public get_return_value (fun(control: UguiControl, data: UguiControlData): ControlReturnValue)? Computes the control's current return value and updates its data; use `data.render_rect` for absolute bounds.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
 ---@field public x number? The control's x offset from its parent's origin. Defaults to `0`.
 ---@field public y number? The control's y offset from its parent's origin. Defaults to `0`.
