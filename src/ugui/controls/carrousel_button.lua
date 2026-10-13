@@ -105,28 +105,30 @@ function ugui.carrousel_button(control, fn)
 
         ugui.label({
             uid = label_left_uid,
-            x = padding,
-            w = icon_size,
-            h = control.h,
+            x = ugui.px(padding),
+            w = ugui.px(icon_size),
+            h = ugui.pct(1),
             text = '[icon:arrow_left]',
             text_color = text_color,
         })
 
         ugui.label({
             uid = label_text_uid,
-            x = padding + icon_size,
-            w = math.max(0, control.w - (padding + icon_size) * 2),
-            h = control.h,
+            x = ugui.px(padding + icon_size),
+            w = ugui.pct(1) - ugui.px((padding + icon_size) * 2),
+            h = ugui.pct(1),
             text = data.selected_index and control.items[data.selected_index] or '',
             text_color = text_color,
             plaintext = plaintext,
+            text_wrap = false,
+            text_clip = true,
         })
 
         ugui.label({
             uid = label_right_uid,
-            x = control.w - padding - icon_size,
-            w = icon_size,
-            h = control.h,
+            x = ugui.pct(1) - ugui.px(icon_size - padding),
+            w = ugui.px(icon_size),
+            h = ugui.pct(1),
             text = '[icon:arrow_right]',
             text_color = text_color,
         })
