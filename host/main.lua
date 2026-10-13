@@ -290,6 +290,13 @@ local function load_compat_file(path)
 end
 
 local function install_api()
+    if math.atan(0, -1) == 0 then
+        local atan, atan2 = math.atan, math.atan2
+        math.atan = function(y, x)
+            if x ~= nil then return atan2(y, x) end
+            return atan(y)
+        end
+    end
     if not math.mininteger then math.mininteger = -9007199254740991 end
     if not math.maxinteger then math.maxinteger = 9007199254740991 end
     if not math.type then
