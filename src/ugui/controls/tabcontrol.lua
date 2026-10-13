@@ -15,6 +15,12 @@
 ---@field public tabcontrol_listbox_base? table Base for the content frame.
 ---A tab control, which allows the user to choose from a list of tabs.
 
+local function initialize_tabcontrol_data(control, data)
+    data.scroll_x = 0
+    data.scroll_y = 0
+    data.selected_index = control.selected_index
+end
+
 ugui.tabcontrol_base = {
     tabcontrol_rail_size = 17,
     tabcontrol_draw_frame = true,
@@ -33,12 +39,6 @@ ugui.tabcontrol_base = {
 ---@return integer
 ugui.tabcontrol_uids = function(item_count)
     return 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
-end
-
-local function initialize_tabcontrol_data(control, data)
-    data.scroll_x = 0
-    data.scroll_y = 0
-    data.selected_index = control.selected_index
 end
 
 ---@param control TabControl

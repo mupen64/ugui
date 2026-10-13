@@ -19,24 +19,6 @@
 ---@field public colorpicker_transparent_black? any Base override.
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
-ugui.colorpicker_base = {
-    colorpicker_hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
-    colorpicker_marker_border = '#000000',
-    colorpicker_marker_fill = '#FFFFFFFF',
-    colorpicker_outline = '#000000',
-    colorpicker_disabled_outline = '#808080',
-    colorpicker_white = {r = 1, g = 1, b = 1, a = 1},
-    colorpicker_transparent_white = {r = 1, g = 1, b = 1, a = 0},
-    colorpicker_black = {r = 0, g = 0, b = 0, a = 1},
-    colorpicker_transparent_black = {r = 0, g = 0, b = 0, a = 0},
-}
-
----Gets the number of UID slots reserved by a ColorPicker.
----@return integer
-ugui.colorpicker_uids = function()
-    return 1
-end
-
 local valid_band_positions = {right = true, top = true, left = true, bottom = true, none = true}
 local valid_shapes = {square = true, circle = true}
 
@@ -97,6 +79,24 @@ local function colorpicker_hittest(control, point)
     local circle, band = colorpicker_get_geometry(rectangle, control.band_position or 'right')
     return ugui.internal.point_in_circle(point, circle) or
         (band.width > 0 and band.height > 0 and ugui.internal.point_in_rect(point, band))
+end
+
+ugui.colorpicker_base = {
+    colorpicker_hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
+    colorpicker_marker_border = '#000000',
+    colorpicker_marker_fill = '#FFFFFFFF',
+    colorpicker_outline = '#000000',
+    colorpicker_disabled_outline = '#808080',
+    colorpicker_white = {r = 1, g = 1, b = 1, a = 1},
+    colorpicker_transparent_white = {r = 1, g = 1, b = 1, a = 0},
+    colorpicker_black = {r = 0, g = 0, b = 0, a = 1},
+    colorpicker_transparent_black = {r = 0, g = 0, b = 0, a = 0},
+}
+
+---Gets the number of UID slots reserved by a ColorPicker.
+---@return integer
+ugui.colorpicker_uids = function()
+    return 1
 end
 
 ---@param control ColorPicker

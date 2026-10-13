@@ -13,6 +13,19 @@
 ---@field public checkbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---A checkbox which can be toggled on and off.
 
+local function checkbox_get_uids()
+    local n = 1
+
+    local label_checkmark<const> = n
+    n = n + ugui.label_uids()
+
+    local label_text<const> = n
+    n = n + ugui.label_uids()
+
+    return {total = n, label_checkmark = label_checkmark, label_text = label_text}
+end
+local checkbox_uids<const> = checkbox_get_uids()
+
 ugui.checkbox_base = {
     checkbox_gap = 4,
     checkbox_back_colors = {
@@ -34,19 +47,6 @@ ugui.checkbox_base = {
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
     },
 }
-
-local function checkbox_get_uids()
-    local n = 1
-
-    local label_checkmark<const> = n
-    n = n + ugui.label_uids()
-
-    local label_text<const> = n
-    n = n + ugui.label_uids()
-
-    return {total = n, label_checkmark = label_checkmark, label_text = label_text}
-end
-local checkbox_uids<const> = checkbox_get_uids()
 
 ---Gets the number of UID slots reserved by a CheckBox.
 ---@return integer

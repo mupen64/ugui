@@ -17,16 +17,6 @@
 ---@field public numberbox_button_base? table Base for the sign button.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
-ugui.numberbox_base = {
-    numberbox_font_scale = 1.5,
-    numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
-    numberbox_font_name = 'Consolas',
-    numberbox_back_colors = ugui.textbox_base.textbox_back_colors,
-    numberbox_border_colors = ugui.textbox_base.textbox_border_colors,
-    numberbox_text_colors = ugui.textbox_base.textbox_text_colors,
-    numberbox_button_base = ugui.button_base,
-}
-
 local function numberbox_get_uids()
     local n = 1
 
@@ -37,14 +27,24 @@ local function numberbox_get_uids()
 end
 local numberbox_uids<const> = numberbox_get_uids()
 
+local function initialize_numberbox_data(control, data)
+    data.caret_index = 1
+end
+
+ugui.numberbox_base = {
+    numberbox_font_scale = 1.5,
+    numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
+    numberbox_font_name = 'Consolas',
+    numberbox_back_colors = ugui.textbox_base.textbox_back_colors,
+    numberbox_border_colors = ugui.textbox_base.textbox_border_colors,
+    numberbox_text_colors = ugui.textbox_base.textbox_text_colors,
+    numberbox_button_base = ugui.button_base,
+}
+
 ---Gets the number of UID slots reserved by a NumberBox.
 ---@return integer
 ugui.numberbox_uids = function()
     return numberbox_uids.total
-end
-
-local function initialize_numberbox_data(control, data)
-    data.caret_index = 1
 end
 
 ---@param control NumberBox

@@ -14,13 +14,6 @@
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
-ugui.carrousel_button_base = {
-    carrousel_button_back_colors = ugui.button_base.button_back_colors,
-    carrousel_button_border_colors = ugui.button_base.button_border_colors,
-    carrousel_button_text_colors = ugui.button_base.button_text_colors,
-    carrousel_button_padding = {x = 2, y = 0},
-}
-
 local function carrousel_button_get_uids()
     local n = 1
 
@@ -36,6 +29,13 @@ local function carrousel_button_get_uids()
     return {total = n, label_left = label_left, label_text = label_text, label_right = label_right}
 end
 local carrousel_button_uids<const> = carrousel_button_get_uids()
+
+ugui.carrousel_button_base = {
+    carrousel_button_back_colors = ugui.button_base.button_back_colors,
+    carrousel_button_border_colors = ugui.button_base.button_border_colors,
+    carrousel_button_text_colors = ugui.button_base.button_text_colors,
+    carrousel_button_padding = {x = 2, y = 0},
+}
 
 ---Gets the number of UID slots reserved by a CarrouselButton.
 ---@return integer

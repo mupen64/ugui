@@ -17,16 +17,6 @@
 ---@field public combobox_listbox_base? table Base for the item list.
 ---A combobox which allows the user to choose from a list of items.
 
-ugui.combobox_base = {
-    combobox_back_colors = ugui.button_base.button_back_colors,
-    combobox_border_colors = ugui.button_base.button_border_colors,
-    combobox_text_colors = ugui.button_base.button_text_colors,
-    combobox_padding = {x = 2, y = 0},
-    combobox_button_base = ugui.button_base,
-    combobox_textbox_base = ugui.textbox_base,
-    combobox_listbox_base = ugui.listbox_base,
-}
-
 local function combobox_get_uids()
     local n = 1
 
@@ -56,18 +46,28 @@ local function combobox_get_uids()
 end
 local combobox_uids<const> = combobox_get_uids()
 
----Gets the number of UID slots reserved by a ComboBox.
----@return integer
-ugui.combobox_uids = function()
-    return combobox_uids.total
-end
-
 local function initialize_combobox_data(control, data)
     data.open = false
     data.was_open = false
     data.selected_index = control.selected_index
     data.update_filter = false
     data.search_text = nil
+end
+
+ugui.combobox_base = {
+    combobox_back_colors = ugui.button_base.button_back_colors,
+    combobox_border_colors = ugui.button_base.button_border_colors,
+    combobox_text_colors = ugui.button_base.button_text_colors,
+    combobox_padding = {x = 2, y = 0},
+    combobox_button_base = ugui.button_base,
+    combobox_textbox_base = ugui.textbox_base,
+    combobox_listbox_base = ugui.listbox_base,
+}
+
+---Gets the number of UID slots reserved by a ComboBox.
+---@return integer
+ugui.combobox_uids = function()
+    return combobox_uids.total
 end
 
 ---@param control ComboBox

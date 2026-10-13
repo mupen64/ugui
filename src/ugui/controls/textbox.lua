@@ -16,30 +16,6 @@
 ---@field public textbox_caret_color? UguiColorSource The caret color.
 ---A textbox which can be edited.
 
-ugui.textbox_base = {
-    textbox_padding = {x = 2, y = 0},
-    textbox_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    textbox_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    textbox_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
-    },
-    textbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
-    textbox_caret_color = '#000000',
-}
-
 ---Gets the index of the surrounding words in the specified text.
 ---@param text string The text to search.
 ---@param from integer The index to start searching from.
@@ -80,12 +56,6 @@ local function surrounding_word_index(text, from)
     return lo, hi
 end
 
----Gets the number of UID slots reserved by a TextBox.
----@return integer
-ugui.textbox_uids = function()
-    return 1
-end
-
 local function initialize_textbox_data(control, data)
     if data.caret_index == nil then
         data.caret_index = 1
@@ -111,6 +81,47 @@ local function initialize_textbox_data(control, data)
     if data.redo_stack == nil then
         data.redo_stack = {}
     end
+end
+
+local textbox_measure = function(control)
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+
+    local size = painter.measure_text(control.text, {
+        family = font_name,
+        size = font_size,
+    })
+    return {x = size.w, y = size.h}
+end
+
+ugui.textbox_base = {
+    textbox_padding = {x = 2, y = 0},
+    textbox_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    textbox_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    textbox_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+    textbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
+    textbox_caret_color = '#000000',
+}
+
+---Gets the number of UID slots reserved by a TextBox.
+---@return integer
+ugui.textbox_uids = function()
+    return 1
 end
 
 ---@param control TextBox
@@ -533,17 +544,6 @@ ugui.textbox_logic = function(control, data)
     data.primary = data.text
 end
 
-
-local textbox_measure = function(control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-
-    local size = painter.measure_text(control.text, {
-        family = font_name,
-        size = font_size,
-    })
-    return {x = size.w, y = size.h}
-end
 
 ---Provides custom drawing for TextBox.
 ---@param control TextBox

@@ -28,49 +28,6 @@
 ---@field public menu_item_text_colors? any Base override.
 ---A menu, which allows the user to choose from a list of items.
 
-ugui.menu_base = {
-    menu_overlap_size = 3,
-    menu_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
-    },
-    menu_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    menu_item_height = 22,
-    menu_item_left_padding = 32,
-    menu_item_right_padding = 32,
-    menu_item_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
-    },
-    menu_item_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    menu_item_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#6D6D6D'),
-    },
-}
-
----Gets the number of UID slots reserved by a Menu.
----@return integer
-ugui.menu_uids = function()
-    return 1
-end
-
 local function menu_init(_, data)
     data.dismissed = 0
     data.hovered_path = {}
@@ -163,6 +120,49 @@ local function menu_hittest(control, point)
         end
     end
     return false
+end
+
+ugui.menu_base = {
+    menu_overlap_size = 3,
+    menu_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
+    },
+    menu_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    menu_item_height = 22,
+    menu_item_left_padding = 32,
+    menu_item_right_padding = 32,
+    menu_item_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
+    },
+    menu_item_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    menu_item_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#6D6D6D'),
+    },
+}
+
+---Gets the number of UID slots reserved by a Menu.
+---@return integer
+ugui.menu_uids = function()
+    return 1
 end
 
 ---@param control Menu

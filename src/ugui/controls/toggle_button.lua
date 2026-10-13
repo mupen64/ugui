@@ -21,28 +21,6 @@ local function toggle_button_get_uids()
 end
 local toggle_button_uids<const> = toggle_button_get_uids()
 
----Gets the number of UID slots reserved by a ToggleButton.
----@return integer
-ugui.toggle_button_uids = function()
-    return toggle_button_uids.total
-end
-
----@param control ToggleButton
----@param data UguiControlData
-ugui.toggle_button_logic = function(control, data)
-    data.is_checked = control.is_checked
-
-    local pressed = ugui.internal.clicked_control == control.uid
-
-    if pressed then
-        data.is_checked = not data.is_checked
-    end
-
-    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
-
-    data.primary = data.is_checked
-end
-
 ---Contains additional styling format for ToggleButton in an unstructured format.
 ugui.toggle_button_base = {
     toggle_button_back_colors = {
@@ -64,6 +42,28 @@ ugui.toggle_button_base = {
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
     },
 }
+
+---Gets the number of UID slots reserved by a ToggleButton.
+---@return integer
+ugui.toggle_button_uids = function()
+    return toggle_button_uids.total
+end
+
+---@param control ToggleButton
+---@param data UguiControlData
+ugui.toggle_button_logic = function(control, data)
+    data.is_checked = control.is_checked
+
+    local pressed = ugui.internal.clicked_control == control.uid
+
+    if pressed then
+        data.is_checked = not data.is_checked
+    end
+
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
+
+    data.primary = data.is_checked
+end
 
 ---Provides custom drawing for ToggleButton.
 ---@param control ToggleButton

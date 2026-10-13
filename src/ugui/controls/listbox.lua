@@ -19,6 +19,45 @@
 ---If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
+local function listbox_get_uids()
+    local n = 1
+
+    local scrollbar_1<const> = n
+    n = n + ugui.scrollbar_uids()
+
+    local scrollbar_2<const> = n
+    n = n + ugui.scrollbar_uids()
+
+    return {total = n, scrollbar_1 = scrollbar_1, scrollbar_2 = scrollbar_2}
+end
+local listbox_uids<const> = listbox_get_uids()
+
+local function initialize_listbox_data(control, data)
+    if data.scroll_x == nil then
+        data.scroll_x = 0
+    end
+    if data.scroll_y == nil then
+        data.scroll_y = 0
+    end
+end
+
+---@param control ListBox
+local listbox_measure = function(control)
+    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local w = 0
+    if control.horizontal_scroll then
+        for i = 1, #control.items, 1 do
+            local result = ugui.internal.compute_rich_text(control.items[i], plaintext, font_name, font_size, icon_size)
+            w = math.max(w, result.size.x)
+        end
+    end
+    local h = #control.items * control.listbox_item_height
+    return {x = w, y = h}
+end
+
 ugui.listbox_base = {
     listbox_back_colors = {
         [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
@@ -48,32 +87,10 @@ ugui.listbox_base = {
     },
 }
 
-local function listbox_get_uids()
-    local n = 1
-
-    local scrollbar_1<const> = n
-    n = n + ugui.scrollbar_uids()
-
-    local scrollbar_2<const> = n
-    n = n + ugui.scrollbar_uids()
-
-    return {total = n, scrollbar_1 = scrollbar_1, scrollbar_2 = scrollbar_2}
-end
-local listbox_uids<const> = listbox_get_uids()
-
 ---Gets the number of UID slots reserved by a ListBox.
 ---@return integer
 ugui.listbox_uids = function()
     return listbox_uids.total
-end
-
-local function initialize_listbox_data(control, data)
-    if data.scroll_x == nil then
-        data.scroll_x = 0
-    end
-    if data.scroll_y == nil then
-        data.scroll_y = 0
-    end
 end
 
 ---@param control ListBox
@@ -302,23 +319,6 @@ ugui.listbox_draw = function(control, data)
     end
 
     p:restore()
-end
-
----@param control ListBox
-local listbox_measure = function(control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    local w = 0
-    if control.horizontal_scroll then
-        for i = 1, #control.items, 1 do
-            local result = ugui.internal.compute_rich_text(control.items[i], plaintext, font_name, font_size, icon_size)
-            w = math.max(w, result.size.x)
-        end
-    end
-    local h = #control.items * control.listbox_item_height
-    return {x = w, y = h}
 end
 
 ---Places a ListBox.

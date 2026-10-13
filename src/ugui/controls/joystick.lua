@@ -21,6 +21,15 @@
 ---@field public joystick_mag_thicknesses? table<integer, number> Per-visual-state magnitude outline thicknesses.
 ---A joystick which can be interacted with.
 
+local function joystick_visual_state(control)
+    local visual_state = ugui.get_visual_state(control)
+
+    if visual_state ~= ugui.visual_states.disabled then
+        return ugui.visual_states.normal
+    end
+    return visual_state
+end
+
 ugui.joystick_base = {
     joystick_tip_size = 8,
     joystick_border_colors = ugui.button_base.button_border_colors,
@@ -101,15 +110,6 @@ ugui.joystick_logic = function(control, data)
     data.primary = data.position
 end
 
-
-local function joystick_visual_state(control)
-    local visual_state = ugui.get_visual_state(control)
-
-    if visual_state ~= ugui.visual_states.disabled then
-        return ugui.visual_states.normal
-    end
-    return visual_state
-end
 
 ---Provides custom drawing for Joystick.
 ---@param control Joystick

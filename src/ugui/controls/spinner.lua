@@ -15,12 +15,6 @@
 ---@field public spinner_button_base? table Base for the increment buttons.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
-ugui.spinner_base = {
-    spinner_button_size = 15,
-    spinner_textbox_base = ugui.textbox_base,
-    spinner_button_base = ugui.button_base,
-}
-
 local function spinner_get_uids()
     local n = 1
 
@@ -37,14 +31,20 @@ local function spinner_get_uids()
 end
 local spinner_uids<const> = spinner_get_uids()
 
+local function initialize_spinner_data(control, data)
+    data.value = control.value or 0
+end
+
+ugui.spinner_base = {
+    spinner_button_size = 15,
+    spinner_textbox_base = ugui.textbox_base,
+    spinner_button_base = ugui.button_base,
+}
+
 ---Gets the number of UID slots reserved by a Spinner.
 ---@return integer
 ugui.spinner_uids = function()
     return spinner_uids.total
-end
-
-local function initialize_spinner_data(control, data)
-    data.value = control.value or 0
 end
 
 ---@param control Spinner

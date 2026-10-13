@@ -22,13 +22,6 @@
 ---@field public window_button_base? table Base for titlebar buttons.
 ---A window that hosts content in its slot.
 
-ugui.window_base = {
-    window_back_colors = ugui.button_base.button_back_colors,
-    window_border_colors = ugui.button_base.button_border_colors,
-    window_text_colors = ugui.button_base.button_text_colors,
-    window_button_base = ugui.button_base,
-}
-
 ---@class UguiWindowResult
 ---@field public new_position Vector2? The window's new position if it was moved.
 ---@field public new_size Vector2? The window's new size if it was resized.
@@ -125,6 +118,13 @@ local function window_draw_resize_handle(control)
         control.window_border_colors[ugui.visual_states.normal],
         'diagonal_grip_bottom_right')
 end
+
+ugui.window_base = {
+    window_back_colors = ugui.button_base.button_back_colors,
+    window_border_colors = ugui.button_base.button_border_colors,
+    window_text_colors = ugui.button_base.button_text_colors,
+    window_button_base = ugui.button_base,
+}
 
 ---Gets the number of UID slots reserved by a Window.
 ---@return integer

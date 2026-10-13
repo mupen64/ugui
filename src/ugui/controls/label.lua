@@ -9,13 +9,6 @@
 
 ---A label that contains text. Color is provided via `UguiControl.text_color`.
 
----Gets the number of UID slots reserved by a Label.
----@return integer
-ugui.label_uids = function()
-    return 1
-end
-
-
 local function get_label_text_properties(control)
     return {
         text_color = ugui.internal.get_inherited_prop_value(control, 'text_color'),
@@ -47,6 +40,12 @@ local label_measure = function(control, constraint)
         properties.font_size,
         properties.icon_size
     ).size
+end
+
+---Gets the number of UID slots reserved by a Label.
+---@return integer
+ugui.label_uids = function()
+    return 1
 end
 
 ---Provides custom drawing for Label.
