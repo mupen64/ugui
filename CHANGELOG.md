@@ -55,14 +55,6 @@ ugui.begin_frame(
 ugui.label({ ... }) -- Error, couldn't resolve font_name to anything because it wasn't specified in the root properties set.
 ```
 
-#### Label text layout
-
-Moved `Label.wrap`, `clip`, `fit`, `align_x`, and `align_y` to inherited `UguiControl` properties named `text_wrap`, `text_clip`, `text_fit`, `text_align_x`, and `text_align_y`.
-
-`Label.color` has moved to `UguiControl.text_color`, and `Label.font_size` and `Label.font_name` have moved to `UguiControl`.
-
-You can leverage the inherited nature of these properties to reduce code duplication in certain cases.
-
 #### Nineslice support removed
 
 `ugui.apply_nineslice`, `ugui.free` have been removed. There is currently no alternative to this.

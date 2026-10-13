@@ -137,8 +137,8 @@ function ugui.internal.add_debug_overlay_controls()
             text = 'Control timings',
             text_color = {r = 38, g = 48, b = 60, a = 255},
             font_size = 12 + 2,
-            text_align_x = ugui.alignment.start,
-            text_align_y = ugui.alignment.center,
+            align_x = ugui.alignment.start,
+            align_y = ugui.alignment.center,
             plaintext = true,
             z_index = 1,
         })

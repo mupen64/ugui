@@ -236,7 +236,7 @@ function ugui.window(control, fn)
                 h = title_rectangle.height,
                 text = control.title,
                 text_color = control.window_text_colors[ugui.visual_states.normal],
-                text_fit = true,
+                fit = true,
             })
 
             for i = 1, button_count do

@@ -6,6 +6,11 @@
 
 ---@class Label : UguiControl
 ---@field public text RichText The text.
+---@field public wrap boolean? Whether text wraps at control bounds.
+---@field public clip boolean? Whether text is clipped to control bounds.
+---@field public fit boolean? Whether text is scaled to fit control bounds.
+---@field public align_x UguiAlignment? Horizontal text alignment.
+---@field public align_y UguiAlignment? Vertical text alignment.
 
 ---A label that contains text. Color is provided via `UguiControl.text_color`.
 
@@ -15,11 +20,6 @@ local function label_get_text_properties(control)
         font_size = ugui.internal.get_inherited_prop_value(control, 'font_size'),
         font_name = ugui.internal.get_inherited_prop_value(control, 'font_name'),
         icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
-        text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x'),
-        text_align_y = ugui.internal.get_inherited_prop_value(control, 'text_align_y'),
-        text_wrap = ugui.internal.get_inherited_prop_value(control, 'text_wrap'),
-        text_clip = ugui.internal.get_inherited_prop_value(control, 'text_clip'),
-        text_fit = ugui.internal.get_inherited_prop_value(control, 'text_fit'),
     }
 end
 
@@ -28,7 +28,7 @@ local label_measure = function(control, constraint)
 
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     if plaintext or control.text:find('[', 1, true) == nil then
-        local text_constraints = properties.text_wrap and {w = constraint.x} or nil
+        local text_constraints = control.wrap and {w = constraint.x} or nil
         local size = painter.measure_text(control.text, {family = properties.font_name, size = properties.font_size}, text_constraints)
         return {x = size.w, y = size.h}
     end
@@ -57,8 +57,8 @@ function ugui.label_draw(control, data)
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     ugui.internal.draw_rich_text({
         rectangle = data.render_rect,
-        align_x = properties.text_align_x,
-        align_y = properties.text_align_y,
+        align_x = control.align_x,
+        align_y = control.align_y,
         text = control.text,
         color = properties.text_color,
         plaintext = plaintext,
@@ -66,9 +66,9 @@ function ugui.label_draw(control, data)
         font_size = properties.font_size,
         icon_size = properties.icon_size,
         text_antialiased = text_antialiased,
-        wrap = properties.text_wrap,
-        fit = properties.text_fit,
-        clip = properties.text_clip,
+        wrap = control.wrap,
+        fit = control.fit,
+        clip = control.clip,
     })
 end
 
@@ -88,16 +88,16 @@ function ugui.label(control, fn)
     ugui.internal.assert(type(properties.font_name) == 'string' or properties.font_name == nil,
         'expected font_name to be string or nil')
     ugui.internal.assert(type(properties.icon_size) == 'number', 'expected icon_size to be number')
-    ugui.internal.assert(type(properties.text_align_x) == 'number' or properties.text_align_x == nil,
-        'expected text_align_x to be number or nil')
-    ugui.internal.assert(type(properties.text_align_y) == 'number' or properties.text_align_y == nil,
-        'expected text_align_y to be number or nil')
-    ugui.internal.assert(type(properties.text_wrap) == 'boolean' or properties.text_wrap == nil,
-        'expected text_wrap to be boolean or nil')
-    ugui.internal.assert(type(properties.text_clip) == 'boolean' or properties.text_clip == nil,
-        'expected text_clip to be boolean or nil')
-    ugui.internal.assert(type(properties.text_fit) == 'boolean' or properties.text_fit == nil,
-        'expected text_fit to be boolean or nil')
+    ugui.internal.assert(type(control.align_x) == 'number' or control.align_x == nil,
+        'expected align_x to be number or nil')
+    ugui.internal.assert(type(control.align_y) == 'number' or control.align_y == nil,
+        'expected align_y to be number or nil')
+    ugui.internal.assert(type(control.wrap) == 'boolean' or control.wrap == nil,
+        'expected wrap to be boolean or nil')
+    ugui.internal.assert(type(control.clip) == 'boolean' or control.clip == nil,
+        'expected clip to be boolean or nil')
+    ugui.internal.assert(type(control.fit) == 'boolean' or control.fit == nil,
+        'expected fit to be boolean or nil')
     ugui.internal.assert(type(plaintext) == 'boolean', 'expected plaintext to be boolean')
     if control.hittestable == nil then
         control.hittestable = false

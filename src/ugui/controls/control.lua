@@ -53,11 +53,6 @@ ugui.tooltip_style = {
 ---@field public font_size number? The text font size.
 ---@field public font_name string? The text font family.
 ---@field public icon_size number? The size of rich-text icons.
----@field public text_wrap boolean? Whether text wraps at control bounds.
----@field public text_clip boolean? Whether text is clipped to control bounds.
----@field public text_fit boolean? Whether text is scaled to fit control bounds.
----@field public text_align_x UguiAlignment? Horizontal text alignment.
----@field public text_align_y UguiAlignment? Vertical text alignment.
 ---Properties that are inherited to children.
 
 ---@class UguiControlData

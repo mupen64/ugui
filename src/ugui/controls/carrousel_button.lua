@@ -120,8 +120,8 @@ function ugui.carrousel_button(control, fn)
             text = data.selected_index and control.items[data.selected_index] or '',
             text_color = text_color,
             plaintext = plaintext,
-            text_wrap = false,
-            text_clip = true,
+            wrap = false,
+            clip = true,
         })
 
         ugui.label({

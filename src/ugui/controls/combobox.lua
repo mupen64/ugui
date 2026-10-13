@@ -142,7 +142,6 @@ function ugui.combobox(control, fn)
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-        local text_align_x = ugui.internal.get_inherited_prop_value(control, 'text_align_x')
 
         if control.editable then
             local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
@@ -183,9 +182,9 @@ function ugui.combobox(control, fn)
                 text = selected_text,
                 text_color = text_color,
                 plaintext = plaintext,
-                text_align_x = text_align_x or ugui.alignment.start,
-                text_clip = true,
-                text_wrap = false,
+                align_x = ugui.alignment.start,
+                clip = true,
+                wrap = false,
             })
             ugui.label({
                 uid = label_icon_uid,
@@ -194,7 +193,7 @@ function ugui.combobox(control, fn)
                 h = ugui.pct(1),
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
                 text_color = text_color,
-                text_align_x = ugui.alignment.center,
+                align_x = ugui.alignment.center,
             })
         end
 

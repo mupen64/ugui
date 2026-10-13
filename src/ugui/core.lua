@@ -468,11 +468,6 @@ function ugui.begin_frame(environment, core_properties)
     assert_core_property('font_name', 'string')
     assert_core_property('icon_size', 'number')
     assert_core_property('plaintext', 'boolean')
-    assert_core_property('text_align_x', 'number')
-    assert_core_property('text_align_y', 'number')
-    assert_core_property('text_wrap', 'boolean')
-    assert_core_property('text_clip', 'boolean')
-    assert_core_property('text_fit', 'boolean')
 
     ugui.internal.core_properties = core_properties
     ugui.internal.painter = painter.current()
