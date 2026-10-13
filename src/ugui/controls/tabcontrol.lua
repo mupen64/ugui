@@ -37,13 +37,13 @@ ugui.tabcontrol_base = {
 ---Gets the number of UID slots reserved by a TabControl.
 ---@param item_count integer The amount of items passed in to the TabControl.
 ---@return integer
-ugui.tabcontrol_uids = function(item_count)
+function ugui.tabcontrol_uids(item_count)
     return 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
 end
 
 ---@param control TabControl
 ---@param data UguiControlData
-ugui.tabcontrol_logic = function(control, data)
+function ugui.tabcontrol_logic(control, data)
     data.selected_index = control.selected_index
     data.primary = data.selected_index
 end
@@ -53,7 +53,7 @@ end
 ---@param control TabControl The control table.
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
 ---@return TabControlResult, Meta # The result.
-ugui.tabcontrol = function(control, fn)
+function ugui.tabcontrol(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)

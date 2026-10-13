@@ -8,7 +8,7 @@
 ---@param base table The base table.
 ---@param override table? The table to merge into the base.
 ---@return table # The merged table.
-ugui.internal.deep_merge = function(base, override)
+function ugui.internal.deep_merge(base, override)
     if override == nil then
         return base
     end
@@ -30,7 +30,7 @@ end
 ---Converts a color source to an RGBA float color.
 ---@param source UguiColorSource The color source.
 ---@return UguiRGBAF # The converted color.
-ugui.color_source_to_rgbaf = function(source)
+function ugui.color_source_to_rgbaf(source)
     if math.type(source) == 'integer' then
         return {
             r = ((source >> 24) & 0xFF) / 255.0,
@@ -99,7 +99,7 @@ end
 ---Converts a `UguiColorSource` to an `UguiRGBA8`.
 ---@param source UguiColorSource The color source.
 ---@return UguiRGBA8 color
-ugui.color_source_to_rgba8 = function(source)
+function ugui.color_source_to_rgba8(source)
     local color = ugui.color_source_to_rgbaf(source)
     return {
         r = math.tointeger(math.floor(color.r * 255.0 + 0.5)),
@@ -112,7 +112,7 @@ end
 ---Inverts the RGB channels of a color source while preserving its alpha.
 ---@param source UguiColorSource The color source.
 ---@return UguiRGBAF # The inverted color.
-ugui.invert_color = function(source)
+function ugui.invert_color(source)
     local color = ugui.color_source_to_rgbaf(source)
     return {
         r = 1.0 - color.r,
@@ -125,7 +125,7 @@ end
 ---Converts a color source to the painter API's color table type.
 ---@param source ColorSource The color source.
 ---@return PainterColorTable # The converted color.
-ugui.internal.color_source_to_painter_color = function(source)
+function ugui.internal.color_source_to_painter_color(source)
     local color = ugui.color_source_to_rgbaf(source)
     return {
         r = color.r,
@@ -138,7 +138,7 @@ end
 ---Converts an RGBA float color to the painter API's color table type.
 ---@param color UguiRGBAF
 ---@return PainterColorTable
-ugui.internal.rgbaf_to_painter_color = function(color)
+function ugui.internal.rgbaf_to_painter_color(color)
     return {
         r = color.r,
         g = color.g,
@@ -152,7 +152,7 @@ end
 ---@return number hue
 ---@return number saturation
 ---@return number value
-ugui.internal.rgbaf_to_hsv = function(color)
+function ugui.internal.rgbaf_to_hsv(color)
     local max_channel = math.max(color.r, color.g, color.b)
     local min_channel = math.min(color.r, color.g, color.b)
     local delta = max_channel - min_channel
@@ -178,7 +178,7 @@ end
 ---@param saturation number
 ---@param value number
 ---@return UguiRGBAF
-ugui.internal.hsv_to_rgbaf = function(hue, saturation, value)
+function ugui.internal.hsv_to_rgbaf(hue, saturation, value)
     local sector = (hue % 1) * 6
     local chroma = value * saturation
     local secondary = chroma * (1 - math.abs(sector % 2 - 1))
@@ -205,7 +205,7 @@ end
 ---Copies an RGBA float color and defaults its alpha to 1.
 ---@param color UguiRGBAF
 ---@return UguiRGBAF
-ugui.internal.copy_color = function(color)
+function ugui.internal.copy_color(color)
     return {
         r = color.r,
         g = color.g,
@@ -218,7 +218,7 @@ end
 ---@param rectangle UguiRect The rectangle.
 ---@param amount number The amount to inflate the rectangle by.
 ---@return UguiRect rectangle
-ugui.internal.inflate_rect = function(rectangle, amount)
+function ugui.internal.inflate_rect(rectangle, amount)
     return {
         x = rectangle.x - amount,
         y = rectangle.y - amount,
@@ -230,7 +230,7 @@ end
 ---@param point UguiVector2
 ---@param rect UguiRect
 ---@return boolean inside
-ugui.internal.point_in_rect = function(point, rect)
+function ugui.internal.point_in_rect(point, rect)
     return point.x >= rect.x and point.x <= rect.x + rect.width and
         point.y >= rect.y and point.y <= rect.y + rect.height
 end
@@ -238,7 +238,7 @@ end
 ---@param point UguiVector2
 ---@param circle UguiRect
 ---@return boolean inside
-ugui.internal.point_in_circle = function(point, circle)
+function ugui.internal.point_in_circle(point, circle)
     local radius = circle.width / 2
     local dx = point.x - (circle.x + radius)
     local dy = point.y - (circle.y + radius)
@@ -248,7 +248,7 @@ end
 ---Asserts that the specified condition is true, printing the stacktrace if it's false.
 ---@param condition boolean
 ---@param message string
-ugui.internal.assert = function(condition, message)
+function ugui.internal.assert(condition, message)
     if condition then
         return
     end
@@ -259,7 +259,7 @@ end
 ---Returns the sign of a number.
 ---@param value number
 ---@return -1|0|1
-ugui.internal.sign = function(value)
+function ugui.internal.sign(value)
     if value > 0 then
         return 1
     elseif value < 0 then
@@ -273,7 +273,7 @@ end
 ---@param obj table The table to clone.
 ---@param seen table? Internal. Pass nil as a caller.
 ---@return table A cloned instance of the table.
-ugui.internal.deep_clone = function(obj, seen)
+function ugui.internal.deep_clone(obj, seen)
     if type(obj) ~= 'table' then return obj end
     if seen and seen[obj] then return seen[obj] end
     local s = seen or {}
@@ -292,7 +292,7 @@ end
 ---@param start_index integer The index of the first character to remove.
 ---@param end_index integer The index of the last character to remove.
 ---@return string # A new string with the characters removed.
-ugui.internal.remove_range = function(string, start_index, end_index)
+function ugui.internal.remove_range(string, start_index, end_index)
     if start_index > end_index then
         start_index, end_index = end_index, start_index
     end
@@ -303,7 +303,7 @@ end
 ---@param string string The string to remove the character from.
 ---@param index integer The index of the character to remove.
 ---@return string # A new string with the character removed.
-ugui.internal.remove_at = function(string, index)
+function ugui.internal.remove_at(string, index)
     if index == 0 then
         return string
     end
@@ -315,7 +315,7 @@ end
 ---@param string2 string The other string.
 ---@param index integer The index into the first string to begin inserting the second string at.
 ---@return string # A new string with the other string inserted.
-ugui.internal.insert_at = function(string, string2, index)
+function ugui.internal.insert_at(string, string2, index)
     index = math.max(1, math.min(index, #string + 1))
     return string:sub(1, index - 1) .. string2 .. string:sub(index)
 end
@@ -325,7 +325,7 @@ end
 ---@param length integer The number's padded length (number of digits).
 ---@param index integer The index to get digit from.
 ---@return integer # The digit at the specified index.
-ugui.internal.get_digit = function(value, length, index)
+function ugui.internal.get_digit(value, length, index)
     return math.floor(value / math.pow(10, length - index)) % 10
 end
 
@@ -335,7 +335,7 @@ end
 ---@param digit_value integer The new digit value.
 ---@param index integer The index to get digit from.
 ---@return integer # The new number.
-ugui.internal.set_digit = function(value, length, digit_value, index)
+function ugui.internal.set_digit(value, length, digit_value, index)
     local old_digit_value = ugui.internal.get_digit(value, length, index)
     local new_value = value + (digit_value - old_digit_value) * math.pow(10, length - index)
     local max = math.pow(10, length)
@@ -348,7 +348,7 @@ end
 ---@param digits string The digits to insert.
 ---@param index integer The starting index (1 = leftmost).
 ---@return integer
-ugui.internal.set_digit_range = function(value, length, digits, index)
+function ugui.internal.set_digit_range(value, length, digits, index)
     local count = #digits
     local digits_value = tonumber(digits)
 
@@ -372,14 +372,14 @@ end
 ---@param from2 number The lower bound of the second range.
 ---@param to2 number The upper bound of the second range.
 ---@return number # The new remapped value.
-ugui.internal.remap = function(value, from1, to1, from2, to2)
+function ugui.internal.remap(value, from1, to1, from2, to2)
     return (value - from1) / (to1 - from1) * (to2 - from2) + from2
 end
 
 ---Returns scene children in stable z-index order without reordering the placement array.
 ---@param node SceneNode|SceneRoot
 ---@return SceneNode[]
-ugui.internal.get_sorted_scene_children = function(node)
+function ugui.internal.get_sorted_scene_children(node)
     if not node.sorted_children then
         local children = node.children
         local sorted = true
@@ -421,7 +421,7 @@ end
 ---@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
-ugui.internal.foreach_node = function(node, callback, reverse)
+function ugui.internal.foreach_node(node, callback, reverse)
     local children = ugui.internal.get_sorted_scene_children(node)
     if reverse then
         for i = #children, 1, -1 do
@@ -447,7 +447,7 @@ end
 ---@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
-ugui.internal.foreach_scene_node = function(callback, reverse)
+function ugui.internal.foreach_scene_node(callback, reverse)
     local children = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
     if reverse then
         for i = #children, 1, -1 do
@@ -468,7 +468,7 @@ end
 ---Finds a scene node by the UID of its control.
 ---@param uid UID?
 ---@return SceneNode?
-ugui.internal.find_node = function(uid)
+function ugui.internal.find_node(uid)
     if uid == nil then
         return nil
     end
@@ -479,7 +479,7 @@ end
 ---@param control UguiControl
 ---@param property string
 ---@return any?
-ugui.internal.get_inherited_prop_value = function(control, property)
+function ugui.internal.get_inherited_prop_value(control, property)
     -- TODO: Cache these in `control._computed_props`
 
     local value = control[property]
@@ -509,7 +509,7 @@ end
 ---@param point UguiVector2
 ---@param node SceneNode
 ---@return boolean
-ugui.internal.is_point_inside_clip_ancestors = function(point, node)
+function ugui.internal.is_point_inside_clip_ancestors(point, node)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
         local control = ancestor.control
@@ -528,7 +528,7 @@ end
 ---@param node SceneNode
 ---@param callback fun(node: SceneNode, depth: number): boolean?
 ---@return boolean cancelled Whether the walk was cancelled by the callback.
-ugui.internal.walk_up = function(node, callback)
+function ugui.internal.walk_up(node, callback)
     local current = node
     local depth = 0
     while current do
@@ -547,7 +547,7 @@ end
 ---@param point UguiVector2
 ---@param node SceneNode
 ---@return boolean
-ugui.internal.hittest_node = function(point, node)
+function ugui.internal.hittest_node(point, node)
     return ugui.internal.hittest(point, node.control)
         and ugui.internal.is_point_inside_clip_ancestors(point, node)
 end
@@ -557,7 +557,7 @@ end
 ---@param point UguiVector2
 ---@param control UguiControl
 ---@return boolean
-ugui.internal.hittest = function(point, control)
+function ugui.internal.hittest(point, control)
     if control.hittest then
         return control.hittest(control, point)
     end
@@ -571,6 +571,6 @@ end
 ---@param min number The lower bound.
 ---@param max number The upper bound.
 ---@return number # The new limited value.
-ugui.internal.clamp = function(value, min, max)
+function ugui.internal.clamp(value, min, max)
     return math.max(math.min(value, max), min)
 end

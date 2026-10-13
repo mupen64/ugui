@@ -43,13 +43,13 @@ ugui.spinner_base = {
 
 ---Gets the number of UID slots reserved by a Spinner.
 ---@return integer
-ugui.spinner_uids = function()
+function ugui.spinner_uids()
     return spinner_uids.total
 end
 
 ---@param control Spinner
 ---@param data UguiControlData
-ugui.spinner_logic = function(control, data)
+function ugui.spinner_logic(control, data)
     data.value = control.value or 0
     data.primary = data.value
 end
@@ -59,7 +59,7 @@ end
 ---@param control Spinner The control table.
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
 ---@return number, Meta # The new value.
-ugui.spinner = function(control, fn)
+function ugui.spinner(control, fn)
     ugui.internal.assert(type(control.value) == 'number' or type(control.value) == 'nil',
         'expected value to be number or nil')
     ugui.internal.assert(type(control.increment) == 'number' or type(control.increment) == 'nil',

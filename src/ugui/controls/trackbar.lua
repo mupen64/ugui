@@ -40,13 +40,13 @@ ugui.trackbar_base = {
 
 ---Gets the number of UID slots reserved by a Trackbar.
 ---@return integer
-ugui.trackbar_uids = function()
+function ugui.trackbar_uids()
     return 1
 end
 
 ---@param control Trackbar
 ---@param data UguiControlData
-ugui.trackbar_logic = function(control, data)
+function ugui.trackbar_logic(control, data)
     data.value = control.value
 
     local rectangle = data.render_rect
@@ -70,7 +70,7 @@ end
 ---Provides custom drawing for Trackbar.
 ---@param control Trackbar
 ---@param data UguiControlData
-ugui.trackbar_draw = function(control, data)
+function ugui.trackbar_draw(control, data)
     local rectangle = data.render_rect
     local visual_state = ugui.get_visual_state(control)
 
@@ -132,7 +132,7 @@ end
 ---@param control Trackbar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
 ---@return number, Meta # The trackbar's new value.
-ugui.trackbar = function(control, fn)
+function ugui.trackbar(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control = ugui.internal.deep_merge(ugui.trackbar_base, control)
     control.draw = control.draw or ugui.trackbar_draw

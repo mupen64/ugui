@@ -95,13 +95,13 @@ ugui.colorpicker_base = {
 
 ---Gets the number of UID slots reserved by a ColorPicker.
 ---@return integer
-ugui.colorpicker_uids = function()
+function ugui.colorpicker_uids()
     return 1
 end
 
 ---@param control ColorPicker
 ---@param data UguiControlData
-ugui.colorpicker_logic = function(control, data)
+function ugui.colorpicker_logic(control, data)
     local input_color = control.color
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(input_color)
     local color = ugui.internal.copy_color(input_color)
@@ -320,7 +320,7 @@ end
 
 ---Provides custom drawing for ColorPicker.
 ---@param control ColorPicker
-ugui.colorpicker_draw = function(control, data)
+function ugui.colorpicker_draw(control, data)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
     local band_position = control.band_position or 'right'
@@ -541,7 +541,7 @@ end
 ---@param control ColorPicker The control table.
 ---@param fn fun()? A callback whose placed controls become children of the color picker.
 ---@return UguiRGBAF, Meta The selected color and its change metadata.
-ugui.colorpicker = function(control, fn)
+function ugui.colorpicker(control, fn)
     ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')
     ugui.internal.assert(type(control.color.r) == 'number', 'expected color.r to be a number')
     ugui.internal.assert(type(control.color.g) == 'number', 'expected color.g to be a number')

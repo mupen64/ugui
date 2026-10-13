@@ -45,13 +45,13 @@ ugui.toggle_button_base = {
 
 ---Gets the number of UID slots reserved by a ToggleButton.
 ---@return integer
-ugui.toggle_button_uids = function()
+function ugui.toggle_button_uids()
     return toggle_button_uids.total
 end
 
 ---@param control ToggleButton
 ---@param data UguiControlData
-ugui.toggle_button_logic = function(control, data)
+function ugui.toggle_button_logic(control, data)
     data.is_checked = control.is_checked
 
     local pressed = ugui.internal.clicked_control == control.uid
@@ -68,14 +68,14 @@ end
 ---Provides custom drawing for ToggleButton.
 ---@param control ToggleButton
 ---@param data UguiControlData
-ugui.toggle_button_draw = function(control, data)
+function ugui.toggle_button_draw(control, data)
 end
 
 ---Places a ToggleButton.
 ---@param control ToggleButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
 ---@return boolean, Meta # The new check state.
-ugui.toggle_button = function(control, fn)
+function ugui.toggle_button(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control = ugui.internal.deep_merge(ugui.toggle_button_base, control)

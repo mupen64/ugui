@@ -30,13 +30,13 @@ ugui.scrollbar_base = {
 
 ---Gets the number of UID slots reserved by a ScrollBar.
 ---@return integer
-ugui.scrollbar_uids = function()
+function ugui.scrollbar_uids()
     return 1
 end
 
 ---@param control ScrollBar
 ---@param data UguiControlData
-ugui.scrollbar_logic = function(control, data)
+function ugui.scrollbar_logic(control, data)
     data.value = control.value
     local is_horizontal = data.render_rect.width > data.render_rect.height
 
@@ -83,7 +83,7 @@ end
 ---Provides custom drawing for ScrollBar.
 ---@param control ScrollBar
 ---@param data UguiControlData
-ugui.scrollbar_draw = function(control, data)
+function ugui.scrollbar_draw(control, data)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = data.render_rect
     local is_horizontal = rectangle.width > rectangle.height
@@ -124,7 +124,7 @@ end
 ---@param control ScrollBar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
 ---@return number, Meta # The new value.
-ugui.scrollbar = function(control, fn)
+function ugui.scrollbar(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
     control = ugui.internal.deep_merge(ugui.scrollbar_base, control)

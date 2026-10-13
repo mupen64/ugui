@@ -66,13 +66,13 @@ ugui.combobox_base = {
 
 ---Gets the number of UID slots reserved by a ComboBox.
 ---@return integer
-ugui.combobox_uids = function()
+function ugui.combobox_uids()
     return combobox_uids.total
 end
 
 ---@param control ComboBox
 ---@param data UguiControlData
-ugui.combobox_logic = function(control, data)
+function ugui.combobox_logic(control, data)
     if not control._enabled then
         data.open = false
     end
@@ -103,7 +103,7 @@ end
 ---Provides custom drawing for ComboBox.
 ---@param control ComboBox
 ---@param data UguiControlData
-ugui.combobox_draw = function(control, data)
+function ugui.combobox_draw(control, data)
 end
 
 
@@ -113,7 +113,7 @@ end
 ---@param control ComboBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
-ugui.combobox = function(control, fn)
+function ugui.combobox(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')

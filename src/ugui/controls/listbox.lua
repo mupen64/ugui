@@ -89,13 +89,13 @@ ugui.listbox_base = {
 
 ---Gets the number of UID slots reserved by a ListBox.
 ---@return integer
-ugui.listbox_uids = function()
+function ugui.listbox_uids()
     return listbox_uids.total
 end
 
 ---@param control ListBox
 ---@param data UguiControlData
-ugui.listbox_logic = function(control, data)
+function ugui.listbox_logic(control, data)
     data.selected_index = control.selected_index
     local rectangle = {
         x = data.render_rect.x,
@@ -241,7 +241,7 @@ end
 ---Provides custom drawing for ListBox.
 ---@param control ListBox
 ---@param data UguiControlData
-ugui.listbox_draw = function(control, data)
+function ugui.listbox_draw(control, data)
     local rectangle = data.render_rect
 
     local visual_state = ugui.get_visual_state(control)
@@ -325,7 +325,7 @@ end
 ---@param control ListBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
 ---@return integer, Meta # The new selected index.
-ugui.listbox = function(control, fn)
+function ugui.listbox(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')

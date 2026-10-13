@@ -45,13 +45,13 @@ ugui.button_base = {
 
 ---Gets the number of UID slots reserved by a Button.
 ---@return integer
-ugui.button_uids = function()
+function ugui.button_uids()
     return button_uids.total
 end
 
 ---@param control Button
 ---@param data UguiControlData
-ugui.button_logic = function(control, data)
+function ugui.button_logic(control, data)
     local pressed = ugui.internal.clicked_control == control.uid
     data.primary = pressed
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
@@ -60,14 +60,14 @@ end
 ---Provides custom drawing for Button.
 ---@param control Button
 ---@param data UguiControlData
-ugui.button_draw = function(control, data)
+function ugui.button_draw(control, data)
 end
 
 ---Places a Button.
 ---@param control Button The control table.
 ---@param fn fun()? A callback whose placed controls become children of the button.
 ---@return boolean, Meta # Whether the button has been pressed.
-ugui.button = function(control, fn)
+function ugui.button(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control = ugui.internal.deep_merge(ugui.button_base, control)
     control.logic = control.logic or ugui.button_logic

@@ -9,7 +9,7 @@
 
 ---Gets the number of UID slots reserved by a Panel.
 ---@return integer
-ugui.panel_uids = function()
+function ugui.panel_uids()
     return 1
 end
 
@@ -18,7 +18,7 @@ end
 ---@param control Panel The control table.
 ---@param fn fun()? A callback whose placed controls become children of the panel.
 ---@return nil, Meta # Nothing.
-ugui.panel = function(control, fn)
+function ugui.panel(control, fn)
     if control.hittestable == nil then
         control.hittestable = false
     end

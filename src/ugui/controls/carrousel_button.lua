@@ -39,13 +39,13 @@ ugui.carrousel_button_base = {
 
 ---Gets the number of UID slots reserved by a CarrouselButton.
 ---@return integer
-ugui.carrousel_button_uids = function()
+function ugui.carrousel_button_uids()
     return carrousel_button_uids.total
 end
 
 ---@param control CarrouselButton
 ---@param data UguiControlData
-ugui.carrousel_button_logic = function(control, data)
+function ugui.carrousel_button_logic(control, data)
     data.selected_index = control.selected_index
 
     if ugui.internal.clicked_control == control.uid then
@@ -75,14 +75,14 @@ end
 ---Provides custom drawing for CarrouselButton.
 ---@param control CarrouselButton
 ---@param data UguiControlData
-ugui.carrousel_button_draw = function(control, data)
+function ugui.carrousel_button_draw(control, data)
 end
 
 ---Places a CarrouselButton.
 ---@param control CarrouselButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the control.
 ---@return integer, Meta # The new selected index.
-ugui.carrousel_button = function(control, fn)
+function ugui.carrousel_button(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control = ugui.internal.deep_merge(ugui.carrousel_button_base, control)

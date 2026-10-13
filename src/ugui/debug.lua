@@ -30,7 +30,7 @@ end)()
 ---Updates debug overlay options in response to keyboard shortcuts.
 ---@param environment Environment The environment for the current frame.
 ---@return number scale The scale to use for the current frame.
-ugui.internal.update_debug_scale = function(environment)
+function ugui.internal.update_debug_scale(environment)
     if not ugui.DEBUG then
         ugui.internal.debug_scale = nil
         return environment.scale or 1
@@ -62,7 +62,7 @@ end
 
 ---Computes the debug window layout in device-independent coordinates.
 ---@return table layout
-ugui.internal.get_debug_overlay_layout = function()
+function ugui.internal.get_debug_overlay_layout()
     local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
     local debug_font_size = 12 + 2
     local available_width = math.max(1, window_size.x - 16)
@@ -84,7 +84,7 @@ ugui.internal.get_debug_overlay_layout = function()
 end
 
 ---Places the debug panel and its real scene controls.
-ugui.internal.add_debug_overlay_controls = function()
+function ugui.internal.add_debug_overlay_controls()
     if not ugui.DEBUG then
         return
     end
@@ -199,7 +199,7 @@ end
 ---Records time spent in an end_frame section for the current frame.
 ---@param section string The section being measured.
 ---@param duration number The elapsed time, in seconds.
-ugui.internal.record_debug_end_frame_time = function(section, duration)
+function ugui.internal.record_debug_end_frame_time(section, duration)
     if not ugui.DEBUG then
         return
     end
@@ -253,7 +253,7 @@ end
 
 ---Updates rolling timing averages and their time-based smoothing.
 ---@param current_time number The current os.clock time.
-ugui.internal.update_debug_frame_time = function(current_time)
+function ugui.internal.update_debug_frame_time(current_time)
     if not ugui.DEBUG then
         return
     end
@@ -404,7 +404,7 @@ end
 ---Records time spent executing a control.
 ---@param uid UID The control's UID.
 ---@param start_time number The os.clock time before execution began.
-ugui.internal.record_control_execution_time = function(uid, start_time)
+function ugui.internal.record_control_execution_time(uid, start_time)
     if not ugui.DEBUG then
         return
     end
@@ -416,7 +416,7 @@ end
 ---Records time spent drawing a control.
 ---@param uid UID The control's UID.
 ---@param start_time number The os.clock time before drawing began.
-ugui.internal.record_control_draw_time = function(uid, start_time)
+function ugui.internal.record_control_draw_time(uid, start_time)
     if not ugui.DEBUG then
         return
     end
@@ -427,7 +427,7 @@ end
 
 ---Draws debug markers for a control's input state.
 ---@param control UguiControl The control to mark.
-ugui.internal.draw_debug_control_state = function(control)
+function ugui.internal.draw_debug_control_state(control)
     if not ugui.DEBUG then
         return
     end
@@ -473,7 +473,7 @@ ugui.internal.draw_debug_control_state = function(control)
 end
 
 ---Draws the debug frametime and per-control timing overlay.
-ugui.internal.draw_debug_overlay = function()
+function ugui.internal.draw_debug_overlay()
     if not ugui.DEBUG then
         return
     end

@@ -44,14 +44,14 @@ end
 
 ---Gets the number of UID slots reserved by a Label.
 ---@return integer
-ugui.label_uids = function()
+function ugui.label_uids()
     return 1
 end
 
 ---Provides custom drawing for Label.
 ---@param control Label
 ---@param data UguiControlData
-ugui.label_draw = function(control, data)
+function ugui.label_draw(control, data)
     local properties = get_label_text_properties(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
@@ -76,7 +76,7 @@ end
 ---@param control Label The control table.
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
-ugui.label = function(control, fn)
+function ugui.label(control, fn)
     local properties = get_label_text_properties(control)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')

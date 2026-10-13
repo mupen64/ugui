@@ -50,13 +50,13 @@ ugui.checkbox_base = {
 
 ---Gets the number of UID slots reserved by a CheckBox.
 ---@return integer
-ugui.checkbox_uids = function()
+function ugui.checkbox_uids()
     return checkbox_uids.total
 end
 
 ---@param control CheckBox
 ---@param data UguiControlData
-ugui.checkbox_logic = function(control, data)
+function ugui.checkbox_logic(control, data)
     data.checked = control.checked or false
 
     local clicked = ugui.internal.clicked_control == control.uid
@@ -72,7 +72,7 @@ end
 ---Provides custom drawing for CheckBox.
 ---@param control CheckBox
 ---@param data UguiControlData
-ugui.checkbox_draw = function(control, data)
+function ugui.checkbox_draw(control, data)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = data.render_rect
     local indicator_size = math.min(
@@ -99,7 +99,7 @@ end
 ---@param control CheckBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the checkbox.
 ---@return boolean, Meta # The new checked state.
-ugui.checkbox = function(control, fn)
+function ugui.checkbox(control, fn)
     ugui.internal.assert(type(control.checked) == 'boolean' or control.checked == nil,
         'expected checked to be boolean or nil')
     ugui.internal.assert(type(control.text) == 'string' or control.text == nil,

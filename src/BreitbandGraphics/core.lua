@@ -7,7 +7,7 @@
 --- Converts a color to its corresponding hexadecimal representation.
 --- @param color ColorSource The color source to convert.
 --- @returns string # The hexadecimal representation of the color.
-BreitbandGraphics.color_to_hex = function(color)
+function BreitbandGraphics.color_to_hex(color)
     local converted = BreitbandGraphics.float_to_color(BreitbandGraphics.internal.color_source_to_float_color(color))
     return string.format('#%06X', (converted.r * 0x10000) + (converted.g * 0x100) + converted.b)
 end
@@ -15,7 +15,7 @@ end
 --- Converts a color's hexadecimal representation into a color table.
 --- @param hex string The hexadecimal color to convert.
 --- @return Color # The color.
-BreitbandGraphics.hex_to_color = function(hex)
+function BreitbandGraphics.hex_to_color(hex)
     if #hex > 7 then
         return
         {
@@ -36,7 +36,7 @@ end
 --- Creates a color with the red, green and blue channels assigned to the specified value.
 --- @param value number The value to be used for the red, green and blue channels.
 --- @return Color # The color with the red, green and blue channels set to the specified value.
-BreitbandGraphics.repeated_to_color = function(value)
+function BreitbandGraphics.repeated_to_color(value)
     return
     {
         r = value,
@@ -48,7 +48,7 @@ end
 ---Inverts a color source.
 ---@param color ColorSource The color source to invert.
 ---@return Color # The new inverted color.
-BreitbandGraphics.invert_color = function(color)
+function BreitbandGraphics.invert_color(color)
     local converted = BreitbandGraphics.internal.color_source_to_float_color(color)
     return BreitbandGraphics.float_to_color({
         r = 1.0 - converted.r,
@@ -62,7 +62,7 @@ end
 --- Channels with nil values will be converted to `0.0`, unless they are the alpha channel, in which case it will be converted to `1.0`.
 --- @param color ColorSource The color to be converted.
 --- @return FloatColor # The color with remapped channels.
-BreitbandGraphics.color_to_float = function(color)
+function BreitbandGraphics.color_to_float(color)
     return BreitbandGraphics.internal.color_source_to_float_color(color)
 end
 
@@ -70,7 +70,7 @@ end
 --- Channels with nil values will be converted to `0`, unless they are the alpha channel, in which case it will be converted to `255`.
 --- @param color FloatColor The color to be converted.
 --- @return Color # The color with remapped channels.
-BreitbandGraphics.float_to_color = function(color)
+function BreitbandGraphics.float_to_color(color)
     return {
         r = (color.r and (math.tointeger(math.floor(color.r * 255 + 0.5))) or 0),
         g = (color.g and (math.tointeger(math.floor(color.g * 255 + 0.5))) or 0),
@@ -83,7 +83,7 @@ end
 ---@param point Vector2 The point.
 ---@param rectangle Rectangle The rectangle.
 ---@return boolean # Whether the point is inside the rectangle.
-BreitbandGraphics.is_point_inside_rectangle = function(point, rectangle)
+function BreitbandGraphics.is_point_inside_rectangle(point, rectangle)
     return point.x > rectangle.x and
         point.y > rectangle.y and
         point.x < rectangle.x + rectangle.width and
@@ -94,7 +94,7 @@ end
 ---@param point Vector2 The point.
 ---@param rectangles Rectangle[] The rectangles.
 ---@return boolean # Whether the point is inside any of the rectangles.
-BreitbandGraphics.is_point_inside_any_rectangle = function(point, rectangles)
+function BreitbandGraphics.is_point_inside_any_rectangle(point, rectangles)
     for i = 1, #rectangles, 1 do
         if BreitbandGraphics.is_point_inside_rectangle(point, rectangles[i]) then
             return true
@@ -107,7 +107,7 @@ end
 --- @param rectangle Rectangle The rectangle to be inflated.
 --- @param amount number The amount to inflate the rectangle by.
 --- @return Rectangle # The inflated rectangle.
-BreitbandGraphics.inflate_rectangle = function(rectangle, amount)
+function BreitbandGraphics.inflate_rectangle(rectangle, amount)
     return {
         x = rectangle.x - amount,
         y = rectangle.y - amount,
@@ -116,7 +116,6 @@ BreitbandGraphics.inflate_rectangle = function(rectangle, amount)
     }
 end
 
-
 ---Draws a nineslice-scalable image with the specified parameters.
 ---@param destination_rectangle Rectangle The destination rectangle on the screen.
 ---@param source_rectangle Rectangle The source rectangle from the image.
@@ -124,8 +123,7 @@ end
 ---@param path string The image's absolute path on disk.
 ---@param color ColorSource The color filter applied to the image. If white, the image is drawn as-is.
 ---@param filter "nearest" | "linear" The texture filter applied to the image.
-BreitbandGraphics.draw_image_nineslice = function(destination_rectangle, source_rectangle, source_rectangle_center, path,
-    color, filter)
+function BreitbandGraphics.draw_image_nineslice(destination_rectangle, source_rectangle, source_rectangle_center, path, color, filter)
     destination_rectangle = {
         x = math.floor(destination_rectangle.x),
         y = math.floor(destination_rectangle.y),
@@ -180,7 +178,7 @@ end
 ---@param font_size number The font size.
 ---@param font_name string The font name.
 ---@return Size # The text's bounding box.
-BreitbandGraphics.get_text_size = function(text, font_size, font_name)
+function BreitbandGraphics.get_text_size(text, font_size, font_name)
     local metrics = painter.measure_text(text, {
         family = font_name,
         size = font_size,
@@ -221,7 +219,7 @@ end
 ---@param rectangle Rectangle The shape's bounding rectangle.
 ---@param color ColorSource The outline's color.
 ---@param thickness number The outline's thickness.
-BreitbandGraphics.draw_rectangle = function(rectangle, color, thickness)
+function BreitbandGraphics.draw_rectangle(rectangle, color, thickness)
     local p = painter.current()
     p:begin_path()
     p:rect({
@@ -236,7 +234,7 @@ end
 ---Draws a filled-in rectangle.
 ---@param rectangle Rectangle The shape's bounding rectangle.
 ---@param color ColorSource The fill color.
-BreitbandGraphics.fill_rectangle = function(rectangle, color)
+function BreitbandGraphics.fill_rectangle(rectangle, color)
     local p = painter.current()
     p:begin_path()
     p:rect({
@@ -253,7 +251,7 @@ end
 ---@param color ColorSource The outline's color.
 ---@param radii Vector2 The corner radii.
 ---@param thickness number The outline's thickness.
-BreitbandGraphics.draw_rounded_rectangle = function(rectangle, color, radii, thickness)
+function BreitbandGraphics.draw_rounded_rectangle(rectangle, color, radii, thickness)
     local p = painter.current()
     p:begin_path()
     p:round_rect({
@@ -269,7 +267,7 @@ end
 ---@param rectangle Rectangle The shape's bounding rectangle.
 ---@param color ColorSource The fill color.
 ---@param radii Vector2 The corner radii.
-BreitbandGraphics.fill_rounded_rectangle = function(rectangle, color, radii)
+function BreitbandGraphics.fill_rounded_rectangle(rectangle, color, radii)
     local p = painter.current()
     p:begin_path()
     p:round_rect({
@@ -285,7 +283,7 @@ end
 ---@param rectangle Rectangle The shape's bounding rectangle.
 ---@param color ColorSource The outline's color.
 ---@param thickness number The outline's thickness.
-BreitbandGraphics.draw_ellipse = function(rectangle, color, thickness)
+function BreitbandGraphics.draw_ellipse(rectangle, color, thickness)
     local p = painter.current()
     p:begin_path()
     p:circle({
@@ -300,7 +298,7 @@ end
 ---Draws a filled-in ellipse.
 ---@param rectangle Rectangle The shape's bounding rectangle.
 ---@param color ColorSource The fill color.
-BreitbandGraphics.fill_ellipse = function(rectangle, color)
+function BreitbandGraphics.fill_ellipse(rectangle, color)
     local p = painter.current()
     p:begin_path()
     p:circle({
@@ -323,7 +321,7 @@ end
 ---@param font_name string The font name.
 ---@param text string The text.
 ---@deprecated
-BreitbandGraphics.draw_text = function(rectangle, horizontal_alignment, vertical_alignment, style, color, font_size,
+function BreitbandGraphics.draw_text(rectangle, horizontal_alignment, vertical_alignment, style, color, font_size,
     font_name,
     text)
     if text == nil then
@@ -379,7 +377,7 @@ end
 
 ---Draws text with the specified parameters.
 ---@param params DrawTextParams The text drawing parameters.
-BreitbandGraphics.draw_text2 = function(params)
+function BreitbandGraphics.draw_text2(params)
     if not params.text then
         return
     end
@@ -433,7 +431,7 @@ end
 ---@param to Vector2 The end point.
 ---@param color ColorSource The line's color.
 ---@param thickness number The line's thickness.
-BreitbandGraphics.draw_line = function(from, to, color, thickness)
+function BreitbandGraphics.draw_line(from, to, color, thickness)
     local p = painter.current()
     p:begin_path()
     p:line(from.x, from.y, to.x, to.y)
@@ -442,7 +440,7 @@ end
 
 ---Pushes a clip layer to the clip stack.
 ---@param rectangle Rectangle The clip bounds.
-BreitbandGraphics.push_clip = function(rectangle)
+function BreitbandGraphics.push_clip(rectangle)
     local p = painter.current()
     p:save()
     p:clip({
@@ -454,7 +452,7 @@ BreitbandGraphics.push_clip = function(rectangle)
 end
 
 --- Removes the topmost clip layer from the clip stack.
-BreitbandGraphics.pop_clip = function()
+function BreitbandGraphics.pop_clip()
     painter.current():restore()
 end
 
@@ -465,7 +463,7 @@ end
 ---@param path string The image's absolute path on disk.
 ---@param color ColorSource? The color filter applied to the image. If nil or white, the image is drawn with no tint.
 ---@param filter "nearest" | "linear" The texture filter applied to the image.
-BreitbandGraphics.draw_image = function(destination_rectangle, source_rectangle, path, color, filter)
+function BreitbandGraphics.draw_image(destination_rectangle, source_rectangle, path, color, filter)
     if not filter then
         filter = 'nearest'
     end
@@ -504,7 +502,7 @@ end
 
 ---Draws an image with the specified parameters.
 ---@param params DrawImageParams The parameters to use when drawing the image.
-BreitbandGraphics.draw_image2 = function(params)
+function BreitbandGraphics.draw_image2(params)
     local image = BreitbandGraphics.internal.image_from_path(params.path)
     ---@cast image PainterImage
     local destx2 = params.destx2 or params.destx1 + image.w
@@ -540,7 +538,7 @@ end
 ---Gets information about an image.
 ---@param path string The image's absolute path on disk.
 ---@return ImageInfo # Information about the image.
-BreitbandGraphics.get_image_info = function(path)
+function BreitbandGraphics.get_image_info(path)
     local image = BreitbandGraphics.internal.image_from_path(path)
     ---@cast image PainterImage
     return {
@@ -551,7 +549,7 @@ end
 
 ---Releases allocated resources.
 ---Must be called before stopping the Lua environment.
-BreitbandGraphics.free = function()
+function BreitbandGraphics.free()
     for path, image in pairs(BreitbandGraphics.internal.images) do
         ---@cast image PainterImage
         image:close()

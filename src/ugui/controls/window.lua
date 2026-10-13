@@ -128,7 +128,7 @@ ugui.window_base = {
 
 ---Gets the number of UID slots reserved by a Window.
 ---@return integer
-ugui.window_uids = function()
+function ugui.window_uids()
     return window_uids.total
 end
 
@@ -136,7 +136,7 @@ end
 ---@param control UguiWindow The control table.
 ---@param fn fun()? A callback whose placed controls become children of the window's content slot.
 ---@return UguiWindowResult, Meta # The window result.
-ugui.window = function(control, fn)
+function ugui.window(control, fn)
     ugui.internal.assert(type(control.title) == 'string', 'expected title to be string')
     ugui.internal.assert(type(control.titlebar_size) == 'number' or control.titlebar_size == nil,
         'expected titlebar_size to be number or nil')
@@ -262,8 +262,14 @@ ugui.window = function(control, fn)
                     rectangle.width - buttons_width - resize_handle_reserve - title_start - 4),
                 height = titlebar_size,
             }
-            local title_label = {
+
+            local draw_label = function(title_control)
+                window_draw_rotated_title(title_control,
+                    titlebar_position == 'left' and -math.pi / 2 or math.pi / 2)
+            end
+            ugui.label({
                 uid = control.uid + window_uids.title,
+                draw = vertical_titlebar and draw_label or nil,
                 x = title_rectangle.x,
                 y = title_rectangle.y,
                 w = title_rectangle.width,
@@ -271,14 +277,7 @@ ugui.window = function(control, fn)
                 text = control.title,
                 text_color = control.window_text_colors[ugui.visual_states.normal],
                 opacity = control.opacity,
-            }
-            if vertical_titlebar then
-                title_label.draw = function(title_control)
-                    window_draw_rotated_title(title_control,
-                        titlebar_position == 'left' and -math.pi / 2 or math.pi / 2)
-                end
-            end
-            ugui.label(title_label)
+            })
 
             for i = 1, button_count do
                 local button = titlebar_buttons[i]

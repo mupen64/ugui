@@ -80,13 +80,13 @@ ugui.joystick_base = {
 
 ---Gets the number of UID slots reserved by a Joystick.
 ---@return integer
-ugui.joystick_uids = function()
+function ugui.joystick_uids()
     return 1
 end
 
 ---@param control Joystick
 ---@param data UguiControlData
-ugui.joystick_logic = function(control, data)
+function ugui.joystick_logic(control, data)
     data.position = {x = control.position.x, y = control.position.y}
 
     if ugui.internal.mouse_captured_control == control.uid then
@@ -114,7 +114,7 @@ end
 ---Provides custom drawing for Joystick.
 ---@param control Joystick
 ---@param data UguiControlData
-ugui.joystick_draw = function(control, data)
+function ugui.joystick_draw(control, data)
     local rectangle = data.render_rect
     local x = control.position and control.position.x or 0
     local y = control.position and control.position.y or 0
@@ -179,7 +179,7 @@ end
 ---@param control Joystick The control table.
 ---@param fn fun()? A callback whose placed controls become children of the joystick.
 ---@return UguiVector2, Meta
-ugui.joystick = function(control, fn)
+function ugui.joystick(control, fn)
     ugui.internal.assert(type(control.position) == 'table', 'expected position to be table')
     ugui.internal.assert(type(control.position.x) == 'number', 'expected position.x to be number')
     ugui.internal.assert(type(control.position.y) == 'number', 'expected position.y to be number')

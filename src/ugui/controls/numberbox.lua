@@ -43,13 +43,13 @@ ugui.numberbox_base = {
 
 ---Gets the number of UID slots reserved by a NumberBox.
 ---@return integer
-ugui.numberbox_uids = function()
+function ugui.numberbox_uids()
     return numberbox_uids.total
 end
 
 ---@param control NumberBox
 ---@param data UguiControlData
-ugui.numberbox_logic = function(control, data)
+function ugui.numberbox_logic(control, data)
     local prev_value_negative = control.value < 0
     data.value = math.abs(control.value)
 
@@ -157,7 +157,7 @@ end
 ---Provides custom drawing for NumberBox.
 ---@param control NumberBox
 ---@param data UguiControlData
-ugui.numberbox_draw = function(control, data)
+function ugui.numberbox_draw(control, data)
     local rectangle = data.render_rect
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
     local font_name = control.numberbox_font_name
@@ -238,7 +238,7 @@ end
 ---@param control NumberBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
 ---@return integer, Meta # The new value.
-ugui.numberbox = function(control, fn)
+function ugui.numberbox(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
     ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,

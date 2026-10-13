@@ -161,13 +161,13 @@ ugui.menu_base = {
 
 ---Gets the number of UID slots reserved by a Menu.
 ---@return integer
-ugui.menu_uids = function()
+function ugui.menu_uids()
     return 1
 end
 
 ---@param control Menu
 ---@param data UguiControlData
-ugui.menu_logic = function(control, data)
+function ugui.menu_logic(control, data)
     data.hovered_path = data.hovered_path or {}
     local result = {item = nil, dismissed = false}
     local visible_menus = menu_get_visible(control, data.hovered_path)
@@ -235,7 +235,7 @@ end
 
 ---Provides custom drawing for Menu.
 ---@param control Menu
-ugui.menu_draw = function(control, data)
+function ugui.menu_draw(control, data)
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
@@ -332,7 +332,7 @@ end
 ---Places a Menu.
 ---@param control Menu The control table.
 ---@return MenuResult, Meta # The menu result.
-ugui.menu = function(control)
+function ugui.menu(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     local items = control.items
     control = ugui.internal.deep_merge(ugui.menu_base, control)

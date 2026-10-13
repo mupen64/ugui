@@ -120,13 +120,13 @@ ugui.textbox_base = {
 
 ---Gets the number of UID slots reserved by a TextBox.
 ---@return integer
-ugui.textbox_uids = function()
+function ugui.textbox_uids()
     return 1
 end
 
 ---@param control TextBox
 ---@param data UguiControlData
-ugui.textbox_logic = function(control, data)
+function ugui.textbox_logic(control, data)
     data.text = control.text
     local previous_caret_index<const> = data.caret_index
 
@@ -547,7 +547,7 @@ end
 
 ---Provides custom drawing for TextBox.
 ---@param control TextBox
-ugui.textbox_draw = function(control, data)
+function ugui.textbox_draw(control, data)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = data.render_rect
 
@@ -687,7 +687,7 @@ end
 ---@param control TextBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
 ---@return string, Meta # The new text.
-ugui.textbox = function(control, fn)
+function ugui.textbox(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.text_x_align) == 'number' or control.text_x_align == nil,
         'expected text_x_align to be number or nil')

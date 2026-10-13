@@ -85,7 +85,7 @@ ugui.alignment = {
 ---Gets the basic visual state of a control.
 ---@param control UguiControl The control.
 ---@return VisualState # The control's visual state.
-ugui.get_visual_state = function(control)
+function ugui.get_visual_state(control)
     if not control._enabled then
         return ugui.visual_states.disabled
     end
@@ -109,7 +109,7 @@ end
 ---@param rectangle UguiRect The icon's bounds.
 ---@param color UguiColorSource? The icon's fill color.
 ---@param key string The icon's identifier.
-ugui.draw_icon = function(rectangle, color, key)
+function ugui.draw_icon(rectangle, color, key)
     if not color then
         ugui.internal.painter:begin_path()
         ugui.internal.painter:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -257,7 +257,7 @@ end
 ---Begins a new frame.
 ---@param environment Environment The environment for the current frame.
 ---@param core_properties UguiCoreProperties The frame's inherited property defaults. Must provide certain properties.
-ugui.begin_frame = function(environment, core_properties)
+function ugui.begin_frame(environment, core_properties)
     if ugui.internal.frame_in_progress then
         error(
             'Tried to call begin_frame() while a frame is already in progress. End the previous frame with end_frame() before starting a new one.')
@@ -381,7 +381,7 @@ ugui.begin_frame = function(environment, core_properties)
 end
 
 --- Ends the current frame.
-ugui.end_frame = function()
+function ugui.end_frame()
     if not ugui.internal.frame_in_progress then
         error(
             "Tried to call end_frame() while a frame wasn't already in progress. Start a frame with begin_frame() before ending an in-progress one.")
