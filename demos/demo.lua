@@ -30,7 +30,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV31', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV32', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
@@ -86,7 +86,6 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV31', function
         ControlHeaderLeftPanel = enum_next(ugui.panel_uids()),
         ControlHeaderRightPanel = enum_next(ugui.panel_uids()),
         ControlViewport = enum_next(ugui.panel_uids()),
-        ControlScrollbar = enum_next(ugui.scrollbar_uids()),
         ControlCoreBackButton = enum_next(ugui.button_uids()),
         ControlCoreFrontButton = enum_next(ugui.button_uids()),
         ControlCoreOverlapSwap = enum_next(ugui.button_uids()),
@@ -327,7 +326,6 @@ end)
 
 local state = {
     selected_tab = 1,
-    scroll = {},
     checked = true,
     checkbox_checked = true,
     checkbox_width = 300,
@@ -2608,7 +2606,7 @@ local function draw_stress_content(window_width, window_height)
         x = 8,
         y = viewport_y,
         w = viewport_width,
-        h = viewport_height,
+        h = ugui.pct(1) - ugui.px(viewport_y + 8),
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
         x_overflow = 'clip',
@@ -2630,45 +2628,19 @@ local function draw_tab_content(window_width, window_height)
     local viewport_width = math.max(1, content_width - 22)
     local viewport_x = (window_width - content_width) / 2
     local viewport_y = 8
-    local viewport_height = math.max(1, window_height - viewport_y - 8)
-    local total_height = 4000
-    local scroll_max = math.max(0, total_height - viewport_height)
-    local scroll = state.scroll[state.selected_tab] or 0
-
-    local mouse = ugui.internal.environment.mouse_position
-    if scroll_max > 0 and ugui.internal.point_in_rect(mouse, {
-            x = viewport_x, y = viewport_y, width = viewport_width, height = viewport_height,
-        }) then
-        scroll = ugui.internal.clamp(scroll + ugui.internal.environment._scroll_delta.y * -0.06, 0, 1)
-    end
-    if scroll_max > 0 then
-        scroll = ugui.scrollbar({
-            uid = UID.ControlScrollbar,
-            x = viewport_x + viewport_width + 7,
-            y = viewport_y,
-            w = 14,
-            h = viewport_height,
-            value = scroll,
-            ratio = viewport_height / total_height,
-        })
-    else
-        scroll = 0
-    end
-    state.scroll[state.selected_tab] = scroll
-
     ugui.panel({
         uid = UID.ControlViewport,
         x = viewport_x,
         y = viewport_y,
         w = viewport_width,
-        h = viewport_height,
+        h = ugui.pct(1) - ugui.px(viewport_y + 8),
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
         x_overflow = 'clip',
-        y_overflow = 'clip',
+        y_overflow = 'scroll',
         hittestable = false,
     }, function()
-        local y = 14 - scroll * scroll_max
+        local y = 14
         for i = 1, #cards do
             local card = cards[i]
             local data = ugui.internal.control_data[card.uid]
@@ -2683,7 +2655,7 @@ end
 local function draw_content(window_width, window_height)
     local tabcontrol_width = math.max(1, window_width - 16)
     local tabcontrol_height = math.max(1, window_height - 50)
-    local content_height = math.max(1, tabcontrol_height - ugui.tabcontrol_base.tabcontrol_rail_size)
+
     local result = ugui.tabcontrol({
         uid = UID.MainTabcontrol,
         x = 8,
@@ -2693,7 +2665,9 @@ local function draw_content(window_width, window_height)
         items = tab_names,
         selected_index = state.selected_tab,
     }, function()
-        draw_tab_content(tabcontrol_width, content_height)
+        local content_uid = ugui.internal.current_parent.control.uid
+        local content_rectangle = ugui.internal.control_data[content_uid].render_rect
+        draw_tab_content(tabcontrol_width, content_rectangle.height)
     end)
     state.selected_tab = result.selected_index
 end
