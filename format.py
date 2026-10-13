@@ -175,7 +175,7 @@ def apply_edits(text: str, edits: list[dict[str, Any]]) -> str:
 
 
 def format_sources(server: LanguageServer) -> int:
-    files = sorted(path for path in SRC.rglob("*.lua") if path != SRC / "api.lua")
+    files = sorted(SRC.rglob("*.lua"))
     for version, path in enumerate(files, start=1):
         uri = path.as_uri()
         original = path.read_bytes().decode("utf-8")
@@ -234,7 +234,7 @@ def main() -> int:
     finally:
         server.stop()
 
-    print(f"Formatted {count} Lua file(s) under src/ (excluding src/api.lua).")
+    print(f"Formatted {count} Lua file(s) under src/.")
     return 0
 
 
