@@ -11,7 +11,7 @@ dofile(path_root .. 'base.lua')
 local tab_names = {
     'core', 'stress', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
     'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol', 'window',
-    'checkbox',
+    'checkbox', 'colorpicker', 'trackbar',
 }
 
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
@@ -277,6 +277,24 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV29', function
         ControlCoreTextFitCheckbox = enum_next(ugui.checkbox_uids()),
         ControlCoreTextAlignXCarrousel = enum_next(ugui.carrousel_button_uids()),
         ControlCoreTextAlignYCarrousel = enum_next(ugui.carrousel_button_uids()),
+        CardColorpicker = enum_next(card_uid_count),
+        ControlColorpicker = enum_next(ugui.colorpicker_uids()),
+        ControlColorpickerShape = enum_next(ugui.carrousel_button_uids()),
+        ControlColorpickerBand = enum_next(ugui.carrousel_button_uids()),
+        ControlColorpickerEnabled = enum_next(ugui.toggle_button_uids()),
+        ControlColorpickerSwatch = enum_next(ugui.panel_uids()),
+        ControlColorpickerValue = enum_next(ugui.label_uids()),
+        CardTrackbar = enum_next(card_uid_count),
+        ControlTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlTrackbarOrientation = enum_next(ugui.carrousel_button_uids()),
+        ControlTrackbarPalette = enum_next(ugui.carrousel_button_uids()),
+        ControlTrackbarThickness = enum_next(ugui.trackbar_uids()),
+        ControlTrackbarBarWidth = enum_next(ugui.trackbar_uids()),
+        ControlTrackbarBarHeight = enum_next(ugui.trackbar_uids()),
+        ControlTrackbarValueLabel = enum_next(ugui.label_uids()),
+        ControlTrackbarThicknessLabel = enum_next(ugui.label_uids()),
+        ControlTrackbarBarWidthLabel = enum_next(ugui.label_uids()),
+        ControlTrackbarBarHeightLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -332,6 +350,16 @@ local state = {
     inherited_text_align_y_index = 2,
     scroll_horizontal = 0.35,
     scroll_vertical = 0.55,
+    colorpicker_color = {r = 1, g = 0.2, b = 0.05, a = 1},
+    colorpicker_shape_index = 1,
+    colorpicker_band_index = 1,
+    colorpicker_enabled = true,
+    trackbar_value = 0.45,
+    trackbar_orientation_index = 1,
+    trackbar_palette_index = 1,
+    trackbar_thickness = 2,
+    trackbar_bar_width = 6,
+    trackbar_bar_height = 16,
 }
 
 local richtext_alignments = {
@@ -1988,6 +2016,208 @@ local function make_cards(view_width)
                     checked = state.checkbox_checked,
                     is_enabled = state.checkbox_enabled,
                     text = 'Remember this choice',
+                })
+            end)
+    elseif state.selected_tab == 18 then
+        add('Colorpicker', 'Color picker configurations',
+            'Choose a square or circular picker, move its hue/value band, and drag the picker to select a color.', 520,
+            function(width)
+                local shape_items = {'Square', 'Circle'}
+                local band_items = {'Right', 'Top', 'Left', 'Bottom', 'None'}
+                local shapes = {'square', 'circle'}
+                local band_positions = {'right', 'top', 'left', 'bottom', 'none'}
+                local side_by_side = width >= 520
+                local picker_size = math.max(1, math.min(side_by_side and 230 or 190, width - 36))
+                local options_x = side_by_side and 18 + picker_size + 18 or 18
+                local options_y = side_by_side and 82 or 78 + picker_size + 12
+                local options_width = math.max(1, side_by_side and width - options_x - 18 or width - 36)
+
+                state.colorpicker_shape_index = ugui.carrousel_button({
+                    uid = UID.ControlColorpickerShape,
+                    x = options_x,
+                    y = options_y,
+                    w = options_width,
+                    h = 28,
+                    items = shape_items,
+                    selected_index = state.colorpicker_shape_index,
+                })
+                state.colorpicker_band_index = ugui.carrousel_button({
+                    uid = UID.ControlColorpickerBand,
+                    x = options_x,
+                    y = options_y + 38,
+                    w = options_width,
+                    h = 28,
+                    items = band_items,
+                    selected_index = state.colorpicker_band_index,
+                })
+                state.colorpicker_enabled = ugui.toggle_button({
+                    uid = UID.ControlColorpickerEnabled,
+                    x = options_x,
+                    y = options_y + 78,
+                    w = options_width,
+                    h = 28,
+                    text = 'Picker enabled',
+                    is_checked = state.colorpicker_enabled,
+                })
+
+                state.colorpicker_color = ugui.colorpicker({
+                    uid = UID.ControlColorpicker,
+                    x = 18,
+                    y = 78,
+                    w = picker_size,
+                    h = picker_size,
+                    color = state.colorpicker_color,
+                    shape = shapes[state.colorpicker_shape_index],
+                    band_position = band_positions[state.colorpicker_band_index],
+                    is_enabled = state.colorpicker_enabled,
+                })
+                ugui.panel({
+                    uid = UID.ControlColorpickerSwatch,
+                    x = options_x,
+                    y = options_y + 122,
+                    w = math.min(48, options_width),
+                    h = 48,
+                    fill = state.colorpicker_color,
+                    stroke = {r = 40, g = 44, b = 52},
+                    stroke_style = {width = 1},
+                    hittestable = false,
+                })
+                ugui.label({
+                    uid = UID.ControlColorpickerValue,
+                    x = options_x,
+                    y = options_y + 178,
+                    w = options_width,
+                    h = 42,
+                    text = string.format('RGBA: %.2f, %.2f, %.2f, %.2f',
+                        state.colorpicker_color.r, state.colorpicker_color.g,
+                        state.colorpicker_color.b, state.colorpicker_color.a or 1),
+                    text_color = black,
+                    text_wrap = true,
+                    hittestable = false,
+                })
+            end)
+    elseif state.selected_tab == 19 then
+        add('Trackbar', 'Trackbar configuration',
+            'Adjust the value, orientation, track thickness, thumb dimensions, and visual palette.', 430,
+            function(width)
+                local orientation_items = {'Horizontal', 'Vertical'}
+                local palette_items = {'Blue', 'Green', 'Monochrome'}
+                local orientation_width = math.max(1, (width - 48) / 2)
+                local control_width = math.max(1, width - 36)
+
+                state.trackbar_orientation_index = ugui.carrousel_button({
+                    uid = UID.ControlTrackbarOrientation,
+                    x = 18,
+                    y = 76,
+                    w = orientation_width,
+                    h = 28,
+                    items = orientation_items,
+                    selected_index = state.trackbar_orientation_index,
+                })
+                state.trackbar_palette_index = ugui.carrousel_button({
+                    uid = UID.ControlTrackbarPalette,
+                    x = 30 + orientation_width,
+                    y = 76,
+                    w = orientation_width,
+                    h = 28,
+                    items = palette_items,
+                    selected_index = state.trackbar_palette_index,
+                })
+
+                local function place_trackbar_option(uid, label_uid, y, title, value, minimum, maximum)
+                    ugui.label({
+                        uid = label_uid,
+                        x = 18,
+                        y = y - 19,
+                        w = control_width,
+                        h = 18,
+                        text = string.format('%s: %d px', title, value),
+                        text_color = black,
+                        hittestable = false,
+                    })
+                    return math.floor(minimum + ugui.trackbar({
+                        uid = uid,
+                        x = 18,
+                        y = y,
+                        w = control_width,
+                        h = 16,
+                        value = (value - minimum) / (maximum - minimum),
+                    }) * (maximum - minimum) + 0.5)
+                end
+
+                state.trackbar_thickness = place_trackbar_option(
+                    UID.ControlTrackbarThickness, UID.ControlTrackbarThicknessLabel,
+                    139, 'Track thickness', state.trackbar_thickness, 1, 10)
+                state.trackbar_bar_width = place_trackbar_option(
+                    UID.ControlTrackbarBarWidth, UID.ControlTrackbarBarWidthLabel,
+                    187, 'Thumb width', state.trackbar_bar_width, 2, 24)
+                state.trackbar_bar_height = place_trackbar_option(
+                    UID.ControlTrackbarBarHeight, UID.ControlTrackbarBarHeightLabel,
+                    235, 'Thumb height', state.trackbar_bar_height, 8, 36)
+
+                local palettes = {
+                    {
+                        back = '#E7EAEA', border = '#D6D6D6', thumb = '#007AD9',
+                        hover = '#171717', active = '#CCCCCC',
+                    },
+                    {
+                        back = '#E5EFE8', border = '#BDD2C2', thumb = '#178A45',
+                        hover = '#116B35', active = '#8BC99F',
+                    },
+                    {
+                        back = '#EEEEEE', border = '#999999', thumb = '#333333',
+                        hover = '#000000', active = '#777777',
+                    },
+                }
+                local palette = palettes[state.trackbar_palette_index]
+                local colors = {
+                    [ugui.visual_states.normal] = palette.thumb,
+                    [ugui.visual_states.hovered] = palette.hover,
+                    [ugui.visual_states.active] = palette.active,
+                    [ugui.visual_states.disabled] = palette.active,
+                }
+                local track_colors = {
+                    [ugui.visual_states.normal] = palette.back,
+                    [ugui.visual_states.hovered] = palette.back,
+                    [ugui.visual_states.active] = palette.back,
+                    [ugui.visual_states.disabled] = palette.back,
+                }
+                local border_colors = {
+                    [ugui.visual_states.normal] = palette.border,
+                    [ugui.visual_states.hovered] = palette.border,
+                    [ugui.visual_states.active] = palette.border,
+                    [ugui.visual_states.disabled] = palette.border,
+                }
+                local trackbar_rect
+                if state.trackbar_orientation_index == 1 then
+                    trackbar_rect = {x = 18, y = 310, w = control_width, h = 40}
+                else
+                    local vertical_width = math.min(44, control_width)
+                    trackbar_rect = {x = (width - vertical_width) / 2, y = 310, w = vertical_width, h = 90}
+                end
+                ugui.label({
+                    uid = UID.ControlTrackbarValueLabel,
+                    x = 18,
+                    y = 280,
+                    w = control_width,
+                    h = 20,
+                    text = string.format('Value: %.2f', state.trackbar_value),
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.trackbar_value = ugui.trackbar({
+                    uid = UID.ControlTrackbar,
+                    x = trackbar_rect.x,
+                    y = trackbar_rect.y,
+                    w = trackbar_rect.w,
+                    h = trackbar_rect.h,
+                    value = state.trackbar_value,
+                    trackbar_track_thickness = state.trackbar_thickness,
+                    trackbar_bar_width = state.trackbar_bar_width,
+                    trackbar_bar_height = state.trackbar_bar_height,
+                    trackbar_back_colors = track_colors,
+                    trackbar_border_colors = border_colors,
+                    trackbar_thumb_colors = colors,
                 })
             end)
     end
