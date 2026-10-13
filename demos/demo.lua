@@ -1815,8 +1815,6 @@ local function make_cards(view_width)
                     uid = UID.ControlSpinnerDefault,
                     x = 18,
                     y = 78,
-                    w = 210,
-                    h = 32,
                     value = state.spinner_values[1],
                 })
                 ugui.label({uid = UID.ControlSpinnerDefaultLabel, x = 246, y = 78, w = 430, h = 32, text = 'Default increment and vertical buttons', text_color = black, hittestable = false})
@@ -1825,8 +1823,6 @@ local function make_cards(view_width)
                     uid = UID.ControlSpinnerBounded,
                     x = 18,
                     y = 123,
-                    w = 210,
-                    h = 32,
                     value = state.spinner_values[2],
                     increment = 0.25,
                     minimum_value = 0,
@@ -1838,8 +1834,6 @@ local function make_cards(view_width)
                     uid = UID.ControlSpinnerHorizontal,
                     x = 18,
                     y = 168,
-                    w = 210,
-                    h = 32,
                     value = state.spinner_values[3],
                     increment = 5,
                     is_horizontal = true,
@@ -1852,8 +1846,6 @@ local function make_cards(view_width)
                     uid = UID.ControlSpinnerChildSlot,
                     x = 18,
                     y = 76,
-                    w = 300,
-                    h = 52,
                     value = 42,
                 }, function()
                     draw_child_slot_label(UID.ControlSpinnerChildLabel)

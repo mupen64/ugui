@@ -101,19 +101,10 @@ function ugui.spinner(control, fn)
         data = ugui.internal.control_data[control.uid]
         value = data.value
 
-        local textbox_width = control.w - button_size * 2
-        local render_rect = data.render_rect
-        local textbox_render_rect = {
-            x = render_rect.x,
-            y = render_rect.y,
-            width = textbox_width,
-            height = control.h,
-        }
-
         local new_text = ugui.textbox(ugui.internal.deep_merge(control.spinner_textbox_base, {
             uid = textbox_uid,
-            w = textbox_width,
-            h = control.h,
+            w = ugui.pct(1),
+            h = ugui.pct(1),
             is_enabled = control._enabled,
             opacity = control.opacity,
             text = tostring(value),
@@ -124,10 +115,7 @@ function ugui.spinner(control, fn)
             value = clamp_value(new_number)
         end
 
-        if control._enabled
-            and (ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, textbox_render_rect)
-                or ugui.internal.mouse_captured_control == textbox_uid)
-        then
+        if ugui.internal.hovered_control == textbox_uid or ugui.internal.mouse_captured_control == textbox_uid then
             if ugui.internal.environment._scroll_delta.y ~= 0 then
                 value = clamp_value(value + increment * ugui.internal.environment._scroll_delta.y)
             end
@@ -136,9 +124,8 @@ function ugui.spinner(control, fn)
         if control.is_horizontal then
             if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                     uid = button_1_uid,
-                    is_enabled = control._enabled and not (value == control.minimum_value),
-                    opacity = control.opacity,
-                    x = control.w - button_size * 2,
+                    is_enabled = value ~= control.minimum_value,
+                    x = ugui.pct(1),
                     w = button_size,
                     h = control.h,
                     text = '-',
@@ -149,11 +136,10 @@ function ugui.spinner(control, fn)
 
             if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                     uid = button_2_uid,
-                    is_enabled = control._enabled and not (value == control.maximum_value),
-                    opacity = control.opacity,
-                    x = control.w - button_size,
-                    w = button_size,
-                    h = control.h,
+                    is_enabled = value ~= control.maximum_value,
+                    x = ugui.pct(1) + ugui.px(button_size),
+                    w = ugui.px(button_size),
+                    h = ugui.pct(1),
                     text = '+',
                 }))
             then
@@ -162,11 +148,10 @@ function ugui.spinner(control, fn)
         else
             if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                     uid = button_1_uid,
-                    is_enabled = control._enabled and not (value == control.maximum_value),
-                    opacity = control.opacity,
-                    x = control.w - button_size * 2,
-                    w = button_size * 2,
-                    h = control.h / 2,
+                    is_enabled = value ~= control.maximum_value,
+                    x = ugui.pct(1),
+                    w = ugui.px(button_size),
+                    h = ugui.pct(0.5),
                     text = '+',
                 }))
             then
@@ -175,12 +160,11 @@ function ugui.spinner(control, fn)
 
             if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                     uid = button_2_uid,
-                    is_enabled = control._enabled and not (value == control.minimum_value),
-                    opacity = control.opacity,
-                    x = control.w - button_size * 2,
-                    y = control.h / 2,
-                    w = button_size * 2,
-                    h = control.h / 2,
+                    is_enabled = value ~= control.minimum_value,
+                    x = ugui.pct(1),
+                    y = ugui.pct(0.5),
+                    w = ugui.px(button_size),
+                    h = ugui.pct(0.5),
                     text = '-',
                 }))
             then
