@@ -27,7 +27,7 @@ BreitbandGraphics.internal = {
     ---@return FloatColor # The converted color.
     color_source_to_float_color = function(source)
         -- Match RawColor
-        if math.type(source) == "integer" then
+        if math.type(source) == 'integer' then
             return {
                 r = ((source >> 24) & 0xFF) / 255.0,
                 g = ((source >> 16) & 0xFF) / 255.0,
@@ -77,7 +77,7 @@ BreitbandGraphics.internal = {
             return BreitbandGraphics.internal.color_to_float(source)
         end
 
-        if type(source) == "table" then
+        if type(source) == 'table' then
             return BreitbandGraphics.internal.color_to_float({})
         end
 
