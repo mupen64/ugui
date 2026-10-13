@@ -1909,6 +1909,7 @@ local function make_cards(view_width)
                     h = 142,
                     items = tabcontrol_items,
                     selected_index = state.tabcontrol_index,
+                    tabcontrol_draw_frame = true,
                 }, function()
                     ugui.label({
                         uid = UID.ControlTabcontrolLabel,
@@ -1919,8 +1920,6 @@ local function make_cards(view_width)
                         font_size = 16,
                         hittestable = false,
                         fill = page_colors[state.tabcontrol_index],
-                        stroke = {r = 130, g = 140, b = 155},
-                        stroke_style = {width = 1},
                     })
                 end)
                 state.tabcontrol_index = result.selected_index

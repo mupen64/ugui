@@ -12,7 +12,7 @@
 ---@field public tabcontrol_gap_x? number The horizontal gap between tab headers.
 ---@field public tabcontrol_gap_y? number The vertical gap between rows of tab headers.
 ---@field public tabcontrol_toggle_button_base? table Base for tab headers.
----@field public tabcontrol_listbox_base? table Base for the content frame.
+---@field public tabcontrol_content_stroke_colors? table Base for the content frame.
 ---A tab control, which allows the user to choose from a list of tabs.
 
 local function tabcontrol_initialize_data(control, data)
@@ -27,7 +27,12 @@ ugui.tabcontrol_base = {
     tabcontrol_gap_x = 0,
     tabcontrol_gap_y = 0,
     tabcontrol_toggle_button_base = ugui.toggle_button_base,
-    tabcontrol_listbox_base = ugui.listbox_base,
+    tabcontrol_content_stroke_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
+    },
 }
 
 ---@class TabControlResult
@@ -113,18 +118,20 @@ function ugui.tabcontrol(control, fn)
             height = control.h - y - rail_size,
         }
 
+        local content_panel_stroke = nil
+        if control.tabcontrol_draw_frame then
+            content_panel_stroke = control.tabcontrol_content_stroke_colors[ugui.visual_states.normal]
+        end
+
         ugui.panel({
             uid = control.uid + ugui.internal.base_uids_per_control() + 1 + #control.items * ugui.toggle_button_uids(),
             y = content_rectangle.y,
             w = content_rectangle.width,
             h = content_rectangle.height,
+            stroke = content_panel_stroke
         }, fn)
     end, tabcontrol_initialize_data)
     local data = ugui.internal.control_data[control.uid]
-
-    if control.tabcontrol_draw_frame then
-        -- FIXME: Reimplement
-    end
 
     data.selected_index = selected_index
     data.signal_change = ugui.internal.process_signal_changes(
