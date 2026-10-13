@@ -52,15 +52,22 @@ end
 ---@param control Button
 ---@param data UguiControlData
 function ugui.button_logic(control, data)
-    local pressed = ugui.internal.clicked_control == control.uid
-    data.primary = pressed
-    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, data.primary)
 end
 
 ---Provides custom drawing for Button.
 ---@param control Button
 ---@param data UguiControlData
 function ugui.button_draw(control, data)
+end
+
+---@param e UguiClickEvent
+function ugui.button_click(e)
+    e.target_data.primary = true
+    e.handled = true
+    ugui.internal.on_next_frame(function()
+        e.target_data.primary = false
+    end)
 end
 
 ---Places a Button.
@@ -71,7 +78,7 @@ function ugui.button(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control = ugui.internal.deep_merge(ugui.button_base, control)
     control.logic = control.logic or ugui.button_logic
-
+    control.onclick = control.onclick or ugui.button_click
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
 
