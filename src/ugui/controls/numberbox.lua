@@ -18,7 +18,7 @@
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
 local function numberbox_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local button_1<const> = n
     n = n + ugui.button_uids()

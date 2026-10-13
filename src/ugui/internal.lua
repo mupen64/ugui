@@ -188,6 +188,10 @@ ugui.internal = {
     ---A full-brightness 256x256 color wheel, shared by all controls.
     colorpicker_circle_image = nil,
 
+    base_uids_per_control = function()
+        return 2
+    end,
+
     ---Runs a callback with a temporary scene parent, then restores the previous parent.
     ---@param parent SceneNode|SceneRoot
     ---@param fn fun(): ...
@@ -800,6 +804,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
         ugui.internal.control_data[control.uid] = {
             signal_change = ugui.signal_change_states.none,
             render_rect = {x = 0, y = 0, width = 0, height = 0},
+            ugui_scroll_x = 0,
+            ugui_scroll_y = 0,
         }
     end
 
@@ -865,6 +871,56 @@ local control_impl = function(control, control_type, fn, initialize_data)
         if not ok then
             error(error_message, 0)
         end
+    end
+
+    local function place_overflow_scrollbar(axis, uid_offset)
+        local is_horizontal = axis == 'x'
+        local has_overflow
+        local has_perpendicular_overflow
+        if is_horizontal then
+            has_overflow = control_data.ugui_scroll_has_x
+            has_perpendicular_overflow = control_data.ugui_scroll_has_y
+        else
+            has_overflow = control_data.ugui_scroll_has_y
+            has_perpendicular_overflow = control_data.ugui_scroll_has_x
+        end
+        local thickness = ugui.scrollbar_base.scrollbar_thickness
+        local rectangle = control_data.render_rect
+        local content_size = is_horizontal
+            and (control_data.ugui_scroll_content_width or rectangle.width)
+            or (control_data.ugui_scroll_content_height or rectangle.height)
+        local corner_inset = is_horizontal and has_perpendicular_overflow and thickness or 0
+        local track_length = math.max(0,
+            (is_horizontal and rectangle.width or rectangle.height) - corner_inset)
+        local bar_length = has_overflow and track_length or 0
+        local bar_thickness = has_overflow and math.min(thickness, is_horizontal and rectangle.height or rectangle.width) or 0
+        local value_key = is_horizontal and 'ugui_scroll_x' or 'ugui_scroll_y'
+        local ratio = content_size > 0 and math.min(1, track_length / content_size) or 1
+        local bar_value = ugui.scrollbar({
+            uid = control.uid + uid_offset,
+            x = is_horizontal and 0 or math.max(0, rectangle.width - bar_thickness),
+            y = is_horizontal and math.max(0, rectangle.height - bar_thickness) or 0,
+            w = is_horizontal and bar_length or bar_thickness,
+            h = is_horizontal and bar_thickness or bar_length,
+            value = control_data[value_key] or 0,
+            ratio = ratio,
+            hittestable = has_overflow == true,
+            z_index = math.huge,
+            _ugui_scrollbar_owner_uid = control.uid,
+            _ugui_scrollbar_axis = axis,
+        })
+        control_data[value_key] = bar_value
+    end
+
+    if control.x_overflow == 'scroll' then
+        ugui.internal.with_parent(scene_node, function()
+            place_overflow_scrollbar('x', 1)
+        end)
+    end
+    if control.y_overflow == 'scroll' then
+        ugui.internal.with_parent(scene_node, function()
+            place_overflow_scrollbar('y', 2)
+        end)
     end
 
     if control.tooltip and control.uid == ugui.internal.hovered_control

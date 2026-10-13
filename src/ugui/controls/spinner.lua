@@ -16,7 +16,7 @@
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
 local function spinner_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local textbox<const> = n
     n = n + ugui.textbox_uids()

@@ -30,7 +30,7 @@
 ---@field public closed boolean? Whether the close button was pressed.
 
 local function window_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local titlebar_panel<const> = n
     n = n + ugui.panel_uids()

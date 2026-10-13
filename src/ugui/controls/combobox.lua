@@ -18,7 +18,7 @@
 ---A combobox which allows the user to choose from a list of items.
 
 local function combobox_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local textbox<const> = n
     n = n + ugui.textbox_uids()

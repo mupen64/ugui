@@ -15,7 +15,7 @@
 ---TODO: Make wraparound optional
 
 local function carrousel_button_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local label_left<const> = n
     n = n + ugui.label_uids()

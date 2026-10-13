@@ -31,7 +31,7 @@ ugui.scrollbar_base = {
 ---Gets the number of UID slots reserved by a ScrollBar.
 ---@return integer
 function ugui.scrollbar_uids()
-    return 1
+    return ugui.internal.base_uids_per_control() + 1
 end
 
 ---@param control ScrollBar
@@ -48,7 +48,7 @@ function ugui.scrollbar_logic(control, data)
         local mouse_pos = ugui.internal.environment.mouse_position
         local current_pos = is_horizontal and (mouse_pos.x - data.render_rect.x) or (mouse_pos.y - data.render_rect.y)
         local track_length = (is_horizontal and data.render_rect.width or data.render_rect.height) - thumb_size
-        data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
+        data.value = track_length > 0 and ugui.internal.clamp(current_pos / track_length, 0, 1) or 0
     else
         if ugui.internal.mouse_captured_control == control.uid then
             local mouse_pos = ugui.internal.environment.mouse_position
@@ -68,7 +68,7 @@ function ugui.scrollbar_logic(control, data)
                 or (mouse_pos.y - data.render_rect.y - data.drag_offset)
             local track_length = (is_horizontal and data.render_rect.width or data.render_rect.height) - thumb_size
 
-            data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
+            data.value = track_length > 0 and ugui.internal.clamp(current_pos / track_length, 0, 1) or 0
         else
             data.drag_offset = nil
         end

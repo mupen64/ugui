@@ -10,7 +10,7 @@
 ---Gets the number of UID slots reserved by a Panel.
 ---@return integer
 function ugui.panel_uids()
-    return 1
+    return ugui.internal.base_uids_per_control() + 1
 end
 
 ---Places a Panel.

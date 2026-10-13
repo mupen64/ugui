@@ -750,6 +750,123 @@ function ugui.end_frame()
         data.render_rect.y = node.control.y + parent_render_rect.y + p.pt
     end)
 
+    local function update_scroll_metrics(node)
+        local control = node.control
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
+        local content_right = rectangle.x + rectangle.width
+        local content_bottom = rectangle.y + rectangle.height
+
+        local function include_descendants(descendant)
+            if descendant.control._ugui_scrollbar_owner_uid == control.uid then
+                return
+            end
+            local child_rect = ugui.internal.control_data[descendant.control.uid].render_rect
+            content_right = math.max(content_right, child_rect.x + child_rect.width)
+            content_bottom = math.max(content_bottom, child_rect.y + child_rect.height)
+            for i = 1, #descendant.children do
+                include_descendants(descendant.children[i])
+            end
+        end
+
+        for i = 1, #node.children do
+            include_descendants(node.children[i])
+        end
+
+        local content_width = math.max(rectangle.width, content_right - rectangle.x)
+        local content_height = math.max(rectangle.height, content_bottom - rectangle.y)
+        local scroll_x_enabled = control.x_overflow == 'scroll'
+        local scroll_y_enabled = control.y_overflow == 'scroll'
+        local thickness = ugui.scrollbar_base.scrollbar_thickness
+        local has_x_overflow = scroll_x_enabled and content_width > rectangle.width
+        local has_y_overflow = scroll_y_enabled and content_height > rectangle.height
+        local scrollbar_corner_padding = has_x_overflow and has_y_overflow and thickness or 0
+        local scrollable_width = content_width + scrollbar_corner_padding
+        local scrollable_height = content_height + scrollbar_corner_padding
+        data.ugui_scroll_content_width = scrollable_width
+        data.ugui_scroll_content_height = scrollable_height
+        data.ugui_scroll_range_x = scroll_x_enabled and math.max(0, scrollable_width - rectangle.width) or 0
+        data.ugui_scroll_range_y = scroll_y_enabled and math.max(0, scrollable_height - rectangle.height) or 0
+        data.ugui_scroll_has_x = has_x_overflow
+        data.ugui_scroll_has_y = has_y_overflow
+        data.ugui_scroll_x = data.ugui_scroll_has_x
+            and ugui.internal.clamp(data.ugui_scroll_x or 0, 0, 1) or 0
+        data.ugui_scroll_y = data.ugui_scroll_has_y
+            and ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1) or 0
+
+        for i = 1, #node.children do
+            local child = node.children[i]
+            local child_control = child.control
+            if child_control._ugui_scrollbar_owner_uid == control.uid then
+                local horizontal = child_control._ugui_scrollbar_axis == 'x'
+                local has_overflow
+                local perpendicular_overflow
+                if horizontal then
+                    has_overflow = data.ugui_scroll_has_x
+                    perpendicular_overflow = data.ugui_scroll_has_y
+                else
+                    has_overflow = data.ugui_scroll_has_y
+                    perpendicular_overflow = data.ugui_scroll_has_x
+                end
+                local child_data = ugui.internal.control_data[child_control.uid]
+                local corner_inset = horizontal and perpendicular_overflow and thickness or 0
+                local bar_length = has_overflow and math.max(0,
+                    (horizontal and rectangle.width or rectangle.height) - corner_inset) or 0
+                local bar_thickness = has_overflow and math.min(thickness,
+                    horizontal and rectangle.height or rectangle.width) or 0
+                local value = horizontal and data.ugui_scroll_x or data.ugui_scroll_y
+                local content_size = horizontal and scrollable_width or scrollable_height
+                local ratio = content_size > 0 and math.min(1, bar_length / content_size) or 1
+
+                child_control.x = horizontal and 0 or math.max(0, rectangle.width - bar_thickness)
+                child_control.y = horizontal and math.max(0, rectangle.height - bar_thickness) or 0
+                child_control.w = horizontal and bar_length or bar_thickness
+                child_control.h = horizontal and bar_thickness or bar_length
+                child_control.value = value
+                child_control.ratio = ratio
+                child_control.hittestable = has_overflow == true
+                child_data.render_rect.x = rectangle.x + child_control.x
+                child_data.render_rect.y = rectangle.y + child_control.y
+                child_data.render_rect.width = child_control.w
+                child_data.render_rect.height = child_control.h
+                child_data.value = value
+                child_data.primary = value
+            end
+        end
+
+        for i = 1, #node.children do
+            update_scroll_metrics(node.children[i])
+        end
+    end
+
+    for i = 1, #ugui.internal.scene_root.children do
+        update_scroll_metrics(ugui.internal.scene_root.children[i])
+    end
+
+    local function apply_scroll_offsets(node, offset_x, offset_y)
+        local control = node.control
+        local data = ugui.internal.control_data[control.uid]
+        data.render_rect.x = data.render_rect.x - offset_x
+        data.render_rect.y = data.render_rect.y - offset_y
+
+        local own_offset_x = control.x_overflow == 'scroll'
+            and (data.ugui_scroll_range_x or 0) * (data.ugui_scroll_x or 0) or 0
+        local own_offset_y = control.y_overflow == 'scroll'
+            and (data.ugui_scroll_range_y or 0) * (data.ugui_scroll_y or 0) or 0
+        for i = 1, #node.children do
+            local child = node.children[i]
+            if child.control._ugui_scrollbar_owner_uid == control.uid then
+                apply_scroll_offsets(child, offset_x, offset_y)
+            else
+                apply_scroll_offsets(child, offset_x + own_offset_x, offset_y + own_offset_y)
+            end
+        end
+    end
+
+    for i = 1, #ugui.internal.scene_root.children do
+        apply_scroll_offsets(ugui.internal.scene_root.children[i], 0, 0)
+    end
+
     -- 1. Input processing pass
     local section_start = ugui.DEBUG and os.clock()
     ugui.internal.do_input_processing()
@@ -960,10 +1077,25 @@ function ugui.end_frame()
             ugui.internal.draw_debug_control_state(control)
         end
 
-        if control.clip_children then
+        local clip_x = control.x_overflow == 'clip' or control.x_overflow == 'scroll'
+        local clip_y = control.y_overflow == 'clip' or control.y_overflow == 'scroll'
+        if clip_x or clip_y then
             current_painter:save()
             local data = ugui.internal.control_data[control.uid]
-            current_painter:clip(ugui.internal.rect_to_painter_rect(data.render_rect))
+            local rectangle = assert(data.render_rect)
+            local window_size = ugui.internal.environment.window_size or {x = 1000000, y = 1000000}
+            local unbounded_extent = math.max(window_size.x, window_size.y)
+            if unbounded_extent == math.maxinteger then
+                unbounded_extent = 1000000
+            else
+                unbounded_extent = math.min(unbounded_extent, 10000000)
+            end
+            current_painter:clip(ugui.internal.rect_to_painter_rect({
+                x = clip_x and rectangle.x or rectangle.x + rectangle.width / 2 - unbounded_extent,
+                y = clip_y and rectangle.y or rectangle.y + rectangle.height / 2 - unbounded_extent,
+                width = clip_x and rectangle.width or unbounded_extent * 2,
+                height = clip_y and rectangle.height or unbounded_extent * 2,
+            }))
         end
 
         local children = ugui.internal.get_sorted_scene_children(node)
@@ -971,7 +1103,7 @@ function ugui.end_frame()
             draw_scene_node(children[i])
         end
 
-        if control.clip_children then
+        if clip_x or clip_y then
             current_painter:restore()
         end
         current_painter:restore()

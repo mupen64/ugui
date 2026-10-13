@@ -554,10 +554,18 @@ function ugui.internal.is_point_inside_clip_ancestors(point, node)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
         local control = ancestor.control
-        if control.clip_children then
+        local clip_x = control.x_overflow == 'clip' or control.x_overflow == 'scroll'
+        local clip_y = control.y_overflow == 'clip' or control.y_overflow == 'scroll'
+        if clip_x or clip_y then
             local data = ugui.internal.control_data[control.uid]
             local test_point = ugui.internal.normalize_point(point, control)
-            if not ugui.internal.point_in_rect(test_point, data.render_rect) then
+            local rectangle = data.render_rect
+            if clip_x and
+                (test_point.x < rectangle.x or test_point.x > rectangle.x + rectangle.width) then
+                return false
+            end
+            if clip_y and
+                (test_point.y < rectangle.y or test_point.y > rectangle.y + rectangle.height) then
                 return false
             end
         end

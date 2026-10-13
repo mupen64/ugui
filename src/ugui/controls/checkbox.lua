@@ -15,7 +15,7 @@
 ---A checkbox which can be toggled on and off.
 
 local function checkbox_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local panel_indicator<const> = n
     n = n + ugui.panel_uids()

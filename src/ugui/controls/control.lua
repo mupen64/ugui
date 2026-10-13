@@ -38,6 +38,7 @@
 ---@alias UguiBackgroundRepeat "repeat" | "repeat-x" | "repeat-y" | "no-repeat"
 
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
+---@alias UguiOverflow "visible" | "clip" | "scroll"
 
 ugui.tooltip_style = {
     delay = 0.2,
@@ -58,7 +59,9 @@ ugui.tooltip_style = {
 ---@class UguiControlData
 ---@field public render_rect UguiRect? The control's bounds in screen coordinates. Takes one frame to stabilize to non-nil after a control is placed.
 ---@field public desired_size UguiVector2? The control's desired size. Takes one frame to stabilize to non-nil after a control is placed.
----@field primary any The primary return value.
+---@field public ugui_scroll_x number? Horizontal scroll position, normalized to [0, 1].
+---@field public ugui_scroll_y number? Vertical scroll position, normalized to [0, 1].
+---@field public primary any The primary return value.
 ---@field signal_change SignalChangeState The signal change state.
 ---@field [string] any User data.
 ---Represents cross-frame persistent data for a control.
@@ -81,7 +84,8 @@ ugui.tooltip_style = {
 ---@field public px number? Left/right padding. Equivalent to setting `pl` and `pr` to the same value. Defaults to `0`.
 ---@field public py number? Top/bottom padding. Equivalent to setting `pt` and `pb` to the same value. Defaults to `0`.
 ---@field public p number? Left/right/top/bottom padding. Equivalent to setting `pl`, `pr`, `pt`, and `pb` to the same value. Defaults to `0`.
----@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
+---@field public x_overflow UguiOverflow? How child controls overflow this control horizontally. Defaults to "visible". "scroll" clips overflowing children and creates a horizontal scrollbar at `uid + 1` when needed.
+---@field public y_overflow UguiOverflow? How child controls overflow this control vertically. Defaults to "visible". "scroll" clips overflowing children and creates a vertical scrollbar at `uid + 2` when needed.
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.

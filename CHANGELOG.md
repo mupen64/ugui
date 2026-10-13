@@ -7,6 +7,7 @@
 - Added padding support.
 - Added `UguiControl.rotate_z`.
 - Added unit support
+- Added `UguiControl.x_overflow` and `UguiControl.y_overflow`
 
 ### ⚡ Performance
 
@@ -238,8 +239,6 @@ Draw control graphics in the `Control.draw` callback instead.
 Controls can now be nested, with child controls being positioned relative to their parents.
 
 Many UI patterns benefit from establishing a hierarchy, so you'll want to check and introduce hierarchies where appropriate.
-
-You can configure clipping behavior with `Control.clip_children`.
 
 Some properties on `Control` are now inherited, read the API definition for more details.
 

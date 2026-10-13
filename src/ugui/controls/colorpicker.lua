@@ -97,7 +97,7 @@ ugui.colorpicker_base = {
 ---Gets the number of UID slots reserved by a ColorPicker.
 ---@return integer
 function ugui.colorpicker_uids()
-    return 1
+    return ugui.internal.base_uids_per_control() + 1
 end
 
 ---@param control ColorPicker

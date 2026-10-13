@@ -20,7 +20,7 @@
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
 local function listbox_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local scrollbar_1<const> = n
     n = n + ugui.scrollbar_uids()

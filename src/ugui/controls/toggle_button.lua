@@ -12,7 +12,7 @@
 ---A button which can be toggled on and off.
 
 local function toggle_button_get_uids()
-    local n = 1
+    local n = ugui.internal.base_uids_per_control() + 1
 
     local label<const> = n
     n = n + ugui.label_uids()

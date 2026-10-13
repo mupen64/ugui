@@ -309,6 +309,13 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV30', function
         ControlCoreLengthOffsetTrackbar = enum_next(ugui.trackbar_uids()),
         ControlCoreLengthPercentLabel = enum_next(ugui.label_uids()),
         ControlCoreLengthOffsetLabel = enum_next(ugui.label_uids()),
+        CardCoreOverflow = enum_next(card_uid_count),
+        ControlCoreOverflowPanel = enum_next(ugui.panel_uids()),
+        ControlCoreOverflowButton = enum_next(ugui.button_uids()),
+        ControlCoreOverflowXCarrousel = enum_next(ugui.carrousel_button_uids()),
+        ControlCoreOverflowYCarrousel = enum_next(ugui.carrousel_button_uids()),
+        ControlCoreOverflowXLabel = enum_next(ugui.label_uids()),
+        ControlCoreOverflowYLabel = enum_next(ugui.label_uids()),
     }
 end)
 
@@ -379,6 +386,8 @@ local state = {
     core_rotation_checked = true,
     core_length_percent = 0.55,
     core_length_offset = 18,
+    core_overflow_x_index = 1,
+    core_overflow_y_index = 1,
 }
 
 local richtext_alignments = {
@@ -387,6 +396,7 @@ local richtext_alignments = {
     'End [icon:arrow_right]',
 }
 local label_layout_alignments = {'Start', 'Center', 'End'}
+local overflow_values = {'visible', 'clip', 'scroll'}
 local label_layout_alignment_values = {
     ugui.alignment.start,
     ugui.alignment.center,
@@ -488,7 +498,8 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         stroke = {r = 215, g = 220, b = 228},
         stroke_style = {width = 1},
         border_radius = {x = 8, y = 8},
-        clip_children = true,
+        x_overflow = 'clip',
+        y_overflow = 'clip',
     }, function()
         ugui.label({
             uid = uid + card_panel_uid_count,
@@ -627,7 +638,8 @@ local function make_cards(view_width)
                     fill = {r = 238, g = 246, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 2},
-                    clip_children = true,
+                    x_overflow = 'clip',
+                    y_overflow = 'clip',
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreLengthButton,
@@ -743,29 +755,73 @@ local function make_cards(view_width)
                     value = state.core_rotation_value,
                 })
             end)
-        add('CoreClipChildren', 'Child clipping',
-            'The child button extends beyond the panel, but the panel clips anything outside its bounds.',
-            function()
+        add('CoreOverflow', 'Child overflow',
+            'Choose whether overflowing children remain visible, are clipped, or can be scrolled on each axis.',
+            function(width)
+                local panel_width = math.max(150, math.min(360, width - 36))
                 ugui.panel({
-                    uid = UID.ControlCoreClipPanel,
-                    x = 45,
-                    y = 78,
-                    w = 250,
-                    h = 66,
+                    uid = UID.ControlCoreOverflowPanel,
+                    x = (width - panel_width) / 2,
+                    y = 72,
+                    w = panel_width,
+                    h = 92,
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 2},
-                    clip_children = true,
+                    x_overflow = overflow_values[state.core_overflow_x_index],
+                    y_overflow = overflow_values[state.core_overflow_y_index],
                 }, function()
                     ugui.button({
-                        uid = UID.ControlCoreClipParentButton,
-                        x = 170,
-                        y = 12,
-                        w = 120,
-                        h = 42,
-                        text = 'Clipped child',
+                        uid = UID.ControlCoreOverflowButton,
+                        x = panel_width - 76,
+                        y = 58,
+                        w = 140,
+                        h = 48,
+                        text = 'Overflowing child',
                     })
                 end)
+
+                local option_width = math.max(1, (width - 48) / 2)
+                ugui.label({
+                    uid = UID.ControlCoreOverflowXLabel,
+                    x = 18,
+                    y = 180,
+                    w = option_width,
+                    h = 18,
+                    text = 'Horizontal overflow',
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.core_overflow_x_index = ugui.carrousel_button({
+                    uid = UID.ControlCoreOverflowXCarrousel,
+                    x = 18,
+                    y = 202,
+                    w = option_width,
+                    h = 28,
+                    items = overflow_values,
+                    selected_index = state.core_overflow_x_index,
+                    font_size = 12,
+                })
+                ugui.label({
+                    uid = UID.ControlCoreOverflowYLabel,
+                    x = 30 + option_width,
+                    y = 180,
+                    w = option_width,
+                    h = 18,
+                    text = 'Vertical overflow',
+                    text_color = black,
+                    hittestable = false,
+                })
+                state.core_overflow_y_index = ugui.carrousel_button({
+                    uid = UID.ControlCoreOverflowYCarrousel,
+                    x = 30 + option_width,
+                    y = 202,
+                    w = option_width,
+                    h = 28,
+                    items = overflow_values,
+                    selected_index = state.core_overflow_y_index,
+                    font_size = 12,
+                })
             end)
         add('CoreFontInheritance', 'Inherited font properties',
             'Children inherit font properties; wrap, clip, fit, and alignment apply directly to the child label.',
@@ -1095,7 +1151,8 @@ local function make_cards(view_width)
                     fill = {r = 245, g = 245, b = 230},
                     stroke = {r = 100, g = 100, b = 70},
                     stroke_style = {width = 1},
-                    clip_children = true,
+                    x_overflow = 'clip',
+                    y_overflow = 'clip',
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreEnabledButton,
@@ -1984,7 +2041,8 @@ local function make_cards(view_width)
                         closable = state.window_options.closable,
                         fill = {r = 255, g = 255, b = 255},
                         stroke = {r = 145, g = 151, b = 162},
-                        clip_children = true,
+                        x_overflow = 'clip',
+                        y_overflow = 'clip',
                     }, function()
                         ugui.panel({
                             uid = UID.ControlWindowContentPanel,
@@ -2518,7 +2576,8 @@ local function place_stress_nested_panels(level, width, height)
         y = inset,
         w = panel_width,
         h = panel_height,
-        clip_children = true,
+        x_overflow = 'clip',
+        y_overflow = 'clip',
     }, function()
         place_stress_nested_panels(level + 1, panel_width, panel_height)
     end)
@@ -2536,7 +2595,8 @@ local function draw_stress_content(window_width, window_height)
         h = viewport_height,
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
-        clip_children = true,
+        x_overflow = 'clip',
+        y_overflow = 'clip',
         hittestable = false,
     }, function()
         place_stress_nested_panels(1, viewport_width, viewport_height)
@@ -2588,7 +2648,8 @@ local function draw_tab_content(window_width, window_height)
         h = viewport_height,
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
-        clip_children = true,
+        x_overflow = 'clip',
+        y_overflow = 'clip',
         hittestable = false,
     }, function()
         local y = 14 - scroll * scroll_max

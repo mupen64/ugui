@@ -81,7 +81,7 @@ ugui.joystick_base = {
 ---Gets the number of UID slots reserved by a Joystick.
 ---@return integer
 function ugui.joystick_uids()
-    return 1
+    return ugui.internal.base_uids_per_control() + 1
 end
 
 ---@param control Joystick

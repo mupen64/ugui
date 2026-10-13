@@ -38,7 +38,7 @@ ugui.tabcontrol_base = {
 ---@param item_count integer The amount of items passed in to the TabControl.
 ---@return integer
 function ugui.tabcontrol_uids(item_count)
-    return 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
+    return ugui.internal.base_uids_per_control() + 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
 end
 
 ---@param control TabControl
@@ -58,7 +58,7 @@ function ugui.tabcontrol(control, fn)
     control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
     local selected_index = control.selected_index
     local content_rectangle
-    local current_uid = control.uid + 1
+    local current_uid = control.uid + ugui.internal.base_uids_per_control() + 1
 
     control.logic = control.logic or ugui.tabcontrol_logic
     ugui.internal.control(control, 'tabcontrol', function()
@@ -114,7 +114,7 @@ function ugui.tabcontrol(control, fn)
         }
 
         ugui.panel({
-            uid = control.uid + 1 + #control.items * ugui.toggle_button_uids(),
+            uid = control.uid + ugui.internal.base_uids_per_control() + 1 + #control.items * ugui.toggle_button_uids(),
             y = content_rectangle.y,
             w = content_rectangle.width,
             h = content_rectangle.height,
