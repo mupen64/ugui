@@ -54,34 +54,6 @@ local listbox_measure = function(control)
     return {x = w, y = h}
 end
 
-ugui.listbox_base = {
-    listbox_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    listbox_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
-    },
-    listbox_item_height = 15,
-    listbox_scrollbar_base = ugui.scrollbar_base,
-    listbox_item_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    listbox_item_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
-    },
-}
 
 ---Gets the number of UID slots reserved by a ListBox.
 ---@return integer
@@ -316,6 +288,38 @@ function ugui.listbox_draw(control, data)
     p:restore()
 end
 
+ugui.listbox_base = {
+    listbox_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    listbox_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
+    },
+    listbox_item_height = 15,
+    listbox_scrollbar_base = ugui.scrollbar_base,
+    listbox_item_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    listbox_item_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+    draw = ugui.listbox_draw,
+    measure = listbox_measure,
+    logic = ugui.listbox_logic,
+}
+
 ---Places a ListBox.
 ---@param control ListBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
@@ -327,9 +331,6 @@ function ugui.listbox(control, fn)
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.listbox_base, control)
-    control.draw = control.draw or ugui.listbox_draw
-    control.measure = control.measure or listbox_measure
-    control.logic = control.logic or ugui.listbox_logic
 
     local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1
     local scrollbar_2_uid<const> = control.uid + listbox_uids.scrollbar_2

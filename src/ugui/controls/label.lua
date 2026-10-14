@@ -72,6 +72,11 @@ function ugui.label_draw(control, data)
     })
 end
 
+ugui.label_base = {
+    draw = ugui.label_draw,
+    measure = label_measure,
+}
+
 ---Places a Label.
 ---@param control Label The control table.
 ---@param fn fun()? A callback whose placed controls become children of the label.
@@ -102,8 +107,7 @@ function ugui.label(control, fn)
     if control.hittestable == nil then
         control.hittestable = false
     end
-    control.draw = control.draw or ugui.label_draw
-    control.measure = control.measure or label_measure
+    control = ugui.internal.deep_merge(ugui.label_base, control)
 
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta

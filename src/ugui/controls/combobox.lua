@@ -53,15 +53,6 @@ local function combobox_initialize_data(control, data)
     data.search_text = nil
 end
 
-ugui.combobox_base = {
-    combobox_back_colors = ugui.button_base.button_back_colors,
-    combobox_border_colors = ugui.button_base.button_border_colors,
-    combobox_text_colors = ugui.button_base.button_text_colors,
-    combobox_button_base = ugui.button_base,
-    combobox_textbox_base = ugui.textbox_base,
-    combobox_listbox_base = ugui.listbox_base,
-}
-
 ---Gets the number of UID slots reserved by a ComboBox.
 ---@return integer
 function ugui.combobox_uids()
@@ -103,6 +94,17 @@ end
 function ugui.combobox_draw(control, data)
 end
 
+ugui.combobox_base = {
+    combobox_back_colors = ugui.button_base.button_back_colors,
+    combobox_border_colors = ugui.button_base.button_border_colors,
+    combobox_text_colors = ugui.button_base.button_text_colors,
+    combobox_button_base = ugui.button_base,
+    combobox_textbox_base = ugui.textbox_base,
+    combobox_listbox_base = ugui.listbox_base,
+    draw = ugui.combobox_draw,
+    logic = ugui.combobox_logic,
+}
+
 ---Places a ComboBox.
 ---
 ---When preview_change is set, `meta.signal_change == ugui.signal_change_states.ended` may be used to determine when the combobox was closed to confirm the new selection.
@@ -114,7 +116,6 @@ function ugui.combobox(control, fn)
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
     control = ugui.internal.deep_merge(ugui.combobox_base, control)
-    control.draw = control.draw or ugui.combobox_draw
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button
@@ -124,7 +125,6 @@ function ugui.combobox(control, fn)
     local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
 
     local button_size<const> = 30
-    control.logic = control.logic or ugui.combobox_logic
     ugui.internal.control(control, 'combobox', function()
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]

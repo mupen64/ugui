@@ -124,42 +124,6 @@ local function menu_hittest(control, point)
     return false
 end
 
-ugui.menu_base = {
-    menu_overlap_size = 3,
-    menu_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
-    },
-    menu_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    menu_item_height = 22,
-    menu_item_left_padding = 32,
-    menu_item_right_padding = 32,
-    menu_item_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
-    },
-    menu_item_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    menu_item_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#6D6D6D'),
-    },
-}
 
 ---Gets the number of UID slots reserved by a Menu.
 ---@return integer
@@ -331,6 +295,46 @@ function ugui.menu_draw(control, data)
     end
 end
 
+ugui.menu_base = {
+    menu_overlap_size = 3,
+    menu_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
+    },
+    menu_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    menu_item_height = 22,
+    menu_item_left_padding = 32,
+    menu_item_right_padding = 32,
+    menu_item_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
+    },
+    menu_item_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    menu_item_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#6D6D6D'),
+    },
+    draw = ugui.menu_draw,
+    hittest = menu_hittest,
+    logic = ugui.menu_logic,
+}
+
 ---Places a Menu.
 ---@param control Menu The control table.
 ---@return MenuResult, Meta # The menu result.
@@ -345,9 +349,6 @@ function ugui.menu(control)
     local size = menu_size(control.items, control)
     control.w = size.width
     control.h = size.height
-    control.draw = control.draw or ugui.menu_draw
-    control.hittest = control.hittest or menu_hittest
-    control.logic = control.logic or ugui.menu_logic
 
     local result = ugui.internal.control(control, 'menu', nil, menu_init)
     return result.primary, result.meta

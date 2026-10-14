@@ -52,16 +52,6 @@ local function numberbox_measure(control)
     }
 end
 
-ugui.numberbox_base = {
-    numberbox_font_scale = 1.5,
-    numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
-    numberbox_font_name = 'Consolas',
-    numberbox_sign_button_size = 30,
-    numberbox_back_colors = ugui.textbox_base.textbox_back_colors,
-    numberbox_border_colors = ugui.textbox_base.textbox_border_colors,
-    numberbox_text_colors = ugui.textbox_base.textbox_text_colors,
-    numberbox_button_base = ugui.button_base,
-}
 
 ---Gets the number of UID slots reserved by a NumberBox.
 ---@return integer
@@ -255,6 +245,20 @@ function ugui.numberbox_draw(control, data)
     end
 end
 
+ugui.numberbox_base = {
+    numberbox_font_scale = 1.5,
+    numberbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
+    numberbox_font_name = 'Consolas',
+    numberbox_sign_button_size = 30,
+    numberbox_back_colors = ugui.textbox_base.textbox_back_colors,
+    numberbox_border_colors = ugui.textbox_base.textbox_border_colors,
+    numberbox_text_colors = ugui.textbox_base.textbox_text_colors,
+    numberbox_button_base = ugui.button_base,
+    measure = numberbox_measure,
+    draw = ugui.numberbox_draw,
+    logic = ugui.numberbox_logic,
+}
+
 ---Places a NumberBox.
 ---@param control NumberBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
@@ -277,9 +281,6 @@ function ugui.numberbox(control, fn)
         y = 0,
         w = width_is_auto and ugui.auto() or ugui.pct(1) - ugui.px(sign_width),
         h = height_is_auto and ugui.auto() or ugui.pct(1),
-        measure = control.measure or numberbox_measure,
-        draw = control.draw or ugui.numberbox_draw,
-        logic = control.logic or ugui.numberbox_logic,
     })
 
     local result

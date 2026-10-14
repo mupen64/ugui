@@ -21,27 +21,6 @@ local function toggle_button_get_uids()
 end
 local toggle_button_uids<const> = toggle_button_get_uids()
 
----Contains additional styling format for ToggleButton in an unstructured format.
-ugui.toggle_button_base = {
-    toggle_button_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCE4F7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    toggle_button_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#ADADAD'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#005499'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#BFBFBF'),
-    },
-    toggle_button_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
-    },
-}
 
 ---Gets the number of UID slots reserved by a ToggleButton.
 ---@return integer
@@ -71,6 +50,29 @@ end
 function ugui.toggle_button_draw(control, data)
 end
 
+---Contains additional styling format for ToggleButton in an unstructured format.
+ugui.toggle_button_base = {
+    toggle_button_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCE4F7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    toggle_button_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#ADADAD'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#005499'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#BFBFBF'),
+    },
+    toggle_button_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+    logic = ugui.toggle_button_logic,
+}
+
 ---Places a ToggleButton.
 ---@param control ToggleButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
@@ -79,7 +81,6 @@ function ugui.toggle_button(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control = ugui.internal.deep_merge(ugui.toggle_button_base, control)
-    control.logic = control.logic or ugui.toggle_button_logic
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if visual_state ~= ugui.visual_states.disabled and control.is_checked then

@@ -35,12 +35,6 @@ local function spinner_initialize_data(control, data)
     data.value = control.value or 0
 end
 
-ugui.spinner_base = {
-    spinner_button_size = 15,
-    spinner_textbox_base = ugui.textbox_base,
-    spinner_button_base = ugui.button_base,
-}
-
 ---Gets the number of UID slots reserved by a Spinner.
 ---@return integer
 function ugui.spinner_uids()
@@ -53,6 +47,13 @@ function ugui.spinner_logic(control, data)
     data.value = control.value or 0
     data.primary = data.value
 end
+
+ugui.spinner_base = {
+    spinner_button_size = 15,
+    spinner_textbox_base = ugui.textbox_base,
+    spinner_button_base = ugui.button_base,
+    logic = ugui.spinner_logic,
+}
 
 ---Places a Spinner.
 ---@param control Spinner The control table.
@@ -70,7 +71,6 @@ function ugui.spinner(control, fn)
     ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
         'expected is_horizontal to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.spinner_base, control)
-    control.logic = control.logic or ugui.spinner_logic
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
     local button_1_uid<const> = control.uid + spinner_uids.button_1

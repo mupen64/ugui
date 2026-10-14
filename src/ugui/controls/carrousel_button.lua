@@ -29,12 +29,6 @@ local function carrousel_button_get_uids()
 end
 local carrousel_button_uids<const> = carrousel_button_get_uids()
 
-ugui.carrousel_button_base = {
-    carrousel_button_back_colors = ugui.button_base.button_back_colors,
-    carrousel_button_border_colors = ugui.button_base.button_border_colors,
-    carrousel_button_text_colors = ugui.button_base.button_text_colors,
-    px = 2,
-}
 
 ---Gets the number of UID slots reserved by a CarrouselButton.
 ---@return integer
@@ -76,6 +70,15 @@ end
 function ugui.carrousel_button_draw(control, data)
 end
 
+ugui.carrousel_button_base = {
+    carrousel_button_back_colors = ugui.button_base.button_back_colors,
+    carrousel_button_border_colors = ugui.button_base.button_border_colors,
+    carrousel_button_text_colors = ugui.button_base.button_text_colors,
+    px = 2,
+    draw = ugui.carrousel_button_draw,
+    logic = ugui.carrousel_button_logic,
+}
+
 ---Places a CarrouselButton.
 ---@param control CarrouselButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the control.
@@ -84,8 +87,6 @@ function ugui.carrousel_button(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control = ugui.internal.deep_merge(ugui.carrousel_button_base, control)
-    control.draw = control.draw or ugui.carrousel_button_draw
-    control.logic = control.logic or ugui.carrousel_button_logic
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text

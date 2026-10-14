@@ -30,53 +30,6 @@ local function joystick_visual_state(control)
     return visual_state
 end
 
-ugui.joystick_base = {
-    joystick_tip_size = 8,
-    joystick_border_colors = ugui.button_base.button_border_colors,
-    joystick_frame_back_colors = ugui.button_base.button_back_colors,
-    joystick_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    joystick_outline_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#000000'),
-    },
-    joystick_tip_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
-    },
-    joystick_line_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#0000FF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0000FF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0000FF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#8080FF'),
-    },
-    joystick_inner_mag_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF000022'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF000022'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF000022'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
-    },
-    joystick_outer_mag_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
-    },
-    joystick_mag_thicknesses = {
-        [ugui.visual_states.normal] = 2,
-        [ugui.visual_states.hovered] = 2,
-        [ugui.visual_states.active] = 2,
-        [ugui.visual_states.disabled] = 2,
-    },
-}
 
 ---Gets the number of UID slots reserved by a Joystick.
 ---@return integer
@@ -174,6 +127,56 @@ function ugui.joystick_draw(control, data)
     p:fill(ugui.internal.color_source_to_painter_color(control.joystick_tip_colors[visual_state]))
 end
 
+ugui.joystick_base = {
+    joystick_tip_size = 8,
+    joystick_border_colors = ugui.button_base.button_border_colors,
+    joystick_frame_back_colors = ugui.button_base.button_back_colors,
+    joystick_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    joystick_outline_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#000000'),
+    },
+    joystick_tip_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
+    },
+    joystick_line_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#0000FF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0000FF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0000FF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#8080FF'),
+    },
+    joystick_inner_mag_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF000022'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF000022'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF000022'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
+    },
+    joystick_outer_mag_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FF0000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FF8080'),
+    },
+    joystick_mag_thicknesses = {
+        [ugui.visual_states.normal] = 2,
+        [ugui.visual_states.hovered] = 2,
+        [ugui.visual_states.active] = 2,
+        [ugui.visual_states.disabled] = 2,
+    },
+    draw = ugui.joystick_draw,
+    logic = ugui.joystick_logic,
+}
+
 ---Places a Joystick.
 ---@param control Joystick The control table.
 ---@param fn fun()? A callback whose placed controls become children of the joystick.
@@ -189,8 +192,6 @@ function ugui.joystick(control, fn)
     ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number',
         'expected y_snap to be nil or number')
     control = ugui.internal.deep_merge(ugui.joystick_base, control)
-    control.draw = control.draw or ugui.joystick_draw
-    control.logic = control.logic or ugui.joystick_logic
     local result = ugui.internal.control(control, 'joystick', function()
         local visual_state = joystick_visual_state(control)
         local frame_back = control.joystick_frame_back_colors or control.joystick_back_colors

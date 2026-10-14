@@ -14,29 +14,6 @@
 ---@field public trackbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
 ---A trackbar which can have its value adjusted.
 
-ugui.trackbar_base = {
-    trackbar_track_thickness = 2,
-    trackbar_bar_width = 6,
-    trackbar_bar_height = 16,
-    trackbar_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E7EAEA'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E7EAEA'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#E7EAEA'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#E7EAEA'),
-    },
-    trackbar_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#D6D6D6'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#D6D6D6'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#D6D6D6'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#D6D6D6'),
-    },
-    trackbar_thumb_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#007AD9'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-}
 
 ---Gets the number of UID slots reserved by a Trackbar.
 ---@return integer
@@ -127,6 +104,32 @@ function ugui.trackbar_draw(control, data)
     p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_thumb_colors[visual_state]))
 end
 
+ugui.trackbar_base = {
+    trackbar_track_thickness = 2,
+    trackbar_bar_width = 6,
+    trackbar_bar_height = 16,
+    trackbar_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E7EAEA'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E7EAEA'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#E7EAEA'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#E7EAEA'),
+    },
+    trackbar_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#D6D6D6'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#D6D6D6'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#D6D6D6'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#D6D6D6'),
+    },
+    trackbar_thumb_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#007AD9'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    draw = ugui.trackbar_draw,
+    logic = ugui.trackbar_logic,
+}
+
 ---Places a Trackbar.
 ---@param control Trackbar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
@@ -134,8 +137,6 @@ end
 function ugui.trackbar(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control = ugui.internal.deep_merge(ugui.trackbar_base, control)
-    control.draw = control.draw or ugui.trackbar_draw
-    control.logic = control.logic or ugui.trackbar_logic
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

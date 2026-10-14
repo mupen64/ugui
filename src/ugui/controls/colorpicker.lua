@@ -82,17 +82,6 @@ local function colorpicker_hittest(control, point)
         (band.width > 0 and band.height > 0 and ugui.internal.point_in_rect(point, band))
 end
 
-ugui.colorpicker_base = {
-    colorpicker_hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
-    colorpicker_marker_border = '#000000',
-    colorpicker_marker_fill = '#FFFFFFFF',
-    colorpicker_outline = '#000000',
-    colorpicker_disabled_outline = '#808080',
-    colorpicker_white = {r = 1, g = 1, b = 1, a = 1},
-    colorpicker_transparent_white = {r = 1, g = 1, b = 1, a = 0},
-    colorpicker_black = {r = 0, g = 0, b = 0, a = 1},
-    colorpicker_transparent_black = {r = 0, g = 0, b = 0, a = 0},
-}
 
 ---Gets the number of UID slots reserved by a ColorPicker.
 ---@return integer
@@ -538,6 +527,21 @@ function ugui.colorpicker_draw(control, data)
     end
 end
 
+ugui.colorpicker_base = {
+    colorpicker_hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
+    colorpicker_marker_border = '#000000',
+    colorpicker_marker_fill = '#FFFFFFFF',
+    colorpicker_outline = '#000000',
+    colorpicker_disabled_outline = '#808080',
+    colorpicker_white = {r = 1, g = 1, b = 1, a = 1},
+    colorpicker_transparent_white = {r = 1, g = 1, b = 1, a = 0},
+    colorpicker_black = {r = 0, g = 0, b = 0, a = 1},
+    colorpicker_transparent_black = {r = 0, g = 0, b = 0, a = 0},
+    hittest = colorpicker_hittest,
+    draw = ugui.colorpicker_draw,
+    logic = ugui.colorpicker_logic,
+}
+
 ---Places a ColorPicker.
 ---@param control ColorPicker The control table.
 ---@param fn fun()? A callback whose placed controls become children of the color picker.
@@ -557,9 +561,6 @@ function ugui.colorpicker(control, fn)
         'expected band_position to be nil, right, top, left, bottom, or none')
 
     control = ugui.internal.deep_merge(ugui.colorpicker_base, control)
-    control.hittest = control.hittest or colorpicker_hittest
-    control.draw = control.draw or ugui.colorpicker_draw
-    control.logic = control.logic or ugui.colorpicker_logic
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
 end

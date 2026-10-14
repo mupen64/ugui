@@ -79,18 +79,18 @@ local function window_draw_resize_handle(control)
         'diagonal_grip_bottom_right')
 end
 
+---Gets the number of UID slots reserved by a Window.
+---@return integer
+function ugui.window_uids()
+    return window_uids.total
+end
+
 ugui.window_base = {
     window_back_colors = ugui.button_base.button_back_colors,
     window_border_colors = ugui.button_base.button_border_colors,
     window_text_colors = ugui.button_base.button_text_colors,
     window_button_base = ugui.button_base,
 }
-
----Gets the number of UID slots reserved by a Window.
----@return integer
-function ugui.window_uids()
-    return window_uids.total
-end
 
 ---Places a Window.
 ---@param control UguiWindow The control table.

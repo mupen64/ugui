@@ -21,27 +21,6 @@ local function button_get_uids()
 end
 local button_uids<const> = button_get_uids()
 
----Contains additional styling format for Button in an unstructured format.
-ugui.button_base = {
-    button_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCE4F7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    button_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#ADADAD'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#005499'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#BFBFBF'),
-    },
-    button_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
-    },
-}
 
 ---Gets the number of UID slots reserved by a Button.
 ---@return integer
@@ -70,6 +49,30 @@ function ugui.button_click(e)
     end)
 end
 
+---Provides additional styling format for Button in an unstructured format.
+ugui.button_base = {
+    button_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCE4F7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    button_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#ADADAD'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#005499'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#BFBFBF'),
+    },
+    button_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+    logic = ugui.button_logic,
+    onclick = ugui.button_click,
+}
+
 ---Places a Button.
 ---@param control Button The control table.
 ---@param fn fun()? A callback whose placed controls become children of the button.
@@ -77,8 +80,6 @@ end
 function ugui.button(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control = ugui.internal.deep_merge(ugui.button_base, control)
-    control.logic = control.logic or ugui.button_logic
-    control.onclick = control.onclick or ugui.button_click
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
 

@@ -21,19 +21,6 @@ local function tabcontrol_initialize_data(control, data)
     data.selected_index = control.selected_index
 end
 
-ugui.tabcontrol_base = {
-    tabcontrol_rail_size = 17,
-    tabcontrol_draw_frame = true,
-    tabcontrol_gap_x = 0,
-    tabcontrol_gap_y = 0,
-    tabcontrol_toggle_button_base = ugui.toggle_button_base,
-    tabcontrol_content_stroke_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
-    },
-}
 
 ---@class TabControlResult
 ---@field public selected_index integer The index of the selected tab.
@@ -52,6 +39,21 @@ function ugui.tabcontrol_logic(control, data)
     data.primary = data.selected_index
 end
 
+ugui.tabcontrol_base = {
+    tabcontrol_rail_size = 17,
+    tabcontrol_draw_frame = true,
+    tabcontrol_gap_x = 0,
+    tabcontrol_gap_y = 0,
+    tabcontrol_toggle_button_base = ugui.toggle_button_base,
+    tabcontrol_content_stroke_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
+    },
+    logic = ugui.tabcontrol_logic,
+}
+
 ---Places a TabControl.
 ---@param control TabControl The control table.
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
@@ -65,7 +67,6 @@ function ugui.tabcontrol(control, fn)
         + #control.items * ugui.toggle_button_uids()
     local current_uid = control.uid + ugui.internal.base_uids_per_control() + 1
 
-    control.logic = control.logic or ugui.tabcontrol_logic
     ugui.internal.control(control, 'tabcontrol', function()
         local x = 0
         local y = 0

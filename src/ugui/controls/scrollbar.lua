@@ -12,22 +12,6 @@
 ---@field public scrollbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
-ugui.scrollbar_base = {
-    scrollbar_thickness = 17,
-    scrollbar_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F0F0F0'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F0F0F0'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F0F0F0'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F0F0F0'),
-    },
-    scrollbar_thumb_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CDCDCD'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#A6A6A6'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#606060'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#C0C0C0'),
-    },
-}
-
 ---Gets the number of UID slots reserved by a ScrollBar.
 ---@return integer
 function ugui.scrollbar_uids()
@@ -207,6 +191,29 @@ function ugui.scrollbar_draw(control, data)
     p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_thumb_colors[visual_state]))
 end
 
+ugui.scrollbar_base = {
+    scrollbar_thickness = 17,
+    scrollbar_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F0F0F0'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F0F0F0'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F0F0F0'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F0F0F0'),
+    },
+    scrollbar_thumb_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CDCDCD'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#A6A6A6'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#606060'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#C0C0C0'),
+    },
+    draw = ugui.scrollbar_draw,
+    logic = ugui.scrollbar_logic,
+    onmousedown = ugui.scrollbar_mousedown,
+    onmousemove = ugui.scrollbar_mousemove,
+    onmouseup = ugui.scrollbar_mouseup,
+    onclick = ugui.scrollbar_click,
+    onwheel = ugui.scrollbar_wheel,
+}
+
 ---Places a ScrollBar.
 ---@param control ScrollBar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
@@ -215,13 +222,6 @@ function ugui.scrollbar(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
     control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
-    control.draw = control.draw or ugui.scrollbar_draw
-    control.logic = control.logic or ugui.scrollbar_logic
-    control.onmousedown = control.onmousedown or ugui.scrollbar_mousedown
-    control.onmousemove = control.onmousemove or ugui.scrollbar_mousemove
-    control.onmouseup = control.onmouseup or ugui.scrollbar_mouseup
-    control.onclick = control.onclick or ugui.scrollbar_click
-    control.onwheel = control.onwheel or ugui.scrollbar_wheel
     local result = ugui.internal.control(control, 'scrollbar', fn)
 
     return result.primary, result.meta

@@ -77,30 +77,6 @@ local textbox_measure = function(control)
     return {x = size.w, y = size.h}
 end
 
-ugui.textbox_base = {
-    textbox_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    textbox_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    textbox_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
-    },
-    textbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
-    textbox_caret_color = '#000000',
-    px = 4,
-    py = 2,
-}
 
 ---Gets the number of UID slots reserved by a TextBox.
 ---@return integer
@@ -664,6 +640,34 @@ function ugui.textbox_draw(control, data)
     p:restore()
 end
 
+ugui.textbox_base = {
+    textbox_back_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
+    },
+    textbox_border_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    },
+    textbox_text_colors = {
+        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
+        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    },
+    textbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
+    textbox_caret_color = '#000000',
+    px = 4,
+    py = 2,
+    draw = ugui.textbox_draw,
+    measure = textbox_measure,
+    logic = ugui.textbox_logic,
+}
+
 ---Places a TextBox.
 ---@param control TextBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
@@ -676,9 +680,6 @@ function ugui.textbox(control, fn)
         (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
         'expected history_size to be a non-negative integer or nil')
     control = ugui.internal.deep_merge(ugui.textbox_base, control)
-    control.draw = control.draw or ugui.textbox_draw
-    control.measure = control.measure or textbox_measure
-    control.logic = control.logic or ugui.textbox_logic
     local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta
 end
