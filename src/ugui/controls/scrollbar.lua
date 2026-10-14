@@ -37,46 +37,130 @@ end
 ---@param control ScrollBar
 ---@param data UguiControlData
 function ugui.scrollbar_logic(control, data)
-    data.value = control.value
-    local is_horizontal = data.render_rect.width > data.render_rect.height
-
-    local thumb_size = is_horizontal
-        and data.render_rect.width * control.ratio
-        or data.render_rect.height * control.ratio
-
-    if ugui.internal.clicked_control == control.uid and ugui.internal.environment.shift then
-        local mouse_pos = ugui.internal.environment.mouse_position
-        local current_pos = is_horizontal and (mouse_pos.x - data.render_rect.x) or (mouse_pos.y - data.render_rect.y)
-        local track_length = (is_horizontal and data.render_rect.width or data.render_rect.height) - thumb_size
-        data.value = track_length > 0 and ugui.internal.clamp(current_pos / track_length, 0, 1) or 0
+    if data.event_value_pending then
+        data.event_value_pending = nil
     else
-        if ugui.internal.mouse_captured_control == control.uid then
-            local mouse_pos = ugui.internal.environment.mouse_position
-            local mouse_down = ugui.internal.mouse_down_position
-
-            if data.drag_offset == nil then
-                if is_horizontal then
-                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, data.render_rect.width - thumb_size)
-                    data.drag_offset = mouse_down.x - (data.render_rect.x + thumb_start)
-                else
-                    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, data.render_rect.height - thumb_size)
-                    data.drag_offset = mouse_down.y - (data.render_rect.y + thumb_start)
-                end
-            end
-
-            local current_pos = is_horizontal and (mouse_pos.x - data.render_rect.x - data.drag_offset)
-                or (mouse_pos.y - data.render_rect.y - data.drag_offset)
-            local track_length = (is_horizontal and data.render_rect.width or data.render_rect.height) - thumb_size
-
-            data.value = track_length > 0 and ugui.internal.clamp(current_pos / track_length, 0, 1) or 0
-        else
-            data.drag_offset = nil
-        end
+        data.value = control.value
     end
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
-
     data.primary = data.value
+end
+
+---@param control ScrollBar
+---@param data UguiControlData
+---@param position UguiVector2
+---@return boolean is_horizontal
+---@return number coordinate
+---@return number length
+---@return number thumb_size
+local function scrollbar_axis(control, data, position)
+    local is_horizontal = data.render_rect.width > data.render_rect.height
+    local length = is_horizontal and data.render_rect.width or data.render_rect.height
+    local coordinate = is_horizontal and position.x or position.y
+    local thumb_size = length * control.ratio
+    return is_horizontal, coordinate, length, thumb_size
+end
+
+---@param control ScrollBar
+---@param data UguiControlData
+---@param position UguiVector2
+---@param offset number
+---@return number
+local function scrollbar_value_from_position(control, data, position, offset)
+    local _, coordinate, length, thumb_size = scrollbar_axis(control, data, position)
+    local track_length = length - thumb_size
+    return track_length > 0 and ugui.internal.clamp((coordinate - offset) / track_length, 0, 1) or 0
+end
+
+---@param data UguiControlData
+---@param value number
+local function scrollbar_set_event_value(data, value)
+    data.value = value
+    data.primary = value
+    data.event_value_pending = true
+end
+
+---@param e UguiMouseDownEvent
+function ugui.scrollbar_mousedown(e)
+    if e.button ~= 0 then
+        return
+    end
+
+    local control = e.current
+    ---@cast control ScrollBar
+    local data = e.current_data
+    local is_horizontal, coordinate, length, thumb_size = scrollbar_axis(control, data, e.position)
+    local track_length = length - thumb_size
+    local axis_position = is_horizontal and e.position.x or e.position.y
+
+    if e.shift then
+        local value = track_length > 0 and ugui.internal.clamp(coordinate / track_length, 0, 1) or 0
+        scrollbar_set_event_value(data, value)
+        data.drag_offset = nil
+        e.handled = true
+        return
+    end
+
+    local thumb_start = ugui.internal.remap(data.value, 0, 1, 0, track_length)
+    data.drag_offset = axis_position - thumb_start
+    e.handled = true
+end
+
+---@param e UguiMouseMoveEvent
+function ugui.scrollbar_mousemove(e)
+    local data = e.current_data
+    if data.drag_offset == nil then
+        return
+    end
+
+    local control = e.current
+    ---@cast control ScrollBar
+    scrollbar_set_event_value(data, scrollbar_value_from_position(control, data, e.position, data.drag_offset))
+    e.handled = true
+end
+
+---@param e UguiMouseUpEvent
+function ugui.scrollbar_mouseup(e)
+    if e.button ~= 0 then
+        return
+    end
+
+    local data = e.current_data
+    if data.drag_offset ~= nil then
+        local control = e.current
+        ---@cast control ScrollBar
+        scrollbar_set_event_value(data, scrollbar_value_from_position(control, data, e.position, data.drag_offset))
+        data.drag_offset = nil
+        e.handled = true
+    end
+end
+
+---@param e UguiClickEvent
+function ugui.scrollbar_click(e)
+    if e.button == 0 then
+        e.handled = true
+    end
+end
+
+---@param e UguiWheelEvent
+function ugui.scrollbar_wheel(e)
+    local control = e.current
+    ---@cast control ScrollBar
+    local is_horizontal = e.current_data.render_rect.width > e.current_data.render_rect.height
+    local delta = is_horizontal and e.delta.x or e.delta.y
+    if is_horizontal and delta == 0 then
+        delta = e.delta.y
+    end
+    if delta == 0 then
+        return
+    end
+
+    local step = math.min(math.max(control.ratio, 0), 1)
+    if step > 0 and step < 1 then
+        scrollbar_set_event_value(e.current_data, ugui.internal.clamp(e.current_data.value - delta * step, 0, 1))
+        e.handled = true
+    end
 end
 
 ---Provides custom drawing for ScrollBar.
@@ -85,6 +169,10 @@ end
 function ugui.scrollbar_draw(control, data)
     local visual_state = ugui.get_visual_state(control)
     local rectangle = data.render_rect
+    if not rectangle then
+        return
+    end
+
     local is_horizontal = rectangle.width > rectangle.height
 
     ---@type UguiRect
@@ -129,6 +217,11 @@ function ugui.scrollbar(control, fn)
     control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
     control.draw = control.draw or ugui.scrollbar_draw
     control.logic = control.logic or ugui.scrollbar_logic
+    control.onmousedown = control.onmousedown or ugui.scrollbar_mousedown
+    control.onmousemove = control.onmousemove or ugui.scrollbar_mousemove
+    control.onmouseup = control.onmouseup or ugui.scrollbar_mouseup
+    control.onclick = control.onclick or ugui.scrollbar_click
+    control.onwheel = control.onwheel or ugui.scrollbar_wheel
     local result = ugui.internal.control(control, 'scrollbar', fn)
 
     return result.primary, result.meta
