@@ -811,6 +811,11 @@ function ugui.end_frame()
             include_descendants(node.children[i])
         end
 
+        if data.desired_size then
+            content_right = math.max(content_right, rectangle.x + data.desired_size.x)
+            content_bottom = math.max(content_bottom, rectangle.y + data.desired_size.y)
+        end
+
         local content_width = math.max(rectangle.width, content_right - rectangle.x)
         local content_height = math.max(rectangle.height, content_bottom - rectangle.y)
         local scroll_x_enabled = control.x_overflow == 'scroll'
