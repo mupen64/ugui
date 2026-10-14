@@ -511,18 +511,50 @@ end
 
 function love.mousepressed(x, y, button, istouch, presses)
     mouse_x, mouse_y = x, y
-    local event = {x = x, y = y, button = mouse_button_id(button), pressed = true, double_click = presses == 2, triple_click = presses >= 3}
+    local mods = modifiers()
+    local event = {
+        x = x,
+        y = y,
+        button = mouse_button_id(button),
+        pressed = true,
+        double_click = presses == 2,
+        triple_click = presses >= 3,
+        ctrl = mods.ctrl,
+        alt = mods.alt,
+        shift = mods.shift,
+        meta = mods.meta,
+    }
     invoke(callbacks.mouse, event)
 end
 
 function love.mousereleased(x, y, button)
     mouse_x, mouse_y = x, y
-    local event = {x = x, y = y, button = mouse_button_id(button), pressed = false}
+    local mods = modifiers()
+    local event = {
+        x = x,
+        y = y,
+        button = mouse_button_id(button),
+        pressed = false,
+        ctrl = mods.ctrl,
+        alt = mods.alt,
+        shift = mods.shift,
+        meta = mods.meta,
+    }
     invoke(callbacks.mouse, event)
 end
 
 function love.wheelmoved(x, y)
-    local event = {x = mouse_x, y = mouse_y, x_wheel = x, y_wheel = y}
+    local mods = modifiers()
+    local event = {
+        x = mouse_x,
+        y = mouse_y,
+        x_wheel = x,
+        y_wheel = y,
+        ctrl = mods.ctrl,
+        alt = mods.alt,
+        shift = mods.shift,
+        meta = mods.meta,
+    }
     invoke(callbacks.mouse, event)
 end
 
