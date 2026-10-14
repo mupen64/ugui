@@ -664,16 +664,27 @@ ugui.internal = {
                 while node and node ~= internal.scene_root do
                     local control = node.control
                     if rawget(control, '_ugui_scrollbar_owner_uid') == nil then
-                        for uid_offset = 1, 2 do
-                            local scrollbar_node = internal.find_node(control.uid + uid_offset)
-                            if scrollbar_node
-                                and rawget(scrollbar_node.control, '_ugui_scrollbar_owner_uid') == control.uid
-                                and scrollbar_node.control.uid ~= target.control.uid then
+                        local x_scrollbar = internal.find_node(control.uid + 1)
+                        local y_scrollbar = internal.find_node(control.uid + 2)
+                        local has_x_scrollbar = x_scrollbar
+                            and rawget(x_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
+                            and x_scrollbar.control.hittestable == true
+                        local has_y_scrollbar = y_scrollbar
+                            and rawget(y_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
+                            and y_scrollbar.control.hittestable == true
+
+                        local function try_scrollbar(scrollbar_node)
+                            if scrollbar_node and scrollbar_node.control.uid ~= target.control.uid then
                                 internal.dispatch_event(event, scrollbar_node, screen_position)
-                                if event.handled then
-                                    return
-                                end
                             end
+                            return event.handled
+                        end
+
+                        if has_y_scrollbar and try_scrollbar(y_scrollbar) then
+                            return
+                        end
+                        if has_x_scrollbar and try_scrollbar(x_scrollbar) then
+                            return
                         end
                     end
                     node = node.parent
