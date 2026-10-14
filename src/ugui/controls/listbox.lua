@@ -19,9 +19,6 @@ local function listbox_uids()
     return ugui.internal.base_uids_per_control() + 1
 end
 
-local function listbox_initialize_data(control, data)
-    data.scroll_y = 0
-end
 
 ---@param control ListBox
 local listbox_measure = function(control)
@@ -65,8 +62,8 @@ function ugui.listbox_logic(control, data)
     end
 
     local y_overflow = data.desired_size.y > rectangle.height
-
-    local one_item_scroll_y<const> = 1 / #control.items
+    local scroll_range_y = data.ugui_scroll_range_y or math.max(0, data.desired_size.y - rectangle.height)
+    local one_item_scroll_y<const> = scroll_range_y > 0 and control.listbox_item_height / scroll_range_y or 0
     local items_per_page<const> = math.floor(rectangle.height / control.listbox_item_height)
 
     -- FIXME: This is pretty weird... we should have a mechanism at the ugui core level for this
@@ -79,9 +76,7 @@ function ugui.listbox_logic(control, data)
     end
 
     local function index_from_y(y)
-        return math.ceil((y + (data.scroll_y *
-                ((control.listbox_item_height * #control.items) - rectangle.height))) /
-            control.listbox_item_height)
+        return math.ceil((y + (data.ugui_scroll_y * scroll_range_y)) / control.listbox_item_height)
     end
 
     local function scroll_selected_index_into_view()
@@ -90,20 +85,20 @@ function ugui.listbox_logic(control, data)
         end
 
         local item_height = control.listbox_item_height
-        local scroll_range = (item_height * #control.items) - rectangle.height
+        local scroll_range = scroll_range_y
 
         if scroll_range <= 0 then
             return
         end
 
-        local scroll_offset_px = data.scroll_y * scroll_range
+        local scroll_offset_px = data.ugui_scroll_y * scroll_range
         local first_visible = math.floor(scroll_offset_px / item_height) + 1
         local last_visible = math.floor((scroll_offset_px + rectangle.height) / item_height)
 
         if data.selected_index < first_visible then
-            data.scroll_y = (data.selected_index - 1) * item_height / scroll_range
+            data.ugui_scroll_y = (data.selected_index - 1) * item_height / scroll_range
         elseif data.selected_index > last_visible then
-            data.scroll_y = (data.selected_index * item_height - rectangle.height) / scroll_range
+            data.ugui_scroll_y = (data.selected_index * item_height - rectangle.height) / scroll_range
         end
     end
 
@@ -121,12 +116,12 @@ function ugui.listbox_logic(control, data)
         end
         if overshoot ~= nil then
             overshoot = ugui.internal.clamp(overshoot, -50, 50)
-            data.scroll_y = data.scroll_y + one_item_scroll_y * ugui.internal.delta_time * overshoot * 2
+            data.ugui_scroll_y = data.ugui_scroll_y + one_item_scroll_y * ugui.internal.delta_time * overshoot * 2
         end
     end
 
     if can_mouse_scroll then
-        data.scroll_y = data.scroll_y - ugui.internal.environment._scroll_delta.y * one_item_scroll_y
+        data.ugui_scroll_y = data.ugui_scroll_y - ugui.internal.environment._scroll_delta.y * one_item_scroll_y
     end
 
     if ugui.internal.keyboard_captured_control == control.uid then
@@ -169,9 +164,9 @@ function ugui.listbox_logic(control, data)
         end
     end
 
-    data.scroll_y = ugui.internal.clamp(data.scroll_y, 0, 1)
+    data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y, 0, 1)
     if not y_overflow then
-        data.scroll_y = 0
+        data.ugui_scroll_y = 0
     end
     if data.selected_index ~= nil then
         data.selected_index = ugui.internal.clamp(data.selected_index, 1, #control.items)
@@ -198,12 +193,17 @@ function ugui.listbox_draw(control, data)
     p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
     p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
 
-    local scroll_y = data.scroll_y and data.scroll_y or 0
+    local scroll_x = data.ugui_scroll_x or 0
+    local scroll_y = data.ugui_scroll_y or 0
+    local scroll_range_x = data.ugui_scroll_range_x or math.max(0, data.desired_size.x - rectangle.width)
+    local scroll_range_y = data.ugui_scroll_range_y or math.max(0, data.desired_size.y - rectangle.height)
 
-    local index_begin = (scroll_y * (data.desired_size.y - rectangle.height)) / control.listbox_item_height
-    local index_end = (rectangle.height + (scroll_y * (data.desired_size.y - rectangle.height))) / control.listbox_item_height
+    local index_begin = (scroll_y * scroll_range_y) / control.listbox_item_height
+    local index_end = (rectangle.height + (scroll_y * scroll_range_y)) / control.listbox_item_height
     index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
     index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
+
+    local x_offset = math.max(scroll_range_x * scroll_x, 0)
 
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
@@ -215,7 +215,7 @@ function ugui.listbox_draw(control, data)
     p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
 
     for i = index_begin, index_end, 1 do
-        local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * (data.desired_size.y - rectangle.height))
+        local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * scroll_range_y)
 
         local item_visual_state = ugui.visual_states.normal
         if not control._enabled then
@@ -232,7 +232,7 @@ function ugui.listbox_draw(control, data)
 
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect({
-            x = rectangle.x,
+            x = rectangle.x - x_offset,
             y = rectangle.y + y_offset,
             width = math.max(data.desired_size.x, rectangle.width),
             height = control.listbox_item_height,
@@ -240,7 +240,7 @@ function ugui.listbox_draw(control, data)
         p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[item_visual_state]))
 
         local rect = {
-            x = rectangle.x + 2,
+            x = rectangle.x - x_offset + 2,
             y = rectangle.y + y_offset,
             width = math.max(data.desired_size.x, rectangle.width) - 4,
             height = control.listbox_item_height,
@@ -289,6 +289,8 @@ ugui.listbox_base = {
         [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
         [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
     },
+    x_overflow = "scroll",
+    y_overflow = "scroll",
     draw = ugui.listbox_draw,
     measure = listbox_measure,
     logic = ugui.listbox_logic,
@@ -308,11 +310,10 @@ function ugui.listbox(control, fn)
 
 
     local result = ugui.internal.control(control, 'listbox', function()
-        local data = ugui.internal.control_data[control.uid]
         if fn then
             fn()
         end
-    end, listbox_initialize_data)
+    end)
 
     return result.primary, result.meta
 end
