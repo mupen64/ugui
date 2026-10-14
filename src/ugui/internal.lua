@@ -595,10 +595,12 @@ ugui.internal = {
         event.target = target_node.control
         event.target_data = ugui.internal.control_data[target_node.control.uid]
         event.current = target_node.control
+        event.current_data = ugui.internal.control_data[target_node.control.uid]
 
         local function invoke_handler(current_node, capture)
             local control = current_node.control
             event.current = control
+            event.current_data = ugui.internal.control_data[control.uid]
             if screen_position then
                 local position = ugui.internal.normalize_point({x = screen_position.x, y = screen_position.y}, control)
                 local rectangle = ugui.internal.control_data[control.uid].render_rect
