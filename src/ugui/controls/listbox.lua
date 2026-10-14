@@ -66,14 +66,6 @@ function ugui.listbox_logic(control, data)
     local one_item_scroll_y<const> = scroll_range_y > 0 and control.listbox_item_height / scroll_range_y or 0
     local items_per_page<const> = math.floor(rectangle.height / control.listbox_item_height)
 
-    -- FIXME: This is pretty weird... we should have a mechanism at the ugui core level for this
-    local can_mouse_scroll = false
-    if ugui.internal.mouse_captured_control == nil then
-        can_mouse_scroll = ugui.internal.hovered_control == control.uid
-    end
-    if ugui.internal.mouse_captured_control == control.uid then
-        can_mouse_scroll = true
-    end
 
     local function index_from_y(y)
         return math.ceil((y + (data.ugui_scroll_y * scroll_range_y)) / control.listbox_item_height)
@@ -120,9 +112,6 @@ function ugui.listbox_logic(control, data)
         end
     end
 
-    if can_mouse_scroll then
-        data.ugui_scroll_y = data.ugui_scroll_y - ugui.internal.environment._scroll_delta.y * one_item_scroll_y
-    end
 
     if ugui.internal.keyboard_captured_control == control.uid then
         for i = 1, #ugui.internal.environment.key_events do
