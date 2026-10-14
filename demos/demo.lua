@@ -2040,10 +2040,6 @@ local function make_cards(view_width)
                 if state.window_open then
                     local vertical_titlebar = state.window_titlebar_position == 'left'
                         or state.window_titlebar_position == 'right'
-                    local content_width = math.max(0,
-                        state.window_size.x - (vertical_titlebar and state.window_titlebar_size or 0))
-                    local content_height = math.max(0,
-                        state.window_size.y - (vertical_titlebar and 0 or state.window_titlebar_size))
                     local result = ugui.window({
                         uid = UID.ControlWindow,
                         x = state.window_position.x,
@@ -2062,39 +2058,35 @@ local function make_cards(view_width)
                         closable = state.window_options.closable,
                         fill = {r = 255, g = 255, b = 255},
                         stroke = {r = 145, g = 151, b = 162},
-                        x_overflow = 'clip',
-                        y_overflow = 'clip',
                     }, function()
                         ugui.panel({
                             uid = UID.ControlWindowContentPanel,
-                            w = content_width,
-                            h = content_height,
+                            stack = 'v',
+                            stack_gap = 4,
+                            w = ugui.pct(1),
+                            h = ugui.pct(1),
+                            x_overflow = 'scroll',
+                            y_overflow = 'scroll',
                             fill = {r = 240, g = 246, b = 255},
                             stroke = {r = 190, g = 205, b = 225},
                         }, function()
                             ugui.label({
                                 uid = UID.ControlWindowContentLabel,
-                                x = 12,
-                                y = 10,
-                                w = math.max(0, content_width - 48),
-                                h = 28,
+                                p = 8,
                                 text = 'This panel is hosted below the titlebar.',
                                 text_color = black,
                                 hittestable = false,
                             })
                             if ugui.button({
                                     uid = UID.ControlWindowContentButton,
-                                    x = 12, y = 52, w = 150, h = 32,
+                                    p = 8,
                                     text = 'Click me',
                                 }) then
                                 state.window_clicks = state.window_clicks + 1
                             end
                             ugui.label({
                                 uid = UID.ControlWindowClickCountLabel,
-                                x = 176,
-                                y = 52,
-                                w = math.max(0, content_width - 212),
-                                h = 32,
+                                p = 8,
                                 text = 'Clicks: ' .. state.window_clicks,
                                 text_color = black,
                                 hittestable = false,
