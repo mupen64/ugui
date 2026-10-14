@@ -657,6 +657,28 @@ ugui.internal = {
             event.handled = false
             event.cancelled = false
             internal.dispatch_event(event, target, screen_position)
+
+            -- Special handling: if control doesnt handle a scroll, we try with its built-in scrollbars :D
+            if event_type == 'wheel' and not event.handled then
+                local node = target
+                while node and node ~= internal.scene_root do
+                    local control = node.control
+                    if rawget(control, '_ugui_scrollbar_owner_uid') == nil then
+                        for uid_offset = 1, 2 do
+                            local scrollbar_node = internal.find_node(control.uid + uid_offset)
+                            if scrollbar_node
+                                and rawget(scrollbar_node.control, '_ugui_scrollbar_owner_uid') == control.uid
+                                and scrollbar_node.control.uid ~= target.control.uid then
+                                internal.dispatch_event(event, scrollbar_node, screen_position)
+                                if event.handled then
+                                    return
+                                end
+                            end
+                        end
+                    end
+                    node = node.parent
+                end
+            end
         end
 
         local function mouse_properties(source)
