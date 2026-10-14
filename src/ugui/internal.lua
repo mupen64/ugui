@@ -664,11 +664,7 @@ ugui.internal = {
                 while node and node ~= internal.scene_root do
                     local control = node.control
                     if rawget(control, '_ugui_scrollbar_owner_uid') == nil then
-                        local x_scrollbar = internal.find_node(control.uid + 1)
                         local y_scrollbar = internal.find_node(control.uid + 2)
-                        local has_x_scrollbar = x_scrollbar
-                            and rawget(x_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
-                            and x_scrollbar.control.hittestable == true
                         local has_y_scrollbar = y_scrollbar
                             and rawget(y_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
                             and y_scrollbar.control.hittestable == true
@@ -680,11 +676,18 @@ ugui.internal = {
                             return event.handled
                         end
 
-                        if has_y_scrollbar and try_scrollbar(y_scrollbar) then
+                        if event.delta.y ~= 0 and has_y_scrollbar and try_scrollbar(y_scrollbar) then
                             return
                         end
-                        if has_x_scrollbar and try_scrollbar(x_scrollbar) then
-                            return
+
+                        if event.delta.x ~= 0 then
+                            local x_scrollbar = internal.find_node(control.uid + 1)
+                            local has_x_scrollbar = x_scrollbar
+                                and rawget(x_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
+                                and x_scrollbar.control.hittestable == true
+                            if has_x_scrollbar and try_scrollbar(x_scrollbar) then
+                                return
+                            end
                         end
                     end
                     node = node.parent
