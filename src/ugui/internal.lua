@@ -1212,21 +1212,27 @@ local control_impl = function(control, control_type, fn, initialize_data)
         local bar_length = has_overflow and track_length or 0
         local bar_thickness = has_overflow and math.min(thickness, is_horizontal and rectangle.height or rectangle.width) or 0
         local value_key = is_horizontal and 'ugui_scroll_x' or 'ugui_scroll_y'
-        local ratio = content_size > 0 and math.min(1, track_length / content_size) or 1
-        local bar_value = ugui.scrollbar({
+        local lines = math.max(math.ceil(content_size), 1)
+        local page_count = math.max(math.floor(track_length), 1)
+        local max_line = math.max(lines - page_count, 0)
+        local line = has_overflow
+            and math.floor(ugui.internal.clamp(control_data[value_key] or 0, 0, 1) * max_line + 0.5)
+            or 0
+        local bar_line = ugui.scrollbar({
             uid = control.uid + uid_offset,
             x = is_horizontal and 0 or math.max(0, rectangle.width - bar_thickness),
             y = is_horizontal and math.max(0, rectangle.height - bar_thickness) or 0,
             w = is_horizontal and bar_length or bar_thickness,
             h = is_horizontal and bar_thickness or bar_length,
-            value = control_data[value_key] or 0,
-            ratio = ratio,
+            line = line,
+            lines = lines,
+            line_size = 1,
             hittestable = has_overflow == true,
             z_index = math.huge,
             _ugui_scrollbar_owner_uid = control.uid,
             _ugui_scrollbar_axis = axis,
         })
-        control_data[value_key] = bar_value
+        control_data[value_key] = max_line > 0 and bar_line / max_line or 0
     end
 
     if control.x_overflow == 'scroll' then
