@@ -142,8 +142,12 @@ function ugui.scrollbar_wheel(e)
 
     local step = math.min(math.max(control.ratio, 0), 1)
     if step > 0 and step < 1 then
-        scrollbar_set_event_value(e.current_data, ugui.internal.clamp(e.current_data.value - delta * step, 0, 1))
-        e.handled = true
+        local old_value = e.current_data.value
+        local new_value = ugui.internal.clamp(old_value - delta * step, 0, 1)
+        if new_value ~= old_value then
+            scrollbar_set_event_value(e.current_data, new_value)
+            e.handled = true
+        end
     end
 end
 
