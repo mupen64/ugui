@@ -124,6 +124,10 @@ Replace `UguiControl.rectangle` with the individual fields `x/y/w/h`. They're al
 
 `w`/`h` even default to `"auto"`, which is a much more sensible default.
 
+#### `Panel` is now hittestable by default
+
+Ditto.
+
 #### Property inheritance
 
 Some properties on `UguiControl` are now "inherited".

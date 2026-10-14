@@ -18,10 +18,6 @@ end
 ---@param fn fun()? A callback whose placed controls become children of the panel.
 ---@return nil, Meta # Nothing.
 function ugui.panel(control, fn)
-    if control.hittestable == nil then
-        control.hittestable = false
-    end
-
     local result = ugui.internal.control(control, 'panel', fn)
     return result.primary, result.meta
 end
