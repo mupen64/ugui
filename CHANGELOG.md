@@ -1,12 +1,104 @@
 # next
 
+This update turns ugui on its head in a few fundamental ways, so here's the rundown:
+
+<details>
+<summary>The styler no longer exists.</summary>
+
+The standard styler, as well as the concept of a styler, have been completely removed. Nineslice drawing support has also been removed, but will be added back in some form eventually.
+
+The basic properties in `standard_styler.params` like `font_name`, `font_size`, and `icon_size` have moved into the control hierarchy.
+You are now forced to provide those properties as a second parameter to `ugui.begin_frame()`, and controls naturally inherit them. Specific controls can also override them, and they will still cascade down and be inherited.
+
+This is similar to how it's done in CSS, just without the base fallback, so you should be familiar with it.
+
+Per-control styling information, like `button.back[visual_state]` or `listbox_item.height`, has been moved to the respective control, for example:
+
+```lua
+ugui.button_base = {
+    button_back_colors = {
+        [ugui.visual_state.normal] = "#FFFFFF",
+        [ugui.visual_state.hovered] = "#F0F0F0",
+        [ugui.visual_state.pressed] = "#E0E0E0",
+    },
+    ...
+}
+
+ugui.listbox_base = {
+  listbox_item_height = 15,
+}
+```
+
+These base tables are just merged into the control table passed into the respective placement function (e.g. `ugui.button`), which allows you to override certain styling variables. 
+
+This mechanism replaces styler mixins. Unlike styler mixins, the override applies only to the affected control, not its children. If you want children to be affected too, just modify the base directly, like `ugui.listbox_base.listbox_item_height = 24`.
+
+The rationale for this change is architectural in nature; the styler was centralizing too many disparate things and introducing abstractions that didn't really integrate with the hierarchical and composed control model.
+
+</details>
+
+<details>
+<summary>There's a layout system now.</summary>
+
+There are several layout capabilities integrated in ugui now, and the most important stuff is:
+
+1. Units for `x/y/w/h`
+
+`UguiControl.x/y/w/h` are flexible `UguiUnit`s, which allow this:
+
+```lua
+x = ugui.pct(0.5) + ugui.px(2) -- CSS: calc(50% + 2px)
+```
+
+```lua
+w = ugui.auto() + ugui.px(8)
+```
+
+2. Stack layout
+
+Controls can lay out their children in a stack:
+
+```lua
+ugui.panel({
+    stack = "h", -- or "v" for vertical
+    stack_gap = 4,
+    ...
+}, function()
+    ugui.button({ ... })
+    ugui.button({ ..., x = 10 }) -- Will shift the next item to the right
+    ugui.button({ ... })
+end))
+```
+
+3. Overflow behavior
+
+Overflow behavior is now configurable, and ugui even provides "scroll" overflow.
+
+```lua
+ugui.panel({
+    x_overflow = "scroll",
+    y_overflow = "scroll",
+    w = 100,
+    h = 100,
+    ...
+}, function()
+    ugui.button({
+        w = 300,
+        h = 300,
+        ...
+    })
+end))
+```
+
+</details>
+
 ### ✨ Features
 
 - Added the `checkbox` control.
 - Added auto sizing.
 - Added padding support.
-- Added `UguiControl.rotate_z`.
 - Added unit support
+- Added `UguiControl.rotate_z`.
 - Added `UguiControl.x_overflow` and `UguiControl.y_overflow`
 - Added `UguiControl.stack` and `UguiControl.stack_gap`
 
@@ -24,6 +116,12 @@ TBD
 #### `ugui.begin_frame` requires root properties as second parameter
 
 The second parameter of `ugui.begin_frame` is now the root control
+
+#### `UguiControl.rectangle` no longer supported, use `UguiControl.x/y/w/h`
+
+Replace `UguiControl.rectangle` with the individual fields `x/y/w/h`. They're all nullable, unlike the rectangle fields, which means you can omit those you dont need.
+
+`w`/`h` even default to `"auto"`, which is a much more sensible default.
 
 #### Property inheritance
 
@@ -95,11 +193,7 @@ You can no longer look up styler params in rich text. There is no alternative to
 
 ### 💡 Tips
 
-#### Replace `UguiControl.rectangle` with `x/y/w/h`.
-
-Replace `UguiControl.rectangle ` with the individual fields `x/y/w/h`. They're all nullable, unlike the rectangle fields, which means you can omit those you dont need.
-
-`w`/`h` even default to `"auto"`, which is a much more sensible default.
+TBD
 
 # 5.1.0
 
