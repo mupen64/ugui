@@ -577,37 +577,14 @@ function ugui.end_frame()
     end
 
     ---@param control UguiControl?
-    ---@return { pl: number, pr: number, pt: number, pb: number }
+    ---@return number pl, number pr, number pt, number pb
     local function normalize_padding(control)
-        if not control then return {pl = 0, pr = 0, pt = 0, pb = 0} end
-        local p = {pl = 0, pr = 0, pt = 0, pb = 0}
-        if control.pl then
-            p.pl = control.pl
-        end
-        if control.pr then
-            p.pr = control.pr
-        end
-        if control.pt then
-            p.pt = control.pt
-        end
-        if control.pb then
-            p.pb = control.pb
-        end
-        if control.px then
-            p.pl = control.px
-            p.pr = control.px
-        end
-        if control.py then
-            p.pt = control.py
-            p.pb = control.py
-        end
-        if control.p then
-            p.pl = control.p
-            p.pr = control.p
-            p.pt = control.p
-            p.pb = control.p
-        end
-        return p
+        if not control then return 0, 0, 0, 0 end
+        local p = control.p
+        if p then return p, p, p, p end
+        local px, py = control.px, control.py
+        return px or control.pl or 0, px or control.pr or 0,
+            py or control.pt or 0, py or control.pb or 0
     end
 
     local section_start = ugui.DEBUG and os.clock()
@@ -650,13 +627,15 @@ function ugui.end_frame()
         end
         data.desired_size = desired_size
 
-        local _, definite_width = parent_content_extent(node.parent, 'x')
-        local _, definite_height = parent_content_extent(node.parent, 'y')
-
-        local intrinsic_width = width_expression and (width_expression.percent or 0) ~= 0
-            and not definite_width
-        local intrinsic_height = height_expression and (height_expression.percent or 0) ~= 0
-            and not definite_height
+        local intrinsic_width, intrinsic_height = false, false
+        if width_expression and (width_expression.percent or 0) ~= 0 then
+            local _, definite_width = parent_content_extent(node.parent, 'x')
+            intrinsic_width = not definite_width
+        end
+        if height_expression and (height_expression.percent or 0) ~= 0 then
+            local _, definite_height = parent_content_extent(node.parent, 'y')
+            intrinsic_height = not definite_height
+        end
         local auto_width = is_auto_unit(control.w) or intrinsic_width
         local auto_height = is_auto_unit(control.h) or intrinsic_height
         local content_width, content_height = 0, 0
@@ -714,51 +693,53 @@ function ugui.end_frame()
             rect.height = control.h
         end
 
-        local p = normalize_padding(control)
-        rect.width = rect.width + p.pl + p.pr
-        rect.height = rect.height + p.pt + p.pb
+        local pl, pr, pt, pb = normalize_padding(control)
+        rect.width = rect.width + pl + pr
+        rect.height = rect.height + pt + pb
     end, true)
     if section_start then
         ugui.internal.record_debug_end_frame_time('Measure', os.clock() - section_start)
         section_start = os.clock()
     end
 
+    local function arrange_dimension(control, axis, extent, padding, intrinsic)
+        local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
+        if is_auto_unit(control[axis]) then
+            local adjustment = expression and (expression.pixels or 0)
+                + (expression.percent or 0) * extent or 0
+            return intrinsic + adjustment + padding
+        end
+        local size = expression and resolve_unit(expression, extent) or control[axis]
+        control[axis] = size
+        return size + padding
+    end
+
+    local window_rect = {
+        x = 0,
+        y = 0,
+        width = ugui.internal.environment.window_size.x,
+        height = ugui.internal.environment.window_size.y,
+    }
     ugui.internal.foreach_scene_node(function(node)
         local data = ugui.internal.control_data[node.control.uid]
         local parent_control = node.parent and node.parent.control
-        local p = normalize_padding(parent_control)
+        local pl, pr, pt, pb = normalize_padding(parent_control)
 
         local parent_render_rect
         if parent_control then
             parent_render_rect = ugui.internal.control_data[parent_control.uid].render_rect
         else
-            parent_render_rect = {
-                x = 0,
-                y = 0,
-                width = ugui.internal.environment.window_size.x,
-                height = ugui.internal.environment.window_size.y,
-            }
+            parent_render_rect = window_rect
         end
-        local parent_width = parent_render_rect.width - p.pl - p.pr
-        local parent_height = parent_render_rect.height - p.pt - p.pb
+        local parent_width = parent_render_rect.width - pl - pr
+        local parent_height = parent_render_rect.height - pt - pb
 
         local control = node.control
-        local own_padding = normalize_padding(control)
-        local function arrange_dimension(axis, extent, padding, intrinsic)
-            local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
-            if is_auto_unit(control[axis]) then
-                local adjustment = expression and (expression.pixels or 0)
-                    + (expression.percent or 0) * extent or 0
-                return intrinsic + adjustment + padding
-            end
-            local size = expression and resolve_unit(expression, extent) or control[axis]
-            control[axis] = size
-            return size + padding
-        end
-        data.render_rect.width = arrange_dimension('w', parent_width,
-            own_padding.pl + own_padding.pr, data.intrinsic_size.x)
-        data.render_rect.height = arrange_dimension('h', parent_height,
-            own_padding.pt + own_padding.pb, data.intrinsic_size.y)
+        local own_pl, own_pr, own_pt, own_pb = normalize_padding(control)
+        data.render_rect.width = arrange_dimension(control, 'w', parent_width,
+            own_pl + own_pr, data.intrinsic_size.x)
+        data.render_rect.height = arrange_dimension(control, 'h', parent_height,
+            own_pt + own_pb, data.intrinsic_size.y)
 
         local x_expression = node.control._x_expression
         local y_expression = node.control._y_expression
@@ -779,13 +760,27 @@ function ugui.end_frame()
                 node.parent.stack_offset = y + data.render_rect.height + (parent_control.stack_gap or 0)
             end
         end
-        data.render_rect.x = x + parent_render_rect.x + p.pl
-        data.render_rect.y = y + parent_render_rect.y + p.pt
+        data.render_rect.x = x + parent_render_rect.x + pl
+        data.render_rect.y = y + parent_render_rect.y + pt
         node.stack_offset = 0
     end)
     if section_start then
         ugui.internal.record_debug_end_frame_time('Arrange', os.clock() - section_start)
         section_start = os.clock()
+    end
+
+    local function include_scroll_descendants(descendant, owner_uid, content_right, content_bottom)
+        if descendant.control._ugui_scrollbar_owner_uid == owner_uid then
+            return content_right, content_bottom
+        end
+        local child_rect = ugui.internal.control_data[descendant.control.uid].render_rect
+        content_right = math.max(content_right, child_rect.x + child_rect.width)
+        content_bottom = math.max(content_bottom, child_rect.y + child_rect.height)
+        for i = 1, #descendant.children do
+            content_right, content_bottom = include_scroll_descendants(descendant.children[i], owner_uid,
+                content_right, content_bottom)
+        end
+        return content_right, content_bottom
     end
 
     local function update_scroll_metrics(node)
@@ -795,20 +790,9 @@ function ugui.end_frame()
         local content_right = rectangle.x + rectangle.width
         local content_bottom = rectangle.y + rectangle.height
 
-        local function include_descendants(descendant)
-            if descendant.control._ugui_scrollbar_owner_uid == control.uid then
-                return
-            end
-            local child_rect = ugui.internal.control_data[descendant.control.uid].render_rect
-            content_right = math.max(content_right, child_rect.x + child_rect.width)
-            content_bottom = math.max(content_bottom, child_rect.y + child_rect.height)
-            for i = 1, #descendant.children do
-                include_descendants(descendant.children[i])
-            end
-        end
-
         for i = 1, #node.children do
-            include_descendants(node.children[i])
+            content_right, content_bottom = include_scroll_descendants(node.children[i], control.uid,
+                content_right, content_bottom)
         end
 
         if data.desired_size then
