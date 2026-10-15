@@ -457,19 +457,6 @@ function ugui.internal.draw_debug_control_state(control)
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:stroke('#FF0000', {width = 2})
     end
-
-    local desired_size = ugui.internal.control_data[control.uid].desired_size
-    if desired_size then
-        local desired_rect = {
-            x = render_rect.x,
-            y = render_rect.y,
-            w = desired_size.x,
-            h = desired_size.y,
-        }
-        p:begin_path()
-        p:rect(desired_rect)
-        p:stroke('#FF22FF', {width = 1})
-    end
 end
 
 ---Draws the debug frametime and per-control timing overlay.
