@@ -158,8 +158,8 @@ ugui.tooltip_style = {
 ---@alias UguiFocusHandler fun(e: UguiFocusEvent)
 ---@alias UguiUnfocusHandler fun(e: UguiUnfocusEvent)
 
----@class UguiControl : UguiCoreProperties
----@field public uid UID The unique identifier of the control.
+---@class UguiControlProps : UguiCoreProperties
+---@field public states table<VisualState, UguiControlProps>? The current visual state's props are deep-merged over base props during rendering only, after layout and input. Missing states keep base props. Inheritable props also affect descendants. Does not change layout or input behavior.
 ---@field public draw (fun(control: UguiControl, data: UguiControlData))? Draws the control.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
@@ -194,6 +194,10 @@ ugui.tooltip_style = {
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
+---A control's properties.
+
+---@class UguiControl : UguiControlProps
+---@field public uid UID The unique identifier of the control.
 ---@field public onmousedown UguiMouseDownHandler? Handler for mouse button presses.
 ---@field public onmousedowncapture UguiMouseDownHandler? Capture handler for mouse button presses.
 ---@field public onmouseup UguiMouseUpHandler? Handler for mouse button releases.

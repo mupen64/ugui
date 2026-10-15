@@ -1071,7 +1071,9 @@ function ugui.end_frame()
 
     ---@param node SceneNode
     local function draw_scene_node(node)
-        local control = node.control
+        local base_control = node.control
+        local control = ugui.internal.resolve_control_visual_props(base_control)
+        node.control = control
 
         local draw_start = ugui.DEBUG and os.clock()
 
@@ -1138,6 +1140,7 @@ function ugui.end_frame()
             current_painter:restore()
         end
         current_painter:restore()
+        node.control = base_control
     end
 
     local scene_nodes = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
