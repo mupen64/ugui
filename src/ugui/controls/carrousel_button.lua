@@ -7,9 +7,6 @@
 ---@class CarrouselButton : UguiControl
 ---@field public items string[] The items contained in the carrousel button.
 ---@field public selected_index integer The index of the currently selected item into the items array.
----@field public carrousel_button_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
----@field public carrousel_button_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
----@field public carrousel_button_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
@@ -71,9 +68,7 @@ function ugui.carrousel_button_draw(control, data)
 end
 
 ugui.carrousel_button_base = {
-    carrousel_button_back_colors = ugui.button_base.button_back_colors,
-    carrousel_button_border_colors = ugui.button_base.button_border_colors,
-    carrousel_button_text_colors = ugui.button_base.button_text_colors,
+    states = ugui.button_base.states,
     px = 2,
     draw = ugui.carrousel_button_draw,
     logic = ugui.carrousel_button_logic,
@@ -93,11 +88,6 @@ function ugui.carrousel_button(control, fn)
     local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
 
     local result = ugui.internal.control(control, 'carrousel_button', function()
-        local visual_state = ugui.get_visual_state(control)
-
-        control.fill = control.fill or control.carrousel_button_back_colors[visual_state]
-        control.stroke = control.stroke or control.carrousel_button_border_colors[visual_state]
-        local text_color = control.carrousel_button_text_colors[visual_state]
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local data = ugui.internal.control_data[control.uid]
@@ -107,7 +97,6 @@ function ugui.carrousel_button(control, fn)
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_left]',
-            text_color = text_color,
         })
 
         ugui.label({
@@ -116,7 +105,6 @@ function ugui.carrousel_button(control, fn)
             w = ugui.pct(1) - ugui.px(icon_size * 2),
             h = ugui.pct(1),
             text = data.selected_index and control.items[data.selected_index] or '',
-            text_color = text_color,
             plaintext = plaintext,
             wrap = false,
             clip = true,
@@ -128,7 +116,6 @@ function ugui.carrousel_button(control, fn)
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_right]',
-            text_color = text_color,
         })
 
         if fn then
