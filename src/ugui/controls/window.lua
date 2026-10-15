@@ -86,9 +86,24 @@ function ugui.window_uids()
 end
 
 ugui.window_base = {
-    window_back_colors = ugui.button_base.button_back_colors,
-    window_border_colors = ugui.button_base.button_border_colors,
-    window_text_colors = ugui.button_base.button_text_colors,
+    window_back_colors = {
+        [ugui.visual_states.normal] = ugui.button_base.states[ugui.visual_states.normal].fill,
+        [ugui.visual_states.hovered] = ugui.button_base.states[ugui.visual_states.hovered].fill,
+        [ugui.visual_states.active] = ugui.button_base.states[ugui.visual_states.active].fill,
+        [ugui.visual_states.disabled] = ugui.button_base.states[ugui.visual_states.disabled].fill,
+    },
+    window_border_colors = {
+        [ugui.visual_states.normal] = ugui.button_base.states[ugui.visual_states.normal].stroke,
+        [ugui.visual_states.hovered] = ugui.button_base.states[ugui.visual_states.hovered].stroke,
+        [ugui.visual_states.active] = ugui.button_base.states[ugui.visual_states.active].stroke,
+        [ugui.visual_states.disabled] = ugui.button_base.states[ugui.visual_states.disabled].stroke,
+    },
+    window_text_colors = {
+        [ugui.visual_states.normal] = ugui.button_base.states[ugui.visual_states.normal].text_color,
+        [ugui.visual_states.hovered] = ugui.button_base.states[ugui.visual_states.hovered].text_color,
+        [ugui.visual_states.active] = ugui.button_base.states[ugui.visual_states.active].text_color,
+        [ugui.visual_states.disabled] = ugui.button_base.states[ugui.visual_states.disabled].text_color,
+    },
     window_button_base = ugui.button_base,
 }
 
