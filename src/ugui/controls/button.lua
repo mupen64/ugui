@@ -6,9 +6,6 @@
 
 ---@class Button : UguiControl
 ---@field public text RichText The text displayed on the button.
----@field public button_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
----@field public button_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
----@field public button_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---A button which can be clicked.
 
 local function button_get_uids()
@@ -50,24 +47,29 @@ function ugui.button_click(e)
 end
 
 ---Provides additional styling format for Button in an unstructured format.
+---@type UguiControlProps
 ugui.button_base = {
-    button_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E1E1E1'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E5F1FB'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCE4F7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    button_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#ADADAD'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#005499'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#BFBFBF'),
-    },
-    button_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    states = {
+        [ugui.visual_states.normal] = {
+            fill = ugui.color_source_to_rgba8('#E1E1E1'),
+            stroke = ugui.color_source_to_rgba8('#ADADAD'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
+        },
+        [ugui.visual_states.hovered] = {
+            fill = ugui.color_source_to_rgba8('#E5F1FB'),
+            stroke = ugui.color_source_to_rgba8('#0078D7'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
+        },
+        [ugui.visual_states.active] = {
+            fill = ugui.color_source_to_rgba8('#CCE4F7'),
+            stroke = ugui.color_source_to_rgba8('#005499'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
+        },
+        [ugui.visual_states.disabled] = {
+            fill = ugui.color_source_to_rgba8('#CCCCCC'),
+            stroke = ugui.color_source_to_rgba8('#BFBFBF'),
+            text_color = ugui.color_source_to_rgba8('#A0A0A0'),
+        },
     },
     logic = ugui.button_logic,
     onclick = ugui.button_click,
@@ -81,16 +83,9 @@ function ugui.button(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control = ugui.internal.deep_merge(ugui.button_base, control)
     local result = ugui.internal.control(control, 'button', function()
-        local visual_state = ugui.get_visual_state(control)
-
-        control.fill = control.fill or control.button_back_colors[visual_state]
-        control.stroke = control.stroke or control.button_border_colors[visual_state]
-        local text_color<const> = control.button_text_colors[visual_state]
-
         ugui.label({
             uid = control.uid + button_uids.label,
             text = control.text,
-            text_color = text_color,
             w = ugui.pct(1),
             h = ugui.pct(1),
         })
