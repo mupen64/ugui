@@ -8,9 +8,6 @@
 ---@field public selected_index integer? The index of the currently selected item into the items array. If nil, no item is selected.
 ---@field public editable boolean? Whether the user can type in the combobox to filter the items.
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
----@field public combobox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
----@field public combobox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
----@field public combobox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---@field public combobox_button_base? table Base for the drop-down button.
 ---@field public combobox_textbox_base? table Base for the editable textbox.
 ---@field public combobox_listbox_base? table Base for the item list.
@@ -95,9 +92,28 @@ function ugui.combobox_draw(control, data)
 end
 
 ugui.combobox_base = {
-    combobox_back_colors = ugui.button_base.button_back_colors,
-    combobox_border_colors = ugui.button_base.button_border_colors,
-    combobox_text_colors = ugui.button_base.button_text_colors,
+    states = {
+        [ugui.visual_states.normal] = {
+            fill = ugui.button_base.states[ugui.visual_states.normal].fill,
+            stroke = ugui.button_base.states[ugui.visual_states.normal].stroke,
+            text_color = ugui.button_base.states[ugui.visual_states.normal].text_color,
+        },
+        [ugui.visual_states.hovered] = {
+            fill = ugui.button_base.states[ugui.visual_states.hovered].fill,
+            stroke = ugui.button_base.states[ugui.visual_states.hovered].stroke,
+            text_color = ugui.button_base.states[ugui.visual_states.hovered].text_color,
+        },
+        [ugui.visual_states.active] = {
+            fill = ugui.button_base.states[ugui.visual_states.active].fill,
+            stroke = ugui.button_base.states[ugui.visual_states.active].stroke,
+            text_color = ugui.button_base.states[ugui.visual_states.active].text_color,
+        },
+        [ugui.visual_states.disabled] = {
+            fill = ugui.button_base.states[ugui.visual_states.disabled].fill,
+            stroke = ugui.button_base.states[ugui.visual_states.disabled].stroke,
+            text_color = ugui.button_base.states[ugui.visual_states.disabled].text_color,
+        },
+    },
     combobox_button_base = ugui.button_base,
     combobox_textbox_base = ugui.textbox_base,
     combobox_listbox_base = ugui.listbox_base,
@@ -131,9 +147,6 @@ function ugui.combobox(control, fn)
         if visual_state ~= ugui.visual_states.disabled and data.open then
             visual_state = ugui.visual_states.active
         end
-        control.fill = control.fill or control.combobox_back_colors[visual_state]
-        control.stroke = control.stroke or control.combobox_border_colors[visual_state]
-        local text_color = control.combobox_text_colors[visual_state]
         local selected_index = data.selected_index
         if selected_index ~= nil and data.filtered_to_original then
             selected_index = data.filtered_to_original[selected_index] or selected_index
@@ -179,7 +192,6 @@ function ugui.combobox(control, fn)
                 w = ugui.pct(1) - ugui.px(icon_size),
                 h = ugui.pct(1),
                 text = selected_text,
-                text_color = text_color,
                 plaintext = plaintext,
                 align_x = ugui.alignment.start,
                 clip = true,
@@ -191,7 +203,6 @@ function ugui.combobox(control, fn)
                 w = ugui.px(icon_size),
                 h = ugui.pct(1),
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
-                text_color = text_color,
                 align_x = ugui.alignment.center,
             })
         end
