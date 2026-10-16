@@ -68,7 +68,7 @@ ugui.internal = {
     ---Map of control UIDs to their data.
     control_data = {},
 
-    ---@type { owner_uid: UID, items: MenuItem[], position: UguiVector2, opened_frame: integer }?
+    ---@type { owner_uid: UID, items: MenuItem[], position: UguiVector2, opened_frame: integer, focus_requested: boolean? }?
     ---The single currently open control context menu.
     context_menu_state = nil,
 
@@ -153,6 +153,10 @@ ugui.internal = {
     ---@type UID?
     ---The control that is currently capturing keyboard inputs. Synonymous to a "focused" control.
     keyboard_captured_control = nil,
+
+    ---@type UID?
+    ---A control to focus during the next input-dispatch pass.
+    pending_keyboard_focus_uid = nil,
 
     ---@type number
     ---The most recent time at which `hovered_control` changed, as returned by `os.clock`.
@@ -715,10 +719,37 @@ ugui.internal = {
 
         local previous_focus = internal.previous_keyboard_captured_node
         local current_focus = internal.find_node(internal.keyboard_captured_control)
-        if previous_focus and (not current_focus or previous_focus.control.uid ~= current_focus.control.uid) then
-            make_event('focuslost', previous_focus, {}, nil, false)
+        local requested_focus = internal.pending_keyboard_focus_uid
+            and internal.find_node(internal.pending_keyboard_focus_uid)
+        internal.pending_keyboard_focus_uid = nil
+
+        local had_primary_mouse_down = false
+        for i = 1, #environment.mouse_events do
+            local source = environment.mouse_events[i]
+            if source.button == 0 and source.pressed then
+                local point = {x = source.x / internal.scale, y = source.y / internal.scale}
+                current_focus = find_mouse_target(point)
+                had_primary_mouse_down = true
+            end
         end
-        if current_focus and (not previous_focus or previous_focus.control.uid ~= current_focus.control.uid) then
+        if requested_focus and not had_primary_mouse_down then
+            current_focus = requested_focus
+        end
+        internal.keyboard_captured_control = current_focus and current_focus.control.uid or nil
+        internal.keyboard_captured_node = current_focus
+
+        local transition_focus = previous_focus
+        if requested_focus and (not transition_focus or transition_focus.control.uid ~= requested_focus.control.uid) then
+            if transition_focus then
+                make_event('focuslost', transition_focus, {}, nil, false)
+            end
+            make_event('focus', requested_focus, {}, nil, false)
+            transition_focus = requested_focus
+        end
+        if transition_focus and (not current_focus or transition_focus.control.uid ~= current_focus.control.uid) then
+            make_event('focuslost', transition_focus, {}, nil, false)
+        end
+        if current_focus and (not transition_focus or transition_focus.control.uid ~= current_focus.control.uid) then
             make_event('focus', current_focus, {}, nil, false)
         end
 
@@ -1392,7 +1423,14 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
                 error(menu_result, 0)
             end
 
+            if not context_menu_state.focus_requested then
+                context_menu_state.focus_requested = true
+                ugui.internal.pending_keyboard_focus_uid = ugui.internal.context_menu_uid
+            end
             return_value.meta.context_menu_result = menu_result
+            if menu_result.item ~= nil then
+                ugui.internal.pending_keyboard_focus_uid = context_menu_state.owner_uid
+            end
             if menu_result.item ~= nil or menu_result.dismissed then
                 ugui.internal.context_menu_state = nil
             end
