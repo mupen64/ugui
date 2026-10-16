@@ -135,6 +135,40 @@ function ugui.internal.color_source_to_painter_color(source)
     }
 end
 
+---Validates a UguiColorSource.
+---@param source UguiColorSource
+---@return boolean
+function ugui.internal.validate_color_source(source)
+    if math.type(source) == 'integer' then
+        return source >= 0 and source <= 0xFFFFFFFF
+    end
+
+    if type(source) == 'string' then
+        return (#source == 7 or #source == 9) and source:match('^#%x+$') ~= nil
+    end
+
+    if type(source) ~= 'table' then
+        return false
+    end
+
+    local r, g, b, a
+    if source[1] ~= nil or source[2] ~= nil or source[3] ~= nil or source[4] ~= nil then
+        r, g, b, a = source[1], source[2], source[3], source[4]
+    else
+        r, g, b, a = source.r, source.g, source.b, source.a
+    end
+
+    local is_float = math.type(r) == 'float' or math.type(g) == 'float' or math.type(b) == 'float'
+    local maximum = is_float and 1.0 or 255
+    local function valid_channel(channel)
+        return type(channel) == 'number' and channel >= 0 and channel <= maximum
+            and (is_float or math.type(channel) == 'integer')
+    end
+
+    return valid_channel(r) and valid_channel(g) and valid_channel(b)
+        and (a == nil or valid_channel(a))
+end
+
 ---Converts an RGBA float color to the painter API's color table type.
 ---@param color UguiRGBAF
 ---@return PainterColorTable

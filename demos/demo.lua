@@ -86,6 +86,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV32', function
         ControlHeaderLeftPanel = enum_next(ugui.panel_uids()),
         ControlHeaderRightPanel = enum_next(ugui.panel_uids()),
         ControlViewport = enum_next(ugui.panel_uids()),
+        ControlViewportEnabled = enum_next(ugui.toggle_button_uids()),
         ControlCoreBackButton = enum_next(ugui.button_uids()),
         ControlCoreFrontButton = enum_next(ugui.button_uids()),
         ControlCoreOverlapSwap = enum_next(ugui.button_uids()),
@@ -326,6 +327,7 @@ end)
 
 local state = {
     selected_tab = 1,
+    viewport_enabled = true,
     checked = true,
     checkbox_checked = true,
     checkbox_width = 300,
@@ -1016,7 +1018,7 @@ local function make_cards(view_width)
                 }, '[icon:checkmark]')
             end)
         add('CoreStyleMerge', 'Partial style overrides',
-            'The second button overrides its normal fill and adds a rainbow text palette; other fills and borders stay default.',
+            'The second button overrides its normal fill and provides a rainbow text palette; unspecified state props remain inherited from the base style.',
             function(width)
                 local button_width = math.max(1, math.min(220, (width - 48) / 2))
                 local gap = 12
@@ -1036,14 +1038,14 @@ local function make_cards(view_width)
                     w = button_width,
                     h = 42,
                     text = 'Partial override',
-                    button_back_colors = {
-                        [ugui.visual_states.normal] = {r = 205, g = 230, b = 255},
-                    },
-                    button_text_colors = {
-                        [ugui.visual_states.normal] = '#E53935',
-                        [ugui.visual_states.hovered] = '#F57C00',
-                        [ugui.visual_states.active] = '#7B1FA2',
-                        [ugui.visual_states.disabled] = '#1976D2',
+                    states = {
+                        [ugui.visual_states.normal] = {
+                            fill = {r = 205, g = 230, b = 255},
+                            text_color = '#E53935',
+                        },
+                        [ugui.visual_states.hovered] = {text_color = '#F57C00'},
+                        [ugui.visual_states.active] = {text_color = '#7B1FA2'},
+                        [ugui.visual_states.disabled] = {text_color = '#1976D2'},
                     },
                 })
             end)
@@ -2378,23 +2380,27 @@ local function make_cards(view_width)
                     },
                 }
                 local palette = palettes[state.trackbar_palette_index]
-                local colors = {
-                    [ugui.visual_states.normal] = palette.thumb,
-                    [ugui.visual_states.hovered] = palette.hover,
-                    [ugui.visual_states.active] = palette.active,
-                    [ugui.visual_states.disabled] = palette.active,
-                }
-                local track_colors = {
-                    [ugui.visual_states.normal] = palette.back,
-                    [ugui.visual_states.hovered] = palette.back,
-                    [ugui.visual_states.active] = palette.back,
-                    [ugui.visual_states.disabled] = palette.back,
-                }
-                local border_colors = {
-                    [ugui.visual_states.normal] = palette.border,
-                    [ugui.visual_states.hovered] = palette.border,
-                    [ugui.visual_states.active] = palette.border,
-                    [ugui.visual_states.disabled] = palette.border,
+                local trackbar_states = {
+                    [ugui.visual_states.normal] = {
+                        trackbar_back_color = palette.back,
+                        trackbar_border_color = palette.border,
+                        trackbar_thumb_color = palette.thumb,
+                    },
+                    [ugui.visual_states.hovered] = {
+                        trackbar_back_color = palette.back,
+                        trackbar_border_color = palette.border,
+                        trackbar_thumb_color = palette.hover,
+                    },
+                    [ugui.visual_states.active] = {
+                        trackbar_back_color = palette.back,
+                        trackbar_border_color = palette.border,
+                        trackbar_thumb_color = palette.active,
+                    },
+                    [ugui.visual_states.disabled] = {
+                        trackbar_back_color = palette.back,
+                        trackbar_border_color = palette.border,
+                        trackbar_thumb_color = palette.active,
+                    },
                 }
                 local trackbar_rect
                 if state.trackbar_orientation_index == 1 then
@@ -2421,9 +2427,7 @@ local function make_cards(view_width)
                     trackbar_track_thickness = state.trackbar_thickness,
                     trackbar_bar_width = state.trackbar_bar_width,
                     trackbar_bar_height = state.trackbar_bar_height,
-                    trackbar_back_colors = track_colors,
-                    trackbar_border_colors = border_colors,
-                    trackbar_thumb_colors = colors,
+                    states = trackbar_states,
                 })
             end)
     end
@@ -2622,6 +2626,7 @@ local function draw_tab_content(window_width, window_height)
     local viewport_y = 8
     ugui.panel({
         uid = UID.ControlViewport,
+        is_enabled = state.viewport_enabled,
         x = viewport_x,
         y = viewport_y,
         w = viewport_width,
@@ -2645,6 +2650,16 @@ local function draw_tab_content(window_width, window_height)
 end
 
 local function draw_content(window_width, window_height)
+    state.viewport_enabled = ugui.toggle_button({
+        uid = UID.ControlViewportEnabled,
+        x = 8,
+        y = 8,
+        w = 160,
+        h = 26,
+        text = 'Content enabled',
+        is_checked = state.viewport_enabled,
+    })
+
     local tabcontrol_width = math.max(1, window_width - 16)
     local tabcontrol_height = math.max(1, window_height - 50)
 

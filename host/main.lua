@@ -270,6 +270,30 @@ local function replace_plain(text, needle, replacement)
     return table.concat(pieces)
 end
 
+local function adapt_color_float_checks(source)
+    -- LuaJIT loses numeric subtypes. Prefer normalized colors when every channel
+    -- fits [0, 1], including endpoint-only colors and fractional alpha.
+    local channel_sets = {
+        {'source[1]', 'source[2]', 'source[3]', 'source[4]'},
+        {'source.r', 'source.g', 'source.b', 'source.a'},
+        {'r', 'g', 'b', 'a'},
+    }
+    for _, channels in ipairs(channel_sets) do
+        local float_checks, normalized_checks = {}, {}
+        for i, channel in ipairs(channels) do
+            if i <= 3 then
+                float_checks[#float_checks + 1] = "math.type(" .. channel .. ") == 'float'"
+            end
+            normalized_checks[#normalized_checks + 1] = '(' .. channel .. ' == nil or (type('
+                .. channel .. ") == 'number' and " .. channel .. ' >= 0 and ' .. channel .. ' <= 1))'
+        end
+        local original = table.concat(float_checks, ' or ')
+        source = replace_plain(source, original,
+            '(' .. original .. ' or (' .. table.concat(normalized_checks, ' and ') .. '))')
+    end
+    return source
+end
+
 local function load_compat_file(path)
     path = path:gsub('\\', '/')
     local source = reload_files and reload_files[path]
@@ -284,6 +308,7 @@ local function load_compat_file(path)
     source = replace_plain(source, '((source >> 16) & 0xFF)', 'math.floor(source / 65536) % 256')
     source = replace_plain(source, '((source >> 8) & 0xFF)', 'math.floor(source / 256) % 256')
     source = replace_plain(source, '(source & 0xFF)', 'source % 256')
+    source = adapt_color_float_checks(source)
     local chunk, err = loadstring(source, '@' .. path)
     assert(chunk, err)
     return chunk()
@@ -300,10 +325,10 @@ local function install_api()
     if not math.mininteger then math.mininteger = -9007199254740991 end
     if not math.maxinteger then math.maxinteger = 9007199254740991 end
     if not math.type then
-        -- LuaJIT stores integers and floats identically; this approximation suits the library's color inputs.
+        -- LuaJIT has no numeric subtypes; treat whole-number values as integers.
         math.type = function(value)
             if type(value) ~= 'number' then return nil end
-            if value % 1 ~= 0 or value == 1 then return 'float' end
+            if value % 1 ~= 0 then return 'float' end
             return 'integer'
         end
     end
