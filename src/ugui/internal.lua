@@ -1087,32 +1087,53 @@ function ugui.internal.resolve_control_visual_props(control)
     return ugui.internal.deep_merge(control, props)
 end
 
+
+local reserved_control_uids = {
+    [ugui.internal.context_menu_uid] = true,
+    [ugui.internal.tooltip_uid] = true,
+    [ugui.internal.tooltip_label_uid] = true,
+}
+
 ---Places a control internally.
 ---@param control UguiControl The control.
 ---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@param initialize_data fun(control: UguiControl, data: UguiControlData)? Initializes control-specific data on first placement.
 ---@return ControlReturnValue # The control's return value.
-local control_impl = function(control, control_type, fn, initialize_data)
+ugui.internal.control = function(control, control_type, fn, initialize_data)
+    do
+        ugui.internal.validate('UguiControl', control)
+        ugui.internal.validate('non-empty string', control_type)
+        ugui.internal.validate('function or nil', fn)
+        ugui.internal.validate('function or nil', initialize_data)
+        ugui.internal.validate('boolean', ugui.internal.get_inherited_prop_value(control, 'text_antialiased'))
+
+        if reserved_control_uids[control.uid] and not ugui.internal.placing_reserved_uid then
+            error('UIDs -1, -2, and -3 are reserved for internal controls.', 2)
+        end
+        local stored_control_type = ugui.internal.control_types[control.uid]
+        if stored_control_type then
+            if stored_control_type.frame == ugui.internal.frame_index then
+                error(string.format(
+                    'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
+                    control.uid))
+            elseif stored_control_type.type ~= control_type then
+                error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
+                    stored_control_type.type, control_type))
+            end
+        end
+    end
+
     control.x = control.x or 0
     control.y = control.y or 0
     control.w = control.w or ugui.auto()
     control.h = control.h or ugui.auto()
-
-    ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
-    if (control.uid == ugui.internal.context_menu_uid or control.uid == ugui.internal.tooltip_uid
-            or control.uid == ugui.internal.tooltip_label_uid)
-        and not ugui.internal.placing_reserved_uid then
-        error('UIDs -1, -2, and -3 are reserved for internal controls.', 2)
-    end
 
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
     control.w = ugui._prepare_dimension(control, 'w')
     control.h = ugui._prepare_dimension(control, 'h')
     control.x = ugui._prepare_position(control, 'x')
     control.y = ugui._prepare_position(control, 'y')
-
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
 
     local enabled = control.is_enabled ~= false and ugui.internal.core_properties.is_enabled ~= false
     ugui.internal.walk_up(parent_node, function(parent)
@@ -1123,7 +1144,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end)
     control._enabled = enabled
 
-    ugui.internal.assert(type(text_antialiased) == 'boolean', 'expected text_antialiased to be boolean')
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
@@ -1149,17 +1169,6 @@ local control_impl = function(control, control_type, fn, initialize_data)
         control.logic(control, control_data)
     end
 
-    local stored_control_type = ugui.internal.control_types[control.uid]
-    if stored_control_type then
-        if stored_control_type.frame == ugui.internal.frame_index then
-            error(string.format(
-                'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
-                control.uid))
-        elseif stored_control_type.type ~= control_type then
-            error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
-                stored_control_type.type, control_type))
-        end
-    end
 
     if control.logic then
         control.logic(control, control_data)
@@ -1381,5 +1390,3 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     return return_value
 end
-
-ugui.internal.control = control_impl

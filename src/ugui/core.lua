@@ -595,10 +595,6 @@ function ugui.end_frame()
         local data = ugui.internal.control_data[control.uid]
         local rect = data.render_rect
 
-        ugui.internal.assert(control.stack == nil or control.stack == 'h' or control.stack == 'v',
-            'expected stack to be h, v, or nil')
-        ugui.internal.assert(control.stack_gap == nil or type(control.stack_gap) == 'number',
-            'expected stack_gap to be number or nil')
 
         local width_expression = control._w_expression
         local height_expression = control._h_expression
@@ -949,10 +945,6 @@ function ugui.end_frame()
 
         local nineslice_source = control.background_nineslice_source
         local nineslice_center = control.background_nineslice_center
-        ugui.internal.assert(
-            (nineslice_source == nil) == (nineslice_center == nil),
-            'background_nineslice_source and background_nineslice_center must be set together'
-        )
 
         local repeat_mode = control.background_repeat or 'repeat'
         local position = control.background_position or {x = 0, y = 0}
@@ -991,11 +983,6 @@ function ugui.end_frame()
             return
         end
 
-        ugui.internal.assert(
-            repeat_mode == 'repeat' or repeat_mode == 'repeat-x' or repeat_mode == 'repeat-y' or
-            repeat_mode == 'no-repeat',
-            string.format("Unknown background repeat mode '%s'", tostring(repeat_mode))
-        )
 
         local image_width = image.w
         local image_height = image.h
@@ -1009,8 +996,6 @@ function ugui.end_frame()
             local image_scale = size == 'cover' and math.max(scale_x, scale_y) or math.min(scale_x, scale_y)
             image_width = image.w * image_scale
             image_height = image.h * image_scale
-        else
-            ugui.internal.assert(size == 'auto', string.format("Unknown background size '%s'", tostring(size)))
         end
 
         if image_width > 0 and image_height > 0 then
