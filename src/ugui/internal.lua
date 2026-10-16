@@ -1145,15 +1145,6 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     control.x = ugui._prepare_position(control, 'x')
     control.y = ugui._prepare_position(control, 'y')
 
-    local enabled = control.is_enabled ~= false
-    ugui.internal.walk_up(parent_node, function(parent)
-        if parent.control and parent.control.is_enabled == false then
-            enabled = false
-            return true
-        end
-    end)
-
-
 
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
@@ -1169,7 +1160,9 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     end
 
     local control_data = ugui.internal.control_data[control.uid]
-    control_data.ugui_enabled = enabled
+    local parent_enabled<const> = not parent_node.control
+        or ugui.internal.control_data[parent_node.control.uid].ugui_enabled
+    control_data.ugui_enabled = control.is_enabled ~= false and parent_enabled
     control_data.render_rect = control_data.render_rect or {x = 0, y = 0, width = 0, height = 0}
     if is_new_control and initialize_data then
         initialize_data(control, control_data)
