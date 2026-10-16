@@ -222,6 +222,8 @@ local function debug_chart_entries()
     local entries, grouped = {}, {}
     local logic_total = 0
     local view = ugui.internal.debug_timing_view
+    local metric = view == 'Logic' and 'execution_time'
+        or view == 'Measure' and 'measure_time' or 'draw_time'
     ugui.internal.foreach_scene_node(function(node)
         local timing = ugui.internal.average_debug_control_times[node.control.uid] or {}
         logic_total = logic_total + (timing.execution_time or 0)
@@ -239,7 +241,7 @@ local function debug_chart_entries()
             entries[#entries + 1] = entry
         end
         entry.control_count = entry.control_count + 1
-        entry.time = entry.time + (timing[view == 'Logic' and 'execution_time' or 'draw_time'] or 0)
+        entry.time = entry.time + (timing[metric] or 0)
     end)
     if not view then
         for section, duration in pairs(ugui.internal.average_debug_end_frame_times) do
@@ -435,7 +437,7 @@ function ugui.internal.add_debug_overlay_controls()
                 end
                 tooltip = string.format('%s: %.3f ms\n%.1f%% of total', name,
                     hovered.time * 1000, hovered.time / total * 100)
-                if not view and (hovered.type == 'Logic' or hovered.type == 'Rendering') then
+                if not view and (hovered.type == 'Logic' or hovered.type == 'Rendering' or hovered.type == 'Measure') then
                     tooltip = tooltip .. '\nClick to inspect controls'
                 end
             end
@@ -456,7 +458,7 @@ function ugui.internal.add_debug_overlay_controls()
                 onclick = function(e)
                     local entry = debug_chart_slice(entries, total, e.current_data.render_rect, e.position)
                     if e.button == 0 and not view and entry
-                        and (entry.type == 'Logic' or entry.type == 'Rendering') then
+                        and (entry.type == 'Logic' or entry.type == 'Rendering' or entry.type == 'Measure') then
                         ugui.internal.debug_timing_view = entry.type
                     end
                 end,
@@ -531,6 +533,8 @@ local function debug_smooth_control_timing_map(previous, current, alpha)
                 execution_time = previous_timing.execution_time
                     + (timing.execution_time - previous_timing.execution_time) * alpha,
                 draw_time = previous_timing.draw_time + (timing.draw_time - previous_timing.draw_time) * alpha,
+                measure_time = (previous_timing.measure_time or 0)
+                    + (timing.measure_time - (previous_timing.measure_time or 0)) * alpha,
             }
         else
             smoothed[uid] = timing
@@ -540,8 +544,9 @@ local function debug_smooth_control_timing_map(previous, current, alpha)
         if current[uid] == nil then
             local execution_time = previous_timing.execution_time * (1 - alpha)
             local draw_time = previous_timing.draw_time * (1 - alpha)
-            if execution_time > 1e-12 or draw_time > 1e-12 then
-                smoothed[uid] = {execution_time = execution_time, draw_time = draw_time}
+            local measure_time = (previous_timing.measure_time or 0) * (1 - alpha)
+            if execution_time > 1e-12 or draw_time > 1e-12 or measure_time > 1e-12 then
+                smoothed[uid] = {execution_time = execution_time, draw_time = draw_time, measure_time = measure_time}
             end
         end
     end
@@ -637,15 +642,23 @@ function ugui.internal.update_debug_frame_time(current_time)
 
         local control_sample = {}
         for uid, duration in pairs(ugui.internal.control_execution_times) do
-            control_sample[uid] = {execution_time = duration, draw_time = 0}
+            control_sample[uid] = {execution_time = duration, draw_time = 0, measure_time = 0}
         end
         for uid, duration in pairs(ugui.internal.control_draw_times) do
             local control = control_sample[uid]
             if not control then
-                control = {execution_time = 0, draw_time = 0}
+                control = {execution_time = 0, draw_time = 0, measure_time = 0}
                 control_sample[uid] = control
             end
             control.draw_time = duration
+        end
+        for uid, duration in pairs(ugui.internal.control_measure_times) do
+            local control = control_sample[uid]
+            if not control then
+                control = {execution_time = 0, draw_time = 0, measure_time = 0}
+                control_sample[uid] = control
+            end
+            control.measure_time = duration
         end
         ugui.internal.debug_control_time_samples[#ugui.internal.debug_control_time_samples + 1] = {
             t = current_time,
@@ -674,11 +687,12 @@ function ugui.internal.update_debug_frame_time(current_time)
             for uid, control in pairs(sample.controls) do
                 local total = control_totals[uid]
                 if not total then
-                    total = {execution_time = 0, draw_time = 0}
+                    total = {execution_time = 0, draw_time = 0, measure_time = 0}
                     control_totals[uid] = total
                 end
                 total.execution_time = total.execution_time + control.execution_time
                 total.draw_time = total.draw_time + control.draw_time
+                total.measure_time = total.measure_time + (control.measure_time or 0)
             end
         end
         local control_sample_count = #ugui.internal.debug_control_time_samples
@@ -688,6 +702,7 @@ function ugui.internal.update_debug_frame_time(current_time)
                 control_averages[uid] = {
                     execution_time = control.execution_time / control_sample_count,
                     draw_time = control.draw_time / control_sample_count,
+                    measure_time = control.measure_time / control_sample_count,
                 }
             end
         end
@@ -708,6 +723,15 @@ function ugui.internal.record_control_execution_time(uid, start_time)
 
     ugui.internal.control_execution_times[uid] =
         (ugui.internal.control_execution_times[uid] or 0) + os.clock() - start_time
+end
+
+---Records the full measure-pass work for a control, excluding traversal of its children.
+---@param uid UID The control's UID.
+---@param start_time number The os.clock time before measuring began.
+function ugui.internal.record_control_measure_time(uid, start_time)
+    if not ugui.DEBUG then return end
+    ugui.internal.control_measure_times[uid] =
+        (ugui.internal.control_measure_times[uid] or 0) + os.clock() - start_time
 end
 
 ---Records time spent drawing a control.

@@ -485,6 +485,7 @@ function ugui.begin_frame(environment, core_properties)
     if ugui.DEBUG then
         ugui.internal.control_execution_times = {}
         ugui.internal.control_draw_times = {}
+        ugui.internal.control_measure_times = {}
     end
 
     if not environment.window_size then
@@ -592,6 +593,7 @@ function ugui.end_frame()
 
     -- Measure
     ugui.internal.foreach_scene_node(function(node)
+        local measure_start = ugui.DEBUG and os.clock()
         local control = node.control
         local data = ugui.internal.control_data[control.uid]
         local rect = data.render_rect
@@ -693,6 +695,9 @@ function ugui.end_frame()
         local pl, pr, pt, pb = normalize_padding(control)
         rect.width = rect.width + pl + pr
         rect.height = rect.height + pt + pb
+        if measure_start then
+            ugui.internal.record_control_measure_time(control.uid, measure_start)
+        end
     end, true)
     if section_start then
         ugui.internal.record_debug_end_frame_time('Measure', os.clock() - section_start)

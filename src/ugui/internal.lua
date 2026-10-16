@@ -85,6 +85,10 @@ ugui.internal = {
     ---Draw time, in seconds, accumulated for each control during the current frame.
     control_draw_times = {},
 
+    ---@type table<UID, number>
+    ---Measure-pass time, in seconds, accumulated for each control during the current frame.
+    control_measure_times = {},
+
 
     ---@type Environment
     ---The environment for the current frame.
@@ -182,11 +186,11 @@ ugui.internal = {
     ---Smoothed one-second rolling averages of end_frame section durations, in seconds.
     average_debug_end_frame_times = {},
 
-    ---@type { t: number, controls: table<UID, { execution_time: number, draw_time: number }> }[]
+    ---@type { t: number, controls: table<UID, { execution_time: number, draw_time: number, measure_time: number }> }[]
     ---Recent control timing samples used by the debug overlay.
     debug_control_time_samples = {},
 
-    ---@type table<UID, { execution_time: number, draw_time: number }>
+    ---@type table<UID, { execution_time: number, draw_time: number, measure_time: number }>
     ---Smoothed one-second rolling averages of per-control timings, in seconds.
     average_debug_control_times = {},
 
