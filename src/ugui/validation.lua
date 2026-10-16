@@ -18,11 +18,18 @@ function ugui.internal.register_validator(type_name, validator)
 end
 
 ---Validates an object, raising an error if its type is unknown or validation fails.
+---A trailing `?` accepts nil without invoking the registered validator.
 ---@param type_name string
 ---@param o any
 function ugui.internal.validate(type_name, o)
+    ugui.internal.assert(type(type_name) == 'string', 'expected validator type name to be string')
+    local nullable = type_name:sub(-1) == '?'
     local validator = validators[type_name]
-    ugui.internal.assert(validator ~= nil, 'unknown validator: ' .. tostring(type_name))
+    if not validator and nullable then
+        validator = validators[type_name:sub(1, -2)]
+    end
+    ugui.internal.assert(validator ~= nil, 'unknown validator: ' .. type_name)
+    if nullable and o == nil then return end
     validator(o)
 end
 
@@ -45,9 +52,6 @@ ugui.internal.register_validator('non-empty string', function(o)
     ugui.internal.assert(o ~= '', 'expected non-empty string')
 end)
 
-ugui.internal.register_validator('function?', function(o)
-    if o ~= nil then ugui.internal.validate('function', o) end
-end)
 
 ugui.internal.register_validator('integer', function(o)
     ugui.internal.validate('number', o)
@@ -69,11 +73,6 @@ ugui.internal.register_validator('non-negative number', function(o)
     ugui.internal.assert(o >= 0, 'expected non-negative number')
 end)
 
-for _, type_name in ipairs({'number', 'boolean', 'string', 'non-negative number', 'non-negative integer'}) do
-    ugui.internal.register_validator(type_name .. '?', function(o)
-        if o ~= nil then ugui.internal.validate(type_name, o) end
-    end)
-end
 
 ugui.internal.register_validator('UguiRGBAF', function(o)
     ugui.internal.validate('table', o)
@@ -193,7 +192,7 @@ ugui.internal.register_validator('UguiControlProps', function(o)
     ugui.internal.validate('table', o)
     for expected, fields in pairs(control_prop_schema) do
         for _, field in ipairs(fields) do
-            if o[field] ~= nil then ugui.internal.validate(expected, o[field]) end
+            ugui.internal.validate(expected .. '?', o[field])
         end
     end
     ugui.internal.assert((o.background_nineslice_source == nil) == (o.background_nineslice_center == nil),

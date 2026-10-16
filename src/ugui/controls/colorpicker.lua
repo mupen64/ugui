@@ -549,13 +549,11 @@ ugui.colorpicker_base = {
 ---@return UguiRGBAF, Meta The selected color and its change metadata.
 function ugui.colorpicker(control, fn)
     control = ugui.internal.deep_merge(ugui.colorpicker_base, control)
-    ugui.internal.validate('UguiRGBAF', control.color)
-    if control.shape ~= nil then
-        ugui.internal.validate('UguiColorPickerShape', control.shape)
-    end
-    if control.band_position ~= nil then
-        ugui.internal.validate('UguiColorPickerBandPosition', control.band_position)
-    end
+    ugui.internal.validate_many({
+        {'UguiRGBAF', control.color},
+        {'UguiColorPickerShape?', control.shape},
+        {'UguiColorPickerBandPosition?', control.band_position},
+    })
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
 end
