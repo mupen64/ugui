@@ -45,27 +45,87 @@ end
 ---@param control Joystick
 ---@param data UguiControlData
 function ugui.joystick_logic(control, data)
-    data.position = {x = control.position.x, y = control.position.y}
-
-    if ugui.internal.mouse_captured_control == control.uid then
-        data.position.x = ugui.internal.clamp(
-            ugui.internal.remap(ugui.internal.environment.mouse_position.x - data.render_rect.x, 0,
-                data.render_rect.width, -128, 128), -128, 128)
-        data.position.y = ugui.internal.clamp(
-            ugui.internal.remap(ugui.internal.environment.mouse_position.y - data.render_rect.y, 0,
-                data.render_rect.height, -128, 128), -128, 128)
-        if control.x_snap and data.position.x > -control.x_snap and data.position.x < control.x_snap then
-            data.position.x = 0
-        end
-        if control.y_snap and data.position.y > -control.y_snap and data.position.y < control.y_snap then
-            data.position.y = 0
-        end
+    if data.event_position_pending then
+        data.event_position_pending = nil
+    else
+        data.position = {x = control.position.x, y = control.position.y}
     end
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.position.x ~= data.position.x or control.position.y ~= data.position.y)
 
     data.primary = data.position
+end
+
+---@param e UguiMouseEvent
+local function joystick_set_event_position(e)
+    local control = e.current
+    ---@cast control Joystick
+    local data = e.current_data
+    local rectangle = data.render_rect
+
+    local position = {
+        x = ugui.internal.clamp(ugui.internal.remap(e.position.x, 0, rectangle.width, -128, 128), -128, 128),
+        y = ugui.internal.clamp(ugui.internal.remap(e.position.y, 0, rectangle.height, -128, 128), -128, 128),
+    }
+    if control.x_snap and position.x > -control.x_snap and position.x < control.x_snap then
+        position.x = 0
+    end
+    if control.y_snap and position.y > -control.y_snap and position.y < control.y_snap then
+        position.y = 0
+    end
+
+    data.position = position
+    data.primary = position
+    data.event_position_pending = true
+end
+
+---@param e UguiMouseDownEvent
+function ugui.joystick_mousedown(e)
+    if e.button ~= 0 then
+        return
+    end
+
+    ugui.internal.mouse_captured_control = e.current.uid
+    e.current_data.is_dragging = true
+    joystick_set_event_position(e)
+    e.handled = true
+end
+
+---@param e UguiMouseMoveEvent
+function ugui.joystick_mousemove(e)
+    local data = e.current_data
+    if not data.is_dragging then
+        return
+    end
+    if ugui.internal.mouse_captured_control ~= e.current.uid then
+        data.is_dragging = nil
+        return
+    end
+
+    joystick_set_event_position(e)
+    e.handled = true
+end
+
+---@param e UguiMouseUpEvent
+function ugui.joystick_mouseup(e)
+    if e.button ~= 0 or not e.current_data.is_dragging then
+        return
+    end
+
+    joystick_set_event_position(e)
+    e.current_data.is_dragging = nil
+    if ugui.internal.mouse_captured_control == e.current.uid then
+        ugui.internal.mouse_captured_control = nil
+    end
+    e.handled = true
+end
+
+---@param e UguiClickEvent
+function ugui.joystick_click(e)
+    if e.button == 0 then
+        e.handled = true
+    end
 end
 
 ---Provides custom drawing for Joystick.
@@ -171,6 +231,10 @@ ugui.joystick_base = {
     },
     draw = ugui.joystick_draw,
     logic = ugui.joystick_logic,
+    onmousedown = ugui.joystick_mousedown,
+    onmousemove = ugui.joystick_mousemove,
+    onmouseup = ugui.joystick_mouseup,
+    onclick = ugui.joystick_click,
 }
 
 ---Places a Joystick.
