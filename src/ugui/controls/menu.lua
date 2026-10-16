@@ -146,63 +146,75 @@ function ugui.menu_uids()
     return ugui.internal.base_uids_per_control() + 1
 end
 
+---@param e UguiMouseEvent
+---@return UguiVector2
+local function menu_event_point(e)
+    local rectangle = e.current_data.render_rect
+    ---@cast rectangle UguiRect
+    return {x = rectangle.x + e.position.x, y = rectangle.y + e.position.y}
+end
+
+---@param e UguiMouseEvent
+---@return MenuItem?
+local function menu_update_hover(e)
+    local control = e.current
+    ---@cast control Menu
+    local data = e.current_data
+    local point = menu_event_point(e)
+    local visible_menus = menu_get_visible(control, data.hovered_path or {})
+    for i = #visible_menus, 1, -1 do
+        local menu = visible_menus[i]
+        if ugui.internal.point_in_rect(point, menu.rectangle) then
+            local item_index = math.floor((point.y - menu.rectangle.y) / control.menu_item_height) + 1
+            if item_index >= 1 and item_index <= #menu.items then
+                local hovered_path = {}
+                for depth = 1, menu.depth - 1 do
+                    hovered_path[depth] = data.hovered_path[depth]
+                end
+                hovered_path[menu.depth] = item_index
+                data.hovered_path = hovered_path
+                return menu.items[item_index]
+            end
+            return nil
+        end
+    end
+end
+
+---@param e UguiMouseEvent
+function ugui.menu_mousemove(e)
+    if not e.current_data.event_item_pending then
+        menu_update_hover(e)
+    end
+end
+
+---@param e UguiUnfocusEvent
+function ugui.menu_focuslost(e)
+    e.current_data.dismissed = 1
+end
+
+---@param e UguiClickEvent
+function ugui.menu_click(e)
+    if e.button ~= 0 then return end
+
+    local item = menu_update_hover(e)
+    if item and item.enabled ~= false and (not item.items or #item.items == 0) then
+        e.current_data.event_item_pending = item
+    end
+    e.handled = true
+end
+
 ---@param control Menu
 ---@param data UguiControlData
 function ugui.menu_logic(control, data)
     data.hovered_path = data.hovered_path or {}
-    local result = {item = nil, dismissed = false}
-    local visible_menus = menu_get_visible(control, data.hovered_path)
-    local mouse_position = ugui.internal.normalize_point(ugui.internal.environment.mouse_position, control)
+    local result = {item = data.event_item_pending, dismissed = false}
+    data.event_item_pending = nil
 
     if data.dismissed == 2 then
         data.dismissed = 0
         result.dismissed = true
     elseif data.dismissed == 1 then
         data.dismissed = 2
-    end
-
-    local mouse_down_position = ugui.internal.normalize_point(ugui.internal.mouse_down_position, control)
-    if ugui.internal.is_mouse_just_down() then
-        local inside_menu = false
-        for i = 1, #visible_menus do
-            if ugui.internal.point_in_rect(mouse_down_position, visible_menus[i].rectangle) then
-                inside_menu = true
-                break
-            end
-        end
-        if not inside_menu then
-            data.dismissed = 1
-        end
-    end
-
-    local hovered_menu
-    for i = #visible_menus, 1, -1 do
-        if ugui.internal.point_in_rect(mouse_position, visible_menus[i].rectangle) then
-            hovered_menu = visible_menus[i]
-            break
-        end
-    end
-
-    local hovered_item_index
-    if hovered_menu then
-        local item_height = control.menu_item_height
-        local item_index = math.floor((mouse_position.y - hovered_menu.rectangle.y) / item_height) + 1
-        if item_index >= 1 and item_index <= #hovered_menu.items then
-            local hovered_path = {}
-            for depth = 1, hovered_menu.depth - 1 do
-                hovered_path[depth] = data.hovered_path[depth]
-            end
-            hovered_path[hovered_menu.depth] = item_index
-            data.hovered_path = hovered_path
-            hovered_item_index = item_index
-        end
-    end
-
-    if ugui.internal.clicked_control == control.uid and hovered_menu and hovered_item_index then
-        local item = hovered_menu.items[hovered_item_index]
-        if item.enabled ~= false and (not item.items or #item.items == 0) then
-            result.item = item
-        end
     end
 
     if result.dismissed or result.item then
@@ -346,6 +358,10 @@ ugui.menu_base = {
     draw = ugui.menu_draw,
     hittest = menu_hittest,
     logic = ugui.menu_logic,
+    onmouseenter = ugui.menu_mousemove,
+    onmousemove = ugui.menu_mousemove,
+    onfocuslost = ugui.menu_focuslost,
+    onclick = ugui.menu_click,
 }
 
 ---Places a Menu.

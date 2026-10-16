@@ -30,7 +30,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV32', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
@@ -102,6 +102,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV32', function
         ControlCoreTooltipLong = enum_next(ugui.button_uids()),
         ControlCoreTooltipTall = enum_next(ugui.button_uids()),
         ControlCoreContextMenu = enum_next(ugui.button_uids()),
+        ControlCoreContextMenuResult = enum_next(ugui.label_uids()),
         ControlButtonBasic = enum_next(ugui.button_uids()),
         ControlButtonDisabled = enum_next(ugui.button_uids()),
         ControlButtonCustom = enum_next(ugui.button_uids()),
@@ -322,6 +323,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV32', function
         ControlCoreStackPanels = enum_next(ugui.panel_uids() * 2),
         ControlCoreStackLabels = enum_next(ugui.label_uids() * 2),
         ControlCoreStackButtons = enum_next(ugui.button_uids() * 4),
+        Fixme = enum_next(ugui.panel_uids()),
     }
 end)
 
@@ -362,6 +364,7 @@ local state = {
     },
     window_clicks = 0,
     window_result_text = 'No window result yet.',
+    context_menu_result = nil,
     combo_font_size_index = 1,
     carousel_index = 1,
     enabled_outer = true,
@@ -564,34 +567,34 @@ local function make_cards(view_width)
     if state.selected_tab == 1 then
         add('CoreOverlap', 'Z-Index',
             'Sibling controls can specify a Z-index to influence how they are ordered.',
-            function(width)
-                local group_x = (width - 380) / 2
-                local rear_z = state.front_button_on_top and 0 or 1
-                local front_z = state.front_button_on_top and 1 or 0
-                ugui.button({
-                    uid = UID.ControlCoreBackButton,
-                    x = group_x + 20,
-                    y = 88,
-                    p = 10,
-                    text = 'Rear button',
-                    fill = {r = 219, g = 231, b = 250},
-                    z_index = rear_z,
-                })
-                ugui.button({
-                    uid = UID.ControlCoreFrontButton,
-                    x = group_x + 85,
-                    y = 88,
-                    p = 10,
-                    text = 'Front button',
-                    z_index = front_z,
-                })
-                if ugui.button({
-                        uid = UID.ControlCoreOverlapSwap,
-                        x = group_x + 260, y = 88, w = 120, h = 42,
-                        text = 'Switch z order',
-                    }) then
-                    state.front_button_on_top = not state.front_button_on_top
-                end
+            function()
+                ugui.panel({
+                    uid = UID.Fixme,
+                    stack = 'h',
+                    stack_gap = 10,
+                }, function()
+                    local rear_z = state.front_button_on_top and 0 or 1
+                    local front_z = state.front_button_on_top and 1 or 0
+                    ugui.button({
+                        uid = UID.ControlCoreBackButton,
+                        p = 10,
+                        text = 'Rear button',
+                        z_index = rear_z,
+                    })
+                    ugui.button({
+                        uid = UID.ControlCoreFrontButton,
+                        x = -30,
+                        p = 10,
+                        text = 'Front button',
+                        z_index = front_z,
+                    })
+                    if ugui.button({
+                            uid = UID.ControlCoreOverlapSwap,
+                            text = 'Switch z order',
+                        }) then
+                        state.front_button_on_top = not state.front_button_on_top
+                    end
+                end)
             end)
         add('CoreChildPosition', 'Child positioning',
             'The child button is positioned relative to its moving parent panel.',
@@ -1283,8 +1286,27 @@ local function make_cards(view_width)
                     text = 'Right-click for nested menu',
                     context_menu = nested_context_menu_items,
                 })
-                if meta.context_menu_result then
-                    print(meta.context_menu_result)
+                local result = meta.context_menu_result
+                if result then
+                    if result.item or result.dismissed then
+                        state.context_menu_result = result
+                    else
+                        state.context_menu_result = nil
+                    end
+                end
+                if state.context_menu_result then
+                    local result_text = state.context_menu_result.item
+                        and ('Menu returned: ' .. tostring(state.context_menu_result.item.text))
+                        or 'Menu dismissed'
+                    ugui.label({
+                        uid = UID.ControlCoreContextMenuResult,
+                        x = (width - button_width) / 2,
+                        y = 132,
+                        w = button_width,
+                        h = 24,
+                        text = result_text,
+                        hittestable = false,
+                    })
                 end
             end)
     elseif state.selected_tab == 3 then
