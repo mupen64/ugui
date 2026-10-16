@@ -68,21 +68,117 @@ function ugui.combobox_uids()
     return combobox_uids.total
 end
 
+local function combobox_selected_index(data)
+    if data.filtered_to_original then
+        return data.filtered_to_original[data.selected_index]
+    end
+    return data.selected_index
+end
+
+local function combobox_close(control, data, cancel)
+    if not data.open then return end
+
+    local selected_index = combobox_selected_index(data)
+    if cancel or selected_index == nil then
+        selected_index = control.selected_index
+    end
+    data.open = false
+    data.selected_index = selected_index
+    data.primary = selected_index
+    data.search_text = nil
+    data.filtered_items = nil
+    data.filtered_to_original = nil
+    data.update_filter = false
+    data.event_close_pending = true
+end
+
+local function combobox_toggle(control, data)
+    if data.open then
+        combobox_close(control, data, false)
+    else
+        data.open = true
+        if control.editable then
+            data.search_text = data.search_text or control.items[data.selected_index] or ''
+            data.update_filter = true
+        end
+    end
+end
+
+---@param e UguiClickEvent
+function ugui.combobox_click(e)
+    local control = e.current
+    ---@cast control ComboBox
+    if e.button ~= 0 or control.editable then return end
+    combobox_toggle(control, e.current_data)
+    e.handled = true
+end
+
+---@param e UguiKeyDownEvent
+function ugui.combobox_keydown(e)
+    local control = e.current
+    ---@cast control ComboBox
+    local data = e.current_data
+    if not data.open then return end
+    if e.keycode == Mupen.keycode.SDLK_RETURN then
+        combobox_close(control, data, false)
+        e.handled = true
+        return
+    end
+
+    local keys = Mupen.keycode
+    local navigation = e.keycode == keys.SDLK_UP or e.keycode == keys.SDLK_DOWN
+        or e.keycode == keys.SDLK_PAGEUP or e.keycode == keys.SDLK_PAGEDOWN
+        or e.keycode == keys.SDLK_HOME or e.keycode == keys.SDLK_END
+        or (not control.editable and e.ctrl and e.keycode == keys.SDLK_C)
+    local popup = data.popup_control
+    if not navigation or not popup or not (popup.onkeydowncapture or popup.onkeydown) then return end
+
+    -- FIXME: Forward to listbox... This is messy, needs cleanup!
+    local forwarded = {}
+    for k, v in pairs(e) do forwarded[k] = v end
+    forwarded.target = popup
+    forwarded.current = popup
+    forwarded.target_data = ugui.internal.control_data[popup.uid]
+    forwarded.current_data = forwarded.target_data
+    forwarded.handled = false
+    if popup.onkeydowncapture then popup.onkeydowncapture(forwarded) end
+    if not forwarded.handled and popup.onkeydown then popup.onkeydown(forwarded) end
+    data.selected_index = forwarded.current_data.primary
+    data.primary = combobox_selected_index(data)
+    e.handled = forwarded.handled
+    e.cancelled = forwarded.cancelled
+end
+
+local function combobox_check_focus(control, data)
+    local uid = ugui.internal.focused_control
+    if uid and uid >= control.uid and uid < control.uid + combobox_uids.total then
+        return
+    end
+    combobox_close(control, data, true)
+end
+
+---@param e UguiUnfocusEvent
+function ugui.combobox_focuslost(e)
+    combobox_check_focus(e.current, e.current_data)
+end
+
 ---@param control ComboBox
 ---@param data UguiControlData
 function ugui.combobox_logic(control, data)
     if not data.ugui_enabled then
-        data.open = false
+        combobox_close(control, data, true)
     end
 
-    -- Only toggle on click if NOT editable (editable mode handles this via the button)
-    if not control.editable and ugui.internal.clicked_control == control.uid then
-        data.open = not data.open
+    data.closed_this_frame = data.event_close_pending == true
+    data.event_close_pending = nil
+    if not data.open and not data.closed_this_frame then
+        data.selected_index = control.selected_index
     end
 
-    local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
+    local selected_index = combobox_selected_index(data)
 
-    local signal_change = control.selected_index ~= selected_index
+    local signal_change = data.closed_this_frame and ugui.signal_change_states.ended
+        or control.selected_index ~= selected_index
         and (data.open
             and (data.was_open and ugui.signal_change_states.ongoing or ugui.signal_change_states.started)
             or (data.was_open and ugui.signal_change_states.ended or ugui.signal_change_states.none))
@@ -131,6 +227,9 @@ ugui.combobox_base = {
     combobox_listbox_base = ugui.listbox_base,
     draw = ugui.combobox_draw,
     logic = ugui.combobox_logic,
+    onclick = ugui.combobox_click,
+    onkeydowncapture = ugui.combobox_keydown,
+    onfocuslostcapture = ugui.combobox_focuslost,
 }
 
 ---Places a ComboBox.
@@ -148,21 +247,17 @@ function ugui.combobox(control, fn)
     local listbox_uid<const> = control.uid + combobox_uids.listbox
     local label_text_uid<const> = control.uid + combobox_uids.label_text
     local label_icon_uid<const> = control.uid + combobox_uids.label_icon
-    local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
 
     local button_size<const> = 30
     ugui.internal.control(control, 'combobox', function()
         local data = ugui.internal.control_data[control.uid]
-        local selected_index = data.selected_index
-        if selected_index ~= nil and data.filtered_to_original then
-            selected_index = data.filtered_to_original[selected_index] or selected_index
-        end
+        local selected_index = combobox_selected_index(data)
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
 
         if control.editable then
-            local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
+            local selected_index = combobox_selected_index(data)
             local current_text = (data.search_text or control.items[selected_index]) or ''
             local search_text = ugui.textbox(ugui.internal.fast_deep_merge(control.combobox_textbox_base, {
                 uid = textbox_uid,
@@ -173,21 +268,22 @@ function ugui.combobox(control, fn)
                 text = current_text,
             }))
 
-            if ugui.button(ugui.internal.fast_deep_merge(control.combobox_button_base, {
-                    uid = button_uid,
-                    x = ugui.pct(1) - ugui.px(button_size),
-                    w = ugui.px(button_size),
-                    h = ugui.pct(1),
-                    is_enabled = data.ugui_enabled,
-                    opacity = control.opacity,
-                    text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
-                })) then
-                data.open = not data.open
-                data.update_filter = data.open
-                data.search_text = current_text
-            end
+            ugui.button(ugui.internal.fast_deep_merge(control.combobox_button_base, {
+                uid = button_uid,
+                x = ugui.pct(1) - ugui.px(button_size),
+                w = ugui.px(button_size),
+                h = ugui.pct(1),
+                is_enabled = data.ugui_enabled,
+                opacity = control.opacity,
+                text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
+                onclick = function(e)
+                    if e.button ~= 0 then return end
+                    combobox_toggle(control, data)
+                    e.handled = true
+                end,
+            }))
 
-            if search_text ~= current_text then
+            if not data.closed_this_frame and search_text ~= current_text then
                 data.update_filter = true
                 data.open = true
                 data.search_text = search_text
@@ -222,13 +318,12 @@ function ugui.combobox(control, fn)
     local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local render_rect = data.render_rect
 
-
-
     if data.open then
         local items_to_show = control.items
 
         if control.editable then
             if data.update_filter then
+                local original_index = combobox_selected_index(data)
                 data.update_filter = false
                 ---@type RichText[]
                 data.filtered_items = {}
@@ -236,20 +331,22 @@ function ugui.combobox(control, fn)
                 ---@type integer[]
                 data.filtered_to_original = {}
 
+                data.selected_index = nil
                 for i = 1, #control.items do
                     local item = control.items[i]
                     if item:lower():find(data.search_text:lower(), 1, true) then
                         table.insert(data.filtered_items, item)
                         local filtered_index = #data.filtered_items
                         data.filtered_to_original[filtered_index] = i
-                        if control.selected_index == i then
+                        if original_index == i then
                             data.selected_index = filtered_index
                         end
                     end
                 end
+                data.selected_index = data.selected_index or (#data.filtered_items > 0 and 1 or nil)
             end
 
-            items_to_show = data.filtered_items
+            items_to_show = data.filtered_items or {}
         else
             data.filtered_to_original = nil
         end
@@ -266,54 +363,44 @@ function ugui.combobox(control, fn)
             selected_index = data.selected_index,
             plaintext = plaintext,
             opacity = control.opacity,
+            is_enabled = data.ugui_enabled,
             z_index = math.maxinteger,
         })
-        local restore_keyboard_capture = ugui.internal.keyboard_captured_control
-        ugui.internal.keyboard_captured_control = listbox_uid
+        local keydowncapture = listbox.onkeydowncapture
+        listbox.onkeydowncapture = function(e)
+            if data.open and e.keycode == Mupen.keycode.SDLK_RETURN then
+                data.selected_index = e.current_data.primary
+                combobox_close(control, data, false)
+                e.handled = true
+                return
+            end
+            if keydowncapture then keydowncapture(e) end
+        end
+        local focuslostcapture = listbox.onfocuslostcapture
+        listbox.onfocuslostcapture = function(e)
+            combobox_check_focus(control, data)
+            if focuslostcapture then focuslostcapture(e) end
+        end
+        local mouseup = listbox.onmouseup
+        listbox.onmouseup = function(e)
+            if mouseup then mouseup(e) end
+            if not data.open or e.button ~= 0 or e.target.uid ~= listbox_uid then return end
+            local rect = e.current_data.render_rect
+            if e.position.x < 0 or e.position.y < 0
+                or e.position.x >= rect.width or e.position.y >= rect.height then
+                return
+            end
+            data.selected_index = e.current_data.primary
+            combobox_close(control, data, false)
+            e.handled = true
+        end
+        data.popup_control = listbox
         ugui.portal({}, function()
             data.selected_index = ugui.listbox(listbox)
         end)
-        ugui.internal.keyboard_captured_control = restore_keyboard_capture
-        data.primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
-
-        local enter_pressed = false
-        -- allow confirming the selection with return when any of the owned controls captures keyboard input
-        if ugui.internal.keyboard_captured_control ~= nil
-            and ugui.internal.keyboard_captured_control >= control.uid
-            and ugui.internal.keyboard_captured_control <= highest_owned_uid
-        then
-            for i = 1, #ugui.internal.environment.key_events do
-                local e = ugui.internal.environment.key_events[i]
-                if e.keycode2 == Mupen.keycode.SDLK_RETURN and e.pressed then
-                    enter_pressed = true
-                    break
-                end
-            end
-        end
-
-        local in_listbox = ugui.internal.is_point_inside_control(ugui.internal.environment.mouse_position, listbox)
-        local released_inside = ugui.internal.is_mouse_just_up() and in_listbox
-        local clicked_outside =
-            ugui.internal.is_mouse_just_down()
-            and ugui.internal.hovered_control ~= nil
-            and (ugui.internal.hovered_control < control.uid or ugui.internal.hovered_control > highest_owned_uid)
-
-        if enter_pressed or released_inside or clicked_outside then
-            data.open = false
-            data.search_text = nil
-            data.filtered_to_original = nil
-            data.signal_change = ugui.signal_change_states.ended
-
-            -- discard the intermediate result when the user did not confirm it
-            if clicked_outside or (data.filtered_items and next(data.filtered_items) == nil) then
-                data.selected_index = control.selected_index
-                data.primary = control.selected_index
-            else
-                data.selected_index = data.primary
-            end
-        end
+        data.primary = combobox_selected_index(data)
     else
-        data.selected_index = control.selected_index
+        data.popup_control = nil
     end
 
     local yield_primary = (control.preview_change or data.signal_change == ugui.signal_change_states.ended)
