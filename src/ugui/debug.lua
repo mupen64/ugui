@@ -7,6 +7,156 @@
 
 local debug_timing_smoothing_seconds = 0.5
 
+local debug_profile_state
+local debug_profile_names
+
+local function debug_profile_collect_names()
+    local names = {}
+    local visited = {}
+    local function visit(value, path, depth)
+        if type(value) == 'function' then
+            if not names[value] or #path < #names[value] then
+                names[value] = path
+            end
+        elseif type(value) == 'table' and depth > 0 and not visited[value] then
+            visited[value] = true
+            for key, child in next, value do
+                if type(key) == 'string' and key:match('^[%a_][%w_]*$') then
+                    visit(child, path == '' and key or path .. '.' .. key, depth - 1)
+                end
+            end
+        end
+    end
+    visit(ugui, 'ugui', 4)
+    visited[_G] = true
+    for key, value in next, _G do
+        if type(key) == 'string' and key ~= 'package' then
+            visit(value, key, 3)
+        end
+    end
+    if ugui.internal.painter then
+        visit(ugui.internal.painter, 'painter.current()', 2)
+        local metatable = getmetatable(ugui.internal.painter)
+        if type(metatable) == 'table' then
+            visit(rawget(metatable, '__index'), 'painter', 2)
+        end
+    end
+    return names
+end
+
+local function debug_profile_hook(event)
+    local state = debug_profile_state
+    local now = os.clock()
+    local stack = state.stack
+    local current = stack[#stack]
+    if current then
+        state.times[current] = (state.times[current] or 0) + math.max(0, now - state.previous_time)
+    end
+
+    local info = debug.getinfo(2, 'fnS')
+    if event == 'call' or event == 'tail call' then
+        if event == 'tail call' then
+            stack[#stack] = nil
+        end
+        stack[#stack + 1] = info.func
+        if not state.labels[info.func] then
+            local name = debug_profile_names[info.func] or info.name
+            if not name then
+                local caller = debug.getinfo(3, 'nSl')
+                name = caller and string.format('<callback in %s at %s:%d>',
+                    caller.name or 'chunk', caller.short_src, caller.currentline) or '<anonymous>'
+            end
+            local source = info.source:sub(1, 1) == '@' and info.source:sub(2) or info.short_src
+            state.labels[info.func] = info.what == 'C' and (name .. ' [C]')
+                or string.format('%s (%s:%d-%d)', name, source, info.linedefined, info.lastlinedefined)
+        end
+    elseif event == 'return' then
+        for i = #stack, 1, -1 do
+            if stack[i] == info.func then
+                for j = #stack, i, -1 do
+                    stack[j] = nil
+                end
+                break
+            end
+        end
+    end
+    state.previous_time = os.clock()
+end
+
+function ugui.internal.start_debug_profile()
+    ugui.internal.debug_profile_status = nil
+    if not ugui.DEBUG or not ugui.DEBUG_PROFILE then
+        ugui.internal.debug_profile_entries = nil
+        ugui.internal.debug_profile_averages = nil
+        ugui.internal.debug_profile_updated_at = nil
+        debug_profile_names = nil
+        return
+    end
+    if not debug or not debug.sethook or not debug.gethook or not debug.getinfo then
+        ugui.internal.debug_profile_status = 'Debug hooks unavailable'
+        return
+    end
+    if debug.gethook() then
+        ugui.internal.debug_profile_status = 'Another debug hook is active'
+        return
+    end
+
+    debug_profile_names = debug_profile_names or debug_profile_collect_names()
+    local stack = {}
+    local level = 1
+    while true do
+        local info = debug.getinfo(level, 'f')
+        if not info then
+            break
+        end
+        table.insert(stack, 1, info.func)
+        level = level + 1
+    end
+    debug_profile_state = {stack = stack, times = {}, labels = {}, previous_time = os.clock()}
+    debug.sethook(debug_profile_hook, 'cr')
+end
+
+function ugui.internal.finish_debug_profile()
+    local state = debug_profile_state
+    if not state then
+        return
+    end
+    if debug.gethook() == debug_profile_hook then
+        debug.sethook()
+    end
+    debug_profile_state = nil
+
+    local now = os.clock()
+    local previous = ugui.internal.debug_profile_updated_at
+    local smoothing = previous and (1 - math.exp(-math.max(0, now - previous)
+        / debug_timing_smoothing_seconds)) or 1
+    ugui.internal.debug_profile_updated_at = now
+    local averages = ugui.internal.debug_profile_averages or {}
+    local entries = {}
+    for func, entry in pairs(averages) do
+        entry.time = entry.time + ((state.times[func] or 0) - entry.time) * smoothing
+        if entry.time < 0.0000001 then
+            averages[func] = nil
+        end
+    end
+    for func, duration in pairs(state.times) do
+        if not averages[func] and state.labels[func] then
+            averages[func] = {label = state.labels[func], time = duration * smoothing}
+        end
+    end
+    for _, entry in pairs(averages) do
+        entries[#entries + 1] = entry
+    end
+    table.sort(entries, function(a, b)
+        if a.time == b.time then
+            return a.label < b.label
+        end
+        return a.time > b.time
+    end)
+    ugui.internal.debug_profile_averages = averages
+    ugui.internal.debug_profile_entries = entries
+end
+
 local debug_uid_provider = (function()
     local uid_enumerator = math.mininteger
     local allocated = {}
@@ -71,11 +221,15 @@ function ugui.internal.get_debug_overlay_layout()
     local radius = math.max(1, math.min(48, (panel_width - 40) / 2))
     local panel_y = 8
     local panel_x = math.max(0, window_size.x - panel_width - 8)
+    local profile_top = 90 + debug_font_size * 2 + radius * 2 + 16
+    local panel_height = ugui.DEBUG_PROFILE and (profile_top + 11 * 18 + 12)
+        or (debug_font_size * 2 + radius * 2 + 106)
     return {
         panel_x = panel_x,
         panel_y = panel_y,
         panel_width = panel_width,
-        panel_height = debug_font_size * 2 + radius * 2 + 106,
+        panel_height = panel_height,
+        profile_top = panel_y + profile_top,
         collapsed_height = 30,
         chart_center_x = panel_x + panel_width / 2,
         chart_top = panel_y + 90,
@@ -95,6 +249,7 @@ function ugui.internal.add_debug_overlay_controls()
             local title = enum_next(ugui.label_uids())
             local frame = enum_next(ugui.label_uids())
             local scale = enum_next(ugui.label_uids())
+            local profile_button = enum_next(ugui.button_uids())
             local grouping_button = enum_next(ugui.button_uids())
             local button = enum_next(ugui.button_uids())
             return {
@@ -102,6 +257,8 @@ function ugui.internal.add_debug_overlay_controls()
                 title = title,
                 frame = frame,
                 scale = scale,
+                profile_button = profile_button,
+                profile_button_label = profile_button + 1,
                 grouping_button = grouping_button,
                 grouping_button_label = grouping_button + 1,
                 button = button,
@@ -168,6 +325,16 @@ function ugui.internal.add_debug_overlay_controls()
             end
             add_status_label(uids.frame, frame_text, 30)
             add_status_label(uids.scale, scale_text, 48)
+
+            if ugui.button({
+                    uid = uids.profile_button,
+                    x = 12, y = 68, w = layout.panel_width - 24, h = 18,
+                    text = ugui.DEBUG_PROFILE and 'Function profiler: ON' or 'Function profiler: OFF',
+                    tooltip = 'Toggle debug-hook profiling (adds overhead)',
+                    z_index = 2,
+                }) then
+                ugui.DEBUG_PROFILE = not ugui.DEBUG_PROFILE
+            end
 
             local timing_view = ugui.internal.debug_timing_view
             if timing_view == 'Logic' or timing_view == 'Rendering' then
@@ -479,7 +646,8 @@ function ugui.internal.draw_debug_overlay()
         local uid = node.control.uid
         local is_debug_control = debug_uids and
             (uid == debug_uids.panel or uid == debug_uids.title or uid == debug_uids.frame
-                or uid == debug_uids.scale or uid == debug_uids.grouping_button
+                or uid == debug_uids.scale or uid == debug_uids.profile_button
+                or uid == debug_uids.profile_button_label or uid == debug_uids.grouping_button
                 or uid == debug_uids.grouping_button_label or uid == debug_uids.button
                 or uid == debug_uids.button_label)
         if not is_debug_control then
@@ -706,6 +874,55 @@ function ugui.internal.draw_debug_overlay()
         ugui.internal.debug_timing_view = clicked_slice.type
     end
 
+    local profile_tooltip
+    if ugui.DEBUG_PROFILE then
+        local list_y = layout.profile_top
+        local function draw_profile_line(text, row)
+            draw_debug_text(text, {
+                x = layout.panel_x + 12,
+                y = list_y + row * 18,
+                width = layout.panel_width - 24,
+                height = 18,
+            }, 'left', 'top', '#3E4854')
+        end
+        draw_profile_line('Top 10 self time (ms/frame)', 0)
+        local entries = ugui.internal.debug_profile_entries or {}
+        if ugui.internal.debug_profile_status then
+            draw_profile_line(ugui.internal.debug_profile_status, 1)
+        elseif #entries == 0 then
+            draw_profile_line('Waiting for samples', 1)
+        else
+            for i = 1, math.min(10, #entries) do
+                local entry = entries[i]
+                local prefix = string.format('%2d. %.3f  ', i, entry.time * 1000)
+                local label = entry.label
+                local style = {family = 'MS Shell Dlg 2', size = debug_font_size}
+                local available_width = layout.panel_width - 24
+                if painter.measure_text(prefix .. label, style).w > available_width then
+                    local low, high = 0, #label
+                    while low < high do
+                        local middle = math.ceil((low + high) / 2)
+                        if painter.measure_text(prefix .. label:sub(1, middle) .. '...', style).w
+                            <= available_width then
+                            low = middle
+                        else
+                            high = middle - 1
+                        end
+                    end
+                    label = label:sub(1, low) .. '...'
+                end
+                draw_profile_line(prefix .. label, i)
+                if mouse_position.x >= layout.panel_x + 12
+                    and mouse_position.x <= layout.panel_x + layout.panel_width - 12
+                    and mouse_position.y >= list_y + i * 18
+                    and mouse_position.y < list_y + (i + 1) * 18 then
+                    profile_tooltip = string.format('%s\nSelf time: %.3f ms/frame', entry.label, entry.time * 1000)
+                end
+            end
+        end
+    end
+
+    local tooltip_text = profile_tooltip
     if hovered_slice then
         local hovered_time = hovered_slice[hovered_metric_key]
         local hovered_share = 0
@@ -713,7 +930,6 @@ function ugui.internal.draw_debug_overlay()
             hovered_share = hovered_share + chart_entries[i][hovered_metric_key]
         end
         local percentage = hovered_share > 0 and hovered_time / hovered_share * 100 or 0
-        local tooltip_text
         if view then
             local control_label
             if group_by_type then
@@ -730,8 +946,34 @@ function ugui.internal.draw_debug_overlay()
             tooltip_text = string.format('%s: %.3f ms\n%.1f%% of total',
                 hovered_slice.type, hovered_time * 1000, percentage)
         end
+    end
+    if tooltip_text then
         local tooltip_width = 260
         local tooltip_height = debug_font_size * 5 + 20
+        if profile_tooltip then
+            local style = {family = 'MS Shell Dlg 2', size = debug_font_size}
+            tooltip_width = math.min(math.max(260, painter.measure_text(tooltip_text, style).w + 16),
+                math.max(1, window_width - 8))
+            local lines = {}
+            for text_line in tooltip_text:gmatch('[^\n]+') do
+                local line = text_line
+                while #line > 0 do
+                    local low, high = 1, #line
+                    while low < high do
+                        local middle = math.ceil((low + high) / 2)
+                        if painter.measure_text(line:sub(1, middle), style).w <= tooltip_width - 16 then
+                            low = middle
+                        else
+                            high = middle - 1
+                        end
+                    end
+                    lines[#lines + 1] = line:sub(1, low)
+                    line = line:sub(low + 1)
+                end
+            end
+            tooltip_text = table.concat(lines, '\n')
+            tooltip_height = #lines * (debug_font_size + 2) + 16
+        end
         local tooltip_x = mouse_position.x + 14
         local tooltip_y = mouse_position.y + 14
         if tooltip_x + tooltip_width > window_width then

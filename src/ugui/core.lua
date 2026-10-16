@@ -472,6 +472,7 @@ function ugui.begin_frame(environment, core_properties)
     ugui.internal.core_properties = core_properties
     ugui.internal.painter = painter.current()
 
+    ugui.internal.start_debug_profile()
     local scale = ugui.internal.update_debug_scale(environment)
     if type(scale) ~= 'number' or scale <= 0 or scale ~= scale or scale == math.huge then
         error('The GUI scale must be a finite number greater than zero.')
@@ -1137,6 +1138,7 @@ function ugui.end_frame()
     end
 
 
+    ugui.internal.finish_debug_profile()
     if ugui.DEBUG then
         section_start = os.clock()
         ugui.internal.draw_debug_overlay()
