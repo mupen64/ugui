@@ -36,29 +36,38 @@ end
 ---@param control CarrouselButton
 ---@param data UguiControlData
 function ugui.carrousel_button_logic(control, data)
-    data.selected_index = control.selected_index
-
-    if ugui.internal.clicked_control == control.uid then
-        local relative_x = ugui.internal.environment.mouse_position.x - data.render_rect.x
-        if relative_x > data.render_rect.width / 2 then
-            data.selected_index = data.selected_index + 1
-            if data.selected_index > #control.items then
-                data.selected_index = 1
-            end
-        else
-            data.selected_index = data.selected_index - 1
-            if data.selected_index < 1 then
-                data.selected_index = #control.items
-            end
-        end
+    if data.event_selected_index_pending then
+        data.event_selected_index_pending = nil
+    else
+        data.selected_index = control.selected_index
     end
 
-    local selected_index = (control.items and ugui.internal.clamp(data.selected_index, 1, #control.items) or nil)
-    data.selected_index = selected_index
-
-    data.primary = selected_index
+    data.selected_index = ugui.internal.clamp(data.selected_index, 1, #control.items)
+    data.primary = data.selected_index
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
-        selected_index ~= control.selected_index)
+        data.selected_index ~= control.selected_index)
+end
+
+---@param e UguiClickEvent
+function ugui.carrousel_button_click(e)
+    if e.button ~= 0 then return end
+
+    local control = e.current
+    ---@cast control CarrouselButton
+    local data = e.current_data
+    local selected_index = data.selected_index
+    if e.position.x > data.render_rect.width / 2 then
+        selected_index = selected_index + 1
+        if selected_index > #control.items then selected_index = 1 end
+    else
+        selected_index = selected_index - 1
+        if selected_index < 1 then selected_index = #control.items end
+    end
+
+    data.selected_index = ugui.internal.clamp(selected_index, 1, #control.items)
+    data.primary = data.selected_index
+    data.event_selected_index_pending = true
+    e.handled = true
 end
 
 ---Provides custom drawing for CarrouselButton.
@@ -72,6 +81,7 @@ ugui.carrousel_button_base = {
     px = 2,
     draw = ugui.carrousel_button_draw,
     logic = ugui.carrousel_button_logic,
+    onclick = ugui.carrousel_button_click,
 }
 
 ---Places a CarrouselButton.
