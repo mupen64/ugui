@@ -35,16 +35,10 @@ end
 ---@param control Trackbar
 ---@param data UguiControlData
 function ugui.trackbar_logic(control, data)
-    data.value = control.value
-
-    local rectangle = data.render_rect
-
-    if ugui.internal.mouse_captured_control == control.uid then
-        if rectangle.width > rectangle.height then
-            data.value = (ugui.internal.environment.mouse_position.x - rectangle.x) / rectangle.width
-        else
-            data.value = (ugui.internal.environment.mouse_position.y - rectangle.y) / rectangle.height
-        end
+    if data.event_value_pending then
+        data.event_value_pending = nil
+    else
+        data.value = control.value
     end
 
     data.value = ugui.internal.clamp(data.value, 0, 1)
@@ -52,6 +46,62 @@ function ugui.trackbar_logic(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
     data.primary = data.value
+end
+
+---@param data UguiControlData
+---@param position UguiVector2
+local function trackbar_set_event_value(data, position)
+    local rectangle = data.render_rect
+    local is_horizontal = rectangle.width > rectangle.height
+    local length = is_horizontal and rectangle.width or rectangle.height
+    local coordinate = is_horizontal and position.x or position.y
+    data.value = length > 0 and ugui.internal.clamp(coordinate / length, 0, 1) or 0
+    data.primary = data.value
+    data.event_value_pending = true
+end
+
+---@param e UguiMouseDownEvent
+function ugui.trackbar_mousedown(e)
+    if e.button ~= 0 then
+        return
+    end
+
+    local data = e.current_data
+    data.dragging = true
+    trackbar_set_event_value(data, e.position)
+    e.handled = true
+end
+
+---@param e UguiMouseMoveEvent
+function ugui.trackbar_mousemove(e)
+    local data = e.current_data
+    if not data.dragging then
+        return
+    end
+
+    trackbar_set_event_value(data, e.position)
+    e.handled = true
+end
+
+---@param e UguiMouseUpEvent
+function ugui.trackbar_mouseup(e)
+    if e.button ~= 0 then
+        return
+    end
+
+    local data = e.current_data
+    if data.dragging then
+        trackbar_set_event_value(data, e.position)
+        data.dragging = nil
+        e.handled = true
+    end
+end
+
+---@param e UguiClickEvent
+function ugui.trackbar_click(e)
+    if e.button == 0 then
+        e.handled = true
+    end
 end
 
 ---Provides custom drawing for Trackbar.
@@ -130,6 +180,10 @@ ugui.trackbar_base = {
     },
     draw = ugui.trackbar_draw,
     logic = ugui.trackbar_logic,
+    onmousedown = ugui.trackbar_mousedown,
+    onmousemove = ugui.trackbar_mousemove,
+    onmouseup = ugui.trackbar_mouseup,
+    onclick = ugui.trackbar_click,
 }
 
 ---Places a Trackbar.
