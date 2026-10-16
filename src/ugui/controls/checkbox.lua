@@ -88,12 +88,11 @@ ugui.checkbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the checkbox.
 ---@return boolean, Meta # The new checked state.
 function ugui.checkbox(control, fn)
-    ugui.internal.assert(type(control.checked) == 'boolean' or control.checked == nil,
-        'expected checked to be boolean or nil')
-    ugui.internal.assert(type(control.text) == 'string' or control.text == nil,
-        'expected text to be string or nil')
-
     control = ugui.internal.deep_merge(ugui.checkbox_base, control)
+    ugui.internal.validate_many({
+        {'boolean?', control.checked},
+        {'string?', control.text},
+    })
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]

@@ -60,17 +60,14 @@ ugui.spinner_base = {
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
 ---@return number, Meta # The new value.
 function ugui.spinner(control, fn)
-    ugui.internal.assert(type(control.value) == 'number' or type(control.value) == 'nil',
-        'expected value to be number or nil')
-    ugui.internal.assert(type(control.increment) == 'number' or type(control.increment) == 'nil',
-        'expected increment to be number or nil')
-    ugui.internal.assert(type(control.minimum_value) == 'number' or type(control.minimum_value) == 'nil',
-        'expected minimum_value to be number or nil')
-    ugui.internal.assert(type(control.maximum_value) == 'number' or type(control.maximum_value) == 'nil',
-        'expected maximum_value to be number or nil')
-    ugui.internal.assert(type(control.is_horizontal) == 'boolean' or type(control.is_horizontal) == 'nil',
-        'expected is_horizontal to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.spinner_base, control)
+    ugui.internal.validate_many({
+        {'number?', control.value},
+        {'number?', control.increment},
+        {'number?', control.minimum_value},
+        {'number?', control.maximum_value},
+        {'boolean?', control.is_horizontal},
+    })
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
     local button_1_uid<const> = control.uid + spinner_uids.button_1

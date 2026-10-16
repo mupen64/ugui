@@ -5,6 +5,10 @@
 --
 
 ---@alias UguiWindowTitlebarPosition "top"|"left"|"right"|"bottom"
+local window_titlebar_positions = {top = true, left = true, right = true, bottom = true}
+ugui.internal.register_validator('UguiWindowTitlebarPosition', function(o)
+    ugui.internal.assert(type(o) == 'string' and window_titlebar_positions[o], 'expected UguiWindowTitlebarPosition')
+end)
 
 ---@class UguiWindow : UguiControl
 ---@field public title RichText The window's title.
@@ -112,41 +116,31 @@ ugui.window_base = {
 ---@param fn fun()? A callback whose placed controls become children of the window's content slot.
 ---@return UguiWindowResult, Meta # The window result.
 function ugui.window(control, fn)
-    ugui.internal.assert(type(control.title) == 'string', 'expected title to be string')
-    ugui.internal.assert(type(control.titlebar_size) == 'number' or control.titlebar_size == nil,
-        'expected titlebar_size to be number or nil')
-    ugui.internal.assert(type(control.resize_grip_size) == 'number' or control.resize_grip_size == nil,
-        'expected resize_grip_size to be number or nil')
-    ugui.internal.assert(control.titlebar_size == nil or control.titlebar_size >= 0,
-        'expected titlebar_size to be non-negative')
-    ugui.internal.assert(control.resize_grip_size == nil or control.resize_grip_size >= 0,
-        'expected resize_grip_size to be non-negative')
-    ugui.internal.assert(type(control.draggable) == 'boolean' or control.draggable == nil,
-        'expected draggable to be boolean or nil')
-    ugui.internal.assert(type(control.resizable) == 'boolean' or control.resizable == nil,
-        'expected resizable to be boolean or nil')
-    ugui.internal.assert(type(control.minimizable) == 'boolean' or control.minimizable == nil,
-        'expected minimizable to be boolean or nil')
-    ugui.internal.assert(type(control.maximizable) == 'boolean' or control.maximizable == nil,
-        'expected maximizable to be boolean or nil')
-    ugui.internal.assert(type(control.closable) == 'boolean' or control.closable == nil,
-        'expected closable to be boolean or nil')
-
     control = ugui.internal.deep_merge(ugui.window_base, control)
+    ugui.internal.validate_many({
+        {'string', control.title},
+        {'non-negative number?', control.titlebar_size},
+        {'non-negative number?', control.resize_grip_size},
+        {'boolean?', control.draggable},
+        {'boolean?', control.resizable},
+        {'boolean?', control.minimizable},
+        {'boolean?', control.maximizable},
+        {'boolean?', control.closable},
+    })
     control.w = ugui._prepare_dimension(control, 'w')
     control.h = ugui._prepare_dimension(control, 'h')
     local window_width = control.w
     local window_height = control.h
-    ugui.internal.assert(type(window_width) == 'number' and type(window_height) == 'number',
-        'window width and height must resolve to numbers')
+    ugui.internal.validate_many({
+        {'number', window_width},
+        {'number', window_height},
+    })
     ---@cast window_width number
     ---@cast window_height number
 
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
-    ugui.internal.assert(titlebar_position == 'top' or titlebar_position == 'left'
-        or titlebar_position == 'right' or titlebar_position == 'bottom',
-        'expected titlebar_position to be top, left, right, or bottom')
+    ugui.internal.validate('UguiWindowTitlebarPosition', titlebar_position)
 
     local resize_grip_size = control.resize_grip_size or 8
     local rectangle = {x = control.x, y = control.y, width = window_width, height = window_height}

@@ -668,13 +668,12 @@ ugui.textbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
 ---@return string, Meta # The new text.
 function ugui.textbox(control, fn)
-    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    ugui.internal.assert(type(control.text_x_align) == 'number' or control.text_x_align == nil,
-        'expected text_x_align to be number or nil')
-    ugui.internal.assert(control.history_size == nil or
-        (type(control.history_size) == 'number' and control.history_size >= 0 and control.history_size % 1 == 0),
-        'expected history_size to be a non-negative integer or nil')
     control = ugui.internal.deep_merge(ugui.textbox_base, control)
+    ugui.internal.validate_many({
+        {'string', control.text},
+        {'number?', control.text_x_align},
+        {'non-negative integer?', control.history_size},
+    })
     local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta
 end

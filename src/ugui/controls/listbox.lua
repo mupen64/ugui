@@ -290,13 +290,12 @@ ugui.listbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
 ---@return integer, Meta # The new selected index.
 function ugui.listbox(control, fn)
-    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
-        'expected selected_index to be number or nil')
-    ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
-        'expected horizontal_scroll to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.listbox_base, control)
-
+    ugui.internal.validate_many({
+        {'table', control.items},
+        {'number?', control.selected_index},
+        {'boolean?', control.horizontal_scroll},
+    })
 
     local result = ugui.internal.control(control, 'listbox', function()
         if fn then

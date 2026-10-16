@@ -264,11 +264,12 @@ ugui.numberbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
 ---@return integer, Meta # The new value.
 function ugui.numberbox(control, fn)
-    ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
-    ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')
-    ugui.internal.assert(type(control.show_negative) == 'boolean' or control.show_negative == nil,
-        'expected show_negative to be boolean or nil')
     control = ugui.internal.deep_merge(ugui.numberbox_base, control)
+    ugui.internal.validate_many({
+        {'number', control.value},
+        {'number', control.places},
+        {'boolean?', control.show_negative},
+    })
 
     -- FIXME: we should use flex here when we have that... this is a bad hack
     local has_sign_button = control.show_negative == true

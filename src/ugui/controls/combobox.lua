@@ -128,10 +128,11 @@ ugui.combobox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
 function ugui.combobox(control, fn)
-    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
-        'expected selected_index to be number or nil')
     control = ugui.internal.deep_merge(ugui.combobox_base, control)
+    ugui.internal.validate_many({
+        {'table', control.items},
+        {'number?', control.selected_index},
+    })
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button

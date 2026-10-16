@@ -258,24 +258,23 @@ ugui.scrollbar_base = {
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
 ---@return number, Meta # The new line, or the legacy normalized value when using `value` and `ratio`.
 function ugui.scrollbar(control, fn)
+    control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
+
     local uses_line_api = control.line ~= nil or control.lines ~= nil or control.line_size ~= nil
     if uses_line_api then
-        ugui.internal.assert(type(control.lines) == 'number' and control.lines > 0
-                and control.lines % 1 == 0,
-            'expected lines to be a positive integer')
-        ugui.internal.assert(type(control.line_size) == 'number' and control.line_size > 0
-                and control.line_size % 1 == 0,
-            'expected line_size to be a positive integer')
+        ugui.internal.validate_many({
+            {'positive integer', control.lines},
+            {'positive integer', control.line_size},
+        })
         if control.line == nil then
             control.line = 0
         end
-        ugui.internal.assert(type(control.line) == 'number' and control.line % 1 == 0,
-            'expected line to be an integer')
+        ugui.internal.validate('integer', control.line)
         rawset(control, '_legacy_scrollbar', false)
     else
-        ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be a number')
+        ugui.internal.validate('number', control.ratio)
         local value = control.value or 0
-        ugui.internal.assert(type(value) == 'number', 'expected value to be a number or nil')
+        ugui.internal.validate('number', value)
 
         local width = control.w
         if type(width) ~= 'number' then
@@ -296,10 +295,7 @@ function ugui.scrollbar(control, fn)
         rawset(control, '_legacy_scrollbar', true)
     end
 
-    control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
-    ugui.internal.assert(type(control.wheel_lines) == 'number' and control.wheel_lines > 0
-            and control.wheel_lines % 1 == 0,
-        'expected wheel_lines to be a positive integer')
+    ugui.internal.validate('positive integer', control.wheel_lines)
     local result = ugui.internal.control(control, 'scrollbar', fn)
 
     return result.primary, result.meta

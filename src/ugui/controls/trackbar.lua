@@ -135,8 +135,8 @@ ugui.trackbar_base = {
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
 ---@return number, Meta # The trackbar's new value.
 function ugui.trackbar(control, fn)
-    ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control = ugui.internal.deep_merge(ugui.trackbar_base, control)
+    ugui.internal.validate('number', control.value)
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

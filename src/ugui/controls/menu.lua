@@ -339,10 +339,10 @@ ugui.menu_base = {
 ---@param control Menu The control table.
 ---@return MenuResult, Meta # The menu result.
 function ugui.menu(control)
-    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     local items = control.items
     control = ugui.internal.deep_merge(ugui.menu_base, control)
-    control.items = items
+    if items ~= nil then control.items = items end
+    ugui.internal.validate('table', control.items)
 
     control.z_index = control.z_index or 1000
 

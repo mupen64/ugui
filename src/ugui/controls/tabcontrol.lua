@@ -59,9 +59,11 @@ ugui.tabcontrol_base = {
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
 ---@return TabControlResult, Meta # The result.
 function ugui.tabcontrol(control, fn)
-    ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
-    ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
+    ugui.internal.validate_many({
+        {'table', control.items},
+        {'number', control.selected_index},
+    })
     local selected_index = control.selected_index
     local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
         + #control.items * ugui.toggle_button_uids()

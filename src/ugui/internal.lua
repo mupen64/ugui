@@ -1102,10 +1102,12 @@ local reserved_control_uids = {
 ---@return ControlReturnValue # The control's return value.
 ugui.internal.control = function(control, control_type, fn, initialize_data)
     do
-        ugui.internal.validate('UguiControl', control)
-        ugui.internal.validate('non-empty string', control_type)
-        ugui.internal.validate('function or nil', fn)
-        ugui.internal.validate('function or nil', initialize_data)
+        ugui.internal.validate_many({
+            {'UguiControl', control},
+            {'non-empty string', control_type},
+            {'function?', fn},
+            {'function?', initialize_data},
+        })
         ugui.internal.validate('boolean', ugui.internal.get_inherited_prop_value(control, 'text_antialiased'))
 
         if reserved_control_uids[control.uid] and not ugui.internal.placing_reserved_uid then

@@ -78,9 +78,11 @@ ugui.toggle_button_base = {
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
 ---@return boolean, Meta # The new check state.
 function ugui.toggle_button(control, fn)
-    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control = ugui.internal.deep_merge(ugui.toggle_button_base, control)
+    ugui.internal.validate_many({
+        {'string', control.text},
+        {'boolean', control.is_checked},
+    })
     local result = ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if visual_state ~= ugui.visual_states.disabled and control.is_checked then

@@ -4,10 +4,22 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
+---@alias UguiColorPickerShape "square"|"circle"
+local colorpicker_shapes = {square = true, circle = true}
+ugui.internal.register_validator('UguiColorPickerShape', function(o)
+    ugui.internal.assert(type(o) == 'string' and colorpicker_shapes[o], 'expected UguiColorPickerShape')
+end)
+
+---@alias UguiColorPickerBandPosition "right"|"top"|"left"|"bottom"|"none"
+local colorpicker_band_positions = {right = true, top = true, left = true, bottom = true, none = true}
+ugui.internal.register_validator('UguiColorPickerBandPosition', function(o)
+    ugui.internal.assert(type(o) == 'string' and colorpicker_band_positions[o], 'expected UguiColorPickerBandPosition')
+end)
+
 ---@class ColorPicker : UguiControl
 ---@field public color UguiRGBAF The current color and initial selection.
----@field public shape "square"|"circle"? The picker shape. Defaults to "square".
----@field public band_position "right"|"top"|"left"|"bottom"|"none"? Where the hue/value band is placed. Defaults to "right".
+---@field public shape UguiColorPickerShape? The picker shape. Defaults to "square".
+---@field public band_position UguiColorPickerBandPosition? Where the hue/value band is placed. Defaults to "right".
 ---@field public colorpicker_hue_colors? any Base override.
 ---@field public colorpicker_marker_border? any Base override.
 ---@field public colorpicker_marker_fill? any Base override.
@@ -18,9 +30,6 @@
 ---@field public colorpicker_black? any Base override.
 ---@field public colorpicker_transparent_black? any Base override.
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
-
-local valid_band_positions = {right = true, top = true, left = true, bottom = true, none = true}
-local valid_shapes = {square = true, circle = true}
 
 ---@param rectangle UguiRect
 ---@param band_position string
@@ -547,20 +556,14 @@ ugui.colorpicker_base = {
 ---@param fn fun()? A callback whose placed controls become children of the color picker.
 ---@return UguiRGBAF, Meta The selected color and its change metadata.
 function ugui.colorpicker(control, fn)
-    ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')
-    ugui.internal.assert(type(control.color.r) == 'number', 'expected color.r to be a number')
-    ugui.internal.assert(type(control.color.g) == 'number', 'expected color.g to be a number')
-    ugui.internal.assert(type(control.color.b) == 'number', 'expected color.b to be a number')
-    ugui.internal.assert(control.color.a == nil or type(control.color.a) == 'number',
-        'expected color.a to be nil or a number')
-    ugui.internal.assert(control.shape == nil or
-        (type(control.shape) == 'string' and valid_shapes[control.shape]),
-        'expected shape to be nil, square, or circle')
-    ugui.internal.assert(control.band_position == nil or
-        (type(control.band_position) == 'string' and valid_band_positions[control.band_position]),
-        'expected band_position to be nil, right, top, left, bottom, or none')
-
     control = ugui.internal.deep_merge(ugui.colorpicker_base, control)
+    ugui.internal.validate('UguiRGBAF', control.color)
+    if control.shape ~= nil then
+        ugui.internal.validate('UguiColorPickerShape', control.shape)
+    end
+    if control.band_position ~= nil then
+        ugui.internal.validate('UguiColorPickerBandPosition', control.band_position)
+    end
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
 end

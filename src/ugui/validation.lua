@@ -26,6 +26,14 @@ function ugui.internal.validate(type_name, o)
     validator(o)
 end
 
+---Validates type/value pairs in order, stopping at the first failure.
+---@param checks { [1]: string, [2]: any }[]
+function ugui.internal.validate_many(checks)
+    for _, check in ipairs(checks) do
+        ugui.internal.validate(check[1], check[2])
+    end
+end
+
 for _, type_name in ipairs({'boolean', 'number', 'string', 'function', 'table'}) do
     ugui.internal.register_validator(type_name, function(o)
         ugui.internal.assert(type(o) == type_name, 'expected ' .. type_name)
@@ -37,9 +45,46 @@ ugui.internal.register_validator('non-empty string', function(o)
     ugui.internal.assert(o ~= '', 'expected non-empty string')
 end)
 
-ugui.internal.register_validator('function or nil', function(o)
+ugui.internal.register_validator('function?', function(o)
     if o ~= nil then ugui.internal.validate('function', o) end
 end)
+
+ugui.internal.register_validator('integer', function(o)
+    ugui.internal.validate('number', o)
+    ugui.internal.assert(o % 1 == 0, 'expected integer')
+end)
+
+ugui.internal.register_validator('positive integer', function(o)
+    ugui.internal.validate('integer', o)
+    ugui.internal.assert(o > 0, 'expected positive integer')
+end)
+
+ugui.internal.register_validator('non-negative integer', function(o)
+    ugui.internal.validate('integer', o)
+    ugui.internal.assert(o >= 0, 'expected non-negative integer')
+end)
+
+ugui.internal.register_validator('non-negative number', function(o)
+    ugui.internal.validate('number', o)
+    ugui.internal.assert(o >= 0, 'expected non-negative number')
+end)
+
+for _, type_name in ipairs({'number', 'boolean', 'string', 'non-negative number', 'non-negative integer'}) do
+    ugui.internal.register_validator(type_name .. '?', function(o)
+        if o ~= nil then ugui.internal.validate(type_name, o) end
+    end)
+end
+
+ugui.internal.register_validator('UguiRGBAF', function(o)
+    ugui.internal.validate('table', o)
+    ugui.internal.validate_many({
+        {'number', o.r},
+        {'number', o.g},
+        {'number', o.b},
+        {'number?', o.a},
+    })
+end)
+
 
 ugui.internal.register_validator('UguiColorSource', function(source)
     if math.type(source) == 'integer' then

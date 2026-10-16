@@ -164,20 +164,20 @@ ugui.joystick_base = {
 function ugui.joystick(control, fn)
     control = ugui.internal.deep_merge(ugui.joystick_base, control)
 
-    ugui.internal.assert(type(control.position) == 'table', 'expected position to be table')
-    ugui.internal.assert(type(control.position.x) == 'number', 'expected position.x to be number')
-    ugui.internal.assert(type(control.position.y) == 'number', 'expected position.y to be number')
-    ugui.internal.assert(type(control.mag) == 'nil' or type(control.mag) == 'number', 'expected mag to be nil or number')
-    ugui.internal.assert(type(control.x_snap) == 'nil' or type(control.x_snap) == 'number', 'expected x_snap to be nil or number')
-    ugui.internal.assert(type(control.y_snap) == 'nil' or type(control.y_snap) == 'number', 'expected y_snap to be nil or number')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_back_color), 'expected joystick_back_color to be UguiColorSource')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_outline_color), 'expected joystick_outline_color to be UguiColorSource')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_tip_color), 'expected joystick_tip_color to be UguiColorSource')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_line_color), 'expected joystick_line_color to be UguiColorSource')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_inner_mag_color), 'expected joystick_inner_mag_color to be UguiColorSource')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_outer_mag_color), 'expected joystick_outer_mag_color to be UguiColorSource')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_tip_size), 'expected joystick_tip_size to be number')
-    ugui.internal.assert(ugui.internal.validate_color_source(control.joystick_mag_thickness), 'expected joystick_mag_thickness to be number')
+    ugui.internal.validate_many({
+        {'UguiVector2', control.position},
+        {'number?', control.mag},
+        {'number?', control.x_snap},
+        {'number?', control.y_snap},
+        {'UguiColorSource', control.joystick_back_color},
+        {'UguiColorSource', control.joystick_outline_color},
+        {'UguiColorSource', control.joystick_tip_color},
+        {'UguiColorSource', control.joystick_line_color},
+        {'UguiColorSource', control.joystick_inner_mag_color},
+        {'UguiColorSource', control.joystick_outer_mag_color},
+        {'number', control.joystick_tip_size},
+        {'number', control.joystick_mag_thickness},
+    })
 
     local result = ugui.internal.control(control, 'joystick', function()
         if fn then fn() end

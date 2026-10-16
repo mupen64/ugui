@@ -82,32 +82,25 @@ ugui.label_base = {
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 function ugui.label(control, fn)
-    local properties = label_get_text_properties(control)
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
-    ugui.internal.assert(type(properties.text_color) == 'table' or type(properties.text_color) == 'string'
-        or (type(properties.text_color) == 'number' and math.type(properties.text_color) == 'integer'),
-        'expected text_color to be a color source')
-    ugui.internal.assert(type(properties.font_size) == 'number' or properties.font_size == nil,
-        'expected font_size to be number or nil')
-    ugui.internal.assert(type(properties.font_name) == 'string' or properties.font_name == nil,
-        'expected font_name to be string or nil')
-    ugui.internal.assert(type(properties.icon_size) == 'number', 'expected icon_size to be number')
-    ugui.internal.assert(type(control.align_x) == 'number' or control.align_x == nil,
-        'expected align_x to be number or nil')
-    ugui.internal.assert(type(control.align_y) == 'number' or control.align_y == nil,
-        'expected align_y to be number or nil')
-    ugui.internal.assert(type(control.wrap) == 'boolean' or control.wrap == nil,
-        'expected wrap to be boolean or nil')
-    ugui.internal.assert(type(control.clip) == 'boolean' or control.clip == nil,
-        'expected clip to be boolean or nil')
-    ugui.internal.assert(type(control.fit) == 'boolean' or control.fit == nil,
-        'expected fit to be boolean or nil')
-    ugui.internal.assert(type(plaintext) == 'boolean', 'expected plaintext to be boolean')
     if control.hittestable == nil then
         control.hittestable = false
     end
     control = ugui.internal.deep_merge(ugui.label_base, control)
+    local properties = label_get_text_properties(control)
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    ugui.internal.validate_many({
+        {'string', control.text},
+        {'UguiColorSource', properties.text_color},
+        {'number?', properties.font_size},
+        {'string?', properties.font_name},
+        {'number', properties.icon_size},
+        {'number?', control.align_x},
+        {'number?', control.align_y},
+        {'boolean?', control.wrap},
+        {'boolean?', control.clip},
+        {'boolean?', control.fit},
+        {'boolean', plaintext},
+    })
 
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta
