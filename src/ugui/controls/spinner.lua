@@ -54,11 +54,57 @@ function ugui.spinner_uids()
     return spinner_uids.total
 end
 
+local function spinner_clamp_value(control, candidate)
+    if control.minimum_value then
+        candidate = math.max(candidate, control.minimum_value)
+    end
+    if control.maximum_value then
+        candidate = math.min(candidate, control.maximum_value)
+    end
+    return candidate
+end
+
 ---@param control Spinner
 ---@param data UguiControlData
 function ugui.spinner_logic(control, data)
-    data.value = control.value or 0
+    if data.event_value_pending then
+        data.event_value_pending = nil
+    else
+        data.value = control.value or 0
+    end
+    data.value = spinner_clamp_value(control, data.value)
     data.primary = data.value
+end
+
+local function spinner_step(control, data, delta)
+    if not data.ugui_enabled then
+        return false
+    end
+
+    local textbox_data = ugui.internal.control_data[control.uid + spinner_uids.textbox]
+    local text = textbox_data and textbox_data.primary
+    local value = data.value
+    if text ~= data.event_text then
+        value = tonumber(text) or value
+    end
+    data.event_text = text
+    local candidate = spinner_clamp_value(control, value + (control.increment or 1) * delta)
+    local changed = candidate ~= data.value
+    data.value = candidate
+    data.primary = candidate
+    data.event_value_pending = true
+    return changed
+end
+
+---@param e UguiWheelEvent
+function ugui.spinner_wheel(e)
+    local control = e.current
+    if e.target.uid ~= control.uid + spinner_uids.textbox or e.delta.y == 0 or e.cancelled then
+        return
+    end
+    if spinner_step(control, e.current_data, e.delta.y) then
+        e.handled = true
+    end
 end
 
 ugui.spinner_base = {
@@ -66,6 +112,7 @@ ugui.spinner_base = {
     spinner_textbox_base = ugui.textbox_base,
     spinner_button_base = ugui.button_base,
     logic = ugui.spinner_logic,
+    onwheel = ugui.spinner_wheel,
 }
 
 ---Places a Spinner.
@@ -80,22 +127,27 @@ function ugui.spinner(control, fn)
     local button_1_uid<const> = control.uid + spinner_uids.button_1
     local button_2_uid<const> = control.uid + spinner_uids.button_2
 
-    local increment = control.increment or 1
-
     local function clamp_value(candidate)
-        if control.minimum_value and control.maximum_value then
-            return ugui.internal.clamp(candidate, control.minimum_value, control.maximum_value)
-        end
+        return spinner_clamp_value(control, candidate)
+    end
 
-        if control.minimum_value then
-            return math.max(candidate, control.minimum_value)
+    local function button_click(delta)
+        local base = control.spinner_button_base
+        ---@cast base UguiControl
+        local default_base = ugui.button_base
+        ---@cast default_base UguiControl
+        local handler = base.onclick or default_base.onclick
+        return function(e)
+            if not e.current_data.ugui_enabled then
+                return
+            end
+            if handler then
+                handler(e)
+            end
+            if not e.cancelled and e.current_data.primary then
+                spinner_step(control, ugui.internal.control_data[control.uid], delta)
+            end
         end
-
-        if control.maximum_value then
-            return math.min(candidate, control.maximum_value)
-        end
-
-        return candidate
     end
 
     local button_size<const> = control.spinner_button_size
@@ -115,65 +167,52 @@ function ugui.spinner(control, fn)
         }))
 
         local new_number = tonumber(new_text)
-        if new_number then
+        if new_number and new_text ~= data.event_text and data.ugui_enabled then
             value = clamp_value(new_number)
         end
-
-        if ugui.internal.hovered_control == textbox_uid or ugui.internal.mouse_captured_control == textbox_uid then
-            if ugui.internal.environment._scroll_delta.y ~= 0 then
-                value = clamp_value(value + increment * ugui.internal.environment._scroll_delta.y)
-            end
-        end
+        data.event_text = nil
 
         if control.is_horizontal then
-            if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
-                    uid = button_1_uid,
-                    is_enabled = value ~= control.minimum_value,
-                    x = ugui.pct(1),
-                    w = button_size,
-                    h = control.h,
-                    text = '-',
-                }))
-            then
-                value = clamp_value(value - increment)
-            end
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+                uid = button_1_uid,
+                is_enabled = data.ugui_enabled and value ~= control.minimum_value,
+                x = ugui.pct(1),
+                w = button_size,
+                h = control.h,
+                text = '-',
+                onclick = button_click(-1),
+            }))
 
-            if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
-                    uid = button_2_uid,
-                    is_enabled = value ~= control.maximum_value,
-                    x = ugui.pct(1) + ugui.px(button_size),
-                    w = ugui.px(button_size),
-                    h = ugui.pct(1),
-                    text = '+',
-                }))
-            then
-                value = clamp_value(value + increment)
-            end
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+                uid = button_2_uid,
+                is_enabled = data.ugui_enabled and value ~= control.maximum_value,
+                x = ugui.pct(1) + ugui.px(button_size),
+                w = ugui.px(button_size),
+                h = ugui.pct(1),
+                text = '+',
+                onclick = button_click(1),
+            }))
         else
-            if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
-                    uid = button_1_uid,
-                    is_enabled = value ~= control.maximum_value,
-                    x = ugui.pct(1),
-                    w = ugui.px(button_size),
-                    h = ugui.pct(0.5),
-                    text = '+',
-                }))
-            then
-                value = clamp_value(value + increment)
-            end
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+                uid = button_1_uid,
+                is_enabled = data.ugui_enabled and value ~= control.maximum_value,
+                x = ugui.pct(1),
+                w = ugui.px(button_size),
+                h = ugui.pct(0.5),
+                text = '+',
+                onclick = button_click(1),
+            }))
 
-            if ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
-                    uid = button_2_uid,
-                    is_enabled = value ~= control.minimum_value,
-                    x = ugui.pct(1),
-                    y = ugui.pct(0.5),
-                    w = ugui.px(button_size),
-                    h = ugui.pct(0.5),
-                    text = '-',
-                }))
-            then
-                value = clamp_value(value - increment)
-            end
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+                uid = button_2_uid,
+                is_enabled = data.ugui_enabled and value ~= control.minimum_value,
+                x = ugui.pct(1),
+                y = ugui.pct(0.5),
+                w = ugui.px(button_size),
+                h = ugui.pct(0.5),
+                text = '-',
+                onclick = button_click(-1),
+            }))
         end
 
         if fn then
