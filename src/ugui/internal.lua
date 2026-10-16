@@ -130,36 +130,21 @@ ugui.internal = {
     ---The hovered node from before the most recent input-processing pass.
     previous_hovered_node = nil,
 
-    ---@type UID?
-    ---The control that was clicked this frame.
-    clicked_control = nil,
-
-    ---@type UID?
-    ---The control that was double-clicked this frame.
-    doubleclicked_control = nil,
-
-    ---@type UID?
-    ---The control that was triple-clicked this frame.
-    tripleclicked_control = nil,
-
-    ---@type UID?
-    ---The control that is being hovered over.
-    hovered_control = nil,
 
     ---@type UID?
     ---The control that is currently capturing mouse inputs.
     mouse_captured_control = nil,
 
     ---@type UID?
-    ---The control that is currently capturing keyboard inputs. Synonymous to a "focused" control.
-    keyboard_captured_control = nil,
+    ---The control that currently has keyboard focus.
+    focused_control = nil,
 
     ---@type UID?
     ---A control to focus during the next input-dispatch pass.
     pending_keyboard_focus_uid = nil,
 
     ---@type number
-    ---The most recent time at which `hovered_control` changed, as returned by `os.clock`.
+    ---The most recent time at which the hovered node changed, as returned by `os.clock`.
     hover_start_time = 0,
 
     ---@type number
@@ -422,13 +407,9 @@ ugui.internal = {
     do_input_processing = function()
         ---@type UguiControl?
         local clicked_control = nil
-        ---@type UguiControl?
-        local doubleclicked_control = nil
-        ---@type UguiControl?
-        local tripleclicked_control = nil
 
         local mouse_captured_control = ugui.internal.find_node(ugui.internal.mouse_captured_control)
-        local keyboard_captured_control = ugui.internal.find_node(ugui.internal.keyboard_captured_control)
+        local keyboard_captured_control = ugui.internal.find_node(ugui.internal.focused_control)
         ugui.internal.previous_keyboard_captured_node = keyboard_captured_control
             or ugui.internal.keyboard_captured_node
 
@@ -439,11 +420,10 @@ ugui.internal = {
             keyboard_captured_control = nil
         end
 
-        local prev_hovered_control = ugui.internal.hovered_control
+        local prev_hovered_control = ugui.internal.hovered_node and ugui.internal.hovered_node.control.uid or nil
+        local hovered_control = nil
         ugui.internal.previous_hovered_control = prev_hovered_control
-        ugui.internal.previous_hovered_node = ugui.internal.find_node(prev_hovered_control)
-            or ugui.internal.hovered_node
-        ugui.internal.hovered_control = nil
+        ugui.internal.previous_hovered_node = ugui.internal.hovered_node
 
         ugui.internal.foreach_scene_node(function(entry)
             local control = entry.control
@@ -461,11 +441,11 @@ ugui.internal = {
             end
 
             -- Determine the hovered control if we haven't already
-            if ugui.internal.hovered_control == nil and effective_hittestable then
+            if hovered_control == nil and effective_hittestable then
                 if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
-                    ugui.internal.hovered_control = control.uid
+                    hovered_control = entry
 
-                    if ugui.internal.hovered_control ~= prev_hovered_control then
+                    if control.uid ~= prev_hovered_control then
                         ugui.internal.hover_start_time = os.clock()
                     end
                 end
@@ -515,7 +495,7 @@ ugui.internal = {
 
         -- If we have a captured control, the hovered control must be locked to that as well.
         if mouse_captured_control ~= nil then
-            ugui.internal.hovered_control = mouse_captured_control.control.uid
+            hovered_control = mouse_captured_control
         end
 
         -- If the clicked control is disabled, we clear it now at the end of input processing, effectively "swallowing" the click.
@@ -532,34 +512,10 @@ ugui.internal = {
             keyboard_captured_control = nil
         end
 
-        -- Resolve double- and triple-click events against the topmost hit-testable control.
-        for i = 1, #ugui.internal.environment.mouse_events do
-            local mouse_event = ugui.internal.environment.mouse_events[i]
-            local target
-            if mouse_event.double_click or mouse_event.triple_click then
-                ugui.internal.foreach_scene_node(function(entry)
-                    local effective_hittestable = entry.control.hittestable ~= false
-                    if effective_hittestable and
-                        ugui.internal.hittest_node({x = mouse_event.x, y = mouse_event.y}, entry) then
-                        if ugui.internal.control_data[entry.control.uid].ugui_enabled then
-                            target = entry.control
-                        end
-                        return false
-                    end
-                end, true)
-            end
-            if mouse_event.double_click and target then
-                doubleclicked_control = target
-            end
-            if mouse_event.triple_click and target then
-                tripleclicked_control = target
-            end
-        end
 
         -- Clear hovered control if it's disabled
-        local hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
-        if hovered_node and not ugui.internal.control_data[hovered_node.control.uid].ugui_enabled then
-            ugui.internal.hovered_control = nil
+        if hovered_control and not ugui.internal.control_data[hovered_control.control.uid].ugui_enabled then
+            hovered_control = nil
         end
 
         -- Clear mouse captured control if it's disabled
@@ -573,13 +529,9 @@ ugui.internal = {
         end
 
         ugui.internal.mouse_captured_control = mouse_captured_control and mouse_captured_control.control.uid or nil
-        ugui.internal.keyboard_captured_control = keyboard_captured_control and keyboard_captured_control.control.uid or
-            nil
+        ugui.internal.focused_control = keyboard_captured_control and keyboard_captured_control.control.uid or nil
         ugui.internal.keyboard_captured_node = keyboard_captured_control
-        ugui.internal.hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
-        ugui.internal.clicked_control = clicked_control and clicked_control.uid or nil
-        ugui.internal.doubleclicked_control = doubleclicked_control and doubleclicked_control.uid or nil
-        ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control.uid or nil
+        ugui.internal.hovered_node = hovered_control
 
         local context_menu_state = ugui.internal.context_menu_state
         if context_menu_state and context_menu_state.opened_frame < ugui.internal.frame_index
@@ -718,7 +670,7 @@ ugui.internal = {
         end
 
         local previous_focus = internal.previous_keyboard_captured_node
-        local current_focus = internal.find_node(internal.keyboard_captured_control)
+        local current_focus = internal.find_node(internal.focused_control)
         local requested_focus = internal.pending_keyboard_focus_uid
             and internal.find_node(internal.pending_keyboard_focus_uid)
         internal.pending_keyboard_focus_uid = nil
@@ -735,7 +687,7 @@ ugui.internal = {
         if requested_focus and not had_primary_mouse_down then
             current_focus = requested_focus
         end
-        internal.keyboard_captured_control = current_focus and current_focus.control.uid or nil
+        internal.focused_control = current_focus and current_focus.control.uid or nil
         internal.keyboard_captured_node = current_focus
 
         local transition_focus = previous_focus
@@ -811,7 +763,7 @@ ugui.internal = {
         local current_mouse = environment.mouse_position
         local mouse_moved = previous_mouse.x ~= current_mouse.x or previous_mouse.y ~= current_mouse.y
         local mouse_target = internal.find_node(internal.mouse_captured_control)
-            or internal.find_node(internal.hovered_control)
+            or internal.hovered_node
         if mouse_moved then
             make_event('mousemove', mouse_target, {
                 ctrl = false,
@@ -1307,7 +1259,8 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
         end)
     end
 
-    if control.tooltip and control.uid == ugui.internal.hovered_control
+    if control.tooltip and ugui.internal.hovered_node
+            and control.uid == ugui.internal.hovered_node.control.uid
         and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
         local padding = ugui.tooltip_style.padding
         local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')

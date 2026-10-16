@@ -216,7 +216,7 @@ function ugui.numberbox_draw(control, data)
     local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     ---@cast text_color UguiColorSource
 
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.focused_control == control.uid then
         local base = data.numberbox_style or control
         local active_props = base.states and base.states[ugui.visual_states.active]
         local active_style = active_props and ugui.internal.deep_merge(base, active_props) or base
@@ -271,7 +271,7 @@ function ugui.numberbox_draw(control, data)
         height = rectangle.height,
     }
 
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.focused_control == control.uid then
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
         p:fill(ugui.internal.color_source_to_painter_color(control.numberbox_selection_color))

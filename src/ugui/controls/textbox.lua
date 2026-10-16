@@ -548,7 +548,7 @@ function ugui.textbox_draw(control, data)
     local text<const> = data.text
     local scroll_offset = data.scroll_offset
     local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)
-    local keyboard_captured = ugui.internal.keyboard_captured_control == control.uid
+    local keyboard_captured = ugui.internal.focused_control == control.uid
 
     p:save()
 

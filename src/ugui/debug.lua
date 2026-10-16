@@ -477,7 +477,7 @@ function ugui.internal.add_debug_overlay_controls()
             end
         end)
         for _, marker in ipairs({
-            {uid = uids.keyboard_marker, capture = 'keyboard_captured_control', gap = 4, color = '#000000'},
+            {uid = uids.keyboard_marker, capture = 'focused_control', gap = 4, color = '#000000'},
             {uid = uids.mouse_marker, capture = 'mouse_captured_control', gap = 8, color = '#FF0000'},
         }) do
             ugui.panel({
