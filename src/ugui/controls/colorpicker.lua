@@ -108,220 +108,205 @@ end
 ---@param control ColorPicker
 ---@param data UguiControlData
 function ugui.colorpicker_logic(control, data)
-    local input_color = control.color
-    local hue, saturation, value = ugui.internal.rgbaf_to_hsv(input_color)
-    local color = ugui.internal.copy_color(input_color)
-    local shape = control.shape or 'square'
-    local band_position = control.band_position or 'right'
-    local square, band = colorpicker_get_geometry(data.render_rect, band_position)
-
-    local selection_changed = false
-    if ugui.internal.clicked_control == control.uid then
-        local mouse_down_position = ugui.internal.normalize_point(ugui.internal.mouse_down_position, control)
-        if shape == 'circle' then
-            if square.width > 0 and ugui.internal.point_in_circle(mouse_down_position, square) then
-                data.drag_mode = 'circle'
-            elseif band.width > 0 and ugui.internal.point_in_rect(mouse_down_position, band) then
-                data.drag_mode = 'value'
-            else
-                data.drag_mode = nil
-            end
-        elseif square.width > 0 and ugui.internal.point_in_rect(mouse_down_position, square) then
-            data.drag_mode = 'square'
-        elseif band.width > 0 and ugui.internal.point_in_rect(mouse_down_position, band) then
-            data.drag_mode = 'band'
-        else
-            data.drag_mode = nil
-        end
+    if data.event_color_pending then
+        data.event_color_pending = nil
+    else
+        data.primary = ugui.internal.copy_color(control.color)
     end
 
-    if ugui.internal.mouse_captured_control == control.uid then
-        local mouse_position = ugui.internal.normalize_point(ugui.internal.environment.mouse_position, control)
-        if data.drag_mode == 'circle' and square.width > 0 then
-            local center_x = square.x + square.width / 2
-            local center_y = square.y + square.height / 2
-            local dx = mouse_position.x - center_x
-            local dy = mouse_position.y - center_y
-            local distance = math.sqrt(dx * dx + dy * dy)
-            local new_saturation = ugui.internal.clamp(distance / (square.width / 2), 0, 1)
-            local new_hue = distance == 0 and hue or (math.atan(dy, dx) / (2 * math.pi)) % 1
-            selection_changed = new_saturation ~= saturation or new_hue ~= hue
-            saturation = new_saturation
-            hue = new_hue
-        elseif shape == 'circle' and data.drag_mode == 'value' and band.width > 0 then
-            local new_value
-            if band_position == 'left' or band_position == 'right' then
-                new_value = 1 - (mouse_position.y - band.y) / band.height
-            else
-                new_value = (mouse_position.x - band.x) / band.width
-            end
-            new_value = ugui.internal.clamp(new_value, 0, 1)
-            selection_changed = new_value ~= value
-            value = new_value
-        elseif data.drag_mode == 'square' and square.width > 0 then
-            local new_saturation = ugui.internal.clamp((mouse_position.x - square.x) / square.width, 0, 1)
-            local new_value = 1 - ugui.internal.clamp((mouse_position.y - square.y) / square.height, 0, 1)
-            selection_changed = new_saturation ~= saturation or new_value ~= value
-            saturation = new_saturation
-            value = new_value
-        elseif shape == 'square' and data.drag_mode == 'band' and band.width > 0 then
-            local new_hue
-            if band_position == 'left' or band_position == 'right' then
-                new_hue = (mouse_position.y - band.y) / band.height
-            else
-                new_hue = (mouse_position.x - band.x) / band.width
-            end
-            new_hue = ugui.internal.clamp(new_hue, 0, 1)
-            selection_changed = new_hue ~= hue
-            hue = new_hue
+    if not data.ugui_enabled or ugui.internal.mouse_captured_control ~= control.uid then
+        data.drag_mode = nil
+    end
+    if not data.ugui_enabled then
+        data.hover_mode = nil
+    end
+
+    local input_color = control.color
+    local color = data.primary
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
+        input_color.r ~= color.r or input_color.g ~= color.g or input_color.b ~= color.b or
+        (input_color.a or 1) ~= (color.a or 1))
+end
+
+local function colorpicker_event_geometry(control, data)
+    return colorpicker_get_geometry({
+        x = 0, y = 0, width = data.render_rect.width, height = data.render_rect.height,
+    }, control.band_position or 'right')
+end
+
+local function colorpicker_event_mode(control, data, position)
+    local square, band = colorpicker_event_geometry(control, data)
+    local is_circle = control.shape == 'circle'
+    if square.width > 0 and square.height > 0 and
+        (is_circle and ugui.internal.point_in_circle(position, square) or
+            not is_circle and ugui.internal.point_in_rect(position, square)) then
+        return is_circle and 'circle' or 'square'
+    end
+    if band.width > 0 and band.height > 0 and ugui.internal.point_in_rect(position, band) then
+        return is_circle and 'value' or 'band'
+    end
+end
+
+local function colorpicker_set_event_hsv(control, data, hue, saturation, value)
+    local color = data.primary or control.color
+    local old_hue, old_saturation, old_value = ugui.internal.rgbaf_to_hsv(color)
+    if hue == old_hue and saturation == old_saturation and value == old_value then
+        return false
+    end
+    data.primary = ugui.internal.hsv_to_rgbaf(hue, saturation, value)
+    data.primary.a = color.a or 1
+    data.event_color_pending = true
+    return true
+end
+
+local function colorpicker_drag(e)
+    local control = e.current
+    local data = e.current_data
+    local square, band = colorpicker_event_geometry(control, data)
+    local hue, saturation, value = ugui.internal.rgbaf_to_hsv(data.primary or control.color)
+    local position = e.position
+    local mode = data.drag_mode
+    if mode == 'circle' and square.width > 0 then
+        local dx = position.x - (square.x + square.width / 2)
+        local dy = position.y - (square.y + square.height / 2)
+        local distance = math.sqrt(dx * dx + dy * dy)
+        saturation = ugui.internal.clamp(distance / (square.width / 2), 0, 1)
+        hue = distance == 0 and hue or (math.atan(dy, dx) / (2 * math.pi)) % 1
+    elseif mode == 'square' and square.width > 0 and square.height > 0 then
+        saturation = ugui.internal.clamp((position.x - square.x) / square.width, 0, 1)
+        value = 1 - ugui.internal.clamp((position.y - square.y) / square.height, 0, 1)
+    elseif (mode == 'band' or mode == 'value') and band.width > 0 and band.height > 0 then
+        local vertical = control.band_position == nil or control.band_position == 'left' or
+            control.band_position == 'right'
+        local coordinate = vertical and (position.y - band.y) / band.height or
+            (position.x - band.x) / band.width
+        if mode == 'value' then
+            value = ugui.internal.clamp(vertical and 1 - coordinate or coordinate, 0, 1)
+        else
+            hue = ugui.internal.clamp(coordinate, 0, 1)
         end
+    else
+        return
+    end
+    colorpicker_set_event_hsv(control, data, hue, saturation, value)
+    e.handled = true
+end
+
+---@param e UguiMouseDownEvent
+function ugui.colorpicker_mousedown(e)
+    if e.button ~= 0 then return end
+    local data = e.current_data
+    data.hover_mode = colorpicker_event_mode(e.current, data, e.position)
+    data.drag_mode = data.hover_mode
+    colorpicker_drag(e)
+end
+
+---@param e UguiMouseMoveEvent
+function ugui.colorpicker_mousemove(e)
+    local data = e.current_data
+    data.hover_mode = colorpicker_event_mode(e.current, data, e.position)
+    if ugui.internal.mouse_captured_control == e.current.uid then
+        colorpicker_drag(e)
     else
         data.drag_mode = nil
     end
+end
 
-    local mouse_position = ugui.internal.normalize_point(ugui.internal.environment.mouse_position, control)
-    local circle_is_active = shape == 'circle' and (
-        ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'circle' or
-        ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
-        ugui.internal.point_in_circle(mouse_position, square))
-    local band_is_active = band.width > 0 and band.height > 0 and (
-        ugui.internal.mouse_captured_control == control.uid and
-        (data.drag_mode == 'band' or data.drag_mode == 'value') or
-        ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
-        ugui.internal.point_in_rect(mouse_position, band))
+---@param e UguiMouseUpEvent
+function ugui.colorpicker_mouseup(e)
+    if e.button ~= 0 then return end
+    local data = e.current_data
+    colorpicker_drag(e)
+    data.drag_mode = nil
+    data.hover_mode = colorpicker_event_mode(e.current, data, e.position)
+end
 
-    if ugui.internal.keyboard_captured_control == control.uid then
-        for i = 1, #ugui.internal.environment.key_events do
-            local event = ugui.internal.environment.key_events[i]
-            if event.keycode2 and event.pressed then
-                local nudge = 0.01
-                if shape == 'circle' then
-                    if band_is_active then
-                        local new_value = value
-                        if band_position == 'left' or band_position == 'right' then
-                            if event.keycode2 == Mupen.keycode.SDLK_UP then
-                                new_value = value + nudge
-                            elseif event.keycode2 == Mupen.keycode.SDLK_DOWN then
-                                new_value = value - nudge
-                            end
-                        else
-                            if event.keycode2 == Mupen.keycode.SDLK_LEFT then
-                                new_value = value - nudge
-                            elseif event.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                                new_value = value + nudge
-                            end
-                        end
-                        new_value = ugui.internal.clamp(new_value, 0, 1)
-                        selection_changed = selection_changed or new_value ~= value
-                        value = new_value
-                    elseif circle_is_active then
-                        local new_hue = hue
-                        local new_saturation = saturation
-                        if event.keycode2 == Mupen.keycode.SDLK_LEFT then
-                            new_hue = hue - nudge
-                        elseif event.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                            new_hue = hue + nudge
-                        elseif event.keycode2 == Mupen.keycode.SDLK_UP then
-                            new_saturation = saturation - nudge
-                        elseif event.keycode2 == Mupen.keycode.SDLK_DOWN then
-                            new_saturation = saturation + nudge
-                        end
-                        new_hue = ugui.internal.clamp(new_hue, 0, 1)
-                        new_saturation = ugui.internal.clamp(new_saturation, 0, 1)
-                        selection_changed = selection_changed or new_hue ~= hue or new_saturation ~= saturation
-                        hue = new_hue
-                        saturation = new_saturation
-                    end
-                elseif band_is_active then
-                    local new_hue = hue
-                    if band_position == 'left' or band_position == 'right' then
-                        if event.keycode2 == Mupen.keycode.SDLK_UP then
-                            new_hue = hue - nudge
-                        elseif event.keycode2 == Mupen.keycode.SDLK_DOWN then
-                            new_hue = hue + nudge
-                        end
-                    else
-                        if event.keycode2 == Mupen.keycode.SDLK_LEFT then
-                            new_hue = hue - nudge
-                        elseif event.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                            new_hue = hue + nudge
-                        end
-                    end
-                    new_hue = ugui.internal.clamp(new_hue, 0, 1)
-                    selection_changed = selection_changed or new_hue ~= hue
-                    hue = new_hue
-                else
-                    local new_saturation = saturation
-                    local new_value = value
+---@param e UguiClickEvent
+function ugui.colorpicker_click(e)
+    if e.button == 0 then e.handled = true end
+end
 
-                    if event.keycode2 == Mupen.keycode.SDLK_LEFT then
-                        new_saturation = saturation - nudge
-                    elseif event.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                        new_saturation = saturation + nudge
-                    elseif event.keycode2 == Mupen.keycode.SDLK_UP then
-                        new_value = value + nudge
-                    elseif event.keycode2 == Mupen.keycode.SDLK_DOWN then
-                        new_value = value - nudge
-                    end
+---@param e UguiMouseEnterEvent
+function ugui.colorpicker_mouseenter(e)
+    e.current_data.hover_mode = colorpicker_event_mode(e.current, e.current_data, e.position)
+end
 
-                    new_saturation = ugui.internal.clamp(new_saturation, 0, 1)
-                    new_value = ugui.internal.clamp(new_value, 0, 1)
-                    selection_changed = selection_changed or new_saturation ~= saturation or new_value ~= value
-                    saturation = new_saturation
-                    value = new_value
-                end
-            end
+---@param e UguiMouseLeaveEvent
+function ugui.colorpicker_mouseleave(e)
+    e.current_data.hover_mode = nil
+end
+
+local function colorpicker_active_mode(control, data)
+    if ugui.internal.mouse_captured_control == control.uid then
+        return data.drag_mode
+    end
+    return data.hover_mode
+end
+
+---@param e UguiKeyDownEvent
+function ugui.colorpicker_keydown(e)
+    local control = e.current
+    ---@cast control ColorPicker
+    local data = e.current_data
+    local mode = colorpicker_active_mode(control, data)
+    local key = e.keycode
+    local keys = Mupen.keycode
+    local horizontal = key == keys.SDLK_LEFT or key == keys.SDLK_RIGHT
+    local vertical = key == keys.SDLK_UP or key == keys.SDLK_DOWN
+    if not horizontal and not vertical then return end
+
+    local hue, saturation, value = ugui.internal.rgbaf_to_hsv(data.primary or control.color)
+    local nudge = (key == keys.SDLK_LEFT or key == keys.SDLK_UP) and -0.01 or 0.01
+    if mode == 'band' or mode == 'value' then
+        local band_vertical = control.band_position == nil or control.band_position == 'left' or
+            control.band_position == 'right'
+        if band_vertical ~= vertical then return end
+        if mode == 'value' then
+            value = ugui.internal.clamp(value + (band_vertical and -nudge or nudge), 0, 1)
+        else
+            hue = ugui.internal.clamp(hue + nudge, 0, 1)
         end
-    end
-
-    if ugui.internal.hovered_control == control.uid and data.ugui_enabled then
-        local scroll_delta = ugui.internal.environment._scroll_delta.y
-        if scroll_delta ~= 0 then
-            local nudge = scroll_delta * 0.01
-            if band_is_active then
-                if shape == 'circle' then
-                    local new_value = ugui.internal.clamp(value + nudge, 0, 1)
-                    selection_changed = selection_changed or new_value ~= value
-                    value = new_value
-                else
-                    local new_hue = ugui.internal.clamp(hue - nudge, 0, 1)
-                    selection_changed = selection_changed or new_hue ~= hue
-                    hue = new_hue
-                end
-            elseif shape == 'circle' then
-                if circle_is_active then
-                    if ugui.internal.environment.shift then
-                        local new_hue = ugui.internal.clamp(hue - nudge, 0, 1)
-                        selection_changed = selection_changed or new_hue ~= hue
-                        hue = new_hue
-                    else
-                        local new_saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
-                        selection_changed = selection_changed or new_saturation ~= saturation
-                        saturation = new_saturation
-                    end
-                end
-            elseif ugui.internal.environment.shift then
-                local new_saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
-                selection_changed = selection_changed or new_saturation ~= saturation
-                saturation = new_saturation
-            else
-                local new_value = ugui.internal.clamp(value + nudge, 0, 1)
-                selection_changed = selection_changed or new_value ~= value
-                value = new_value
-            end
+    elseif control.shape == 'circle' then
+        if mode ~= 'circle' then return end
+        if horizontal then
+            hue = ugui.internal.clamp(hue + nudge, 0, 1)
+        else
+            saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
         end
+    elseif horizontal then
+        saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
+    else
+        value = ugui.internal.clamp(value - nudge, 0, 1)
     end
+    colorpicker_set_event_hsv(control, data, hue, saturation, value)
+    e.handled = true
+end
 
-    if selection_changed then
-        color = ugui.internal.hsv_to_rgbaf(hue, saturation, value)
-        color.a = input_color.a or 1
+---@param e UguiWheelEvent
+function ugui.colorpicker_wheel(e)
+    if e.delta.y == 0 then return end
+    local control = e.current
+    ---@cast control ColorPicker
+    local data = e.current_data
+    local mode = ugui.internal.mouse_captured_control == control.uid and data.drag_mode or
+        colorpicker_event_mode(control, data, e.position)
+    local hue, saturation, value = ugui.internal.rgbaf_to_hsv(data.primary or control.color)
+    local nudge = e.delta.y * 0.01
+    if mode == 'value' then
+        value = ugui.internal.clamp(value + nudge, 0, 1)
+    elseif mode == 'band' or (control.shape == 'circle' and mode == 'circle' and e.shift) then
+        hue = ugui.internal.clamp(hue - nudge, 0, 1)
+    elseif control.shape == 'circle' then
+        if mode ~= 'circle' then return end
+        saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
+    elseif e.shift then
+        saturation = ugui.internal.clamp(saturation + nudge, 0, 1)
+    else
+        value = ugui.internal.clamp(value + nudge, 0, 1)
     end
-
-    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
-        input_color.r ~= color.r or input_color.g ~= color.g or input_color.b ~= color.b or
-        (input_color.a or 1) ~= color.a)
-
-    data.primary = color
+    if colorpicker_set_event_hsv(control, data, hue, saturation, value) then
+        e.handled = true
+    end
 end
 
 ---Provides custom drawing for ColorPicker.
@@ -561,6 +546,14 @@ ugui.colorpicker_base = {
     hittest = colorpicker_hittest,
     draw = ugui.colorpicker_draw,
     logic = ugui.colorpicker_logic,
+    onmousedown = ugui.colorpicker_mousedown,
+    onmousemove = ugui.colorpicker_mousemove,
+    onmouseup = ugui.colorpicker_mouseup,
+    onclick = ugui.colorpicker_click,
+    onmouseenter = ugui.colorpicker_mouseenter,
+    onmouseleave = ugui.colorpicker_mouseleave,
+    onkeydown = ugui.colorpicker_keydown,
+    onwheel = ugui.colorpicker_wheel,
 }
 
 ---Places a ColorPicker.
