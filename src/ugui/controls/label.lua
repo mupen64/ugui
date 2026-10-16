@@ -20,6 +20,7 @@ local function label_get_text_properties(control)
         font_size = ugui.internal.get_inherited_prop_value(control, 'font_size'),
         font_name = ugui.internal.get_inherited_prop_value(control, 'font_name'),
         icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
+        plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext'),
     }
 end
 
@@ -44,16 +45,9 @@ end)
 local label_measure = function(control, constraint)
     local properties = label_get_text_properties(control)
 
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    if plaintext or control.text:find('[', 1, true) == nil then
-        local text_constraints = control.wrap and {w = constraint.x} or nil
-        local size = painter.measure_text(control.text, {family = properties.font_name, size = properties.font_size}, text_constraints)
-        return {x = size.w, y = size.h}
-    end
-
     return ugui.internal.compute_rich_text(
         control.text,
-        plaintext,
+        properties.plaintext,
         properties.font_name,
         properties.font_size,
         properties.icon_size
@@ -71,7 +65,6 @@ end
 ---@param data UguiControlData
 function ugui.label_draw(control, data)
     local properties = label_get_text_properties(control)
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     ugui.internal.draw_rich_text({
         rectangle = data.render_rect,
@@ -79,7 +72,7 @@ function ugui.label_draw(control, data)
         align_y = control.align_y,
         text = control.text,
         color = properties.text_color,
-        plaintext = plaintext,
+        plaintext = properties.plaintext,
         font_name = properties.font_name,
         font_size = properties.font_size,
         icon_size = properties.icon_size,
