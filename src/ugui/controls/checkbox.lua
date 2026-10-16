@@ -7,11 +7,12 @@
 ---@class CheckBox : UguiControl
 ---@field public checked boolean? Whether the checkbox is checked. If nil, it is unchecked.
 ---@field public text RichText? The accompanying text.
+---@field public checkbox_back_color UguiColorSource? The indicator's background color.
+---@field public checkbox_border_color UguiColorSource? The indicator's border color.
+---@field public checkbox_text_color UguiColorSource? The accompanying text color.
+---@field public checkbox_indicator_color UguiColorSource? The checkmark color.
 ---@field public checkbox_gap? number The gap between the indicator and text.
 ---@field public checkbox_indicator_max_size? number The maximum width and height of the indicator.
----@field public checkbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
----@field public checkbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
----@field public checkbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---A checkbox which can be toggled on and off.
 
 local function checkbox_get_uids()
@@ -56,28 +57,37 @@ end
 ---@param control CheckBox
 ---@param data UguiControlData
 function ugui.checkbox_draw(control, data)
+    local indicator = ugui.internal.find_node(control.uid + checkbox_uids.panel_indicator)
+    local checkmark = ugui.internal.find_node(control.uid + checkbox_uids.label_checkmark)
+    local label = ugui.internal.find_node(control.uid + checkbox_uids.label_text)
+    indicator.control.fill = control.checkbox_back_color
+    indicator.control.stroke = control.checkbox_border_color
+    checkmark.control.text_color = control.checkbox_indicator_color
+    label.control.text_color = control.checkbox_text_color
 end
 
 ugui.checkbox_base = {
+    checkbox_back_color = ugui.color_source_to_rgba8('#FFFFFF'),
+    checkbox_border_color = ugui.color_source_to_rgba8('#7A7A7A'),
+    checkbox_text_color = ugui.color_source_to_rgba8('#000000'),
+    checkbox_indicator_color = ugui.color_source_to_rgba8('#000000'),
     checkbox_gap = 4,
     checkbox_indicator_max_size = 12,
-    checkbox_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    checkbox_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    checkbox_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    states = {
+        [ugui.visual_states.hovered] = {
+            checkbox_back_color = ugui.color_source_to_rgba8('#FFFFFF'),
+            checkbox_border_color = ugui.color_source_to_rgba8('#171717'),
+        },
+        [ugui.visual_states.active] = {
+            checkbox_back_color = ugui.color_source_to_rgba8('#FFFFFF'),
+            checkbox_border_color = ugui.color_source_to_rgba8('#0078D7'),
+        },
+        [ugui.visual_states.disabled] = {
+            checkbox_back_color = ugui.color_source_to_rgba8('#FFFFFF'),
+            checkbox_border_color = ugui.color_source_to_rgba8('#CCCCCC'),
+            checkbox_text_color = ugui.color_source_to_rgba8('#A0A0A0'),
+            checkbox_indicator_color = ugui.color_source_to_rgba8('#A0A0A0'),
+        },
     },
     draw = ugui.checkbox_draw,
     logic = ugui.checkbox_logic,
@@ -92,12 +102,14 @@ function ugui.checkbox(control, fn)
     ugui.internal.validate_many({
         {'boolean?', control.checked},
         {'string?', control.text},
+        {'UguiColorSource', control.checkbox_back_color},
+        {'UguiColorSource', control.checkbox_border_color},
+        {'UguiColorSource', control.checkbox_text_color},
+        {'UguiColorSource', control.checkbox_indicator_color},
     })
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]
-        local visual_state = ugui.get_visual_state(control)
-        local text_color = control.checkbox_text_colors[visual_state]
         local height = type(control.h) == 'number' and control.h
             or (data.render_rect.height > 0 and data.render_rect.height or control.checkbox_indicator_max_size)
         local indicator_size = math.min(control.checkbox_indicator_max_size, math.max(0, height))
@@ -108,8 +120,8 @@ function ugui.checkbox(control, fn)
             y = ugui.pct(0.5) - ugui.px(indicator_size / 2),
             w = indicator_size,
             h = indicator_size,
-            fill = control.checkbox_back_colors[visual_state],
-            stroke = control.checkbox_border_colors[visual_state],
+            fill = control.checkbox_back_color,
+            stroke = control.checkbox_border_color,
             hittestable = false,
         }, function()
             ugui.label({
@@ -117,7 +129,7 @@ function ugui.checkbox(control, fn)
                 w = ugui.pct(1),
                 h = ugui.pct(1),
                 text = data.checked and '[icon:checkmark]' or '',
-                text_color = text_color,
+                text_color = control.checkbox_indicator_color,
                 hittestable = false,
                 fit = true,
             })
@@ -128,7 +140,7 @@ function ugui.checkbox(control, fn)
             w = ugui.pct(1) - ugui.px(text_x),
             h = ugui.pct(1),
             text = control.text or '',
-            text_color = text_color,
+            text_color = control.checkbox_text_color,
             align_x = ugui.alignment.start,
             hittestable = false,
         })
