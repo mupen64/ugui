@@ -55,6 +55,7 @@ ugui.tooltip_style = {
 ---Properties that are inherited to children.
 
 ---@class UguiControlData
+---@field public ugui_enabled boolean The control's effective enabled state, including its ancestors.
 ---@field public render_rect UguiRect? The control's bounds in screen coordinates. Takes one frame to stabilize to non-nil after a control is placed.
 ---@field public desired_size UguiVector2? The control's desired size. Takes one frame to stabilize to non-nil after a control is placed.
 ---@field public ugui_scroll_x number? Horizontal scroll position, normalized to [0, 1].
@@ -222,7 +223,6 @@ ugui.tooltip_style = {
 ---@field public onfocuscapture UguiFocusHandler? Capture handler for gaining keyboard focus.
 ---@field public onfocuslost UguiUnfocusHandler? Handler for losing keyboard focus.
 ---@field public onfocuslostcapture UguiUnfocusHandler? Capture handler for losing keyboard focus.
----@field public _enabled boolean? **Internal. Don't read or write.**
 ---@field public _x_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _y_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _w_expression UguiUnit? **Internal. Don't read or write.**

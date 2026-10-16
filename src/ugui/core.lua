@@ -276,7 +276,8 @@ end
 ---@param control UguiControl The control.
 ---@return VisualState # The control's visual state.
 function ugui.get_visual_state(control)
-    if not control._enabled then
+    local data<const> = ugui.internal.control_data[control.uid]
+    if not data or not data.ugui_enabled then
         return ugui.visual_states.disabled
     end
 

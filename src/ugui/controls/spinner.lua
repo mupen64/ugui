@@ -109,7 +109,7 @@ function ugui.spinner(control, fn)
             uid = textbox_uid,
             w = ugui.pct(1),
             h = ugui.pct(1),
-            is_enabled = control._enabled,
+            is_enabled = data.ugui_enabled,
             opacity = control.opacity,
             text = tostring(value),
         }))

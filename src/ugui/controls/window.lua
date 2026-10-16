@@ -185,7 +185,6 @@ function ugui.window(control, fn)
         width = math.max(0, rectangle.width - (vertical_titlebar and titlebar_size or 0)),
         height = math.max(0, rectangle.height - (vertical_titlebar and 0 or titlebar_size)),
     }
-    local is_enabled = control._enabled
     local minimized = false
     local maximized = false
     local closed = false
@@ -224,6 +223,7 @@ function ugui.window(control, fn)
     local buttons_height = vertical_titlebar and button_size * button_count or titlebar_size
 
     local result = ugui.internal.control(control, 'window', function()
+        local is_enabled = ugui.internal.control_data[control.uid].ugui_enabled
         ugui.panel({
             uid = control.uid + window_uids.titlebar_panel,
             x = titlebar_rectangle.x,

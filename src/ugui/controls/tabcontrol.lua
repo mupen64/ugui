@@ -89,7 +89,8 @@ function ugui.tabcontrol(control, fn)
     ugui.internal.control(control, 'tabcontrol', function()
         local x = 0
         local y = 0
-        local rectangle = ugui.internal.control_data[control.uid].render_rect
+        local data = ugui.internal.control_data[control.uid]
+        local rectangle = data.render_rect
         local available_width = rectangle.width > 0 and rectangle.width or math.huge
         local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
         local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
@@ -114,7 +115,7 @@ function ugui.tabcontrol(control, fn)
 
             local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_base, {
                 uid = current_uid,
-                is_enabled = control._enabled,
+                is_enabled = data.ugui_enabled,
                 opacity = control.opacity,
                 x = x,
                 y = y,

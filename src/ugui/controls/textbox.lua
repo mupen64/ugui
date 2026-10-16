@@ -535,7 +535,7 @@ function ugui.textbox_draw(control, data)
     p:save()
 
     local should_visualize_selection =
-        control._enabled
+        data.ugui_enabled
         and data.selection_start ~= data.selection_end
         and keyboard_captured
 

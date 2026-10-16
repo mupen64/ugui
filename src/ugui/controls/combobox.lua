@@ -71,7 +71,7 @@ end
 ---@param control ComboBox
 ---@param data UguiControlData
 function ugui.combobox_logic(control, data)
-    if not control._enabled then
+    if not data.ugui_enabled then
         data.open = false
     end
 
@@ -168,7 +168,7 @@ function ugui.combobox(control, fn)
                 uid = textbox_uid,
                 w = ugui.pct(1) - ugui.px(button_size),
                 h = ugui.pct(1),
-                is_enabled = control._enabled,
+                is_enabled = data.ugui_enabled,
                 opacity = control.opacity,
                 text = current_text,
             }))
@@ -178,7 +178,7 @@ function ugui.combobox(control, fn)
                     x = ugui.pct(1) - ugui.px(button_size),
                     w = ugui.px(button_size),
                     h = ugui.pct(1),
-                    is_enabled = control._enabled,
+                    is_enabled = data.ugui_enabled,
                     opacity = control.opacity,
                     text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
                 })) then

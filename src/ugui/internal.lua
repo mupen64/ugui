@@ -11,7 +11,7 @@
 ---@field public children SceneNode[]
 ---@field public sorted_children SceneNode[]?
 ---@field public order integer
----@field public is_enabled boolean The control's effective enabled state, including its ancestors.
+
 
 ---@class SceneRoot
 ---@field public children SceneNode[]
@@ -304,7 +304,8 @@ ugui.internal = {
     ---@param control UguiControl A control.
     ---@return boolean # Whether the point lies inside the control.
     is_point_inside_control = function(point, control)
-        if not control._enabled then
+        local data<const> = ugui.internal.control_data[control.uid]
+        if not data or not data.ugui_enabled then
             return false
         end
         local node = ugui.internal.find_node(control.uid)
@@ -427,10 +428,10 @@ ugui.internal = {
         ugui.internal.previous_keyboard_captured_node = keyboard_captured_control
             or ugui.internal.keyboard_captured_node
 
-        if mouse_captured_control and not mouse_captured_control.is_enabled then
+        if mouse_captured_control and not ugui.internal.control_data[mouse_captured_control.control.uid].ugui_enabled then
             mouse_captured_control = nil
         end
-        if keyboard_captured_control and not keyboard_captured_control.is_enabled then
+        if keyboard_captured_control and not ugui.internal.control_data[keyboard_captured_control.control.uid].ugui_enabled then
             keyboard_captured_control = nil
         end
 
@@ -484,7 +485,7 @@ ugui.internal = {
                 end, true)
 
                 local target = target_node and target_node.control
-                if target and target_node.is_enabled and type(target.context_menu) == 'table'
+                if target and ugui.internal.control_data[target.uid].ugui_enabled and type(target.context_menu) == 'table'
                     and #target.context_menu > 0 and target.uid ~= ugui.internal.context_menu_uid then
                     ugui.internal.context_menu_state = {
                         owner_uid = target.uid,
@@ -516,7 +517,7 @@ ugui.internal = {
         -- If the clicked control is disabled, we clear it now at the end of input processing, effectively "swallowing" the click.
         if clicked_control then
             local clicked_node = ugui.internal.find_node(clicked_control.uid)
-            if clicked_node and not clicked_node.is_enabled then
+            if clicked_node and not ugui.internal.control_data[clicked_control.uid].ugui_enabled then
                 clicked_control = nil
             end
         end
@@ -536,7 +537,7 @@ ugui.internal = {
                     local effective_hittestable = entry.control.hittestable ~= false
                     if effective_hittestable and
                         ugui.internal.hittest_node({x = mouse_event.x, y = mouse_event.y}, entry) then
-                        if entry.is_enabled then
+                        if ugui.internal.control_data[entry.control.uid].ugui_enabled then
                             target = entry.control
                         end
                         return false
@@ -553,17 +554,17 @@ ugui.internal = {
 
         -- Clear hovered control if it's disabled
         local hovered_node = ugui.internal.find_node(ugui.internal.hovered_control)
-        if hovered_node and not hovered_node.is_enabled then
+        if hovered_node and not ugui.internal.control_data[hovered_node.control.uid].ugui_enabled then
             ugui.internal.hovered_control = nil
         end
 
         -- Clear mouse captured control if it's disabled
-        if mouse_captured_control and not mouse_captured_control.is_enabled then
+        if mouse_captured_control and not ugui.internal.control_data[mouse_captured_control.control.uid].ugui_enabled then
             mouse_captured_control = nil
         end
 
         -- Clear keyboard captured control if it's disabled
-        if keyboard_captured_control and not keyboard_captured_control.is_enabled then
+        if keyboard_captured_control and not ugui.internal.control_data[keyboard_captured_control.control.uid].ugui_enabled then
             keyboard_captured_control = nil
         end
 
@@ -644,7 +645,7 @@ ugui.internal = {
         local function find_mouse_target(point)
             local target
             internal.foreach_scene_node(function(node)
-                if node.is_enabled and node.control.hittestable ~= false and internal.hittest_node(point, node) then
+                if internal.control_data[node.control.uid].ugui_enabled and node.control.hittestable ~= false and internal.hittest_node(point, node) then
                     target = node
                     return false
                 end
@@ -747,7 +748,7 @@ ugui.internal = {
                 properties.click_count = pressed and pressed.click_count or click_count
                 make_event('mouseup', release_target, properties, point, true)
 
-                if pressed_node and pressed_node.is_enabled and internal.hittest_node(point, pressed_node) then
+                if pressed_node and internal.control_data[pressed_node.control.uid].ugui_enabled and internal.hittest_node(point, pressed_node) then
                     make_event('click', pressed_node, properties, point, true)
                 end
                 internal.mouse_down_controls[button] = nil
@@ -1151,7 +1152,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             return true
         end
     end)
-    control._enabled = enabled
+
 
 
     local execution_start = ugui.DEBUG and os.clock()
@@ -1168,6 +1169,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     end
 
     local control_data = ugui.internal.control_data[control.uid]
+    control_data.ugui_enabled = enabled
     control_data.render_rect = control_data.render_rect or {x = 0, y = 0, width = 0, height = 0}
     if is_new_control and initialize_data then
         initialize_data(control, control_data)
@@ -1200,7 +1202,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
         parent = parent_node,
         children = {},
         order = ugui.internal.scene_node_order,
-        is_enabled = enabled,
+
     }
     parent_node.children[#parent_node.children + 1] = scene_node
     parent_node.sorted_children = nil
@@ -1375,7 +1377,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
         and context_menu_state.owner_uid == control.uid then
         local items = control.context_menu
-        if not control._enabled or type(items) ~= 'table' or #items == 0 then
+        if not control_data.ugui_enabled or type(items) ~= 'table' or #items == 0 then
             ugui.internal.context_menu_state = nil
         else
             ugui.internal.context_menu_owner_seen = true
