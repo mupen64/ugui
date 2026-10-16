@@ -46,8 +46,6 @@ ugui.tooltip_style = {
 }
 
 ---@class UguiCoreProperties
----@field public is_enabled boolean? Whether controls are enabled. If nil or true, controls are enabled. A disabled ancestor or frame disables its controls too.
----@field public opacity number? The opacity in range [0, 1]. Limits child opacity. Defaults to 1.
 ---@field public plaintext boolean? Whether text content is drawn as plain text without rich rendering.
 ---@field public text_antialiased boolean? Whether text is anti-aliased.
 ---@field public text_color UguiColorSource? The text color. Note that not all controls use this.
@@ -197,6 +195,8 @@ ugui.tooltip_style = {
 ---A control's properties.
 
 ---@class UguiControl : UguiControlProps
+---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables its controls too.
+---@field public opacity number? The opacity in range [0, 1]. Limits child opacity. Defaults to 1.
 ---@field public uid UID The unique identifier of the control.
 ---@field public onmousedown UguiMouseDownHandler? Handler for mouse button presses.
 ---@field public onmousedowncapture UguiMouseDownHandler? Capture handler for mouse button presses.

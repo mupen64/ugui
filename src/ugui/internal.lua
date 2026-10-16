@@ -1144,7 +1144,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     control.x = ugui._prepare_position(control, 'x')
     control.y = ugui._prepare_position(control, 'y')
 
-    local enabled = control.is_enabled ~= false and ugui.internal.core_properties.is_enabled ~= false
+    local enabled = control.is_enabled ~= false
     ugui.internal.walk_up(parent_node, function(parent)
         if parent.control and parent.control.is_enabled == false then
             enabled = false

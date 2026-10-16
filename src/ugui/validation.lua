@@ -175,8 +175,8 @@ ugui.internal.register_validator('VisualState', function(o)
 end)
 
 local control_prop_schema = {
-    boolean = {'is_enabled', 'plaintext', 'text_antialiased', 'hittestable'},
-    number = {'opacity', 'font_size', 'icon_size', 'pl', 'pr', 'pt', 'pb', 'px', 'py', 'p',
+    boolean = {'plaintext', 'text_antialiased', 'hittestable'},
+    number = {'font_size', 'icon_size', 'pl', 'pr', 'pt', 'pb', 'px', 'py', 'p',
         'stack_gap', 'z_index', 'rotate_z'},
     string = {'font_name', 'tooltip'},
     ['function'] = {'draw', 'hittest', 'measure', 'logic'},
@@ -228,6 +228,8 @@ ugui.internal.register_validator('UguiControl', function(o)
     ugui.internal.validate('table', o)
     ugui.internal.assert(type(o.uid) == 'number' and o.uid == o.uid, 'expected uid to be number')
     ugui.internal.validate('UguiControlProps', o)
+    ugui.internal.validate('boolean?', o.is_enabled)
+    ugui.internal.validate('number?', o.opacity)
     if not o.states then return end
 
     for state, props in pairs(o.states) do
