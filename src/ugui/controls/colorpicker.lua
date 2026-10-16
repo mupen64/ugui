@@ -20,15 +20,10 @@ end)
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape UguiColorPickerShape? The picker shape. Defaults to "square".
 ---@field public band_position UguiColorPickerBandPosition? Where the hue/value band is placed. Defaults to "right".
----@field public colorpicker_hue_colors? any Base override.
 ---@field public colorpicker_marker_border? any Base override.
 ---@field public colorpicker_marker_fill? any Base override.
 ---@field public colorpicker_outline? any Base override.
 ---@field public colorpicker_disabled_outline? any Base override.
----@field public colorpicker_white? any Base override.
----@field public colorpicker_transparent_white? any Base override.
----@field public colorpicker_black? any Base override.
----@field public colorpicker_transparent_black? any Base override.
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
 ---@param rectangle UguiRect
@@ -366,8 +361,8 @@ function ugui.colorpicker_draw(control, data)
                         radius_x = wheel_radius,
                         radius_y = wheel_radius,
                         stops = {
-                            {offset = 0, color = control.colorpicker_white},
-                            {offset = 1, color = control.colorpicker_transparent_white},
+                            {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
+                            {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
                         },
                     })
                 end)
@@ -384,7 +379,7 @@ function ugui.colorpicker_draw(control, data)
             local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
             local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
             local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
-            local dark_color = control.colorpicker_black
+
             p:begin_path()
             p:rect(band_painter_rect)
             p:fill({
@@ -394,8 +389,8 @@ function ugui.colorpicker_draw(control, data)
                 x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
                 y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
                 stops = band_is_horizontal
-                    and {{offset = 0, color = dark_color}, {offset = 1, color = value_color}}
-                    or {{offset = 0, color = value_color}, {offset = 1, color = dark_color}},
+                    and {{offset = 0, color = {r = 0, g = 0, b = 0, a = 1}}, {offset = 1, color = value_color}}
+                    or {{offset = 0, color = value_color}, {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}}},
             })
 
             local value_marker = band_is_horizontal
@@ -449,13 +444,13 @@ function ugui.colorpicker_draw(control, data)
                 x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
                 y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
                 stops = {
-                    {offset = 0, color = control.colorpicker_hue_colors[1]},
-                    {offset = 1 / 6, color = control.colorpicker_hue_colors[2]},
-                    {offset = 2 / 6, color = control.colorpicker_hue_colors[3]},
-                    {offset = 3 / 6, color = control.colorpicker_hue_colors[4]},
-                    {offset = 4 / 6, color = control.colorpicker_hue_colors[5]},
-                    {offset = 5 / 6, color = control.colorpicker_hue_colors[6]},
-                    {offset = 1, color = control.colorpicker_hue_colors[7]},
+                    {offset = 0, color = '#FF0000'},
+                    {offset = 1 / 6, color = '#FFFF00'},
+                    {offset = 2 / 6, color = '#00FF00'},
+                    {offset = 3 / 6, color = '#00FFFF'},
+                    {offset = 4 / 6, color = '#0000FF'},
+                    {offset = 5 / 6, color = '#FF00FF'},
+                    {offset = 1, color = '#FF0000'},
                 },
             })
 
@@ -498,8 +493,8 @@ function ugui.colorpicker_draw(control, data)
             x1 = square.x + square.width,
             y1 = square.y,
             stops = {
-                {offset = 0, color = control.colorpicker_white},
-                {offset = 1, color = control.colorpicker_transparent_white},
+                {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
+                {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
             },
         })
 
@@ -512,8 +507,8 @@ function ugui.colorpicker_draw(control, data)
             x1 = square.x,
             y1 = square.y + square.height,
             stops = {
-                {offset = 0, color = control.colorpicker_transparent_black},
-                {offset = 1, color = control.colorpicker_black},
+                {offset = 0, color = {r = 0, g = 0, b = 0, a = 0}},
+                {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}},
             },
         })
 
@@ -537,15 +532,12 @@ function ugui.colorpicker_draw(control, data)
 end
 
 ugui.colorpicker_base = {
-    colorpicker_hue_colors = {'#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#FF0000'},
+
     colorpicker_marker_border = '#000000',
     colorpicker_marker_fill = '#FFFFFFFF',
     colorpicker_outline = '#000000',
     colorpicker_disabled_outline = '#808080',
-    colorpicker_white = {r = 1, g = 1, b = 1, a = 1},
-    colorpicker_transparent_white = {r = 1, g = 1, b = 1, a = 0},
-    colorpicker_black = {r = 0, g = 0, b = 0, a = 1},
-    colorpicker_transparent_black = {r = 0, g = 0, b = 0, a = 0},
+
     hittest = colorpicker_hittest,
     draw = ugui.colorpicker_draw,
     logic = ugui.colorpicker_logic,
