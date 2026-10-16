@@ -8,9 +8,9 @@
 ---@field public selected_index integer? The index of the currently selected item into the items array. If nil, no item is selected.
 ---@field public editable boolean? Whether the user can type in the combobox to filter the items.
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
----@field public combobox_button_base? table Base for the drop-down button.
----@field public combobox_textbox_base? table Base for the editable textbox.
----@field public combobox_listbox_base? table Base for the item list.
+---@field public combobox_button_base UguiControlProps? Base properties for the drop-down button.
+---@field public combobox_textbox_base UguiControlProps? Base properties for the editable textbox.
+---@field public combobox_listbox_base UguiControlProps? Base properties for the item list.
 ---A combobox which allows the user to choose from a list of items.
 
 local function combobox_get_uids()
@@ -94,24 +94,24 @@ end
 ugui.combobox_base = {
     states = {
         [ugui.visual_states.normal] = {
-            fill = ugui.button_base.states[ugui.visual_states.normal].fill,
-            stroke = ugui.button_base.states[ugui.visual_states.normal].stroke,
-            text_color = ugui.button_base.states[ugui.visual_states.normal].text_color,
+            fill = ugui.color_source_to_rgba8('#E1E1E1'),
+            stroke = ugui.color_source_to_rgba8('#ADADAD'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
         },
         [ugui.visual_states.hovered] = {
-            fill = ugui.button_base.states[ugui.visual_states.hovered].fill,
-            stroke = ugui.button_base.states[ugui.visual_states.hovered].stroke,
-            text_color = ugui.button_base.states[ugui.visual_states.hovered].text_color,
+            fill = ugui.color_source_to_rgba8('#E5F1FB'),
+            stroke = ugui.color_source_to_rgba8('#0078D7'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
         },
         [ugui.visual_states.active] = {
-            fill = ugui.button_base.states[ugui.visual_states.active].fill,
-            stroke = ugui.button_base.states[ugui.visual_states.active].stroke,
-            text_color = ugui.button_base.states[ugui.visual_states.active].text_color,
+            fill = ugui.color_source_to_rgba8('#CCE4F7'),
+            stroke = ugui.color_source_to_rgba8('#005499'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
         },
         [ugui.visual_states.disabled] = {
-            fill = ugui.button_base.states[ugui.visual_states.disabled].fill,
-            stroke = ugui.button_base.states[ugui.visual_states.disabled].stroke,
-            text_color = ugui.button_base.states[ugui.visual_states.disabled].text_color,
+            fill = ugui.color_source_to_rgba8('#CCCCCC'),
+            stroke = ugui.color_source_to_rgba8('#BFBFBF'),
+            text_color = ugui.color_source_to_rgba8('#A0A0A0'),
         },
     },
     combobox_button_base = ugui.button_base,
@@ -132,6 +132,11 @@ function ugui.combobox(control, fn)
     ugui.internal.validate_many({
         {'table', control.items},
         {'number?', control.selected_index},
+        {'boolean?', control.editable},
+        {'boolean?', control.preview_change},
+        {'UguiControlProps', control.combobox_button_base},
+        {'UguiControlProps', control.combobox_textbox_base},
+        {'UguiControlProps', control.combobox_listbox_base},
     })
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
@@ -143,11 +148,7 @@ function ugui.combobox(control, fn)
 
     local button_size<const> = 30
     ugui.internal.control(control, 'combobox', function()
-        local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control.uid]
-        if visual_state ~= ugui.visual_states.disabled and data.open then
-            visual_state = ugui.visual_states.active
-        end
         local selected_index = data.selected_index
         if selected_index ~= nil and data.filtered_to_original then
             selected_index = data.filtered_to_original[selected_index] or selected_index

@@ -20,10 +20,10 @@ end)
 ---@field public minimizable boolean? Whether the window can be minimized. Defaults to `true`.
 ---@field public maximizable boolean? Whether the window can be maximized. Defaults to `true`.
 ---@field public closable boolean? Whether the window can be closed. Defaults to `true`.
----@field public window_back_colors? table<integer, UguiColorSource> Per-visual-state titlebar background colors.
----@field public window_border_colors? table<integer, UguiColorSource> Per-visual-state titlebar border colors.
----@field public window_text_colors? table<integer, UguiColorSource> Per-visual-state titlebar text colors.
----@field public window_button_base? table Base for titlebar buttons.
+---@field public window_back_color UguiColorSource? The titlebar background color.
+---@field public window_border_color UguiColorSource? The titlebar border and grip color.
+---@field public window_text_color UguiColorSource? The titlebar text color.
+---@field public window_button_base UguiControlProps? Base properties for titlebar buttons.
 ---A window that hosts content in its slot.
 
 ---@class UguiWindowResult
@@ -79,7 +79,7 @@ local function window_draw_resize_handle(control)
     local data = ugui.internal.control_data[control.uid]
     ugui.draw_icon(
         data.render_rect,
-        control.window_border_colors[ugui.visual_states.normal],
+        ugui.internal.get_inherited_prop_value(control, 'window_border_color'),
         'diagonal_grip_bottom_right')
 end
 
@@ -89,26 +89,42 @@ function ugui.window_uids()
     return window_uids.total
 end
 
+---Provides custom drawing for Window.
+---@param control UguiWindow
+---@param data UguiControlData
+function ugui.window_draw(control, data)
+    local titlebar = assert(ugui.internal.find_node(control.uid + window_uids.titlebar_panel))
+    local title = assert(ugui.internal.find_node(control.uid + window_uids.title))
+    titlebar.control.fill = control.window_back_color
+    titlebar.control.stroke = control.window_border_color
+    title.control.text_color = control.window_text_color
+    if control.draggable ~= false then
+        local grip = assert(ugui.internal.find_node(control.uid + window_uids.drag_grip))
+        grip.control.text_color = control.window_border_color
+    end
+end
+
 ugui.window_base = {
-    window_back_colors = {
-        [ugui.visual_states.normal] = ugui.button_base.states[ugui.visual_states.normal].fill,
-        [ugui.visual_states.hovered] = ugui.button_base.states[ugui.visual_states.hovered].fill,
-        [ugui.visual_states.active] = ugui.button_base.states[ugui.visual_states.active].fill,
-        [ugui.visual_states.disabled] = ugui.button_base.states[ugui.visual_states.disabled].fill,
-    },
-    window_border_colors = {
-        [ugui.visual_states.normal] = ugui.button_base.states[ugui.visual_states.normal].stroke,
-        [ugui.visual_states.hovered] = ugui.button_base.states[ugui.visual_states.hovered].stroke,
-        [ugui.visual_states.active] = ugui.button_base.states[ugui.visual_states.active].stroke,
-        [ugui.visual_states.disabled] = ugui.button_base.states[ugui.visual_states.disabled].stroke,
-    },
-    window_text_colors = {
-        [ugui.visual_states.normal] = ugui.button_base.states[ugui.visual_states.normal].text_color,
-        [ugui.visual_states.hovered] = ugui.button_base.states[ugui.visual_states.hovered].text_color,
-        [ugui.visual_states.active] = ugui.button_base.states[ugui.visual_states.active].text_color,
-        [ugui.visual_states.disabled] = ugui.button_base.states[ugui.visual_states.disabled].text_color,
+    window_back_color = '#E1E1E1',
+    window_border_color = '#ADADAD',
+    window_text_color = '#000000',
+    states = {
+        [ugui.visual_states.hovered] = {
+            window_back_color = '#E5F1FB',
+            window_border_color = '#0078D7',
+        },
+        [ugui.visual_states.active] = {
+            window_back_color = '#CCE4F7',
+            window_border_color = '#005499',
+        },
+        [ugui.visual_states.disabled] = {
+            window_back_color = '#CCCCCC',
+            window_border_color = '#BFBFBF',
+            window_text_color = '#A0A0A0',
+        },
     },
     window_button_base = ugui.button_base,
+    draw = ugui.window_draw,
 }
 
 ---Places a Window.
@@ -121,11 +137,17 @@ function ugui.window(control, fn)
         {'string', control.title},
         {'non-negative number?', control.titlebar_size},
         {'non-negative number?', control.resize_grip_size},
+        {'UguiWindowTitlebarPosition?', control.titlebar_position},
         {'boolean?', control.draggable},
         {'boolean?', control.resizable},
         {'boolean?', control.minimizable},
         {'boolean?', control.maximizable},
         {'boolean?', control.closable},
+        {'function?', fn},
+        {'UguiColorSource', control.window_back_color},
+        {'UguiColorSource', control.window_border_color},
+        {'UguiColorSource', control.window_text_color},
+        {'UguiControlProps', control.window_button_base},
     })
     control.w = ugui._prepare_dimension(control, 'w')
     control.h = ugui._prepare_dimension(control, 'h')
@@ -140,7 +162,6 @@ function ugui.window(control, fn)
 
     local titlebar_size = control.titlebar_size or 24
     local titlebar_position = control.titlebar_position or 'top'
-    ugui.internal.validate('UguiWindowTitlebarPosition', titlebar_position)
 
     local resize_grip_size = control.resize_grip_size or 8
     local rectangle = {x = control.x, y = control.y, width = window_width, height = window_height}
@@ -202,8 +223,6 @@ function ugui.window(control, fn)
             y = titlebar_rectangle.y,
             w = titlebar_rectangle.width,
             h = titlebar_rectangle.height,
-            fill = control.window_back_colors[ugui.visual_states.normal],
-            stroke = control.window_border_colors[ugui.visual_states.normal],
             stroke_style = {width = 1},
             hittestable = control.draggable ~= false,
         }, function()
@@ -219,7 +238,6 @@ function ugui.window(control, fn)
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
                     text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
-                    text_color = control.window_border_colors[ugui.visual_states.normal],
                 })
                 title_start = 26
             end
@@ -244,7 +262,6 @@ function ugui.window(control, fn)
                 w = title_rectangle.width,
                 h = title_rectangle.height,
                 text = control.title,
-                text_color = control.window_text_colors[ugui.visual_states.normal],
                 fit = true,
             })
 
@@ -295,7 +312,6 @@ function ugui.window(control, fn)
                 y = rectangle.height - resize_handle_size,
                 w = resize_handle_size,
                 h = resize_handle_size,
-                window_border_colors = control.window_border_colors,
                 draw = window_draw_resize_handle,
                 hittestable = true,
             })

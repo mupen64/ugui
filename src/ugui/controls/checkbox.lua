@@ -11,8 +11,8 @@
 ---@field public checkbox_indicator_border_color UguiColorSource? The indicator's border color.
 ---@field public checkbox_text_color UguiColorSource? The accompanying text color.
 ---@field public checkbox_indicator_color UguiColorSource? The checkmark color.
----@field public checkbox_gap? number The gap between the indicator and text.
----@field public checkbox_indicator_max_size? number The maximum width and height of the indicator.
+---@field public checkbox_gap number? The gap between the indicator and text.
+---@field public checkbox_indicator_max_size number? The maximum width and height of the indicator.
 ---A checkbox which can be toggled on and off.
 
 local function checkbox_get_uids()
@@ -96,7 +96,7 @@ ugui.checkbox_base = {
 ---Places a CheckBox.
 ---@param control CheckBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the checkbox.
----@return boolean, Meta # The new checked state.
+---@return boolean checked, Meta meta The new checked state and metadata.
 function ugui.checkbox(control, fn)
     control = ugui.internal.deep_merge(ugui.checkbox_base, control)
     ugui.internal.validate_many({
@@ -106,6 +106,8 @@ function ugui.checkbox(control, fn)
         {'UguiColorSource', control.checkbox_indicator_border_color},
         {'UguiColorSource', control.checkbox_text_color},
         {'UguiColorSource', control.checkbox_indicator_color},
+        {'number', control.checkbox_gap},
+        {'number', control.checkbox_indicator_max_size},
     })
 
     local result = ugui.internal.control(control, 'checkbox', function()

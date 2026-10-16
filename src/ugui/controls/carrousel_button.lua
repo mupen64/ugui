@@ -5,9 +5,9 @@
 --
 
 ---@class CarrouselButton : UguiControl
----@field public items string[] The items contained in the carrousel button.
+---@field public items RichText[] The items contained in the carrousel button.
 ---@field public selected_index integer The index of the currently selected item into the items array.
----A button which can be toggled on and off.
+---A button which cycles through a list of items.
 ---TODO: Make wraparound optional
 
 local function carrousel_button_get_uids()

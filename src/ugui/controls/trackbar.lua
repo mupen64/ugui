@@ -6,12 +6,12 @@
 
 ---@class Trackbar : UguiControl
 ---@field public value number The current value in the range 0-1.
----@field public trackbar_track_thickness? number The track thickness.
----@field public trackbar_bar_width? number The thumb width.
----@field public trackbar_bar_height? number The thumb height.
----@field public trackbar_back_colors? table<integer, UguiColorSource> Per-visual-state track colors.
----@field public trackbar_border_colors? table<integer, UguiColorSource> Per-visual-state track border colors.
----@field public trackbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
+---@field public trackbar_track_thickness number? The track thickness.
+---@field public trackbar_bar_width number? The thumb width.
+---@field public trackbar_bar_height number? The thumb height.
+---@field public trackbar_back_color UguiColorSource? The track color.
+---@field public trackbar_border_color UguiColorSource? The track border color.
+---@field public trackbar_thumb_color UguiColorSource? The thumb color.
 ---A trackbar which can have its value adjusted.
 
 
@@ -48,11 +48,6 @@ end
 ---@param data UguiControlData
 function ugui.trackbar_draw(control, data)
     local rectangle = data.render_rect
-    local visual_state = ugui.get_visual_state(control)
-
-    if ugui.internal.mouse_captured_control == control.uid and control._enabled then
-        visual_state = ugui.visual_states.active
-    end
 
     local is_horizontal = rectangle.width > rectangle.height
     local track_rectangle = {}
@@ -75,10 +70,10 @@ function ugui.trackbar_draw(control, data)
     local p = ugui.internal.painter
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(track_rectangle, 1)))
-    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_border_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_border_color))
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(track_rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_back_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_back_color))
 
     local effective_bar_height = math.min(
         (is_horizontal and rectangle.height or rectangle.width) * 2,
@@ -101,30 +96,26 @@ function ugui.trackbar_draw(control, data)
     end
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(head_rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_thumb_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_thumb_color))
 end
 
 ugui.trackbar_base = {
     trackbar_track_thickness = 2,
     trackbar_bar_width = 6,
     trackbar_bar_height = 16,
-    trackbar_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#E7EAEA'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#E7EAEA'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#E7EAEA'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#E7EAEA'),
-    },
-    trackbar_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#D6D6D6'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#D6D6D6'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#D6D6D6'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#D6D6D6'),
-    },
-    trackbar_thumb_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#007AD9'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
+    trackbar_back_color = '#E7EAEA',
+    trackbar_border_color = '#D6D6D6',
+    trackbar_thumb_color = '#007AD9',
+    states = {
+        [ugui.visual_states.hovered] = {
+            trackbar_thumb_color = '#171717',
+        },
+        [ugui.visual_states.active] = {
+            trackbar_thumb_color = '#CCCCCC',
+        },
+        [ugui.visual_states.disabled] = {
+            trackbar_thumb_color = '#CCCCCC',
+        },
     },
     draw = ugui.trackbar_draw,
     logic = ugui.trackbar_logic,
@@ -136,7 +127,15 @@ ugui.trackbar_base = {
 ---@return number, Meta # The trackbar's new value.
 function ugui.trackbar(control, fn)
     control = ugui.internal.deep_merge(ugui.trackbar_base, control)
-    ugui.internal.validate('number', control.value)
+    ugui.internal.validate_many({
+        {'number', control.value},
+        {'number', control.trackbar_track_thickness},
+        {'number', control.trackbar_bar_width},
+        {'number', control.trackbar_bar_height},
+        {'UguiColorSource', control.trackbar_back_color},
+        {'UguiColorSource', control.trackbar_border_color},
+        {'UguiColorSource', control.trackbar_thumb_color},
+    })
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

@@ -8,11 +8,13 @@
 ---@field public items RichText[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If `nil`, no item is selected.
 ---@field public horizontal_scroll boolean? Whether items' horizontal sizes contribute to control layout. Slow for large lists.
----@field public listbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
----@field public listbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
----@field public listbox_item_height? number The height of each item.
----@field public listbox_item_back_colors? table<integer, UguiColorSource> Per-visual-state item background colors.
----@field public listbox_item_text_colors? table<integer, UguiColorSource> Per-visual-state item text colors.
+---@field public listbox_back_color UguiColorSource? The background color.
+---@field public listbox_border_color UguiColorSource? The border color.
+---@field public listbox_item_height number? The height of each item.
+---@field public listbox_item_back_color UguiColorSource? The unselected item background color.
+---@field public listbox_item_text_color UguiColorSource? The unselected item text color.
+---@field public listbox_item_selected_back_color UguiColorSource? The selected item background color.
+---@field public listbox_item_selected_text_color UguiColorSource? The selected item text color.
 ---A listbox which allows the user to choose from a list of items.
 
 local function listbox_uids()
@@ -173,14 +175,17 @@ end
 function ugui.listbox_draw(control, data)
     local rectangle = data.render_rect
 
-    local visual_state = ugui.get_visual_state(control)
+    local item_back_color = ugui.internal.color_source_to_painter_color(control.listbox_item_back_color)
+    local selected_back_color = ugui.internal.color_source_to_painter_color(control.listbox_item_selected_back_color)
+    local item_text_color = control.listbox_item_text_color --[[@as UguiColorSource]]
+    local selected_text_color = control.listbox_item_selected_text_color --[[@as UguiColorSource]]
     local p = ugui.internal.painter
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.listbox_border_color))
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-    p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.listbox_back_color))
 
     local scroll_x = data.ugui_scroll_x or 0
     local scroll_y = data.ugui_scroll_y or 0
@@ -206,14 +211,7 @@ function ugui.listbox_draw(control, data)
     for i = index_begin, index_end, 1 do
         local y_offset = (control.listbox_item_height * (i - 1)) - (scroll_y * scroll_range_y)
 
-        local item_visual_state = ugui.visual_states.normal
-        if not control._enabled then
-            item_visual_state = ugui.visual_states.disabled
-        end
-
-        if data.selected_index == i and control._enabled then
-            item_visual_state = ugui.visual_states.active
-        end
+        local selected = data.selected_index == i
 
         if not control.items[i] then
             goto continue
@@ -226,7 +224,7 @@ function ugui.listbox_draw(control, data)
             width = math.max(data.desired_size.x, rectangle.width),
             height = control.listbox_item_height,
         }))
-        p:fill(ugui.internal.color_source_to_painter_color(control.listbox_item_back_colors[item_visual_state]))
+        p:fill(selected and selected_back_color or item_back_color)
 
         local rect = {
             x = rectangle.x - x_offset + 2,
@@ -238,7 +236,7 @@ function ugui.listbox_draw(control, data)
             rectangle = rect,
             align_x = ugui.alignment.start,
             text = control.items[i],
-            color = control.listbox_item_text_colors[item_visual_state],
+            color = selected and selected_text_color or item_text_color,
             plaintext = plaintext,
             text_antialiased = text_antialiased,
             font_name = font_name,
@@ -253,30 +251,19 @@ function ugui.listbox_draw(control, data)
 end
 
 ugui.listbox_base = {
-    listbox_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    listbox_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
-    },
+    listbox_back_color = '#FFFFFF',
+    listbox_border_color = '#7A7A7A',
     listbox_item_height = 15,
-    listbox_item_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    listbox_item_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    listbox_item_back_color = '#FFFFFF',
+    listbox_item_text_color = '#000000',
+    listbox_item_selected_back_color = '#0078D7',
+    listbox_item_selected_text_color = '#FFFFFF',
+    states = {
+        [ugui.visual_states.disabled] = {
+            listbox_item_text_color = '#A0A0A0',
+            listbox_item_selected_back_color = '#FFFFFF',
+            listbox_item_selected_text_color = '#A0A0A0',
+        },
     },
     x_overflow = "scroll",
     y_overflow = "scroll",
@@ -295,6 +282,13 @@ function ugui.listbox(control, fn)
         {'table', control.items},
         {'number?', control.selected_index},
         {'boolean?', control.horizontal_scroll},
+        {'number', control.listbox_item_height},
+        {'UguiColorSource', control.listbox_back_color},
+        {'UguiColorSource', control.listbox_border_color},
+        {'UguiColorSource', control.listbox_item_back_color},
+        {'UguiColorSource', control.listbox_item_text_color},
+        {'UguiColorSource', control.listbox_item_selected_back_color},
+        {'UguiColorSource', control.listbox_item_selected_text_color},
     })
 
     local result = ugui.internal.control(control, 'listbox', function()

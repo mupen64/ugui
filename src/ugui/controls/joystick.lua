@@ -5,10 +5,10 @@
 --
 
 ---@class Joystick : UguiControl
----@field public position UguiVector2 The joystick's position with the range 0-128 on both axes.
+---@field public position UguiVector2 The joystick's position with the range `-128` to `128` on both axes.
 ---@field public mag number? The joystick's magnitude circle radius with the range `0-128`. If nil, no magnitude circle will be drawn.
----@field public x_snap integer? The snap distance to 0 on the X axis. If nil, no snap will be applied.
----@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
+---@field public x_snap number? The snap distance to 0 on the X axis. If nil, no snap will be applied.
+---@field public y_snap number? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
 ---@field public joystick_back_color UguiColorSource?
 ---@field public joystick_outline_color UguiColorSource?
 ---@field public joystick_tip_color UguiColorSource?

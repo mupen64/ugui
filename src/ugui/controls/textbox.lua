@@ -8,8 +8,8 @@
 ---@field public text string The text contained in the textbox.
 ---@field public text_x_align Alignment? The text's horizontal alignment. Defaults to `alignment.start`.
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
----@field public textbox_selection_color? UguiColorSource The selection background color.
----@field public textbox_caret_color? UguiColorSource The caret color.
+---@field public textbox_selection_color UguiColorSource? The selection background color.
+---@field public textbox_caret_color UguiColorSource? The caret color.
 ---A textbox which can be edited.
 
 ---Gets the index of the surrounding words in the specified text.
@@ -673,6 +673,8 @@ function ugui.textbox(control, fn)
         {'string', control.text},
         {'number?', control.text_x_align},
         {'non-negative integer?', control.history_size},
+        {'UguiColorSource', control.textbox_selection_color},
+        {'UguiColorSource', control.textbox_caret_color},
     })
     local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta

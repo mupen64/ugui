@@ -17,16 +17,17 @@
 
 ---@class Menu : UguiControl
 ---@field public items MenuItem[] The items contained in the menu.
----@field public menu_overlap_size? any Base override.
----@field public menu_back_colors? any Base override.
----@field public menu_border_colors? any Base override.
----@field public menu_item_height? any Base override.
----@field public menu_item_left_padding? any Base override.
----@field public menu_item_right_padding? any Base override.
----@field public menu_item_back_colors? any Base override.
----@field public menu_item_border_colors? any Base override.
----@field public menu_item_text_colors? any Base override.
+---@field public menu_overlap_size number? The overlap between adjacent menus.
+---@field public menu_back_color UguiColorSource? The menu background color.
+---@field public menu_border_color UguiColorSource? The menu border color.
+---@field public menu_item_height number? The height of each item.
+---@field public menu_item_left_padding number? The space reserved before item text.
+---@field public menu_item_right_padding number? The space reserved after item text.
+---@field public menu_item_back_color UguiColorSource? The item background color.
+---@field public menu_item_border_color UguiColorSource? The item border color (reserved).
+---@field public menu_item_text_color UguiColorSource? The item text and icon color.
 ---A menu, which allows the user to choose from a list of items.
+
 
 local function menu_init(_, data)
     data.dismissed = 0
@@ -201,7 +202,18 @@ end
 
 ---Provides custom drawing for Menu.
 ---@param control Menu
+---@param data UguiControlData
 function ugui.menu_draw(control, data)
+    -- The scene renderer has already resolved the menu state, but items need independent states.
+    local base_control = data.menu_style_control or control
+    local item_styles = {}
+    local function item_style(state)
+        if not item_styles[state] then
+            local overrides = base_control.states and base_control.states[state]
+            item_styles[state] = overrides and ugui.internal.deep_merge(base_control, overrides) or base_control
+        end
+        return item_styles[state]
+    end
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
@@ -211,14 +223,14 @@ function ugui.menu_draw(control, data)
         local menu = visible_menus[i]
         local rectangle = menu.rectangle
         local hovered_index = data.hovered_path[menu.depth]
-        local visual_state = ugui.get_visual_state(control)
+
         local p = ugui.internal.painter
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(control.menu_border_colors[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_border_color))
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_colors[visual_state]))
+        p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_color))
         if hovered_index == nil then
             hovered_index = ugui.internal.control_data[control.uid].hovered_index
         end
@@ -242,10 +254,11 @@ function ugui.menu_draw(control, data)
                 item_visual_state = ugui.visual_states.disabled
             end
 
+            local style = item_style(item_visual_state)
             p:begin_path()
             p:rect(ugui.internal.rect_to_painter_rect(item_rectangle))
-            p:fill(ugui.internal.color_source_to_painter_color(control.menu_item_back_colors[item_visual_state]))
-            local text_color = control.menu_item_text_colors[item_visual_state]
+            p:fill(ugui.internal.color_source_to_painter_color(style.menu_item_back_color))
+            local text_color = style.menu_item_text_color
             p:save()
             p:clip(ugui.internal.rect_to_painter_rect(item_rectangle))
 
@@ -297,38 +310,24 @@ end
 
 ugui.menu_base = {
     menu_overlap_size = 3,
-    menu_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F2F2F2'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F2F2F2'),
-    },
-    menu_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
+    menu_back_color = '#F2F2F2',
+    menu_border_color = '#CCCCCC',
     menu_item_height = 22,
     menu_item_left_padding = 32,
     menu_item_right_padding = 32,
-    menu_item_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#00000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#91C9F7'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#91C9F7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#00000000'),
-    },
-    menu_item_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#CCCCCC'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    menu_item_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#6D6D6D'),
+    menu_item_back_color = '#00000000',
+    menu_item_border_color = '#CCCCCC',
+    menu_item_text_color = '#000000',
+    states = {
+        [ugui.visual_states.hovered] = {
+            menu_item_back_color = '#91C9F7',
+        },
+        [ugui.visual_states.active] = {
+            menu_item_back_color = '#91C9F7',
+        },
+        [ugui.visual_states.disabled] = {
+            menu_item_text_color = '#6D6D6D',
+        },
     },
     draw = ugui.menu_draw,
     hittest = menu_hittest,
@@ -342,7 +341,18 @@ function ugui.menu(control)
     local items = control.items
     control = ugui.internal.deep_merge(ugui.menu_base, control)
     if items ~= nil then control.items = items end
-    ugui.internal.validate('table', control.items)
+    ugui.internal.validate_many({
+        {'table', control.items},
+        {'number', control.menu_overlap_size},
+        {'number', control.menu_item_height},
+        {'number', control.menu_item_left_padding},
+        {'number', control.menu_item_right_padding},
+        {'UguiColorSource', control.menu_back_color},
+        {'UguiColorSource', control.menu_border_color},
+        {'UguiColorSource', control.menu_item_back_color},
+        {'UguiColorSource', control.menu_item_border_color},
+        {'UguiColorSource', control.menu_item_text_color},
+    })
 
     control.z_index = control.z_index or 1000
 
@@ -351,5 +361,6 @@ function ugui.menu(control)
     control.h = size.height
 
     local result = ugui.internal.control(control, 'menu', nil, menu_init)
+    ugui.internal.control_data[control.uid].menu_style_control = control
     return result.primary, result.meta
 end

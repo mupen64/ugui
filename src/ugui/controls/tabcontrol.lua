@@ -11,8 +11,8 @@
 ---@field public tabcontrol_draw_frame? boolean Whether to draw the frame around the content.
 ---@field public tabcontrol_gap_x? number The horizontal gap between tab headers.
 ---@field public tabcontrol_gap_y? number The vertical gap between rows of tab headers.
----@field public tabcontrol_toggle_button_base? table Base for tab headers.
----@field public tabcontrol_content_stroke_colors? table Base for the content frame.
+---@field public tabcontrol_toggle_button_base UguiControlProps? Base properties for tab headers.
+---@field public tabcontrol_content_stroke_color UguiColorSource? The content frame color.
 ---A tab control, which allows the user to choose from a list of tabs.
 
 local function tabcontrol_initialize_data(control, data)
@@ -39,18 +39,25 @@ function ugui.tabcontrol_logic(control, data)
     data.primary = data.selected_index
 end
 
+---Provides custom drawing for TabControl.
+---@param control TabControl
+---@param data UguiControlData
+function ugui.tabcontrol_draw(control, data)
+    local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
+        + #control.items * ugui.toggle_button_uids()
+    local content = assert(ugui.internal.find_node(content_uid))
+    -- Forward resolved parent styling before the panel resolves and paints its own properties.
+    content.control.stroke = control.tabcontrol_draw_frame and control.tabcontrol_content_stroke_color or nil
+end
+
 ugui.tabcontrol_base = {
     tabcontrol_rail_size = 17,
     tabcontrol_draw_frame = true,
     tabcontrol_gap_x = 0,
     tabcontrol_gap_y = 0,
     tabcontrol_toggle_button_base = ugui.toggle_button_base,
-    tabcontrol_content_stroke_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#7A7A7A'),
-    },
+    tabcontrol_content_stroke_color = '#7A7A7A',
+    draw = ugui.tabcontrol_draw,
     logic = ugui.tabcontrol_logic,
 }
 
@@ -63,6 +70,12 @@ function ugui.tabcontrol(control, fn)
     ugui.internal.validate_many({
         {'table', control.items},
         {'number', control.selected_index},
+        {'number', control.tabcontrol_rail_size},
+        {'boolean', control.tabcontrol_draw_frame},
+        {'number', control.tabcontrol_gap_x},
+        {'number', control.tabcontrol_gap_y},
+        {'UguiControlProps', control.tabcontrol_toggle_button_base},
+        {'UguiColorSource?', control.tabcontrol_content_stroke_color},
     })
     local selected_index = control.selected_index
     local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
@@ -117,17 +130,12 @@ function ugui.tabcontrol(control, fn)
 
         local content_y = control.tabcontrol_rail_size + y
 
-        local content_panel_stroke = nil
-        if control.tabcontrol_draw_frame then
-            content_panel_stroke = control.tabcontrol_content_stroke_colors[ugui.visual_states.normal]
-        end
-
         ugui.panel({
             uid = content_uid,
             y = content_y,
             w = ugui.pct(1),
             h = ugui.pct(1) - ugui.px(content_y),
-            stroke = content_panel_stroke,
+            stroke = control.tabcontrol_draw_frame and control.tabcontrol_content_stroke_color or nil,
         }, fn)
     end, tabcontrol_initialize_data)
     local data = ugui.internal.control_data[control.uid]

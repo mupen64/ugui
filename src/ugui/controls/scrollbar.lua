@@ -5,15 +5,15 @@
 --
 
 ---@class ScrollBar : UguiControl
----@field public line integer? The zero-based line index, from 0 to max(lines - page_count, 0).
----@field public lines integer? The positive total number of lines.
----@field public line_size integer? The positive height or width of each line, in pixels. The page count is max(floor(scroll axis length / line_size), 1).
----@field public wheel_lines integer? Number of lines to move per wheel event. Defaults to 1.
----@field public value number? **Deprecated, use `line`.** The scroll proportion in the range 0-1.
----@field public ratio number? **Deprecated, use `lines` and `line_size`.** The overflow ratio, which is calculated by dividing the desired content dimensions by the relevant attached control's (e.g.: a listbox's) dimensions.
----@field public scrollbar_thickness? number The scrollbar thickness.
----@field public scrollbar_back_colors? table<integer, UguiColorSource> Per-visual-state track colors.
----@field public scrollbar_thumb_colors? table<integer, UguiColorSource> Per-visual-state thumb colors.
+---@field public line integer? The zero-based line index. Defaults to 0 and is clamped to max(lines - page_count, 0).
+---@field public lines integer? The positive total number of lines. Required when any of line, lines, or line_size is supplied.
+---@field public line_size integer? The positive height or width of each line, in pixels. Required with the line API. The page count is max(floor(scroll axis length / line_size), 1).
+---@field public wheel_lines integer? Positive number of lines to move per wheel event. Defaults to 15.
+---@field public value number? **Deprecated, use `line`.** The scroll proportion, clamped to 0-1. Defaults to 0.
+---@field public ratio number? **Deprecated, use `lines` and `line_size`.** The visible-to-content ratio, clamped to 0-1. Required when not using the line API; 0 means no overflow.
+---@field public scrollbar_thickness number? The scrollbar thickness. Defaults to 17.
+---@field public scrollbar_back_color UguiColorSource? The track color.
+---@field public scrollbar_thumb_color UguiColorSource? The thumb color.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
 ---Gets the number of UID slots reserved by a ScrollBar.
@@ -191,7 +191,6 @@ end
 ---@param control ScrollBar
 ---@param data UguiControlData
 function ugui.scrollbar_draw(control, data)
-    local visual_state = ugui.get_visual_state(control)
     local rectangle = data.render_rect
     if not rectangle then
         return
@@ -223,26 +222,27 @@ function ugui.scrollbar_draw(control, data)
     local p = ugui.internal.painter
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_back_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_back_color))
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_thumb_colors[visual_state]))
+    p:fill(ugui.internal.color_source_to_painter_color(control.scrollbar_thumb_color))
 end
 
 ugui.scrollbar_base = {
     scrollbar_thickness = 17,
     wheel_lines = 15,
-    scrollbar_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#F0F0F0'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#F0F0F0'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#F0F0F0'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#F0F0F0'),
-    },
-    scrollbar_thumb_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#CDCDCD'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#A6A6A6'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#606060'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#C0C0C0'),
+    scrollbar_back_color = '#F0F0F0',
+    scrollbar_thumb_color = '#CDCDCD',
+    states = {
+        [ugui.visual_states.hovered] = {
+            scrollbar_thumb_color = '#A6A6A6',
+        },
+        [ugui.visual_states.active] = {
+            scrollbar_thumb_color = '#606060',
+        },
+        [ugui.visual_states.disabled] = {
+            scrollbar_thumb_color = '#C0C0C0',
+        },
     },
     draw = ugui.scrollbar_draw,
     logic = ugui.scrollbar_logic,
@@ -256,25 +256,35 @@ ugui.scrollbar_base = {
 ---Places a ScrollBar.
 ---@param control ScrollBar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
----@return number, Meta # The new line, or the legacy normalized value when using `value` and `ratio`.
+---@return number line_or_value The new integer line, or the legacy normalized value when using `value` and `ratio`.
+---@return Meta meta The change metadata.
 function ugui.scrollbar(control, fn)
     control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
+    ugui.internal.validate_many({
+        {'number', control.scrollbar_thickness},
+        {'positive integer', control.wheel_lines},
+        {'UguiColorSource', control.scrollbar_back_color},
+        {'UguiColorSource', control.scrollbar_thumb_color},
+    })
 
     local uses_line_api = control.line ~= nil or control.lines ~= nil or control.line_size ~= nil
     if uses_line_api then
         ugui.internal.validate_many({
             {'positive integer', control.lines},
             {'positive integer', control.line_size},
+            {'integer?', control.line},
         })
         if control.line == nil then
             control.line = 0
         end
-        ugui.internal.validate('integer', control.line)
+
         rawset(control, '_legacy_scrollbar', false)
     else
-        ugui.internal.validate('number', control.ratio)
         local value = control.value or 0
-        ugui.internal.validate('number', value)
+        ugui.internal.validate_many({
+            {'number', control.ratio},
+            {'number', value},
+        })
 
         local width = control.w
         if type(width) ~= 'number' then
@@ -295,7 +305,6 @@ function ugui.scrollbar(control, fn)
         rawset(control, '_legacy_scrollbar', true)
     end
 
-    ugui.internal.validate('positive integer', control.wheel_lines)
     local result = ugui.internal.control(control, 'scrollbar', fn)
 
     return result.primary, result.meta

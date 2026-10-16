@@ -10,9 +10,9 @@
 ---@field public minimum_value number? The minimum value.
 ---@field public maximum_value number? The maximum value.
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
----@field public spinner_button_size? number The size of the increment buttons.
----@field public spinner_textbox_base? table Base for the value textbox.
----@field public spinner_button_base? table Base for the increment buttons.
+---@field public spinner_button_size number? The size of the increment buttons.
+---@field public spinner_textbox_base UguiControlProps? Base properties for the value textbox.
+---@field public spinner_button_base UguiControlProps? Base properties for the increment buttons.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
 local function spinner_get_uids()
@@ -67,6 +67,9 @@ function ugui.spinner(control, fn)
         {'number?', control.minimum_value},
         {'number?', control.maximum_value},
         {'boolean?', control.is_horizontal},
+        {'number', control.spinner_button_size},
+        {'UguiControlProps', control.spinner_textbox_base},
+        {'UguiControlProps', control.spinner_button_base},
     })
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
