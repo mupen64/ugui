@@ -1067,19 +1067,15 @@ function ugui.end_frame()
     end
 
     ---@param node SceneNode
-    local function draw_scene_node(node)
+    ---@param parent_opacity number
+    local function draw_scene_node(node, parent_opacity)
         local base_control = node.control
         local control = ugui.internal.resolve_control_visual_props(base_control)
         node.control = control
 
         local draw_start = ugui.DEBUG and os.clock()
 
-        local opacity = control.opacity or 1
-        ugui.internal.walk_up(node, function(parent)
-            if parent.control then
-                opacity = math.min(opacity, parent.control.opacity or 1)
-            end
-        end)
+        local opacity = math.min(parent_opacity, control.opacity or 1)
 
         current_painter:save()
         local rotate_angle = control.rotate_z or 0
@@ -1129,7 +1125,7 @@ function ugui.end_frame()
 
         local children = ugui.internal.get_sorted_scene_children(node)
         for i = 1, #children do
-            draw_scene_node(children[i])
+            draw_scene_node(children[i], opacity)
         end
 
         if clip_x or clip_y then
@@ -1150,11 +1146,11 @@ function ugui.end_frame()
         if is_debug then
             local start = os.clock()
             ugui.internal.pause_debug_profile(true)
-            draw_scene_node(node)
+            draw_scene_node(node, 1)
             ugui.internal.pause_debug_profile(false)
             debug_draw_time = debug_draw_time + os.clock() - start
         else
-            draw_scene_node(node)
+            draw_scene_node(node, 1)
         end
     end
     if section_start then
