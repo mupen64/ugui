@@ -63,115 +63,74 @@ end
 
 ---@param control ListBox
 ---@param data UguiControlData
-function ugui.listbox_logic(control, data)
-    data.selected_index = control.selected_index
-    local rectangle = {
-        x = data.render_rect.x,
-        y = data.render_rect.y,
-        width = data.render_rect.width,
-        height = data.render_rect.height,
-    }
+local function listbox_scroll_range(control, data)
+    return data.ugui_scroll_range_y or math.max(0, data.desired_size.y - data.render_rect.height)
+end
 
-    if not data.desired_size then
+local function listbox_set_event_index(control, data, index)
+    data.selected_index = ugui.internal.clamp(index, 1, #control.items)
+    data.primary = data.selected_index
+    data.event_selected_index_pending = true
+end
+
+local function listbox_select_at_y(control, data, y)
+    local offset = (data.ugui_scroll_y or 0) * listbox_scroll_range(control, data)
+    listbox_set_event_index(control, data, math.ceil((y + offset) / control.listbox_item_height))
+end
+
+local function listbox_scroll_selected_into_view(control, data)
+    local scroll_range = listbox_scroll_range(control, data)
+    if data.selected_index == nil or scroll_range <= 0 then
+        return
+    end
+
+    local item_height = control.listbox_item_height
+    local height = data.render_rect.height
+    local offset = (data.ugui_scroll_y or 0) * scroll_range
+    local first_visible = math.floor(offset / item_height) + 1
+    local last_visible = math.floor((offset + height) / item_height)
+    if data.selected_index < first_visible then
+        data.ugui_scroll_y = (data.selected_index - 1) * item_height / scroll_range
+    elseif data.selected_index > last_visible then
+        data.ugui_scroll_y = (data.selected_index * item_height - height) / scroll_range
+    end
+    data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1)
+end
+
+---@param control ListBox
+---@param data UguiControlData
+function ugui.listbox_logic(control, data)
+    if data.event_selected_index_pending then
+        data.event_selected_index_pending = nil
+    else
+        data.selected_index = control.selected_index
+    end
+
+    if not data.ugui_enabled then
+        data.listbox_drag_y = nil
+    end
+
+    if not data.desired_size or not data.render_rect then
         data.primary = data.selected_index
         data.signal_change = ugui.signal_change_states.none
         return
     end
 
-    local y_overflow = data.desired_size.y > rectangle.height
-    local scroll_range_y = data.ugui_scroll_range_y or math.max(0, data.desired_size.y - rectangle.height)
-    local one_item_scroll_y<const> = scroll_range_y > 0 and control.listbox_item_height / scroll_range_y or 0
-    local items_per_page<const> = math.floor(rectangle.height / control.listbox_item_height)
-
-
-    local function index_from_y(y)
-        return math.ceil((y + (data.ugui_scroll_y * scroll_range_y)) / control.listbox_item_height)
-    end
-
-    local function scroll_selected_index_into_view()
-        if data.selected_index == nil then
-            return
-        end
-
-        local item_height = control.listbox_item_height
-        local scroll_range = scroll_range_y
-
-        if scroll_range <= 0 then
-            return
-        end
-
-        local scroll_offset_px = data.ugui_scroll_y * scroll_range
-        local first_visible = math.floor(scroll_offset_px / item_height) + 1
-        local last_visible = math.floor((scroll_offset_px + rectangle.height) / item_height)
-
-        if data.selected_index < first_visible then
-            data.ugui_scroll_y = (data.selected_index - 1) * item_height / scroll_range
-        elseif data.selected_index > last_visible then
-            data.ugui_scroll_y = (data.selected_index * item_height - rectangle.height) / scroll_range
-        end
-    end
-
-    if ugui.internal.mouse_captured_control == control.uid then
-        local relative_y = ugui.internal.environment.mouse_position.y - rectangle.y
-        local new_index = index_from_y(relative_y)
-        data.selected_index = new_index
-
-        local overshoot = nil
-        if relative_y > rectangle.height then
-            overshoot = relative_y - rectangle.height
-        end
-        if relative_y < 0 then
-            overshoot = relative_y
-        end
-        if overshoot ~= nil then
-            overshoot = ugui.internal.clamp(overshoot, -50, 50)
-            data.ugui_scroll_y = data.ugui_scroll_y + one_item_scroll_y * ugui.internal.delta_time * overshoot * 2
-        end
-    end
-
-
-    if ugui.internal.keyboard_captured_control == control.uid then
-        for i = 1, #ugui.internal.environment.key_events do
-            local e = ugui.internal.environment.key_events[i]
-            if not e.keycode2 or not e.pressed then
-                goto continue
-            end
-
-            if e.keycode2 == Mupen.keycode.SDLK_UP and data.selected_index ~= nil then
-                data.selected_index = ugui.internal.clamp(data.selected_index - 1, 1, #control.items)
-                scroll_selected_index_into_view()
-            end
-            if e.keycode2 == Mupen.keycode.SDLK_DOWN and data.selected_index ~= nil then
-                data.selected_index = ugui.internal.clamp(data.selected_index + 1, 1, #control.items)
-                scroll_selected_index_into_view()
-            end
-            if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and data.selected_index ~= nil then
-                local item = control.items[data.selected_index]
-                clipboard.set('text', item)
-            end
-            if e.keycode2 == Mupen.keycode.SDLK_PAGEUP and data.selected_index ~= nil then
-                data.selected_index = data.selected_index - items_per_page
-                scroll_selected_index_into_view()
-            end
-            if e.keycode2 == Mupen.keycode.SDLK_PAGEDOWN and data.selected_index ~= nil then
-                data.selected_index = data.selected_index + items_per_page
-                scroll_selected_index_into_view()
-            end
-            if e.keycode2 == Mupen.keycode.SDLK_HOME then
-                data.selected_index = 1
-                scroll_selected_index_into_view()
-            end
-            if e.keycode2 == Mupen.keycode.SDLK_END then
-                data.selected_index = #control.items
-                scroll_selected_index_into_view()
-            end
-
-            ::continue::
+    local scroll_range = listbox_scroll_range(control, data)
+    data.ugui_scroll_y = data.ugui_scroll_y or 0
+    if data.listbox_drag_y ~= nil then
+        local y = data.listbox_drag_y
+        listbox_select_at_y(control, data, y)
+        data.event_selected_index_pending = nil
+        local overshoot = y < 0 and y or math.max(0, y - data.render_rect.height)
+        if scroll_range > 0 then
+            data.ugui_scroll_y = data.ugui_scroll_y + control.listbox_item_height / scroll_range
+                * ugui.internal.delta_time * ugui.internal.clamp(overshoot, -50, 50) * 2
         end
     end
 
     data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y, 0, 1)
-    if not y_overflow then
+    if data.desired_size.y <= data.render_rect.height then
         data.ugui_scroll_y = 0
     end
     if data.selected_index ~= nil then
@@ -180,8 +139,87 @@ function ugui.listbox_logic(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.selected_index ~= data.selected_index)
-
     data.primary = data.selected_index
+end
+
+---@param e UguiMouseDownEvent
+function ugui.listbox_mousedown(e)
+    if e.button ~= 0 or not e.current_data.desired_size or not e.current_data.render_rect then
+        return
+    end
+
+    local data = e.current_data
+    data.listbox_drag_y = e.position.y
+    listbox_select_at_y(e.current, data, e.position.y)
+    e.handled = true
+end
+
+---@param e UguiMouseMoveEvent
+function ugui.listbox_mousemove(e)
+    local data = e.current_data
+    if data.listbox_drag_y == nil then
+        return
+    end
+
+    data.listbox_drag_y = e.position.y
+    listbox_select_at_y(e.current, data, e.position.y)
+    e.handled = true
+end
+
+---@param e UguiMouseUpEvent
+function ugui.listbox_mouseup(e)
+    local data = e.current_data
+    if e.button ~= 0 or data.listbox_drag_y == nil then
+        return
+    end
+
+    listbox_select_at_y(e.current, data, e.position.y)
+    data.listbox_drag_y = nil
+    e.handled = true
+end
+
+---@param e UguiUnfocusEvent
+function ugui.listbox_focuslost(e)
+    e.current_data.listbox_drag_y = nil
+end
+
+---@param e UguiKeyDownEvent
+function ugui.listbox_keydown(e)
+    local control = e.current
+    ---@cast control ListBox
+    local data = e.current_data
+    if not data.desired_size or not data.render_rect then
+        return
+    end
+
+    local index = data.selected_index
+    local key = e.keycode
+    local keys = Mupen.keycode
+    if key == keys.SDLK_HOME then
+        index = 1
+    elseif key == keys.SDLK_END then
+        index = #control.items
+    elseif index == nil then
+        return
+    elseif key == keys.SDLK_UP then
+        index = index - 1
+    elseif key == keys.SDLK_DOWN then
+        index = index + 1
+    elseif key == keys.SDLK_PAGEUP then
+        index = index - math.floor(data.render_rect.height / control.listbox_item_height)
+    elseif key == keys.SDLK_PAGEDOWN then
+        index = index + math.floor(data.render_rect.height / control.listbox_item_height)
+    elseif key == keys.SDLK_C and e.ctrl then
+        clipboard.set('text', control.items[index])
+        e.handled = true
+        return
+    else
+        return
+    end
+
+    listbox_set_event_index(control, data, index)
+    listbox_scroll_selected_into_view(control, data)
+    e.handled = true
 end
 
 ---Provides custom drawing for ListBox.
@@ -192,8 +230,8 @@ function ugui.listbox_draw(control, data)
 
     local item_back_color = ugui.internal.color_source_to_painter_color(control.listbox_item_back_color)
     local selected_back_color = ugui.internal.color_source_to_painter_color(control.listbox_item_selected_back_color)
-    local item_text_color = control.listbox_item_text_color --[[@as UguiColorSource]]
-    local selected_text_color = control.listbox_item_selected_text_color --[[@as UguiColorSource]]
+    local item_text_color = control.listbox_item_text_color
+    local selected_text_color = control.listbox_item_selected_text_color
     local p = ugui.internal.painter
     p:begin_path()
     p:rect(ugui.internal.rect_to_painter_rect(rectangle))
@@ -280,11 +318,16 @@ ugui.listbox_base = {
             listbox_item_selected_text_color = '#A0A0A0',
         },
     },
-    x_overflow = "scroll",
-    y_overflow = "scroll",
+    x_overflow = 'scroll',
+    y_overflow = 'scroll',
     draw = ugui.listbox_draw,
     measure = listbox_measure,
     logic = ugui.listbox_logic,
+    onmousedown = ugui.listbox_mousedown,
+    onmousemove = ugui.listbox_mousemove,
+    onmouseup = ugui.listbox_mouseup,
+    onfocuslost = ugui.listbox_focuslost,
+    onkeydown = ugui.listbox_keydown,
 }
 
 ---Places a ListBox.
