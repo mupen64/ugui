@@ -8,9 +8,6 @@
 ---@field public text string The text contained in the textbox.
 ---@field public text_x_align Alignment? The text's horizontal alignment. Defaults to `alignment.start`.
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
----@field public textbox_back_colors? table<integer, UguiColorSource> Per-visual-state background colors.
----@field public textbox_border_colors? table<integer, UguiColorSource> Per-visual-state border colors.
----@field public textbox_text_colors? table<integer, UguiColorSource> Per-visual-state text colors.
 ---@field public textbox_selection_color? UguiColorSource The selection background color.
 ---@field public textbox_caret_color? UguiColorSource The caret color.
 ---A textbox which can be edited.
@@ -515,16 +512,11 @@ function ugui.textbox_draw(control, data)
     end
 
     local p = ugui.internal.painter
-    p:begin_path()
-    p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-    p:fill(ugui.internal.color_source_to_painter_color(control.textbox_border_colors[visual_state]))
-    p:begin_path()
-    p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-    p:fill(ugui.internal.color_source_to_painter_color(control.textbox_back_colors[visual_state]))
 
     local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
     local text<const> = data.text
     local scroll_offset = data.scroll_offset
     local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)
@@ -575,7 +567,6 @@ function ugui.textbox_draw(control, data)
         overflow = 'visible',
         clip = false,
     }
-    local text_color = control.textbox_text_colors[visual_state]
     local should_draw_caret = visual_state == ugui.visual_states.active and not should_visualize_selection
         and math.floor((os.clock() - (data.caret_blink_start or 0)) * 2) % 2 == 0
     local caret_x
@@ -641,23 +632,27 @@ function ugui.textbox_draw(control, data)
 end
 
 ugui.textbox_base = {
-    textbox_back_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#FFFFFF'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#FFFFFF'),
-    },
-    textbox_border_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#7A7A7A'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#171717'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#0078D7'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#CCCCCC'),
-    },
-    textbox_text_colors = {
-        [ugui.visual_states.normal] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.hovered] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.active] = ugui.color_source_to_rgba8('#000000'),
-        [ugui.visual_states.disabled] = ugui.color_source_to_rgba8('#A0A0A0'),
+    states = {
+        [ugui.visual_states.normal] = {
+            fill = ugui.color_source_to_rgba8('#FFFFFF'),
+            stroke = ugui.color_source_to_rgba8('#7A7A7A'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
+        },
+        [ugui.visual_states.hovered] = {
+            fill = ugui.color_source_to_rgba8('#FFFFFF'),
+            stroke = ugui.color_source_to_rgba8('#171717'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
+        },
+        [ugui.visual_states.active] = {
+            fill = ugui.color_source_to_rgba8('#FFFFFF'),
+            stroke = ugui.color_source_to_rgba8('#0078D7'),
+            text_color = ugui.color_source_to_rgba8('#000000'),
+        },
+        [ugui.visual_states.disabled] = {
+            fill = ugui.color_source_to_rgba8('#FFFFFF'),
+            stroke = ugui.color_source_to_rgba8('#CCCCCC'),
+            text_color = ugui.color_source_to_rgba8('#A0A0A0'),
+        },
     },
     textbox_selection_color = ugui.color_source_to_rgba8('#0078D7'),
     textbox_caret_color = '#000000',
