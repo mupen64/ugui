@@ -63,6 +63,8 @@ local function textbox_surrounding_word_index(text, from)
 end
 
 local function textbox_initialize_data(control, data)
+    data.text = control.text
+    data.primary = control.text
     data.caret_index = 1
     data.selection_start = 1
     data.selection_end = 1
@@ -91,25 +93,31 @@ function ugui.textbox_uids()
     return ugui.internal.base_uids_per_control() + 1
 end
 
----@param control TextBox
----@param data UguiControlData
-function ugui.textbox_logic(control, data)
-    data.text = control.text
-    local previous_caret_index<const> = data.caret_index
+local function textbox_clamp_indices(data)
+    local limit = #data.text + 1
+    data.caret_index = ugui.internal.clamp(data.caret_index, 1, limit)
+    data.selection_start = ugui.internal.clamp(data.selection_start, 1, limit)
+    data.selection_end = ugui.internal.clamp(data.selection_end, 1, limit)
+    data.scroll_offset = ugui.internal.clamp(data.scroll_offset, 1, limit)
+end
 
+
+local function textbox_update_view(control, data, click_count, shift, pointer_changed)
+    textbox_clamp_indices(data)
+    local previous_caret_index = data.caret_index
     local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
     local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
     local visible_width<const> = math.max(0, data.render_rect.width)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
-    local clicked<const> = ugui.internal.clicked_control == control.uid
-    local double_clicked<const> = ugui.internal.doubleclicked_control == control.uid
-    local triple_clicked<const> = ugui.internal.tripleclicked_control == control.uid
-    local mouse_position<const> = ugui.internal.environment.mouse_position
-    local mouse_down_position<const> = ugui.internal.mouse_down_position
-    local mouse_moved_since_press<const> = mouse_position.x ~= mouse_down_position.x or
-        mouse_position.y ~= mouse_down_position.y
-    local dragging<const> = ugui.internal.mouse_captured_control == control.uid and mouse_moved_since_press and
-        data.selection_mode ~= 'all' and not clicked and not triple_clicked
+    local clicked = click_count == 1
+    local double_clicked = click_count == 2
+    local triple_clicked = click_count and click_count >= 3
+    local mouse_position = data.pointer_position or {x = 0, y = 0}
+    local pointer_outside = mouse_position.x < data.render_rect.x or
+        mouse_position.x > data.render_rect.x + visible_width
+    local drag_scroll_due = pointer_outside and os.clock() >= (data.next_drag_scroll_time or 0)
+    local dragging = data.dragging and data.drag_moved and data.selection_mode ~= 'all' and not click_count
+        and (pointer_changed or drag_scroll_due)
     local scroll_target = data.caret_index
     if data.last_changed_anchor == 'selection_start' then
         scroll_target = data.selection_start
@@ -121,15 +129,10 @@ function ugui.textbox_logic(control, data)
         scroll_state.width ~= scroll_width or scroll_state.font_name ~= font_name or
         scroll_state.font_size ~= font_size or scroll_state.target ~= scroll_target or
         scroll_state.offset ~= data.scroll_offset
-    local keyboard_input<const> = ugui.internal.keyboard_captured_control == control.uid and
-        #ugui.internal.environment.key_events > 0
 
     -- Idle frames need no text shaping, measurement, or mouse hit-testing.
     if not scroll_dirty and not clicked and not double_clicked and not triple_clicked and
-        not dragging and not keyboard_input then
-        data.next_drag_scroll_time = nil
-        data.signal_change = ugui.internal.process_signal_changes(data.signal_change, false)
-        data.primary = data.text
+        not dragging then
         return
     end
 
@@ -222,7 +225,7 @@ function ugui.textbox_logic(control, data)
         data.last_changed_anchor = 'selection_end'
     elseif clicked then
         data.selection_mode = 'character'
-        if ugui.internal.environment.shift then
+        if shift then
             local anchor<const> = (data.caret_index == data.selection_end) and data.selection_start or data.selection_end
             data.selection_start = anchor
             data.selection_end = index_at_mouse
@@ -254,216 +257,9 @@ function ugui.textbox_logic(control, data)
             data.caret_index = data.selection_end
         else
             data.selection_end = index_at_mouse
+            data.caret_index = index_at_mouse
         end
         data.last_changed_anchor = 'selection_end'
-    end
-
-    -- If we're capturing the keyboard, we process all the key presses.
-    if ugui.internal.keyboard_captured_control == control.uid then
-        for i = 1, #ugui.internal.environment.key_events do
-            local e = ugui.internal.environment.key_events[i]
-            local before_edit<const> = {
-                text = data.text,
-                caret_index = data.caret_index,
-                selection_start = data.selection_start,
-                selection_end = data.selection_end,
-            }
-            local is_undo<const> = e.keycode2 == Mupen.keycode.SDLK_Z and e.ctrl and not e.shift
-            local is_redo<const> = e.keycode2 == Mupen.keycode.SDLK_Y and e.ctrl or
-                e.keycode2 == Mupen.keycode.SDLK_Z and e.ctrl and e.shift
-
-            if e.keycode2 and e.pressed and is_undo then
-                if #data.undo_stack > 0 then
-                    table.insert(data.redo_stack, before_edit)
-                    local previous<const> = table.remove(data.undo_stack)
-                    data.text = previous.text
-                    data.caret_index = previous.caret_index
-                    data.selection_start = previous.selection_start
-                    data.selection_end = previous.selection_end
-                    data.last_changed_anchor = 'caret'
-                end
-            elseif e.keycode2 and e.pressed and is_redo then
-                if #data.redo_stack > 0 then
-                    table.insert(data.undo_stack, before_edit)
-                    local next_state<const> = table.remove(data.redo_stack)
-                    data.text = next_state.text
-                    data.caret_index = next_state.caret_index
-                    data.selection_start = next_state.selection_start
-                    data.selection_end = next_state.selection_end
-                    data.last_changed_anchor = 'caret'
-                end
-            else
-                local has_selection<const> = data.selection_start ~= data.selection_end
-                if e.keycode2 and e.pressed then
-                    local lower_selection<const> = math.min(data.selection_start, data.selection_end)
-                    local higher_selection<const> = math.max(data.selection_start, data.selection_end)
-                    local anchor<const> = has_selection
-                        and ((data.caret_index == data.selection_end) and data.selection_start or data.selection_end)
-                        or data.caret_index
-
-                    if e.keycode2 == Mupen.keycode.SDLK_BACKSPACE then
-                        if e.ctrl then
-                            -- Ctrl+Backspace with a selection is REALLY weird and unintuitive, but this is what EDIT does:
-                            -- 1. collapse selection to lower bound 2. delete backwards word from there (we already have that so we just fall through to it)
-                            if has_selection then
-                                data.caret_index = lower_selection
-                                data.selection_start = lower_selection
-                                data.selection_end = lower_selection
-                                data.last_changed_anchor = 'caret'
-                            end
-
-                            local prev_word<const>, _ = textbox_surrounding_word_index(data.text, data.caret_index)
-                            data.text = ugui.internal.remove_range(data.text, prev_word, data.caret_index)
-                            data.caret_index = prev_word
-                            data.selection_start = prev_word
-                            data.selection_end = prev_word
-                            data.last_changed_anchor = 'caret'
-                        else
-                            if has_selection then
-                                data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
-
-                                data.caret_index = lower_selection
-                                data.selection_start = lower_selection
-                                data.selection_end = lower_selection
-                                data.last_changed_anchor = 'caret'
-                            else
-                                local delete_index<const> = data.caret_index - 1
-                                data.text = ugui.internal.remove_at(data.text, delete_index)
-                                data.caret_index = delete_index
-                                data.last_changed_anchor = 'caret'
-                            end
-                        end
-                    elseif e.keycode2 == Mupen.keycode.SDLK_DELETE then
-                        if has_selection then
-                            data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
-                            data.caret_index = lower_selection
-                            data.selection_start = lower_selection
-                            data.selection_end = lower_selection
-                        else
-                            data.text = ugui.internal.remove_at(data.text, data.caret_index)
-                            data.selection_start = data.caret_index
-                            data.selection_end = data.caret_index
-                        end
-                        data.last_changed_anchor = 'caret'
-                    elseif e.keycode2 == Mupen.keycode.SDLK_LEFT then
-                        if e.ctrl then
-                            if e.shift then
-                                local prev_word<const>, _ = textbox_surrounding_word_index(data.text, data.caret_index)
-                                data.caret_index = prev_word
-                                data.selection_start = math.min(anchor, prev_word)
-                                data.selection_end = math.max(anchor, prev_word)
-                                data.last_changed_anchor = 'caret'
-                            else
-                                local prev_word<const>, _ = textbox_surrounding_word_index(data.text, lower_selection)
-                                data.selection_start = prev_word
-                                data.selection_end = prev_word
-                                data.caret_index = prev_word
-                                data.last_changed_anchor = 'caret'
-                            end
-                        else
-                            if e.shift then
-                                local prev_index<const> = data.caret_index - 1
-                                data.caret_index = prev_index
-                                data.selection_start = math.min(anchor, prev_index)
-                                data.selection_end = math.max(anchor, prev_index)
-                                data.last_changed_anchor = 'caret'
-                            else
-                                if has_selection then
-                                    data.selection_start = lower_selection
-                                    data.selection_end = lower_selection
-                                    data.caret_index = lower_selection
-                                    data.last_changed_anchor = 'caret'
-                                else
-                                    data.caret_index = data.caret_index - 1
-                                    data.last_changed_anchor = 'caret'
-                                end
-                            end
-                        end
-                    elseif e.keycode2 == Mupen.keycode.SDLK_RIGHT then
-                        if e.ctrl then
-                            if e.shift then
-                                local _, next_word<const> = textbox_surrounding_word_index(data.text, data.caret_index)
-                                data.caret_index = next_word
-                                data.selection_start = math.min(anchor, next_word)
-                                data.selection_end = math.max(anchor, next_word)
-                                data.last_changed_anchor = 'caret'
-                            else
-                                local _, next_word<const> = textbox_surrounding_word_index(data.text, higher_selection)
-                                data.selection_start = next_word
-                                data.selection_end = next_word
-                                data.caret_index = next_word
-                                data.last_changed_anchor = 'caret'
-                            end
-                        else
-                            if e.shift then
-                                local next_index<const> = data.caret_index + 1
-                                data.caret_index = next_index
-                                data.selection_start = math.min(anchor, next_index)
-                                data.selection_end = math.max(anchor, next_index)
-                                data.last_changed_anchor = 'caret'
-                            else
-                                if has_selection then
-                                    data.selection_start = higher_selection
-                                    data.selection_end = higher_selection
-                                    data.caret_index = higher_selection
-                                    data.last_changed_anchor = 'caret'
-                                else
-                                    data.caret_index = data.caret_index + 1
-                                    data.last_changed_anchor = 'caret'
-                                end
-                            end
-                        end
-                    end
-
-                    if e.keycode2 == Mupen.keycode.SDLK_C and e.ctrl and has_selection then
-                        local selected_text<const> = data.text:sub(lower_selection, higher_selection - 1)
-                        clipboard.set('text', selected_text)
-                    elseif e.keycode2 == Mupen.keycode.SDLK_X and e.ctrl and has_selection then
-                        local selected_text<const> = data.text:sub(lower_selection, higher_selection - 1)
-                        clipboard.set('text', selected_text)
-                        data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
-                        data.caret_index = lower_selection
-                        data.selection_start = lower_selection
-                        data.selection_end = lower_selection
-                        data.last_changed_anchor = 'caret'
-                    end
-
-                    if e.keycode2 == Mupen.keycode.SDLK_A and e.ctrl then
-                        data.selection_start = 1
-                        data.selection_end = #data.text + 1
-                        data.caret_index = data.selection_end
-                        data.last_changed_anchor = 'selection_end'
-                    end
-                end
-
-                if e.text then
-                    if has_selection then
-                        local lower_selection<const> = math.min(data.selection_start, data.selection_end)
-                        local higher_selection<const> = math.max(data.selection_start, data.selection_end)
-
-                        data.text = ugui.internal.remove_range(data.text, lower_selection, higher_selection)
-
-                        data.caret_index = lower_selection
-                        data.selection_start = lower_selection
-                        data.selection_end = lower_selection
-
-                        data.last_changed_anchor = 'caret'
-                    end
-                    data.text = ugui.internal.insert_at(data.text, e.text, data.caret_index)
-                    data.caret_index = data.caret_index + #e.text
-                    data.last_changed_anchor = 'caret'
-                end
-            end
-
-            if not is_undo and not is_redo and data.text ~= before_edit.text then
-                table.insert(data.undo_stack, before_edit)
-                local history_size<const> = control.history_size or 64
-                while #data.undo_stack > history_size do
-                    table.remove(data.undo_stack, 1)
-                end
-                data.redo_stack = {}
-            end
-        end
     end
 
     -- Clamp indices to valid ranges.
@@ -494,7 +290,6 @@ function ugui.textbox_logic(control, data)
             width_from_offset(data.scroll_offset - 1, #data.text + 1) <= scroll_width do
             data.scroll_offset = data.scroll_offset - 1
         end
-
         scroll_state = scroll_state or {}
         scroll_state.text = data.text
         scroll_state.width = scroll_width
@@ -504,22 +299,245 @@ function ugui.textbox_logic(control, data)
         scroll_state.offset = data.scroll_offset
         data.scroll_state = scroll_state
     end
+end
 
+---@param control TextBox
+---@param data UguiControlData
+function ugui.textbox_logic(control, data)
+    if data.event_text_pending then
+        data.event_text_pending = nil
+    else
+        data.text = control.text
+    end
+    if not data.ugui_enabled then
+        data.dragging = nil
+        data.next_drag_scroll_time = nil
+    end
+    textbox_update_view(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.text ~= data.text)
-
     data.primary = data.text
+end
+
+local function textbox_event_enabled(e)
+    return not e.cancelled and e.current_data.ugui_enabled
+end
+
+local function textbox_set_pointer(e)
+    local data = e.current_data
+    data.pointer_position = {
+        x = data.render_rect.x + e.position.x,
+        y = data.render_rect.y + e.position.y,
+    }
+end
+
+---@param e UguiMouseDownEvent
+function ugui.textbox_mousedown(e)
+    if e.button ~= 0 or not textbox_event_enabled(e) then return end
+    local data = e.current_data
+    textbox_set_pointer(e)
+    data.dragging = true
+    data.drag_moved = false
+    data.drag_start = {x = e.position.x, y = e.position.y}
+    data.next_drag_scroll_time = nil
+    textbox_update_view(e.current, data, e.click_count or 1, e.shift)
+    data.caret_blink_start = os.clock()
+    e.handled = true
+end
+
+---@param e UguiMouseEvent
+local function textbox_drag_selection(e)
+    if not textbox_event_enabled(e) then return end
+    local data = e.current_data
+    textbox_set_pointer(e)
+    if not data.dragging then return end
+    data.drag_moved = data.drag_moved or e.position.x ~= data.drag_start.x or e.position.y ~= data.drag_start.y
+    textbox_update_view(e.current, data, nil, nil, true)
+    e.handled = true
+end
+
+---@param e UguiMouseMoveEvent
+function ugui.textbox_mousemove(e)
+    textbox_drag_selection(e)
+end
+
+---@param e UguiMouseUpEvent
+function ugui.textbox_mouseup(e)
+    if e.button ~= 0 then return end
+    local data = e.current_data
+    if data.dragging and textbox_event_enabled(e) then
+        textbox_drag_selection(e)
+        e.handled = true
+    end
+    data.dragging = nil
+    data.drag_moved = nil
+    data.next_drag_scroll_time = nil
+end
+
+---@param e UguiClickEvent
+function ugui.textbox_click(e)
+    if e.button == 0 and textbox_event_enabled(e) then e.handled = true end
+end
+
+---@param e UguiFocusEvent
+function ugui.textbox_focus(e)
+    if textbox_event_enabled(e) then e.current_data.caret_blink_start = os.clock() end
+end
+
+---@param e UguiUnfocusEvent
+function ugui.textbox_focuslost(e)
+    local data = e.current_data
+    data.dragging = nil
+    data.drag_moved = nil
+    data.next_drag_scroll_time = nil
+end
+
+local function textbox_snapshot(data)
+    return {
+        text = data.text,
+        caret_index = data.caret_index,
+        selection_start = data.selection_start,
+        selection_end = data.selection_end,
+    }
+end
+
+local function textbox_finish_edit(e, before, history)
+    local data = e.current_data
+    textbox_clamp_indices(data)
+    if data.text ~= before.text then
+        if history then
+            table.insert(data.undo_stack, before)
+            while #data.undo_stack > (e.current.history_size or 64) do
+                table.remove(data.undo_stack, 1)
+            end
+            data.redo_stack = {}
+        end
+        data.event_text_pending = true
+        data.primary = data.text
+    end
+    data.caret_blink_start = os.clock()
+    textbox_update_view(e.current, data)
+    e.handled = true
+end
+
+local function textbox_collapse(data, index)
+    data.caret_index = index
+    data.selection_start = index
+    data.selection_end = index
+    data.last_changed_anchor = 'caret'
+end
+
+---@param e UguiKeyDownEvent
+function ugui.textbox_keydown(e)
+    if not textbox_event_enabled(e) then return end
+    local control, data = e.current, e.current_data
+    ---@cast control TextBox
+    local key = e.keycode
+    local keys = Mupen.keycode
+    if key == nil then return end
+    textbox_clamp_indices(data)
+    local before = textbox_snapshot(data)
+    local lo = math.min(data.selection_start, data.selection_end)
+    local hi = math.max(data.selection_start, data.selection_end)
+    local selected = lo ~= hi
+    local anchor = selected and (data.caret_index == data.selection_end and data.selection_start or data.selection_end)
+        or data.caret_index
+    local undo = key == keys.SDLK_Z and e.ctrl and not e.shift
+    local redo = e.ctrl and (key == keys.SDLK_Y or key == keys.SDLK_Z and e.shift)
+    if undo or redo then
+        local source = undo and data.undo_stack or data.redo_stack
+        local destination = undo and data.redo_stack or data.undo_stack
+        if #source > 0 then
+            table.insert(destination, before)
+            local state = table.remove(source)
+            data.text = state.text
+            data.caret_index = state.caret_index
+            data.selection_start = state.selection_start
+            data.selection_end = state.selection_end
+            data.last_changed_anchor = 'caret'
+            while #data.undo_stack > (control.history_size or 64) do table.remove(data.undo_stack, 1) end
+        end
+    elseif key == keys.SDLK_BACKSPACE then
+        if e.ctrl then
+            -- EDIT collapses a selection to its lower bound before deleting a word.
+            local index = selected and lo or data.caret_index
+            local previous = textbox_surrounding_word_index(data.text, index)
+            data.text = ugui.internal.remove_range(data.text, previous, index)
+            textbox_collapse(data, previous)
+        elseif selected then
+            data.text = ugui.internal.remove_range(data.text, lo, hi)
+            textbox_collapse(data, lo)
+        elseif data.caret_index > 1 then
+            data.text = ugui.internal.remove_at(data.text, data.caret_index - 1)
+            textbox_collapse(data, data.caret_index - 1)
+        end
+    elseif key == keys.SDLK_DELETE then
+        if selected then
+            data.text = ugui.internal.remove_range(data.text, lo, hi)
+            textbox_collapse(data, lo)
+        else
+            data.text = ugui.internal.remove_at(data.text, data.caret_index)
+            textbox_collapse(data, data.caret_index)
+        end
+    elseif key == keys.SDLK_LEFT or key == keys.SDLK_RIGHT then
+        local left = key == keys.SDLK_LEFT
+        local index
+        if e.ctrl then
+            local from = e.shift and data.caret_index or (left and lo or hi)
+            local word_start, word_end = textbox_surrounding_word_index(data.text, from)
+            index = left and word_start or word_end
+        elseif selected and not e.shift then
+            index = left and lo or hi
+        else
+            index = data.caret_index + (left and -1 or 1)
+        end
+        index = ugui.internal.clamp(index, 1, #data.text + 1)
+        if e.shift then
+            data.caret_index = index
+            data.selection_start = math.min(anchor, index)
+            data.selection_end = math.max(anchor, index)
+            data.last_changed_anchor = 'caret'
+        else
+            textbox_collapse(data, index)
+        end
+    elseif e.ctrl and (key == keys.SDLK_C or key == keys.SDLK_X) then
+        if selected then
+            clipboard.set('text', data.text:sub(lo, hi - 1))
+            if key == keys.SDLK_X then
+                data.text = ugui.internal.remove_range(data.text, lo, hi)
+                textbox_collapse(data, lo)
+            end
+        end
+    elseif e.ctrl and key == keys.SDLK_A then
+        data.selection_start = 1
+        data.selection_end = #data.text + 1
+        data.caret_index = data.selection_end
+        data.last_changed_anchor = 'selection_end'
+    else
+        return
+    end
+
+    textbox_finish_edit(e, before, not undo and not redo)
+end
+
+---@param e UguiTextEvent
+function ugui.textbox_text(e)
+    if not textbox_event_enabled(e) or not e.text or e.text == '' then return end
+    local data = e.current_data
+    textbox_clamp_indices(data)
+    local before = textbox_snapshot(data)
+    local lo = math.min(data.selection_start, data.selection_end)
+    local hi = math.max(data.selection_start, data.selection_end)
+    data.text = ugui.internal.remove_range(data.text, lo, hi)
+    data.text = ugui.internal.insert_at(data.text, e.text, lo)
+    textbox_collapse(data, lo + #e.text)
+    textbox_finish_edit(e, before, true)
 end
 
 ---Provides custom drawing for TextBox.
 ---@param control TextBox
 function ugui.textbox_draw(control, data)
-    local visual_state = ugui.get_visual_state(control)
     local rectangle = data.render_rect
 
-    -- Special case: if we're capturing the keyboard, we consider ourselves "active"
-    if ugui.internal.keyboard_captured_control == control.uid then
-        visual_state = ugui.visual_states.active
-    end
 
     local p = ugui.internal.painter
 
@@ -577,7 +595,7 @@ function ugui.textbox_draw(control, data)
         overflow = 'visible',
         clip = false,
     }
-    local should_draw_caret = visual_state == ugui.visual_states.active and not should_visualize_selection
+    local should_draw_caret = data.ugui_enabled and keyboard_captured and not should_visualize_selection
         and math.floor((os.clock() - (data.caret_blink_start or 0)) * 2) % 2 == 0
     local caret_x
     local selection_start_x
@@ -595,8 +613,8 @@ function ugui.textbox_draw(control, data)
         end
 
         if should_visualize_selection then
-            selection_start_x = x_at_index(data.selection_start)
-            selection_width = x_at_index(data.selection_end) - selection_start_x
+            selection_start_x = x_at_index(math.min(data.selection_start, data.selection_end))
+            selection_width = x_at_index(math.max(data.selection_start, data.selection_end)) - selection_start_x
         else
             caret_x = x_at_index(data.caret_index)
         end
@@ -671,6 +689,14 @@ ugui.textbox_base = {
     draw = ugui.textbox_draw,
     measure = textbox_measure,
     logic = ugui.textbox_logic,
+    onmousedown = ugui.textbox_mousedown,
+    onmousemove = ugui.textbox_mousemove,
+    onmouseup = ugui.textbox_mouseup,
+    onclick = ugui.textbox_click,
+    onkeydown = ugui.textbox_keydown,
+    ontext = ugui.textbox_text,
+    onfocus = ugui.textbox_focus,
+    onfocuslost = ugui.textbox_focuslost,
 }
 
 ---Places a TextBox.
