@@ -15,6 +15,19 @@
 ---@field public numberbox_button_base UguiControlProps? Base properties for the sign button.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
+ugui.internal.register_validator('NumberBox', function(control)
+    ugui.internal.validate_many({
+        {'number', control.value},
+        {'number', control.places},
+        {'boolean?', control.show_negative},
+        {'number', control.numberbox_font_scale},
+        {'UguiColorSource', control.numberbox_selection_color},
+        {'string', control.numberbox_font_name},
+        {'number', control.numberbox_sign_button_size},
+        {'UguiControlProps', control.numberbox_button_base},
+    })
+end)
+
 local function numberbox_get_uids()
     local n = ugui.internal.base_uids_per_control() + 1
 
@@ -267,17 +280,7 @@ ugui.numberbox_base = {
 ---@return integer, Meta # The new value.
 function ugui.numberbox(control, fn)
     control = ugui.internal.deep_merge(ugui.numberbox_base, control)
-    ugui.internal.validate_many({
-        {'number', control.value},
-        {'number', control.places},
-        {'boolean?', control.show_negative},
-        {'number', control.numberbox_font_scale},
-        {'UguiColorSource', control.numberbox_selection_color},
-        {'string', control.numberbox_font_name},
-        {'number', control.numberbox_sign_button_size},
-
-        {'UguiControlProps', control.numberbox_button_base},
-    })
+    ugui.internal.validate('NumberBox', control)
 
     -- FIXME: we should use flex here when we have that... this is a bad hack
     local has_sign_button = control.show_negative == true

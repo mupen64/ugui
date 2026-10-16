@@ -17,6 +17,21 @@
 ---@field public listbox_item_selected_text_color UguiColorSource? The selected item text color.
 ---A listbox which allows the user to choose from a list of items.
 
+ugui.internal.register_validator('ListBox', function(o)
+    ugui.internal.validate_many({
+        {'table', o.items},
+        {'number?', o.selected_index},
+        {'boolean?', o.horizontal_scroll},
+        {'number', o.listbox_item_height},
+        {'UguiColorSource', o.listbox_back_color},
+        {'UguiColorSource', o.listbox_border_color},
+        {'UguiColorSource', o.listbox_item_back_color},
+        {'UguiColorSource', o.listbox_item_text_color},
+        {'UguiColorSource', o.listbox_item_selected_back_color},
+        {'UguiColorSource', o.listbox_item_selected_text_color},
+    })
+end)
+
 local function listbox_uids()
     return ugui.internal.base_uids_per_control() + 1
 end
@@ -278,18 +293,7 @@ ugui.listbox_base = {
 ---@return integer, Meta # The new selected index.
 function ugui.listbox(control, fn)
     control = ugui.internal.deep_merge(ugui.listbox_base, control)
-    ugui.internal.validate_many({
-        {'table', control.items},
-        {'number?', control.selected_index},
-        {'boolean?', control.horizontal_scroll},
-        {'number', control.listbox_item_height},
-        {'UguiColorSource', control.listbox_back_color},
-        {'UguiColorSource', control.listbox_border_color},
-        {'UguiColorSource', control.listbox_item_back_color},
-        {'UguiColorSource', control.listbox_item_text_color},
-        {'UguiColorSource', control.listbox_item_selected_back_color},
-        {'UguiColorSource', control.listbox_item_selected_text_color},
-    })
+    ugui.internal.validate('ListBox', control)
 
     local result = ugui.internal.control(control, 'listbox', function()
         if fn then

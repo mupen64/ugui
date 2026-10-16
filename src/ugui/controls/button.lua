@@ -8,6 +8,10 @@
 ---@field public text RichText The text displayed on the button.
 ---A button which can be clicked.
 
+ugui.internal.register_validator('Button', function(control)
+    ugui.internal.validate('string', control.text)
+end)
+
 local function button_get_uids()
     local n = ugui.internal.base_uids_per_control() + 1
 
@@ -81,7 +85,7 @@ ugui.button_base = {
 ---@return boolean, Meta # Whether the button has been pressed.
 function ugui.button(control, fn)
     control = ugui.internal.deep_merge(ugui.button_base, control)
-    ugui.internal.validate('string', control.text)
+    ugui.internal.validate('Button', control)
 
     local result = ugui.internal.control(control, 'button', function()
         ugui.label({

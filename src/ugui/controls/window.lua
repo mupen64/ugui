@@ -26,6 +26,32 @@ end)
 ---@field public window_button_base UguiControlProps? Base properties for titlebar buttons.
 ---A window that hosts content in its slot.
 
+ugui.internal.register_validator('UguiWindow', function(control)
+    ugui.internal.validate_many({
+        {'string', control.title},
+        {'non-negative number?', control.titlebar_size},
+        {'non-negative number?', control.resize_grip_size},
+        {'UguiWindowTitlebarPosition?', control.titlebar_position},
+        {'boolean?', control.draggable},
+        {'boolean?', control.resizable},
+        {'boolean?', control.minimizable},
+        {'boolean?', control.maximizable},
+        {'boolean?', control.closable},
+        {'function?', control._window_callback},
+        {'UguiColorSource', control.window_back_color},
+        {'UguiColorSource', control.window_border_color},
+        {'UguiColorSource', control.window_text_color},
+        {'UguiControlProps', control.window_button_base},
+    })
+
+    control.w = ugui._prepare_dimension(control, 'w')
+    control.h = ugui._prepare_dimension(control, 'h')
+    ugui.internal.validate_many({
+        {'number', control.w},
+        {'number', control.h},
+    })
+end)
+
 ---@class UguiWindowResult
 ---@field public new_position Vector2? The window's new position if it was moved.
 ---@field public new_size Vector2? The window's new size if it was resized.
@@ -133,30 +159,11 @@ ugui.window_base = {
 ---@return UguiWindowResult, Meta # The window result.
 function ugui.window(control, fn)
     control = ugui.internal.deep_merge(ugui.window_base, control)
-    ugui.internal.validate_many({
-        {'string', control.title},
-        {'non-negative number?', control.titlebar_size},
-        {'non-negative number?', control.resize_grip_size},
-        {'UguiWindowTitlebarPosition?', control.titlebar_position},
-        {'boolean?', control.draggable},
-        {'boolean?', control.resizable},
-        {'boolean?', control.minimizable},
-        {'boolean?', control.maximizable},
-        {'boolean?', control.closable},
-        {'function?', fn},
-        {'UguiColorSource', control.window_back_color},
-        {'UguiColorSource', control.window_border_color},
-        {'UguiColorSource', control.window_text_color},
-        {'UguiControlProps', control.window_button_base},
-    })
-    control.w = ugui._prepare_dimension(control, 'w')
-    control.h = ugui._prepare_dimension(control, 'h')
+    control._window_callback = fn
+    ugui.internal.validate('UguiWindow', control)
+    control._window_callback = nil
     local window_width = control.w
     local window_height = control.h
-    ugui.internal.validate_many({
-        {'number', window_width},
-        {'number', window_height},
-    })
     ---@cast window_width number
     ---@cast window_height number
 

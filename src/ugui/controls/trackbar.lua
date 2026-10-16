@@ -14,6 +14,17 @@
 ---@field public trackbar_thumb_color UguiColorSource? The thumb color.
 ---A trackbar which can have its value adjusted.
 
+ugui.internal.register_validator('TrackBar', function(control)
+    ugui.internal.validate_many({
+        {'number', control.value},
+        {'number', control.trackbar_track_thickness},
+        {'number', control.trackbar_bar_width},
+        {'number', control.trackbar_bar_height},
+        {'UguiColorSource', control.trackbar_back_color},
+        {'UguiColorSource', control.trackbar_border_color},
+        {'UguiColorSource', control.trackbar_thumb_color},
+    })
+end)
 
 ---Gets the number of UID slots reserved by a Trackbar.
 ---@return integer
@@ -127,15 +138,7 @@ ugui.trackbar_base = {
 ---@return number, Meta # The trackbar's new value.
 function ugui.trackbar(control, fn)
     control = ugui.internal.deep_merge(ugui.trackbar_base, control)
-    ugui.internal.validate_many({
-        {'number', control.value},
-        {'number', control.trackbar_track_thickness},
-        {'number', control.trackbar_bar_width},
-        {'number', control.trackbar_bar_height},
-        {'UguiColorSource', control.trackbar_back_color},
-        {'UguiColorSource', control.trackbar_border_color},
-        {'UguiColorSource', control.trackbar_thumb_color},
-    })
+    ugui.internal.validate('TrackBar', control)
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

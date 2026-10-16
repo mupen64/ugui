@@ -28,6 +28,20 @@
 ---@field public menu_item_text_color UguiColorSource? The item text and icon color.
 ---A menu, which allows the user to choose from a list of items.
 
+ugui.internal.register_validator('Menu', function(control)
+    ugui.internal.validate_many({
+        {'table', control.items},
+        {'number', control.menu_overlap_size},
+        {'number', control.menu_item_height},
+        {'number', control.menu_item_left_padding},
+        {'number', control.menu_item_right_padding},
+        {'UguiColorSource', control.menu_back_color},
+        {'UguiColorSource', control.menu_border_color},
+        {'UguiColorSource', control.menu_item_back_color},
+        {'UguiColorSource', control.menu_item_border_color},
+        {'UguiColorSource', control.menu_item_text_color},
+    })
+end)
 
 local function menu_init(_, data)
     data.dismissed = 0
@@ -341,18 +355,7 @@ function ugui.menu(control)
     local items = control.items
     control = ugui.internal.deep_merge(ugui.menu_base, control)
     if items ~= nil then control.items = items end
-    ugui.internal.validate_many({
-        {'table', control.items},
-        {'number', control.menu_overlap_size},
-        {'number', control.menu_item_height},
-        {'number', control.menu_item_left_padding},
-        {'number', control.menu_item_right_padding},
-        {'UguiColorSource', control.menu_back_color},
-        {'UguiColorSource', control.menu_border_color},
-        {'UguiColorSource', control.menu_item_back_color},
-        {'UguiColorSource', control.menu_item_border_color},
-        {'UguiColorSource', control.menu_item_text_color},
-    })
+    ugui.internal.validate('Menu', control)
 
     control.z_index = control.z_index or 1000
 

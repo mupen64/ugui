@@ -10,6 +10,14 @@
 ---A button which cycles through a list of items.
 ---TODO: Make wraparound optional
 
+local function CarrouselButton(control)
+    ugui.internal.validate_many({
+        {'table', control.items},
+        {'number', control.selected_index},
+    })
+end
+ugui.internal.register_validator('CarrouselButton', CarrouselButton)
+
 local function carrousel_button_get_uids()
     local n = ugui.internal.base_uids_per_control() + 1
 
@@ -90,10 +98,7 @@ ugui.carrousel_button_base = {
 ---@return integer, Meta # The new selected index.
 function ugui.carrousel_button(control, fn)
     control = ugui.internal.deep_merge(ugui.carrousel_button_base, control)
-    ugui.internal.validate_many({
-        {'table', control.items},
-        {'number', control.selected_index},
-    })
+    ugui.internal.validate('CarrouselButton', control)
 
     local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
     local label_text_uid<const> = control.uid + carrousel_button_uids.label_text

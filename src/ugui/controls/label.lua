@@ -23,6 +23,24 @@ local function label_get_text_properties(control)
     }
 end
 
+ugui.internal.register_validator('Label', function(control)
+    local properties = label_get_text_properties(control)
+    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    ugui.internal.validate_many({
+        {'string', control.text},
+        {'UguiColorSource', properties.text_color},
+        {'number?', properties.font_size},
+        {'string?', properties.font_name},
+        {'number', properties.icon_size},
+        {'number?', control.align_x},
+        {'number?', control.align_y},
+        {'boolean?', control.wrap},
+        {'boolean?', control.clip},
+        {'boolean?', control.fit},
+        {'boolean', plaintext},
+    })
+end)
+
 local label_measure = function(control, constraint)
     local properties = label_get_text_properties(control)
 
@@ -86,21 +104,7 @@ function ugui.label(control, fn)
         control.hittestable = false
     end
     control = ugui.internal.deep_merge(ugui.label_base, control)
-    local properties = label_get_text_properties(control)
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    ugui.internal.validate_many({
-        {'string', control.text},
-        {'UguiColorSource', properties.text_color},
-        {'number?', properties.font_size},
-        {'string?', properties.font_name},
-        {'number', properties.icon_size},
-        {'number?', control.align_x},
-        {'number?', control.align_y},
-        {'boolean?', control.wrap},
-        {'boolean?', control.clip},
-        {'boolean?', control.fit},
-        {'boolean', plaintext},
-    })
+    ugui.internal.validate('Label', control)
 
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta

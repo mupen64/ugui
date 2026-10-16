@@ -13,6 +13,18 @@
 ---@field public combobox_listbox_base UguiControlProps? Base properties for the item list.
 ---A combobox which allows the user to choose from a list of items.
 
+ugui.internal.register_validator('ComboBox', function(o)
+    ugui.internal.validate_many({
+        {'table', o.items},
+        {'number?', o.selected_index},
+        {'boolean?', o.editable},
+        {'boolean?', o.preview_change},
+        {'UguiControlProps', o.combobox_button_base},
+        {'UguiControlProps', o.combobox_textbox_base},
+        {'UguiControlProps', o.combobox_listbox_base},
+    })
+end)
+
 local function combobox_get_uids()
     local n = ugui.internal.base_uids_per_control() + 1
 
@@ -129,15 +141,7 @@ ugui.combobox_base = {
 ---@return integer selected_index, Meta meta The new selected index and metadata.
 function ugui.combobox(control, fn)
     control = ugui.internal.deep_merge(ugui.combobox_base, control)
-    ugui.internal.validate_many({
-        {'table', control.items},
-        {'number?', control.selected_index},
-        {'boolean?', control.editable},
-        {'boolean?', control.preview_change},
-        {'UguiControlProps', control.combobox_button_base},
-        {'UguiControlProps', control.combobox_textbox_base},
-        {'UguiControlProps', control.combobox_listbox_base},
-    })
+    ugui.internal.validate('ComboBox', control)
 
     local textbox_uid<const> = control.uid + combobox_uids.textbox
     local button_uid<const> = control.uid + combobox_uids.button

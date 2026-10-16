@@ -12,6 +12,16 @@
 ---@field public textbox_caret_color UguiColorSource? The caret color.
 ---A textbox which can be edited.
 
+ugui.internal.register_validator('TextBox', function(control)
+    ugui.internal.validate_many({
+        {'string', control.text},
+        {'number?', control.text_x_align},
+        {'non-negative integer?', control.history_size},
+        {'UguiColorSource', control.textbox_selection_color},
+        {'UguiColorSource', control.textbox_caret_color},
+    })
+end)
+
 ---Gets the index of the surrounding words in the specified text.
 ---@param text string The text to search.
 ---@param from integer The index to start searching from.
@@ -669,13 +679,7 @@ ugui.textbox_base = {
 ---@return string, Meta # The new text.
 function ugui.textbox(control, fn)
     control = ugui.internal.deep_merge(ugui.textbox_base, control)
-    ugui.internal.validate_many({
-        {'string', control.text},
-        {'number?', control.text_x_align},
-        {'non-negative integer?', control.history_size},
-        {'UguiColorSource', control.textbox_selection_color},
-        {'UguiColorSource', control.textbox_caret_color},
-    })
+    ugui.internal.validate('TextBox', control)
     local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta
 end

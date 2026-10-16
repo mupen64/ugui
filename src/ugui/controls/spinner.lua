@@ -15,6 +15,19 @@
 ---@field public spinner_button_base UguiControlProps? Base properties for the increment buttons.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
+ugui.internal.register_validator('Spinner', function(control)
+    ugui.internal.validate_many({
+        {'number?', control.value},
+        {'number?', control.increment},
+        {'number?', control.minimum_value},
+        {'number?', control.maximum_value},
+        {'boolean?', control.is_horizontal},
+        {'number', control.spinner_button_size},
+        {'UguiControlProps', control.spinner_textbox_base},
+        {'UguiControlProps', control.spinner_button_base},
+    })
+end)
+
 local function spinner_get_uids()
     local n = ugui.internal.base_uids_per_control() + 1
 
@@ -61,16 +74,7 @@ ugui.spinner_base = {
 ---@return number, Meta # The new value.
 function ugui.spinner(control, fn)
     control = ugui.internal.deep_merge(ugui.spinner_base, control)
-    ugui.internal.validate_many({
-        {'number?', control.value},
-        {'number?', control.increment},
-        {'number?', control.minimum_value},
-        {'number?', control.maximum_value},
-        {'boolean?', control.is_horizontal},
-        {'number', control.spinner_button_size},
-        {'UguiControlProps', control.spinner_textbox_base},
-        {'UguiControlProps', control.spinner_button_base},
-    })
+    ugui.internal.validate('Spinner', control)
 
     local textbox_uid<const> = control.uid + spinner_uids.textbox
     local button_1_uid<const> = control.uid + spinner_uids.button_1

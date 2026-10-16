@@ -19,6 +19,22 @@
 ---@field public joystick_mag_thickness number?
 ---A joystick which can be interacted with.
 
+ugui.internal.register_validator('Joystick', function(control)
+    ugui.internal.validate_many({
+        {'UguiVector2', control.position},
+        {'number?', control.mag},
+        {'number?', control.x_snap},
+        {'number?', control.y_snap},
+        {'UguiColorSource', control.joystick_back_color},
+        {'UguiColorSource', control.joystick_outline_color},
+        {'UguiColorSource', control.joystick_tip_color},
+        {'UguiColorSource', control.joystick_line_color},
+        {'UguiColorSource', control.joystick_inner_mag_color},
+        {'UguiColorSource', control.joystick_outer_mag_color},
+        {'number', control.joystick_tip_size},
+        {'number', control.joystick_mag_thickness},
+    })
+end)
 
 ---Gets the number of UID slots reserved by a Joystick.
 ---@return integer
@@ -164,20 +180,7 @@ ugui.joystick_base = {
 function ugui.joystick(control, fn)
     control = ugui.internal.deep_merge(ugui.joystick_base, control)
 
-    ugui.internal.validate_many({
-        {'UguiVector2', control.position},
-        {'number?', control.mag},
-        {'number?', control.x_snap},
-        {'number?', control.y_snap},
-        {'UguiColorSource', control.joystick_back_color},
-        {'UguiColorSource', control.joystick_outline_color},
-        {'UguiColorSource', control.joystick_tip_color},
-        {'UguiColorSource', control.joystick_line_color},
-        {'UguiColorSource', control.joystick_inner_mag_color},
-        {'UguiColorSource', control.joystick_outer_mag_color},
-        {'number', control.joystick_tip_size},
-        {'number', control.joystick_mag_thickness},
-    })
+    ugui.internal.validate('Joystick', control)
 
     local result = ugui.internal.control(control, 'joystick', function()
         if fn then fn() end

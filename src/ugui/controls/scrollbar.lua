@@ -16,6 +16,29 @@
 ---@field public scrollbar_thumb_color UguiColorSource? The thumb color.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
+ugui.internal.register_validator('ScrollBar', function(control)
+    ugui.internal.validate_many({
+        {'number', control.scrollbar_thickness},
+        {'positive integer', control.wheel_lines},
+        {'UguiColorSource', control.scrollbar_back_color},
+        {'UguiColorSource', control.scrollbar_thumb_color},
+    })
+
+    local uses_line_api = control.line ~= nil or control.lines ~= nil or control.line_size ~= nil
+    if uses_line_api then
+        ugui.internal.validate_many({
+            {'positive integer', control.lines},
+            {'positive integer', control.line_size},
+            {'integer?', control.line},
+        })
+    else
+        ugui.internal.validate_many({
+            {'number', control.ratio},
+            {'number', control.value or 0},
+        })
+    end
+end)
+
 ---Gets the number of UID slots reserved by a ScrollBar.
 ---@return integer
 function ugui.scrollbar_uids()
@@ -260,20 +283,10 @@ ugui.scrollbar_base = {
 ---@return Meta meta The change metadata.
 function ugui.scrollbar(control, fn)
     control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
-    ugui.internal.validate_many({
-        {'number', control.scrollbar_thickness},
-        {'positive integer', control.wheel_lines},
-        {'UguiColorSource', control.scrollbar_back_color},
-        {'UguiColorSource', control.scrollbar_thumb_color},
-    })
+    ugui.internal.validate('ScrollBar', control)
 
     local uses_line_api = control.line ~= nil or control.lines ~= nil or control.line_size ~= nil
     if uses_line_api then
-        ugui.internal.validate_many({
-            {'positive integer', control.lines},
-            {'positive integer', control.line_size},
-            {'integer?', control.line},
-        })
         if control.line == nil then
             control.line = 0
         end
@@ -281,10 +294,6 @@ function ugui.scrollbar(control, fn)
         rawset(control, '_legacy_scrollbar', false)
     else
         local value = control.value or 0
-        ugui.internal.validate_many({
-            {'number', control.ratio},
-            {'number', value},
-        })
 
         local width = control.w
         if type(width) ~= 'number' then

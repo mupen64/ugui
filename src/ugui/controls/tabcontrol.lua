@@ -15,6 +15,19 @@
 ---@field public tabcontrol_content_stroke_color UguiColorSource? The content frame color.
 ---A tab control, which allows the user to choose from a list of tabs.
 
+ugui.internal.register_validator('TabControl', function(o)
+    ugui.internal.validate_many({
+        {'table', o.items},
+        {'number', o.selected_index},
+        {'non-negative number', o.tabcontrol_rail_size},
+        {'boolean', o.tabcontrol_draw_frame},
+        {'number', o.tabcontrol_gap_x},
+        {'number', o.tabcontrol_gap_y},
+        {'UguiControlProps', o.tabcontrol_toggle_button_base},
+        {'UguiColorSource?', o.tabcontrol_content_stroke_color},
+    })
+end)
+
 local function tabcontrol_initialize_data(control, data)
     data.scroll_x = 0
     data.scroll_y = 0
@@ -67,16 +80,7 @@ ugui.tabcontrol_base = {
 ---@return TabControlResult, Meta # The result.
 function ugui.tabcontrol(control, fn)
     control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
-    ugui.internal.validate_many({
-        {'table', control.items},
-        {'number', control.selected_index},
-        {'number', control.tabcontrol_rail_size},
-        {'boolean', control.tabcontrol_draw_frame},
-        {'number', control.tabcontrol_gap_x},
-        {'number', control.tabcontrol_gap_y},
-        {'UguiControlProps', control.tabcontrol_toggle_button_base},
-        {'UguiColorSource?', control.tabcontrol_content_stroke_color},
-    })
+    ugui.internal.validate('TabControl', control)
     local selected_index = control.selected_index
     local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
         + #control.items * ugui.toggle_button_uids()

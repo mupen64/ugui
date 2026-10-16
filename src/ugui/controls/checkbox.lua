@@ -15,6 +15,19 @@
 ---@field public checkbox_indicator_max_size number? The maximum width and height of the indicator.
 ---A checkbox which can be toggled on and off.
 
+ugui.internal.register_validator('CheckBox', function(control)
+    ugui.internal.validate_many({
+        {'boolean?', control.checked},
+        {'string?', control.text},
+        {'UguiColorSource', control.checkbox_indicator_back_color},
+        {'UguiColorSource', control.checkbox_indicator_border_color},
+        {'UguiColorSource', control.checkbox_text_color},
+        {'UguiColorSource', control.checkbox_indicator_color},
+        {'number', control.checkbox_gap},
+        {'number', control.checkbox_indicator_max_size},
+    })
+end)
+
 local function checkbox_get_uids()
     local n = ugui.internal.base_uids_per_control() + 1
 
@@ -99,16 +112,7 @@ ugui.checkbox_base = {
 ---@return boolean checked, Meta meta The new checked state and metadata.
 function ugui.checkbox(control, fn)
     control = ugui.internal.deep_merge(ugui.checkbox_base, control)
-    ugui.internal.validate_many({
-        {'boolean?', control.checked},
-        {'string?', control.text},
-        {'UguiColorSource', control.checkbox_indicator_back_color},
-        {'UguiColorSource', control.checkbox_indicator_border_color},
-        {'UguiColorSource', control.checkbox_text_color},
-        {'UguiColorSource', control.checkbox_indicator_color},
-        {'number', control.checkbox_gap},
-        {'number', control.checkbox_indicator_max_size},
-    })
+    ugui.internal.validate('CheckBox', control)
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control.uid]

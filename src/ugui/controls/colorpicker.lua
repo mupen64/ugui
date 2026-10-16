@@ -24,6 +24,18 @@ end)
 ---@field public colorpicker_marker_fill UguiColorSource? The marker's fill color.
 ---@field public colorpicker_outline UguiColorSource? The picker's outline color.
 
+ugui.internal.register_validator('ColorPicker', function(control)
+    ugui.internal.validate('table', control)
+    ugui.internal.validate_many({
+        {'UguiRGBAF', control.color},
+        {'UguiColorPickerShape?', control.shape},
+        {'UguiColorPickerBandPosition?', control.band_position},
+        {'UguiColorSource', control.colorpicker_marker_border},
+        {'UguiColorSource', control.colorpicker_marker_fill},
+        {'UguiColorSource', control.colorpicker_outline},
+    })
+end)
+
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
 ---@param rectangle UguiRect
@@ -557,14 +569,7 @@ ugui.colorpicker_base = {
 ---@return UguiRGBAF, Meta The selected color and its change metadata.
 function ugui.colorpicker(control, fn)
     control = ugui.internal.deep_merge(ugui.colorpicker_base, control)
-    ugui.internal.validate_many({
-        {'UguiRGBAF', control.color},
-        {'UguiColorPickerShape?', control.shape},
-        {'UguiColorPickerBandPosition?', control.band_position},
-        {'UguiColorSource', control.colorpicker_marker_border},
-        {'UguiColorSource', control.colorpicker_marker_fill},
-        {'UguiColorSource', control.colorpicker_outline},
-    })
+    ugui.internal.validate('ColorPicker', control)
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
 end
