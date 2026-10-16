@@ -7,13 +7,13 @@
 ---@alias UguiColorPickerShape "square"|"circle"
 local colorpicker_shapes = {square = true, circle = true}
 ugui.internal.register_validator('UguiColorPickerShape', function(o)
-    ugui.internal.assert(type(o) == 'string' and colorpicker_shapes[o], 'expected UguiColorPickerShape')
+    assert(type(o) == 'string' and colorpicker_shapes[o], 'expected UguiColorPickerShape')
 end)
 
 ---@alias UguiColorPickerBandPosition "right"|"top"|"left"|"bottom"|"none"
 local colorpicker_band_positions = {right = true, top = true, left = true, bottom = true, none = true}
 ugui.internal.register_validator('UguiColorPickerBandPosition', function(o)
-    ugui.internal.assert(type(o) == 'string' and colorpicker_band_positions[o], 'expected UguiColorPickerBandPosition')
+    assert(type(o) == 'string' and colorpicker_band_positions[o], 'expected UguiColorPickerBandPosition')
 end)
 
 ---@class ColorPicker : UguiControl

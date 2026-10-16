@@ -14,9 +14,9 @@ local resolved_validators = {}
 ---@param type_name string
 ---@param validator fun(o: any) Raises an error if the object is invalid. The validator should not check the object itself against nil.
 function ugui.internal.register_validator(type_name, validator)
-    ugui.internal.assert(type(type_name) == 'string' and type_name ~= '',
+    assert(type(type_name) == 'string' and type_name ~= '',
         'expected validator type name to be non-empty string')
-    ugui.internal.assert(type(validator) == 'function', 'expected validator to be function')
+    assert(type(validator) == 'function', 'expected validator to be function')
     validators[type_name] = validator
     -- A replacement can also change how an already-resolved nullable name is dispatched.
     resolved_validators = {}
@@ -28,14 +28,14 @@ end
 function ugui.internal.validate(type_name, o)
     local resolved = resolved_validators[type_name]
     if not resolved then
-        ugui.internal.assert(type(type_name) == 'string', 'expected validator type name to be string')
+        assert(type(type_name) == 'string', 'expected validator type name to be string')
         local nullable = type_name:sub(-1) == '?'
         local validator = validators[type_name]
         if not validator and nullable then
             validator = validators[type_name:sub(1, -2)]
         end
         if not validator then
-            ugui.internal.assert(false, 'unknown validator: ' .. type_name)
+            assert(false, 'unknown validator: ' .. type_name)
         end
         resolved = {validator = validator, nullable = nullable}
         resolved_validators[type_name] = resolved
@@ -55,34 +55,34 @@ end
 for _, type_name in ipairs({'boolean', 'number', 'string', 'function', 'table'}) do
     local message = 'expected ' .. type_name
     ugui.internal.register_validator(type_name, function(o)
-        ugui.internal.assert(type(o) == type_name, message)
+        assert(type(o) == type_name, message)
     end)
 end
 
 ugui.internal.register_validator('non-empty string', function(o)
     ugui.internal.validate('string', o)
-    ugui.internal.assert(o ~= '', 'expected non-empty string')
+    assert(o ~= '', 'expected non-empty string')
 end)
 
 
 ugui.internal.register_validator('integer', function(o)
     ugui.internal.validate('number', o)
-    ugui.internal.assert(o % 1 == 0, 'expected integer')
+    assert(o % 1 == 0, 'expected integer')
 end)
 
 ugui.internal.register_validator('positive integer', function(o)
     ugui.internal.validate('integer', o)
-    ugui.internal.assert(o > 0, 'expected positive integer')
+    assert(o > 0, 'expected positive integer')
 end)
 
 ugui.internal.register_validator('non-negative integer', function(o)
     ugui.internal.validate('integer', o)
-    ugui.internal.assert(o >= 0, 'expected non-negative integer')
+    assert(o >= 0, 'expected non-negative integer')
 end)
 
 ugui.internal.register_validator('non-negative number', function(o)
     ugui.internal.validate('number', o)
-    ugui.internal.assert(o >= 0, 'expected non-negative number')
+    assert(o >= 0, 'expected non-negative number')
 end)
 
 ugui.internal.register_validator('UguiRGBAF', function(o)
@@ -101,17 +101,17 @@ end
 
 ugui.internal.register_validator('UguiColorSource', function(source)
     if math.type(source) == 'integer' then
-        ugui.internal.assert(source >= 0 and source <= 0xFFFFFFFF, 'expected UguiColorSource')
+        assert(source >= 0 and source <= 0xFFFFFFFF, 'expected UguiColorSource')
         return
     end
 
     if type(source) == 'string' then
-        ugui.internal.assert((#source == 7 or #source == 9) and source:match('^#%x+$') ~= nil,
+        assert((#source == 7 or #source == 9) and source:match('^#%x+$') ~= nil,
             'expected UguiColorSource')
         return
     end
 
-    ugui.internal.assert(type(source) == 'table', 'expected UguiColorSource')
+    assert(type(source) == 'table', 'expected UguiColorSource')
     local r, g, b, a
     if source[1] ~= nil or source[2] ~= nil or source[3] ~= nil or source[4] ~= nil then
         r, g, b, a = source[1], source[2], source[3], source[4]
@@ -121,13 +121,13 @@ ugui.internal.register_validator('UguiColorSource', function(source)
 
     local is_float = math.type(r) == 'float' or math.type(g) == 'float' or math.type(b) == 'float'
     local maximum = is_float and 1.0 or 255
-    ugui.internal.assert(valid_color_channel(r, maximum, is_float)
+    assert(valid_color_channel(r, maximum, is_float)
         and valid_color_channel(g, maximum, is_float) and valid_color_channel(b, maximum, is_float)
         and (a == nil or valid_color_channel(a, maximum, is_float)), 'expected UguiColorSource')
 end)
 
 ugui.internal.register_validator('UguiUnit', function(o)
-    ugui.internal.assert(type(o) == 'table' and getmetatable(o) == getmetatable(ugui.auto()),
+    assert(type(o) == 'table' and getmetatable(o) == getmetatable(ugui.auto()),
         'expected UguiUnit')
 end)
 
@@ -136,30 +136,30 @@ ugui.internal.register_validator('number or UguiUnit', function(o)
 end)
 
 ugui.internal.register_validator('UguiVector2', function(o)
-    ugui.internal.assert(type(o) == 'table' and type(o.x) == 'number' and type(o.y) == 'number',
+    assert(type(o) == 'table' and type(o.x) == 'number' and type(o.y) == 'number',
         'expected UguiVector2')
 end)
 
 ugui.internal.register_validator('PainterRect', function(o)
-    ugui.internal.assert(type(o) == 'table' and type(o.x) == 'number' and type(o.y) == 'number'
+    assert(type(o) == 'table' and type(o.x) == 'number' and type(o.y) == 'number'
         and type(o.w) == 'number' and type(o.h) == 'number', 'expected PainterRect')
 end)
 
 ugui.internal.register_validator('UguiOverflow', function(o)
-    ugui.internal.assert(o == 'visible' or o == 'clip' or o == 'scroll', 'expected UguiOverflow')
+    assert(o == 'visible' or o == 'clip' or o == 'scroll', 'expected UguiOverflow')
 end)
 
 ugui.internal.register_validator('h or v', function(o)
-    ugui.internal.assert(o == 'h' or o == 'v', 'expected h or v')
+    assert(o == 'h' or o == 'v', 'expected h or v')
 end)
 
 ugui.internal.register_validator('string or PainterImage', function(o)
-    ugui.internal.assert(type(o) == 'string' or type(o) == 'table' or type(o) == 'userdata',
+    assert(type(o) == 'string' or type(o) == 'table' or type(o) == 'userdata',
         'expected string or PainterImage')
 end)
 
 ugui.internal.register_validator('UguiBackgroundRepeat', function(o)
-    ugui.internal.assert(o == 'repeat' or o == 'repeat-x' or o == 'repeat-y' or o == 'no-repeat',
+    assert(o == 'repeat' or o == 'repeat-x' or o == 'repeat-y' or o == 'no-repeat',
         'expected UguiBackgroundRepeat')
 end)
 
@@ -170,7 +170,7 @@ ugui.internal.register_validator('UguiBackgroundSize', function(o)
 end)
 
 ugui.internal.register_validator('VisualState', function(o)
-    ugui.internal.assert(o == ugui.visual_states.disabled or o == ugui.visual_states.normal
+    assert(o == ugui.visual_states.disabled or o == ugui.visual_states.normal
         or o == ugui.visual_states.hovered or o == ugui.visual_states.active, 'expected VisualState')
 end)
 
@@ -219,14 +219,14 @@ ugui.internal.register_validator('UguiControlProps', function(o)
             end
         end
     end
-    ugui.internal.assert((o.background_nineslice_source == nil) == (o.background_nineslice_center == nil),
+    assert((o.background_nineslice_source == nil) == (o.background_nineslice_center == nil),
         'background_nineslice_source and background_nineslice_center must be set together')
 end)
 
 
 ugui.internal.register_validator('UguiControl', function(o)
     ugui.internal.validate('table', o)
-    ugui.internal.assert(type(o.uid) == 'number' and o.uid == o.uid, 'expected uid to be number')
+    assert(type(o.uid) == 'number' and o.uid == o.uid, 'expected uid to be number')
     ugui.internal.validate('UguiControlProps', o)
     ugui.internal.validate('boolean?', o.is_enabled)
     ugui.internal.validate('number?', o.opacity)

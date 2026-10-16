@@ -382,7 +382,7 @@ ugui.internal = {
             return ugui.signal_change_states.none
         end
 
-        ugui.internal.assert(false, string.format('Got unexpected signal change state %s and changing %s combination',
+        assert(false, string.format('Got unexpected signal change state %s and changing %s combination',
             tostring(signal_change_state), tostring(signal_changing)))
     end,
 
@@ -872,8 +872,6 @@ ugui.internal = {
     ---@param icon_size number The icon size.
     ---@return { segment_data: { segment: RichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
     compute_rich_text = function(text, plaintext, font_name, font_size, icon_size)
-        ugui.internal.assert(icon_size ~= nil, 'expected icon_size to be number')
-
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
         end

@@ -330,17 +330,6 @@ function ugui.internal.point_in_circle(point, circle)
     return dx * dx + dy * dy <= radius * radius
 end
 
----Asserts that the specified condition is true, printing the stacktrace if it's false.
----@param condition boolean
----@param message string
-function ugui.internal.assert(condition, message)
-    if condition then
-        return
-    end
-    print(debug.traceback())
-    assert(condition, message)
-end
-
 ---Returns the sign of a number.
 ---@param value number
 ---@return -1|0|1

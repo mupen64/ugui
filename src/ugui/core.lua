@@ -109,7 +109,7 @@ end
 ---@param value number
 ---@return UguiUnit
 function ugui.px(value)
-    ugui.internal.assert(type(value) == 'number', 'expected pixel unit to be a number')
+    assert(type(value) == 'number', 'expected pixel unit to be a number')
     return setmetatable({pixels = value, percent = 0}, unit_mt)
 end
 
@@ -117,7 +117,7 @@ end
 ---@param value number The fraction of the parent size in range [0, 1]
 ---@return UguiUnit
 function ugui.pct(value)
-    ugui.internal.assert(type(value) == 'number', 'expected percentage unit to be a number')
+    assert(type(value) == 'number', 'expected percentage unit to be a number')
     return setmetatable({pixels = 0, percent = value}, unit_mt)
 end
 
@@ -127,7 +127,7 @@ local function coerce_unit(value)
     if type(value) == 'number' then
         return ugui.px(value)
     end
-    ugui.internal.assert(getmetatable(value) == unit_mt, 'expected a number or UguiUnit')
+    assert(getmetatable(value) == unit_mt, 'expected a number or UguiUnit')
     return value
 end
 
@@ -135,7 +135,7 @@ end
 ---@return UguiUnit
 local function core_as_unit(value)
     value = coerce_unit(value)
-    ugui.internal.assert(not is_auto_unit(value), 'auto units cannot be scaled')
+    assert(not is_auto_unit(value), 'auto units cannot be scaled')
     return value
 end
 
@@ -144,7 +144,7 @@ unit_mt.__add = function(left, right)
     right = coerce_unit(right)
     local left_auto = is_auto_unit(left)
     local right_auto = is_auto_unit(right)
-    ugui.internal.assert(not (left_auto and right_auto), 'cannot add two auto units')
+    assert(not (left_auto and right_auto), 'cannot add two auto units')
     return setmetatable({
         pixels = (left.pixels or 0) + (right.pixels or 0),
         percent = (left.percent or 0) + (right.percent or 0),
@@ -156,7 +156,7 @@ unit_mt.__sub = function(left, right)
     left = coerce_unit(left)
     right = coerce_unit(right)
     local left_auto = is_auto_unit(left)
-    ugui.internal.assert(not is_auto_unit(right), 'cannot subtract an auto unit')
+    assert(not is_auto_unit(right), 'cannot subtract an auto unit')
     return setmetatable({
         pixels = (left.pixels or 0) - (right.pixels or 0),
         percent = (left.percent or 0) - (right.percent or 0),
@@ -171,7 +171,7 @@ unit_mt.__mul = function(left, right)
     else
         value, scalar = core_as_unit(left), right
     end
-    ugui.internal.assert(type(scalar) == 'number', 'unit multiplication requires a numeric scalar')
+    assert(type(scalar) == 'number', 'unit multiplication requires a numeric scalar')
     return setmetatable({
         pixels = value.pixels * scalar,
         percent = value.percent * scalar,
@@ -179,9 +179,9 @@ unit_mt.__mul = function(left, right)
 end
 
 unit_mt.__div = function(left, right)
-    ugui.internal.assert(type(left) ~= 'number' and type(right) == 'number',
+    assert(type(left) ~= 'number' and type(right) == 'number',
         'unit division requires a numeric divisor')
-    ugui.internal.assert(right ~= 0, 'unit divisor must not be zero')
+    assert(right ~= 0, 'unit divisor must not be zero')
     left = core_as_unit(left)
     return setmetatable({
         pixels = left.pixels / right,
@@ -196,7 +196,7 @@ local function resolve_unit(value, extent)
     if type(value) == 'number' then
         return value
     end
-    ugui.internal.assert(getmetatable(value) == unit_mt and not is_auto_unit(value),
+    assert(getmetatable(value) == unit_mt and not is_auto_unit(value),
         'expected a number or resolvable UguiUnit')
     return value.percent * extent + value.pixels
 end
@@ -226,7 +226,7 @@ local function parent_content_extent(parent_node, axis)
         return resolve_unit(expression, extent), definite
     end
 
-    ugui.internal.assert(type(parent_control[dimension]) == 'number',
+    assert(type(parent_control[dimension]) == 'number',
         'expected parent dimension to be a number')
     return parent_control[dimension], true
 end
@@ -458,11 +458,11 @@ function ugui.begin_frame(environment, core_properties)
     end
 
     local function assert_core_property(property, expected_type)
-        ugui.internal.assert(type(core_properties[property]) == expected_type,
+        assert(type(core_properties[property]) == expected_type,
             string.format('core_properties.%s must be a %s.', property, expected_type))
     end
     assert_core_property('text_antialiased', 'boolean')
-    ugui.internal.assert(type(core_properties.text_color) == 'table' or type(core_properties.text_color) == 'string'
+    assert(type(core_properties.text_color) == 'table' or type(core_properties.text_color) == 'string'
         or (type(core_properties.text_color) == 'number' and math.type(core_properties.text_color) == 'integer'),
         'core_properties.text_color must be a color source.')
     assert_core_property('font_size', 'number')

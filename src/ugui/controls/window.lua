@@ -7,7 +7,7 @@
 ---@alias UguiWindowTitlebarPosition "top"|"left"|"right"|"bottom"
 local window_titlebar_positions = {top = true, left = true, right = true, bottom = true}
 ugui.internal.register_validator('UguiWindowTitlebarPosition', function(o)
-    ugui.internal.assert(type(o) == 'string' and window_titlebar_positions[o], 'expected UguiWindowTitlebarPosition')
+    assert(type(o) == 'string' and window_titlebar_positions[o], 'expected UguiWindowTitlebarPosition')
 end)
 
 ---@class UguiWindow : UguiControl
