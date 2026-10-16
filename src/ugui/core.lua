@@ -1093,7 +1093,6 @@ function ugui.end_frame()
 
         if draw_start then
             ugui.internal.record_control_draw_time(control.uid, draw_start)
-            ugui.internal.draw_debug_control_state(control)
         end
 
         local clip_x = control.x_overflow == 'clip' or control.x_overflow == 'scroll'
@@ -1130,20 +1129,28 @@ function ugui.end_frame()
     end
 
     local scene_nodes = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
+    local debug_draw_time = 0
+    local debug_uids = ugui.DEBUG and ugui.internal.debug_overlay_control_uids
     for i = 1, #scene_nodes do
-        draw_scene_node(scene_nodes[i])
+        local node = scene_nodes[i]
+        local uid = node.control.uid
+        local is_debug = debug_uids and (uid == debug_uids.panel
+            or uid == debug_uids.keyboard_marker or uid == debug_uids.mouse_marker)
+        if is_debug then
+            local start = os.clock()
+            ugui.internal.pause_debug_profile(true)
+            draw_scene_node(node)
+            ugui.internal.pause_debug_profile(false)
+            debug_draw_time = debug_draw_time + os.clock() - start
+        else
+            draw_scene_node(node)
+        end
     end
     if section_start then
-        ugui.internal.record_debug_end_frame_time('Rendering', os.clock() - section_start)
+        ugui.internal.record_debug_end_frame_time('Rendering', os.clock() - section_start - debug_draw_time)
+        ugui.internal.record_debug_end_frame_time('Debug overlay', debug_draw_time)
     end
-
-
     ugui.internal.finish_debug_profile()
-    if ugui.DEBUG then
-        section_start = os.clock()
-        ugui.internal.draw_debug_overlay()
-        ugui.internal.record_debug_end_frame_time('Debug overlay', os.clock() - section_start)
-    end
 
     current_painter:restore()
 

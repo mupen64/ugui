@@ -49,7 +49,7 @@ local function debug_profile_hook(event)
     local now = os.clock()
     local stack = state.stack
     local current = stack[#stack]
-    if current then
+    if current and not state.paused then
         state.times[current] = (state.times[current] or 0) + math.max(0, now - state.previous_time)
     end
 
@@ -116,6 +116,12 @@ function ugui.internal.start_debug_profile()
     debug.sethook(debug_profile_hook, 'cr')
 end
 
+function ugui.internal.pause_debug_profile(paused)
+    if debug_profile_state then
+        debug_profile_state.paused = paused
+    end
+end
+
 function ugui.internal.finish_debug_profile()
     local state = debug_profile_state
     if not state then
@@ -177,9 +183,6 @@ local debug_uid_provider = (function()
     return {allocate_once = allocate_once}
 end)()
 
----Updates debug overlay options in response to keyboard shortcuts.
----@param environment Environment The environment for the current frame.
----@return number scale The scale to use for the current frame.
 function ugui.internal.update_debug_scale(environment)
     if not ugui.DEBUG then
         ugui.internal.debug_scale = nil
@@ -210,155 +213,282 @@ function ugui.internal.update_debug_scale(environment)
     return scale
 end
 
----Computes the debug window layout in device-independent coordinates.
----@return table layout
-function ugui.internal.get_debug_overlay_layout()
-    local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
-    local debug_font_size = 12 + 2
-    local available_width = math.max(1, window_size.x - 16)
-    local desired_radius = math.max(1, math.min(48, (available_width - 40) / 2))
-    local panel_width = math.min(available_width, math.max(256, desired_radius * 2 + 40))
-    local radius = math.max(1, math.min(48, (panel_width - 40) / 2))
-    local panel_y = 8
-    local panel_x = math.max(0, window_size.x - panel_width - 8)
-    local profile_top = 90 + debug_font_size * 2 + radius * 2 + 16
-    local panel_height = ugui.DEBUG_PROFILE and (profile_top + 11 * 18 + 12)
-        or (debug_font_size * 2 + radius * 2 + 106)
-    return {
-        panel_x = panel_x,
-        panel_y = panel_y,
-        panel_width = panel_width,
-        panel_height = panel_height,
-        profile_top = panel_y + profile_top,
-        collapsed_height = 30,
-        chart_center_x = panel_x + panel_width / 2,
-        chart_top = panel_y + 90,
-        chart_radius = radius,
-    }
+local debug_palette = {
+    '#4E79A7', '#F28E2B', '#E15759', '#76B7B2', '#59A14F',
+    '#EDC949', '#AF7AA1', '#FF9DA7', '#9C755F', '#BAB0AC',
+}
+
+local function debug_chart_entries()
+    local entries, grouped = {}, {}
+    local logic_total = 0
+    local view = ugui.internal.debug_timing_view
+    ugui.internal.foreach_scene_node(function(node)
+        local timing = ugui.internal.average_debug_control_times[node.control.uid] or {}
+        logic_total = logic_total + (timing.execution_time or 0)
+        if not view then return end
+        local key = ugui.internal.debug_control_time_group_by_type and node.type or node.control.uid
+        local entry = grouped[key]
+        if not entry then
+            entry = {
+                uid = type(key) == 'number' and key or nil,
+                type = node.type,
+                control_count = 0,
+                time = 0,
+            }
+            grouped[key] = entry
+            entries[#entries + 1] = entry
+        end
+        entry.control_count = entry.control_count + 1
+        entry.time = entry.time + (timing[view == 'Logic' and 'execution_time' or 'draw_time'] or 0)
+    end)
+    if not view then
+        for section, duration in pairs(ugui.internal.average_debug_end_frame_times) do
+            entries[#entries + 1] = {type = section, time = duration}
+        end
+        entries[#entries + 1] = {type = 'Logic', time = logic_total}
+    end
+    table.sort(entries, function(a, b)
+        if a.type == b.type then return (a.uid or 0) < (b.uid or 0) end
+        return a.type < b.type
+    end)
+    local total = 0
+    for _, entry in ipairs(entries) do total = total + entry.time end
+    return entries, total
 end
 
----Places the debug panel and its real scene controls.
-function ugui.internal.add_debug_overlay_controls()
-    if not ugui.DEBUG then
-        return
+local function debug_chart_slice(entries, total, rectangle, position)
+    if not rectangle or total <= 0 then return end
+    local dx, dy = position.x - rectangle.width / 2, position.y - rectangle.height / 2
+    local radius = math.min(48, rectangle.width / 2, rectangle.height / 2)
+    if dx * dx + dy * dy > radius * radius then return end
+    local angle = (math.atan2(dy, dx) + math.pi / 2) % (2 * math.pi)
+    local elapsed = 0
+    for _, entry in ipairs(entries) do
+        elapsed = elapsed + entry.time / total * 2 * math.pi
+        if angle < elapsed then return entry end
     end
+end
 
-    if not ugui.internal.debug_overlay_control_uids then
-        ugui.internal.debug_overlay_control_uids = debug_uid_provider.allocate_once('DebugOverlay', function(enum_next)
-            local panel = enum_next(ugui.panel_uids())
-            local title = enum_next(ugui.label_uids())
-            local frame = enum_next(ugui.label_uids())
-            local scale = enum_next(ugui.label_uids())
-            local profile_button = enum_next(ugui.button_uids())
-            local grouping_button = enum_next(ugui.button_uids())
-            local button = enum_next(ugui.button_uids())
-            return {
-                panel = panel,
-                title = title,
-                frame = frame,
-                scale = scale,
-                profile_button = profile_button,
-                profile_button_label = profile_button + 1,
-                grouping_button = grouping_button,
-                grouping_button_label = grouping_button + 1,
-                button = button,
-                button_label = button + 1,
-            }
-        end)
+local function debug_draw_chart(control, data)
+    local p = painter.current()
+    local rectangle = data.render_rect
+    local radius = math.min(48, rectangle.width / 2, rectangle.height / 2)
+    local cx, cy = rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2
+    local mouse = ugui.internal.environment.mouse_position
+    data.debug_hovered = debug_chart_slice(control.debug_entries, control.debug_total, rectangle,
+        {x = mouse.x - rectangle.x, y = mouse.y - rectangle.y})
+    local angle = -math.pi / 2
+    if control.debug_total <= 0 then
+        p:begin_path()
+        p:arc(cx, cy, radius, 0, 2 * math.pi)
+        p:fill(ugui.internal.color_source_to_painter_color('#D8DDE3'))
     end
-
-    local uids = assert(ugui.internal.debug_overlay_control_uids)
-    local layout = ugui.internal.get_debug_overlay_layout()
-    local collapsed = ugui.internal.debug_panel_collapsed
-    ugui.panel({
-        uid = uids.panel,
-        x = layout.panel_x,
-        y = layout.panel_y,
-        w = layout.panel_width,
-        h = collapsed and layout.collapsed_height or layout.panel_height,
-        fill = '#F5F7FA',
-        stroke = '#526273',
-        stroke_style = {width = 1},
-        border_radius = {x = 6, y = 6},
-
-        plaintext = false,
-        hittestable = true,
-        z_index = math.maxinteger,
-    }, function()
-        ugui.label({
-            uid = uids.title,
-            x = 10,
-            y = 2,
-            w = layout.panel_width - 54,
-            h = 26,
-            text = 'Control timings',
-            text_color = {r = 38, g = 48, b = 60, a = 255},
-            font_size = 12 + 2,
-            align_x = ugui.alignment.start,
-            align_y = ugui.alignment.center,
-            plaintext = true,
-            z_index = 1,
-        })
-
-        if not collapsed then
-            local average_frame_time = ugui.internal.average_frame_time
-            local frame_text = #ugui.internal.frame_times == 0
-                and 'Frame: waiting for samples'
-                or string.format('Frame: %.2f ms | %.1f FPS', average_frame_time * 1000,
-                    average_frame_time > 0 and 1 / average_frame_time or 0)
-            local scale_text = string.format('Scale: %.0f%% | Ctrl+Up/Down', ugui.internal.scale * 100)
-            local function add_status_label(uid, text, y)
-                ugui.label({
-                    uid = uid,
-                    x = 12,
-                    y = y,
-                    w = layout.panel_width - 24,
-                    h = 18,
-                    text = text,
-                    text_color = {r = 62, g = 72, b = 84, a = 255},
-                    font_size = 12,
-                    align_x = ugui.alignment.start,
-                    align_y = ugui.alignment.center,
-                    plaintext = true,
-                    z_index = 1,
-                })
+    for _, entry in ipairs(control.debug_entries) do
+        if entry.time > 0 then
+            local finish = angle + entry.time / control.debug_total * 2 * math.pi
+            local hash = entry.uid or 0
+            if not entry.uid then
+                for i = 1, #entry.type do hash = hash + entry.type:byte(i) end
             end
-            add_status_label(uids.frame, frame_text, 30)
-            add_status_label(uids.scale, scale_text, 48)
+            local color = ugui.color_source_to_rgbaf(debug_palette[hash % #debug_palette + 1])
+            if data.debug_hovered == entry then
+                color.r = color.r + (1 - color.r) * 0.4
+                color.g = color.g + (1 - color.g) * 0.4
+                color.b = color.b + (1 - color.b) * 0.4
+            end
+            p:begin_path()
+            p:move_to(cx, cy)
+            p:line_to(cx + radius * math.cos(angle), cy + radius * math.sin(angle))
+            p:arc(cx, cy, radius, angle, finish)
+            p:close_path()
+            p:fill(ugui.internal.rgbaf_to_painter_color(color))
+            angle = finish
+        end
+    end
+    p:begin_path()
+    p:arc(cx, cy, radius, 0, 2 * math.pi)
+    p:stroke(ugui.internal.color_source_to_painter_color('#526273'), {width = 1})
+end
 
-            if ugui.button({
-                    uid = uids.profile_button,
-                    x = 12, y = 68, w = layout.panel_width - 24, h = 18,
+local function debug_chart_hover(e)
+    local control, data = e.current, e.current_data
+
+    data.debug_hovered = debug_chart_slice(control.debug_entries, control.debug_total,
+        data.render_rect, e.position)
+end
+
+local function debug_draw_capture_marker(control)
+    local target = ugui.internal[control.debug_capture]
+    local data = target and ugui.internal.control_data[target]
+    local rectangle = data and data.render_rect
+    if not rectangle then return end
+    local gap = control.debug_gap
+    local p = painter.current()
+    p:begin_path()
+    p:rect(ugui.internal.rect_to_painter_rect({
+        x = rectangle.x - gap,
+        y = rectangle.y - gap,
+        width = rectangle.width + gap * 2,
+        height = rectangle.height + gap * 2,
+    }))
+    p:stroke(ugui.internal.color_source_to_painter_color(control.debug_color), {width = 2})
+end
+
+function ugui.internal.add_debug_overlay_controls()
+    if not ugui.DEBUG then return end
+    local uids = debug_uid_provider.allocate_once('DebugOverlay', function(enum_next)
+        local result = {}
+        for _, name in ipairs({'panel', 'header', 'chart_header', 'chart', 'keyboard_marker', 'mouse_marker'}) do
+            result[name] = enum_next(ugui.panel_uids())
+        end
+        for _, name in ipairs({'title', 'frame', 'scale', 'chart_title', 'total', 'profile_title', 'status'}) do
+            result[name] = enum_next(ugui.label_uids())
+        end
+        for _, name in ipairs({'collapse', 'profile', 'back', 'group'}) do
+            result[name] = enum_next(ugui.button_uids())
+        end
+        result.rows = {}
+        for i = 1, 10 do result.rows[i] = enum_next(ugui.label_uids()) end
+        return result
+    end)
+    ugui.internal.debug_overlay_control_uids = uids
+    local entries, total = debug_chart_entries()
+    local view = ugui.internal.debug_timing_view
+    local collapsed = ugui.internal.debug_panel_collapsed
+    local window = ugui.internal.environment.window_size or {x = 640, y = 480}
+    local width = math.max(1, math.min(360, window.x - 16))
+    local function label(uid, text, tooltip)
+        ugui.label({
+            uid = uid,
+            w = ugui.pct(1),
+            text = text,
+            clip = true,
+            align_x = ugui.alignment.start,
+            tooltip = tooltip,
+            hittestable = tooltip ~= nil,
+        })
+    end
+    ugui.portal({}, function()
+        ugui.panel({
+            uid = uids.panel,
+            x = math.max(0, window.x - width - 8),
+            y = 8,
+            w = math.max(1, width - 20),
+            p = 10,
+            stack = 'v',
+            stack_gap = 6,
+            fill = '#F5F7FA',
+            stroke = '#526273',
+            border_radius = {x = 6, y = 6},
+            text_color = '#3E4854',
+            plaintext = true,
+            hittestable = true,
+            z_index = math.maxinteger,
+        }, function()
+            ugui.panel({uid = uids.header, w = ugui.pct(1), stack = 'h', stack_gap = 6}, function()
+                ugui.label({uid = uids.title, w = math.max(1, width - 56), text = 'Control timings', clip = true})
+                if ugui.button({uid = uids.collapse, w = 30, h = 24,
+                        text = collapsed and '+' or '-',
+                        tooltip = collapsed and 'Maximize control timings' or 'Minimize control timings'}) then
+                    ugui.internal.debug_panel_collapsed = not collapsed
+                end
+            end)
+            if collapsed then return end
+            local average = ugui.internal.average_frame_time
+            label(uids.frame, #ugui.internal.frame_times == 0 and 'Frame: waiting for samples'
+                or string.format('Frame: %.2f ms | %.1f FPS', average * 1000, average > 0 and 1 / average or 0))
+            label(uids.scale, string.format('Scale: %.0f%% | Ctrl+Up/Down', ugui.internal.scale * 100))
+            if ugui.button({uid = uids.profile, w = ugui.pct(1), h = 24,
                     text = ugui.DEBUG_PROFILE and 'Function profiler: ON' or 'Function profiler: OFF',
-                    tooltip = 'Toggle debug-hook profiling (adds overhead)',
-                    z_index = 2,
-                }) then
+                    tooltip = 'Toggle debug-hook profiling (adds overhead)'}) then
                 ugui.DEBUG_PROFILE = not ugui.DEBUG_PROFILE
             end
-
-            local timing_view = ugui.internal.debug_timing_view
-            if timing_view == 'Logic' or timing_view == 'Rendering' then
-                if ugui.button({
-                        uid = uids.grouping_button,
-                        x = layout.panel_width - 72, y = 90, w = 58, h = 14,
-                        text = ugui.internal.debug_control_time_group_by_type and 'Type' or 'UID',
-                        tooltip = 'Toggle grouping (Ctrl+G)',
-                        z_index = 2,
-                    }) then
-                    ugui.internal.debug_control_time_group_by_type =
-                        not ugui.internal.debug_control_time_group_by_type
+            ugui.panel({uid = uids.chart_header, w = ugui.pct(1), stack = 'h', stack_gap = 6}, function()
+                if view then
+                    if ugui.button({uid = uids.back, w = math.max(1, width - 86), h = 24,
+                            text = '< internals / ' .. string.lower(view)}) then
+                        ugui.internal.debug_timing_view = nil
+                    end
+                    if ugui.button({uid = uids.group, w = 60, h = 24,
+                            text = ugui.internal.debug_control_time_group_by_type and 'Type' or 'UID',
+                            tooltip = 'Toggle grouping (Ctrl+G)'}) then
+                        ugui.internal.debug_control_time_group_by_type =
+                            not ugui.internal.debug_control_time_group_by_type
+                    end
+                else
+                    label(uids.chart_title, 'internals')
+                end
+            end)
+            label(uids.total, total > 0 and string.format('%.2f ms', total * 1000) or 'No timing data')
+            local data = ugui.internal.control_data[uids.chart]
+            local rectangle = data and data.render_rect
+            local mouse = ugui.internal.environment.mouse_position
+            local hovered = rectangle and debug_chart_slice(entries, total, rectangle,
+                {x = mouse.x - rectangle.x, y = mouse.y - rectangle.y})
+            if data then data.debug_hovered = hovered end
+            local tooltip
+            if hovered then
+                local name = hovered.type
+                if view then
+                    name = hovered.uid and string.format('%s (%d)', name, hovered.uid)
+                        or string.format('%s (%d controls)', name, hovered.control_count)
+                end
+                tooltip = string.format('%s: %.3f ms\n%.1f%% of total', name,
+                    hovered.time * 1000, hovered.time / total * 100)
+                if not view and (hovered.type == 'Logic' or hovered.type == 'Rendering') then
+                    tooltip = tooltip .. '\nClick to inspect controls'
                 end
             end
-        end
-
-        if ugui.button({
-                uid = uids.button,
-                x = layout.panel_width - 36, y = 3, w = 30, h = 24,
-                text = collapsed and '+' or '-',
-                tooltip = collapsed and 'Maximize control timings' or 'Minimize control timings',
-                z_index = 2,
-            }) then
-            ugui.internal.debug_panel_collapsed = not collapsed
+            ugui.panel({
+                uid = uids.chart,
+                w = ugui.pct(1),
+                h = 96,
+                debug_entries = entries,
+                debug_total = total,
+                draw = debug_draw_chart,
+                hittestable = true,
+                tooltip = tooltip,
+                onmouseenter = debug_chart_hover,
+                onmousemove = debug_chart_hover,
+                onmouseleave = function(e)
+                    e.current_data.debug_hovered = nil
+                end,
+                onclick = function(e)
+                    local entry = debug_chart_slice(entries, total, e.current_data.render_rect, e.position)
+                    if e.button == 0 and not view and entry
+                        and (entry.type == 'Logic' or entry.type == 'Rendering') then
+                        ugui.internal.debug_timing_view = entry.type
+                    end
+                end,
+            })
+            if not ugui.DEBUG_PROFILE then return end
+            label(uids.profile_title, 'Top 10 self time (ms/frame)')
+            local profile = ugui.internal.debug_profile_entries or {}
+            if ugui.internal.debug_profile_status or #profile == 0 then
+                label(uids.status, ugui.internal.debug_profile_status or 'Waiting for samples')
+            else
+                for i = 1, math.min(10, #profile) do
+                    local entry = profile[i]
+                    label(uids.rows[i], string.format('%2d. %.3f  %s', i, entry.time * 1000, entry.label),
+                        string.format('%s\nSelf time: %.3f ms/frame', entry.label, entry.time * 1000))
+                end
+            end
+        end)
+        for _, marker in ipairs({
+            {uid = uids.keyboard_marker, capture = 'keyboard_captured_control', gap = 4, color = '#000000'},
+            {uid = uids.mouse_marker, capture = 'mouse_captured_control', gap = 8, color = '#FF0000'},
+        }) do
+            ugui.panel({
+                uid = marker.uid,
+                w = 0,
+                h = 0,
+                debug_capture = marker.capture,
+                debug_gap = marker.gap,
+                debug_color = marker.color,
+                draw = debug_draw_capture_marker,
+                hittestable = false,
+                z_index = math.maxinteger,
+            })
         end
     end)
 end
@@ -590,416 +720,4 @@ function ugui.internal.record_control_draw_time(uid, start_time)
 
     ugui.internal.control_draw_times[uid] =
         (ugui.internal.control_draw_times[uid] or 0) + os.clock() - start_time
-end
-
----Draws debug markers for a control's input state.
----@param control UguiControl The control to mark.
-function ugui.internal.draw_debug_control_state(control)
-    if not ugui.DEBUG then
-        return
-    end
-
-    local p = ugui.internal.painter
-    local data = ugui.internal.control_data[control.uid]
-    local render_rect = data.render_rect
-    if ugui.internal.keyboard_captured_control == control.uid then
-        local rectangle = {
-            x = render_rect.x - 4,
-            y = render_rect.y - 4,
-            width = render_rect.width + 8,
-            height = render_rect.height + 8,
-        }
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:stroke('#000000', {width = 2})
-    end
-    if ugui.internal.mouse_captured_control == control.uid then
-        local rectangle = {
-            x = render_rect.x - 8,
-            y = render_rect.y - 8,
-            width = render_rect.width + 16,
-            height = render_rect.height + 16,
-        }
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:stroke('#FF0000', {width = 2})
-    end
-end
-
----Draws the debug frametime and per-control timing overlay.
-function ugui.internal.draw_debug_overlay()
-    if not ugui.DEBUG then
-        return
-    end
-
-    local p = ugui.internal.painter
-    local debug_font_size = 12 + 2
-    local layout = ugui.internal.get_debug_overlay_layout()
-
-    if ugui.internal.debug_panel_collapsed then
-        return
-    end
-
-    local debug_uids = ugui.internal.debug_overlay_control_uids
-    local control_entries = {}
-    ugui.internal.foreach_scene_node(function(node)
-        local uid = node.control.uid
-        local is_debug_control = debug_uids and
-            (uid == debug_uids.panel or uid == debug_uids.title or uid == debug_uids.frame
-                or uid == debug_uids.scale or uid == debug_uids.profile_button
-                or uid == debug_uids.profile_button_label or uid == debug_uids.grouping_button
-                or uid == debug_uids.grouping_button_label or uid == debug_uids.button
-                or uid == debug_uids.button_label)
-        if not is_debug_control then
-            local timing = ugui.internal.average_debug_control_times[uid] or {}
-            control_entries[#control_entries + 1] = {
-                uid = uid,
-                type = node.type,
-                control_count = 1,
-                execution_time = timing.execution_time or 0,
-                draw_time = timing.draw_time or 0,
-            }
-        end
-    end)
-
-    local group_by_type = ugui.internal.debug_control_time_group_by_type
-    local breakdown_entries = control_entries
-    if group_by_type then
-        local grouped_entries = {}
-        local grouped_entry_indices = {}
-        for i = 1, #control_entries do
-            local entry = control_entries[i]
-            local grouped_entry_index = grouped_entry_indices[entry.type]
-            local grouped_entry
-            if grouped_entry_index then
-                grouped_entry = grouped_entries[grouped_entry_index]
-            else
-                grouped_entry = {
-                    type = entry.type,
-                    control_count = 0,
-                    execution_time = 0,
-                    draw_time = 0,
-                }
-                grouped_entries[#grouped_entries + 1] = grouped_entry
-                grouped_entry_indices[entry.type] = #grouped_entries
-            end
-            grouped_entry.control_count = grouped_entry.control_count + 1
-            grouped_entry.execution_time = grouped_entry.execution_time + entry.execution_time
-            grouped_entry.draw_time = grouped_entry.draw_time + entry.draw_time
-        end
-
-        breakdown_entries = grouped_entries
-    end
-
-    local palette = {
-        '#4E79A7', '#F28E2B', '#E15759', '#76B7B2', '#59A14F',
-        '#EDC949', '#AF7AA1', '#FF9DA7', '#9C755F', '#BAB0AC',
-    }
-    local mouse_position = ugui.internal.environment.mouse_position
-    local window_width = ugui.internal.environment.window_size.x
-    local radius = layout.chart_radius
-    local chart_top = layout.chart_top
-
-    local function draw_debug_text(text, rectangle, align_x, align_y, color)
-        p:begin_path()
-        p:text(text, ugui.internal.rect_to_painter_rect(rectangle), {
-            family = 'MS Shell Dlg 2',
-            size = debug_font_size,
-            align_x = align_x or 'center',
-            align_y = align_y or 'top',
-            overflow = 'visible',
-            clip = false,
-        })
-        p:fill(ugui.internal.color_source_to_painter_color(color or '#000000'))
-    end
-
-    ---Draws the current timing pie and returns hovered and clicked slices.
-    ---@param metric string
-    ---@param title string
-    ---@param center_x number
-    ---@param source_entries table[]
-    ---@param title_rectangle table?
-    ---@param title_align string?
-    ---@return table? hovered_entry
-    ---@return table? clicked_entry
-    local function draw_debug_pie_chart(metric, title, center_x, source_entries, title_rectangle, title_align)
-        local entries = {}
-        local total_time = 0
-        for i = 1, #source_entries do
-            local entry = source_entries[i]
-            local value = entry[metric]
-            if value > 0 then
-                entries[#entries + 1] = entry
-                total_time = total_time + value
-            end
-        end
-
-        table.sort(entries, function(a, b)
-            if a.type == b.type then
-                return (a.uid or 0) < (b.uid or 0)
-            end
-            return a.type < b.type
-        end)
-
-        local total_text = string.format('%.2f ms', total_time * 1000)
-        draw_debug_text(title, title_rectangle or {
-            x = center_x - radius - 8,
-            y = chart_top,
-            width = radius * 2 + 16,
-            height = debug_font_size + 2,
-        }, title_align)
-        draw_debug_text(total_text, {
-            x = center_x - radius - 8,
-            y = chart_top + debug_font_size,
-            width = radius * 2 + 16,
-            height = debug_font_size + 2,
-        }, 'center', 'top', '#444444')
-
-        local center_y = chart_top + debug_font_size * 2 + radius + 4
-        if #entries == 0 then
-            p:begin_path()
-            p:arc(center_x, center_y, radius, 0, 2 * math.pi)
-            p:fill(ugui.internal.color_source_to_painter_color('#D8DDE3'))
-            draw_debug_text('no data', {
-                x = center_x - radius,
-                y = center_y - debug_font_size / 2,
-                width = radius * 2,
-                height = debug_font_size + 2,
-            }, 'center', 'center', '#555555')
-            return nil
-        end
-
-        local start_angle = -math.pi / 2
-        local mouse_dx = mouse_position.x - center_x
-        local mouse_dy = mouse_position.y - center_y
-        local mouse_distance = math.sqrt(mouse_dx * mouse_dx + mouse_dy * mouse_dy)
-        local hovered_entry = nil
-        local angle_from_start = (math.atan2(mouse_dy, mouse_dx) + math.pi / 2) % (2 * math.pi)
-        local elapsed_angle = 0
-
-        for i = 1, #entries do
-            local entry = entries[i]
-            local sweep = entry[metric] / total_time * 2 * math.pi
-            local end_angle = start_angle + sweep
-            p:begin_path()
-            p:move_to(center_x, center_y)
-            p:line_to(center_x + radius * math.cos(start_angle), center_y + radius * math.sin(start_angle))
-            p:arc(center_x, center_y, radius, start_angle, end_angle)
-            p:close_path()
-
-            local color_index
-            if entry.uid then
-                color_index = (entry.uid % #palette) + 1
-            else
-                local type_hash = 0
-                for i = 1, #entry.type do
-                    type_hash = (type_hash + string.byte(entry.type, i)) % #palette
-                end
-                color_index = type_hash + 1
-            end
-            local slice_hovered = mouse_distance <= radius and angle_from_start >= elapsed_angle
-                and angle_from_start < elapsed_angle + sweep
-            if slice_hovered and not hovered_entry then
-                hovered_entry = entry
-            end
-
-            local slice_color = ugui.color_source_to_rgbaf(palette[color_index])
-            if slice_hovered then
-                local highlight = 0.4
-                slice_color.r = slice_color.r + (1 - slice_color.r) * highlight
-                slice_color.g = slice_color.g + (1 - slice_color.g) * highlight
-                slice_color.b = slice_color.b + (1 - slice_color.b) * highlight
-            end
-            p:fill(ugui.internal.rgbaf_to_painter_color(slice_color))
-
-            elapsed_angle = elapsed_angle + sweep
-            start_angle = end_angle
-        end
-
-        p:begin_path()
-        p:arc(center_x, center_y, radius, 0, 2 * math.pi)
-        p:stroke({r = 0.16, g = 0.18, b = 0.21, a = 0.8}, {width = 1})
-
-        local clicked_entry = ugui.internal.is_mouse_just_down() and hovered_entry or nil
-        return hovered_entry, clicked_entry
-    end
-
-    local internal_entries = {}
-    local logic_total = 0
-    for i = 1, #control_entries do
-        logic_total = logic_total + control_entries[i].execution_time
-    end
-    for section, duration in pairs(ugui.internal.average_debug_end_frame_times) do
-        internal_entries[#internal_entries + 1] = {
-            type = section,
-            internal_time = duration,
-        }
-    end
-    internal_entries[#internal_entries + 1] = {type = 'Logic', internal_time = logic_total}
-
-    local view = ugui.internal.debug_timing_view
-    local chart_entries = internal_entries
-    local chart_metric = 'internal_time'
-    local chart_title = 'internals'
-    if view then
-        chart_entries = breakdown_entries
-        chart_metric = view == 'Logic' and 'execution_time' or 'draw_time'
-        chart_title = string.format('< internals / %s', string.lower(view))
-    end
-
-    local chart_center_x = layout.chart_center_x
-    local title_rectangle
-    local title_align = 'center'
-    if view == 'Logic' or view == 'Rendering' then
-        title_rectangle = {
-            x = layout.panel_x + 12,
-            y = chart_top,
-            width = layout.panel_width - 92,
-            height = debug_font_size + 2,
-        }
-        title_align = 'left'
-    end
-    local hovered_slice, clicked_slice = draw_debug_pie_chart(
-        chart_metric, chart_title, chart_center_x, chart_entries, title_rectangle, title_align)
-    local hovered_metric_key = chart_metric
-
-    if view and ugui.internal.is_mouse_just_down()
-        and mouse_position.x >= chart_center_x - radius - 8
-        and mouse_position.x <= chart_center_x + radius + 8
-        and mouse_position.y >= chart_top
-        and mouse_position.y <= chart_top + debug_font_size + 2 then
-        ugui.internal.debug_timing_view = nil
-    elseif not view and clicked_slice
-        and (clicked_slice.type == 'Logic' or clicked_slice.type == 'Rendering') then
-        ugui.internal.debug_timing_view = clicked_slice.type
-    end
-
-    local profile_tooltip
-    if ugui.DEBUG_PROFILE then
-        local list_y = layout.profile_top
-        local function draw_profile_line(text, row)
-            draw_debug_text(text, {
-                x = layout.panel_x + 12,
-                y = list_y + row * 18,
-                width = layout.panel_width - 24,
-                height = 18,
-            }, 'left', 'top', '#3E4854')
-        end
-        draw_profile_line('Top 10 self time (ms/frame)', 0)
-        local entries = ugui.internal.debug_profile_entries or {}
-        if ugui.internal.debug_profile_status then
-            draw_profile_line(ugui.internal.debug_profile_status, 1)
-        elseif #entries == 0 then
-            draw_profile_line('Waiting for samples', 1)
-        else
-            for i = 1, math.min(10, #entries) do
-                local entry = entries[i]
-                local prefix = string.format('%2d. %.3f  ', i, entry.time * 1000)
-                local label = entry.label
-                local style = {family = 'MS Shell Dlg 2', size = debug_font_size}
-                local available_width = layout.panel_width - 24
-                if painter.measure_text(prefix .. label, style).w > available_width then
-                    local low, high = 0, #label
-                    while low < high do
-                        local middle = math.ceil((low + high) / 2)
-                        if painter.measure_text(prefix .. label:sub(1, middle) .. '...', style).w
-                            <= available_width then
-                            low = middle
-                        else
-                            high = middle - 1
-                        end
-                    end
-                    label = label:sub(1, low) .. '...'
-                end
-                draw_profile_line(prefix .. label, i)
-                if mouse_position.x >= layout.panel_x + 12
-                    and mouse_position.x <= layout.panel_x + layout.panel_width - 12
-                    and mouse_position.y >= list_y + i * 18
-                    and mouse_position.y < list_y + (i + 1) * 18 then
-                    profile_tooltip = string.format('%s\nSelf time: %.3f ms/frame', entry.label, entry.time * 1000)
-                end
-            end
-        end
-    end
-
-    local tooltip_text = profile_tooltip
-    if hovered_slice then
-        local hovered_time = hovered_slice[hovered_metric_key]
-        local hovered_share = 0
-        for i = 1, #chart_entries do
-            hovered_share = hovered_share + chart_entries[i][hovered_metric_key]
-        end
-        local percentage = hovered_share > 0 and hovered_time / hovered_share * 100 or 0
-        if view then
-            local control_label
-            if group_by_type then
-                control_label = string.format('%s (%d controls)', hovered_slice.type, hovered_slice.control_count)
-            else
-                control_label = string.format('%s (%d)', hovered_slice.type, hovered_slice.uid)
-            end
-            tooltip_text = string.format('%s\n%s: %.3f ms\n%.1f%% of total',
-                control_label, view, hovered_time * 1000, percentage)
-        elseif hovered_slice.type == 'Logic' or hovered_slice.type == 'Rendering' then
-            tooltip_text = string.format('%s: %.3f ms\n%.1f%% of total\nClick to inspect controls',
-                hovered_slice.type, hovered_time * 1000, percentage)
-        else
-            tooltip_text = string.format('%s: %.3f ms\n%.1f%% of total',
-                hovered_slice.type, hovered_time * 1000, percentage)
-        end
-    end
-    if tooltip_text then
-        local tooltip_width = 260
-        local tooltip_height = debug_font_size * 5 + 20
-        if profile_tooltip then
-            local style = {family = 'MS Shell Dlg 2', size = debug_font_size}
-            tooltip_width = math.min(math.max(260, painter.measure_text(tooltip_text, style).w + 16),
-                math.max(1, window_width - 8))
-            local lines = {}
-            for text_line in tooltip_text:gmatch('[^\n]+') do
-                local line = text_line
-                while #line > 0 do
-                    local low, high = 1, #line
-                    while low < high do
-                        local middle = math.ceil((low + high) / 2)
-                        if painter.measure_text(line:sub(1, middle), style).w <= tooltip_width - 16 then
-                            low = middle
-                        else
-                            high = middle - 1
-                        end
-                    end
-                    lines[#lines + 1] = line:sub(1, low)
-                    line = line:sub(low + 1)
-                end
-            end
-            tooltip_text = table.concat(lines, '\n')
-            tooltip_height = #lines * (debug_font_size + 2) + 16
-        end
-        local tooltip_x = mouse_position.x + 14
-        local tooltip_y = mouse_position.y + 14
-        if tooltip_x + tooltip_width > window_width then
-            tooltip_x = mouse_position.x - tooltip_width - 14
-        end
-        if tooltip_y + tooltip_height > ugui.internal.environment.window_size.y then
-            tooltip_y = mouse_position.y - tooltip_height - 14
-        end
-        tooltip_x = math.max(4, math.min(tooltip_x, window_width - tooltip_width - 4))
-        tooltip_y = math.max(4, math.min(tooltip_y,
-            ugui.internal.environment.window_size.y - tooltip_height - 4))
-        local tooltip_rectangle = {
-            x = tooltip_x,
-            y = tooltip_y,
-            width = tooltip_width,
-            height = tooltip_height,
-        }
-        p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(tooltip_rectangle))
-        p:fill({r = 0.08, g = 0.09, b = 0.11, a = 0.94})
-        p:stroke({r = 0.75, g = 0.78, b = 0.82, a = 1}, {width = 1})
-        draw_debug_text(tooltip_text, {
-            x = tooltip_x + 8,
-            y = tooltip_y + 6,
-            width = tooltip_width - 16,
-            height = tooltip_height - 12,
-        }, 'left', 'top', '#FFFFFF')
-    end
 end
