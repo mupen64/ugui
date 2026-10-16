@@ -20,10 +20,10 @@ end)
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape UguiColorPickerShape? The picker shape. Defaults to "square".
 ---@field public band_position UguiColorPickerBandPosition? Where the hue/value band is placed. Defaults to "right".
----@field public colorpicker_marker_border? any Base override.
----@field public colorpicker_marker_fill? any Base override.
----@field public colorpicker_outline? any Base override.
----@field public colorpicker_disabled_outline? any Base override.
+---@field public colorpicker_marker_border UguiColorSource? The marker's border color.
+---@field public colorpicker_marker_fill UguiColorSource? The marker's fill color.
+---@field public colorpicker_outline UguiColorSource? The picker's outline color.
+
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
 ---@param rectangle UguiRect
@@ -320,6 +320,10 @@ function ugui.colorpicker_draw(control, data)
     local band_position = control.band_position or 'right'
     local square, band = colorpicker_get_geometry(data.render_rect, band_position)
 
+    local marker_border = ugui.internal.color_source_to_painter_color(control.colorpicker_marker_border)
+    local marker_fill = ugui.internal.color_source_to_painter_color(control.colorpicker_marker_fill)
+    local outline = ugui.internal.color_source_to_painter_color(control.colorpicker_outline)
+
     local p = ugui.internal.painter
     if shape == 'circle' then
         local painter_rect = ugui.internal.rect_to_painter_rect(square)
@@ -404,12 +408,12 @@ function ugui.colorpicker_draw(control, data)
             else
                 p:line(band.x, value_marker, band.x + band.width, value_marker)
             end
-            p:stroke(control.colorpicker_marker_border, {width = 3})
-            p:stroke(control.colorpicker_marker_fill, {width = 1})
+            p:stroke(marker_border, {width = 3})
+            p:stroke(marker_fill, {width = 1})
             p:restore()
             p:begin_path()
             p:rect(band_painter_rect)
-            p:stroke(control.colorpicker_outline, {width = 1})
+            p:stroke(outline, {width = 1})
         end
 
         local marker_x = center_x + math.cos(hue * 2 * math.pi) * saturation * radius
@@ -418,16 +422,15 @@ function ugui.colorpicker_draw(control, data)
         p:clip(painter_rect)
         p:begin_path()
         p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
-        p:stroke(control.colorpicker_marker_border, {width = 2})
+        p:stroke(marker_border, {width = 2})
         p:begin_path()
         p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
-        p:stroke(control.colorpicker_marker_fill, {width = 1})
+        p:stroke(marker_fill, {width = 1})
         p:restore()
 
         p:begin_path()
         p:circle(painter_rect)
-        p:stroke(control.is_enabled == false and control.colorpicker_disabled_outline or
-            control.colorpicker_outline, {width = 1})
+        p:stroke(outline, {width = 1})
     else
         local square_painter_rect = ugui.internal.rect_to_painter_rect(square)
 
@@ -465,19 +468,19 @@ function ugui.colorpicker_draw(control, data)
             else
                 p:line(band.x, hue_marker, band.x + band.width, hue_marker)
             end
-            p:stroke(control.colorpicker_marker_border, {width = 3})
+            p:stroke(marker_border, {width = 3})
             p:begin_path()
             if band_is_horizontal then
                 p:line(hue_marker, band.y, hue_marker, band.y + band.height)
             else
                 p:line(band.x, hue_marker, band.x + band.width, hue_marker)
             end
-            p:stroke(control.colorpicker_marker_fill, {width = 1})
+            p:stroke(marker_fill, {width = 1})
             p:restore()
 
             p:begin_path()
             p:rect(band_painter_rect)
-            p:stroke(control.colorpicker_outline, {width = 1})
+            p:stroke(outline, {width = 1})
         end
 
         p:begin_path()
@@ -518,16 +521,15 @@ function ugui.colorpicker_draw(control, data)
         p:clip(square_painter_rect)
         p:begin_path()
         p:circle({x = marker_x - 5, y = marker_y - 5, w = 10, h = 10})
-        p:stroke(control.colorpicker_marker_border, {width = 2})
+        p:stroke(marker_border, {width = 2})
         p:begin_path()
         p:circle({x = marker_x - 3, y = marker_y - 3, w = 6, h = 6})
-        p:stroke(control.colorpicker_marker_fill, {width = 1})
+        p:stroke(marker_fill, {width = 1})
         p:restore()
 
         p:begin_path()
         p:rect(square_painter_rect)
-        p:stroke(control.is_enabled == false and control.colorpicker_disabled_outline or
-            control.colorpicker_outline, {width = 1})
+        p:stroke(outline, {width = 1})
     end
 end
 
@@ -536,7 +538,13 @@ ugui.colorpicker_base = {
     colorpicker_marker_border = '#000000',
     colorpicker_marker_fill = '#FFFFFFFF',
     colorpicker_outline = '#000000',
-    colorpicker_disabled_outline = '#808080',
+    states = {
+        [ugui.visual_states.disabled] = {
+            colorpicker_marker_border = '#808080',
+            colorpicker_marker_fill = '#CCCCCC',
+            colorpicker_outline = '#808080',
+        },
+    },
 
     hittest = colorpicker_hittest,
     draw = ugui.colorpicker_draw,
@@ -553,6 +561,9 @@ function ugui.colorpicker(control, fn)
         {'UguiRGBAF', control.color},
         {'UguiColorPickerShape?', control.shape},
         {'UguiColorPickerBandPosition?', control.band_position},
+        {'UguiColorSource', control.colorpicker_marker_border},
+        {'UguiColorSource', control.colorpicker_marker_fill},
+        {'UguiColorSource', control.colorpicker_outline},
     })
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
