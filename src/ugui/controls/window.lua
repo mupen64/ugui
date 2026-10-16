@@ -130,6 +130,105 @@ function ugui.window_draw(control, data)
     end
 end
 
+---@param control UguiWindow
+---@param data UguiControlData
+function ugui.window_logic(control, data)
+    local interaction = data.window_interaction
+    if not data.ugui_enabled or (interaction and
+            (interaction.resize and control.resizable == false or
+                not interaction.resize and control.draggable == false)) then
+        data.window_interaction = nil
+        data.new_position = nil
+        data.new_size = nil
+        data.event_rect_pending = nil
+    end
+
+    interaction = data.window_interaction
+    if not data.event_rect_pending then
+        if not interaction or interaction.resize then
+            data.new_position = nil
+        end
+        if not interaction or not interaction.resize then
+            data.new_size = nil
+        end
+    end
+    data.event_rect_pending = nil
+
+    local position = data.new_position
+    local size = data.new_size
+    local changed = position and (position.x ~= control.x or position.y ~= control.y)
+        or size and (size.x ~= control.w or size.y ~= control.h)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, not not changed)
+end
+
+local function window_event_position(e)
+    local rectangle = e.current_data.render_rect
+    return {x = rectangle.x + e.position.x, y = rectangle.y + e.position.y}
+end
+
+local function window_interaction_handlers(control, data, resize)
+    local function update(e)
+        local interaction = data.window_interaction
+        if not interaction or interaction.resize ~= resize then
+            return
+        end
+
+        local position = window_event_position(e)
+        local delta_x = position.x - interaction.mouse_position.x
+        local delta_y = position.y - interaction.mouse_position.y
+        interaction.moved = interaction.moved or delta_x ~= 0 or delta_y ~= 0
+        if interaction.moved then
+            local value = {
+                x = interaction.value.x + delta_x,
+                y = interaction.value.y + delta_y,
+            }
+            if resize then
+                local vertical = control.titlebar_position == 'left' or control.titlebar_position == 'right'
+                local titlebar_size = control.titlebar_size or 24
+                value.x = math.max(vertical and math.max(1, titlebar_size) or 1, value.x)
+                value.y = math.max(vertical and 1 or math.max(1, titlebar_size), value.y)
+                data.new_size = value
+            else
+                data.new_position = value
+            end
+            data.event_rect_pending = true
+        end
+        e.handled = true
+    end
+
+    return {
+        onmousedown = function(e)
+            if e.button ~= 0 or e.target.uid ~= e.current.uid or not data.ugui_enabled then
+                return
+            end
+            data.window_interaction = {
+                resize = resize,
+                mouse_position = window_event_position(e),
+                value = resize and {x = control.w, y = control.h} or {x = control.x, y = control.y},
+            }
+            data.new_position = nil
+            data.new_size = nil
+            e.handled = true
+        end,
+        onmousemove = update,
+        onmouseup = function(e)
+            if e.button ~= 0 then
+                return
+            end
+            update(e)
+            if data.window_interaction and data.window_interaction.resize == resize then
+                data.window_interaction = nil
+            end
+        end,
+        onfocuslost = function(e)
+            if e.target.uid == e.current.uid and data.window_interaction
+                and data.window_interaction.resize == resize then
+                data.window_interaction = nil
+            end
+        end,
+    }
+end
+
 ugui.window_base = {
     window_back_color = '#E1E1E1',
     window_border_color = '#ADADAD',
@@ -151,6 +250,7 @@ ugui.window_base = {
     },
     window_button_base = ugui.button_base,
     draw = ugui.window_draw,
+    logic = ugui.window_logic,
 }
 
 ---Places a Window.
@@ -223,8 +323,9 @@ function ugui.window(control, fn)
     local buttons_height = vertical_titlebar and button_size * button_count or titlebar_size
 
     local result = ugui.internal.control(control, 'window', function()
-        local is_enabled = ugui.internal.control_data[control.uid].ugui_enabled
-        ugui.panel({
+        local data = ugui.internal.control_data[control.uid]
+        local is_enabled = data.ugui_enabled
+        ugui.panel(ugui.internal.deep_merge(window_interaction_handlers(control, data, false), {
             uid = control.uid + window_uids.titlebar_panel,
             x = titlebar_rectangle.x,
             y = titlebar_rectangle.y,
@@ -232,7 +333,7 @@ function ugui.window(control, fn)
             h = titlebar_rectangle.height,
             stroke_style = {width = 1},
             hittestable = control.draggable ~= false,
-        }, function()
+        }), function()
             local title_start = 8
             if control.draggable ~= false then
                 local grip_rectangle = vertical_titlebar
@@ -313,7 +414,7 @@ function ugui.window(control, fn)
         }, fn)
 
         if control.resizable ~= false then
-            ugui.panel({
+            ugui.panel(ugui.internal.deep_merge(window_interaction_handlers(control, data, true), {
                 uid = control.uid + window_uids.resize_handle,
                 x = rectangle.width - resize_handle_size,
                 y = rectangle.height - resize_handle_size,
@@ -321,78 +422,15 @@ function ugui.window(control, fn)
                 h = resize_handle_size,
                 draw = window_draw_resize_handle,
                 hittestable = true,
-            })
+            }))
         end
     end)
 
     local data = ugui.internal.control_data[control.uid]
-    local dragging = control.draggable ~= false
-        and ugui.internal.mouse_captured_control == control.uid + window_uids.titlebar_panel
-    local new_position
-
-    if dragging then
-        if not data.drag_start_position then
-            data.drag_start_position = {x = control.x, y = control.y}
-            data.drag_start_mouse_position = {
-                x = ugui.internal.mouse_down_position.x,
-                y = ugui.internal.mouse_down_position.y,
-            }
-        end
-
-        local mouse_position = ugui.internal.environment.mouse_position
-        local delta_x = mouse_position.x - data.drag_start_mouse_position.x
-        local delta_y = mouse_position.y - data.drag_start_mouse_position.y
-        if delta_x ~= 0 or delta_y ~= 0 then
-            data.drag_moved = true
-        end
-        if data.drag_moved then
-            new_position = {
-                x = data.drag_start_position.x + delta_x,
-                y = data.drag_start_position.y + delta_y,
-            }
-        end
-    else
-        data.drag_start_position = nil
-        data.drag_start_mouse_position = nil
-        data.drag_moved = nil
-    end
-
-    local resizing = control.resizable ~= false
-        and ugui.internal.mouse_captured_control == control.uid + window_uids.resize_handle
-    local minimum_width = vertical_titlebar and math.max(1, titlebar_size) or 1
-    local minimum_height = vertical_titlebar and 1 or math.max(1, titlebar_size)
-    local new_size
-
-    if resizing then
-        if not data.resize_start_size then
-            data.resize_start_size = {x = rectangle.width, y = rectangle.height}
-            data.resize_start_mouse_position = {
-                x = ugui.internal.mouse_down_position.x,
-                y = ugui.internal.mouse_down_position.y,
-            }
-        end
-
-        local mouse_position = ugui.internal.environment.mouse_position
-        local delta_x = mouse_position.x - data.resize_start_mouse_position.x
-        local delta_y = mouse_position.y - data.resize_start_mouse_position.y
-        if delta_x ~= 0 or delta_y ~= 0 then
-            data.resize_moved = true
-        end
-        if data.resize_moved then
-            new_size = {
-                x = math.max(minimum_width, data.resize_start_size.x + delta_x),
-                y = math.max(minimum_height, data.resize_start_size.y + delta_y),
-            }
-        end
-    else
-        data.resize_start_size = nil
-        data.resize_start_mouse_position = nil
-        data.resize_moved = nil
-    end
 
     return {
-        new_position = new_position,
-        new_size = new_size,
+        new_position = data.new_position,
+        new_size = data.new_size,
         minimized = minimized,
         maximized = maximized,
         closed = closed,
