@@ -27,6 +27,49 @@ function ugui.internal.deep_merge(base, override)
     return result
 end
 
+---Merges an override table directly into the base.
+---@param base table The table to mutate.
+---@param override table? The table to merge into the base.
+---@return table # The original base table.
+function ugui.internal.fast_deep_merge(base, override)
+    if override == nil or base == override then
+        return base
+    end
+
+    local type, pairs = type, pairs
+    local target, source = base, override
+    local stack
+    local top = 0
+
+    while true do
+        for key, value in pairs(source) do
+            if type(value) == 'table' then
+                local current = target[key]
+                if type(current) == 'table' then
+                    if current ~= value then
+                        stack = stack or {}
+                        stack[top + 1] = current
+                        stack[top + 2] = value
+                        top = top + 2
+                    end
+                else
+                    target[key] = value
+                end
+            else
+                target[key] = value
+            end
+        end
+
+        if top == 0 then
+            return base
+        end
+
+        target, source = stack[top - 1], stack[top]
+        stack[top - 1], stack[top] = nil, nil
+        top = top - 2
+    end
+end
+
 ---Converts a color source to an RGBA float color.
 ---@param source UguiColorSource The color source.
 ---@return UguiRGBAF # The converted color.
@@ -134,7 +177,6 @@ function ugui.internal.color_source_to_painter_color(source)
         a = color.a,
     }
 end
-
 
 ---Converts an RGBA float color to the painter API's color table type.
 ---@param color UguiRGBAF

@@ -113,7 +113,7 @@ function ugui.tabcontrol(control, fn)
                     + control.tabcontrol_gap_y
             end
 
-            local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_base, {
+            local _, meta = ugui.toggle_button(ugui.internal.fast_deep_merge(control.tabcontrol_toggle_button_base, {
                 uid = current_uid,
                 is_enabled = data.ugui_enabled,
                 opacity = control.opacity,

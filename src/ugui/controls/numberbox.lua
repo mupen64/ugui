@@ -339,7 +339,7 @@ function ugui.numberbox(control, fn)
 
     }, function()
         if has_sign_button then
-            ugui.button(ugui.internal.deep_merge(control.numberbox_button_base, {
+            ugui.button(ugui.internal.fast_deep_merge(control.numberbox_button_base, {
                 uid = control.uid + numberbox_uids.button_1,
                 is_enabled = control.is_enabled,
                 opacity = control.opacity,
