@@ -54,16 +54,27 @@ end
 ---@param control CheckBox
 ---@param data UguiControlData
 function ugui.checkbox_logic(control, data)
-    data.checked = control.checked or false
-
-    local clicked = ugui.internal.clicked_control == control.uid
+    local clicked = data.event_checked_pending == true
     if clicked then
-        data.checked = not data.checked
+        data.event_checked_pending = nil
+    else
+        data.checked = control.checked or false
     end
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, clicked)
 
     data.primary = data.checked
+end
+
+---@param e UguiClickEvent
+function ugui.checkbox_click(e)
+    if e.button ~= 0 then return end
+
+    local data = e.current_data
+    data.checked = not data.checked
+    data.primary = data.checked
+    data.event_checked_pending = true
+    e.handled = true
 end
 
 ---Provides custom drawing for CheckBox.
@@ -104,6 +115,7 @@ ugui.checkbox_base = {
     },
     draw = ugui.checkbox_draw,
     logic = ugui.checkbox_logic,
+    onclick = ugui.checkbox_click,
 }
 
 ---Places a CheckBox.
