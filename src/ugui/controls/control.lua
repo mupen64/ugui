@@ -162,7 +162,7 @@ ugui.tooltip_style = {
 ---@field public states table<VisualState, UguiControlProps>? The current visual state's props are deep-merged over base props during rendering only, after layout and input. Missing states keep base props. Inheritable props also affect descendants. Does not change layout or input behavior.
 ---@field public draw (fun(control: UguiControl, data: UguiControlData))? Draws the control.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
----@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2)? Computes the desired size of a control given the specified constraints. By default, returns a zero size.
+---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2?)? Computes the desired content size given the constraints. Returning nil means using child extents. Must not mutate `control`.
 ---@field public logic (fun(control: UguiControl, data: UguiControlData))? Executes control logic. This should update `data.primary` and `data.signal_change` as needed.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing.
 ---@field public x (number|UguiUnit)? The control's x offset from its parent's origin. See `UguiUnit` for how to construct a complex unit. Defaults to `0`.

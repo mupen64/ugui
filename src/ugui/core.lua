@@ -567,6 +567,150 @@ function ugui.begin_frame(environment, core_properties)
     ugui.internal.scene_node_order = 0
 end
 
+local unconstrained_measure_constraint = {x = math.huge, y = math.huge}
+
+---@param control UguiControl
+---@param axis 'w'|'h'
+---@param extent number
+---@param padding number
+---@param intrinsic number
+---@return number
+local function arrange_dimension(control, axis, extent, padding, intrinsic)
+    local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
+    if is_auto_unit(control[axis]) then
+        local adjustment = expression and (expression.pixels or 0)
+            + (expression.percent or 0) * extent or 0
+        return intrinsic + adjustment + padding
+    end
+    local size = expression and resolve_unit(expression, extent) or control[axis]
+    control[axis] = size
+    return size + padding
+end
+
+local function include_scroll_descendants(descendant, owner_uid, content_right, content_bottom)
+    if descendant.control._ugui_scrollbar_owner_uid == owner_uid then
+        return content_right, content_bottom
+    end
+    local child_rect = ugui.internal.control_data[descendant.control.uid].render_rect
+    content_right = math.max(content_right, child_rect.x + child_rect.width)
+    content_bottom = math.max(content_bottom, child_rect.y + child_rect.height)
+    for i = 1, #descendant.children do
+        content_right, content_bottom = include_scroll_descendants(descendant.children[i], owner_uid,
+            content_right, content_bottom)
+    end
+    return content_right, content_bottom
+end
+
+local function update_scroll_metrics(node)
+    local control = node.control
+    local data = ugui.internal.control_data[control.uid]
+    local rectangle = data.render_rect
+    local content_right = rectangle.x + rectangle.width
+    local content_bottom = rectangle.y + rectangle.height
+
+    for i = 1, #node.children do
+        content_right, content_bottom = include_scroll_descendants(node.children[i], control.uid,
+            content_right, content_bottom)
+    end
+
+    if data.desired_size then
+        content_right = math.max(content_right, rectangle.x + data.desired_size.x)
+        content_bottom = math.max(content_bottom, rectangle.y + data.desired_size.y)
+    end
+
+    local content_width = math.max(rectangle.width, content_right - rectangle.x)
+    local content_height = math.max(rectangle.height, content_bottom - rectangle.y)
+    local scroll_x_enabled = control.x_overflow == 'scroll'
+    local scroll_y_enabled = control.y_overflow == 'scroll'
+    local thickness = ugui.scrollbar_base.scrollbar_thickness
+    local has_x_overflow = scroll_x_enabled and content_width > rectangle.width
+    local has_y_overflow = scroll_y_enabled and content_height > rectangle.height
+    local scrollbar_corner_padding = has_x_overflow and has_y_overflow and thickness or 0
+    local scrollable_width = content_width + scrollbar_corner_padding
+    local scrollable_height = content_height + scrollbar_corner_padding
+    data.ugui_scroll_content_width = scrollable_width
+    data.ugui_scroll_content_height = scrollable_height
+    data.ugui_scroll_range_x = scroll_x_enabled and math.max(0, scrollable_width - rectangle.width) or 0
+    data.ugui_scroll_range_y = scroll_y_enabled and math.max(0, scrollable_height - rectangle.height) or 0
+    data.ugui_scroll_has_x = has_x_overflow
+    data.ugui_scroll_has_y = has_y_overflow
+    data.ugui_scroll_x = data.ugui_scroll_has_x
+        and ugui.internal.clamp(data.ugui_scroll_x or 0, 0, 1) or 0
+    data.ugui_scroll_y = data.ugui_scroll_has_y
+        and ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1) or 0
+
+    for i = 1, #node.children do
+        local child = node.children[i]
+        local child_control = child.control
+        if child_control._ugui_scrollbar_owner_uid ~= control.uid then
+            goto continue
+        end
+
+        local horizontal = child_control._ugui_scrollbar_axis == 'x'
+        local has_overflow
+        local perpendicular_overflow
+        if horizontal then
+            has_overflow = data.ugui_scroll_has_x
+            perpendicular_overflow = data.ugui_scroll_has_y
+        else
+            has_overflow = data.ugui_scroll_has_y
+            perpendicular_overflow = data.ugui_scroll_has_x
+        end
+        local child_data = ugui.internal.control_data[child_control.uid]
+        local corner_inset = horizontal and perpendicular_overflow and thickness or 0
+        local bar_length = has_overflow and math.max(0,
+            (horizontal and rectangle.width or rectangle.height) - corner_inset) or 0
+        local bar_thickness = has_overflow and math.min(thickness,
+            horizontal and rectangle.height or rectangle.width) or 0
+        local value = horizontal and data.ugui_scroll_x or data.ugui_scroll_y
+        local content_size = horizontal and scrollable_width or scrollable_height
+        local ratio = content_size > 0 and math.min(1, bar_length / content_size) or 1
+
+        child_control.x = horizontal and 0 or math.max(0, rectangle.width - bar_thickness)
+        child_control.y = horizontal and math.max(0, rectangle.height - bar_thickness) or 0
+        child_control.w = horizontal and bar_length or bar_thickness
+        child_control.h = horizontal and bar_thickness or bar_length
+        child_control.value = value
+        child_control.ratio = ratio
+        child_control.hittestable = has_overflow == true
+        child_data.render_rect.x = rectangle.x + child_control.x
+        child_data.render_rect.y = rectangle.y + child_control.y
+        child_data.render_rect.width = child_control.w
+        child_data.render_rect.height = child_control.h
+        child_data.value = value
+        child_data.primary = value
+        ::continue::
+    end
+
+    for i = 1, #node.children do
+        update_scroll_metrics(node.children[i])
+    end
+end
+
+local function apply_scroll_offsets(node, offset_x, offset_y)
+    local control = node.control
+    local data = ugui.internal.control_data[control.uid]
+    data.render_rect.x = data.render_rect.x - offset_x
+    data.render_rect.y = data.render_rect.y - offset_y
+
+    local own_offset_x = control.x_overflow == 'scroll'
+        and (data.ugui_scroll_range_x or 0) * (data.ugui_scroll_x or 0) or 0
+    local own_offset_y = control.y_overflow == 'scroll'
+        and (data.ugui_scroll_range_y or 0) * (data.ugui_scroll_y or 0) or 0
+    local child_offset_x = offset_x + own_offset_x
+    local child_offset_y = offset_y + own_offset_y
+    for i = 1, #node.children do
+        local child = node.children[i]
+        if child.control._ugui_scrollbar_owner_uid == control.uid then
+            apply_scroll_offsets(child, offset_x, offset_y)
+            goto continue
+        end
+
+        apply_scroll_offsets(child, child_offset_x, child_offset_y)
+        ::continue::
+    end
+end
+
 --- Ends the current frame.
 function ugui.end_frame()
     if not ugui.internal.frame_in_progress then
@@ -578,17 +722,6 @@ function ugui.end_frame()
         ugui.internal.add_debug_overlay_controls()
     end
 
-    ---@param control UguiControl?
-    ---@return number pl, number pr, number pt, number pb
-    local function normalize_padding(control)
-        if not control then return 0, 0, 0, 0 end
-        local p = control.p
-        if p then return p, p, p, p end
-        local px, py = control.px, control.py
-        return px or control.pl or 0, px or control.pr or 0,
-            py or control.pt or 0, py or control.pb or 0
-    end
-
     local section_start = ugui.DEBUG and os.clock()
 
     -- Measure
@@ -598,43 +731,46 @@ function ugui.end_frame()
         local data = ugui.internal.control_data[control.uid]
         local rect = data.render_rect
 
-
         local width_expression = control._w_expression
         local height_expression = control._h_expression
+        local x_expression = control._x_expression
+        local y_expression = control._y_expression
+        local width_percent = width_expression and (width_expression.percent or 0) or 0
+        local height_percent = height_expression and (height_expression.percent or 0) or 0
+
+        local parent_width, definite_width = 0, true
+        local parent_height, definite_height = 0, true
+        if width_percent ~= 0 or x_expression then
+            parent_width, definite_width = parent_content_extent(node.parent, 'x')
+        end
+        if height_percent ~= 0 or y_expression then
+            parent_height, definite_height = parent_content_extent(node.parent, 'y')
+        end
         if width_expression and not is_auto_unit(width_expression) then
-            local extent = width_expression.percent == 0 and 0
-                or parent_content_extent(node.parent, 'x')
+            local extent = width_percent == 0 and 0 or parent_width
             control.w = resolve_unit(width_expression, extent)
         end
         if height_expression and not is_auto_unit(height_expression) then
-            local extent = height_expression.percent == 0 and 0
-                or parent_content_extent(node.parent, 'y')
+            local extent = height_percent == 0 and 0 or parent_height
             control.h = resolve_unit(height_expression, extent)
         end
 
         -- Reused controls may still have last frame's arranged percentage positions.
-        if control._x_expression then
-            control.x = resolve_unit(control._x_expression, parent_content_extent(node.parent, 'x'))
+        if x_expression then
+            control.x = resolve_unit(x_expression, parent_width)
         end
-        if control._y_expression then
-            control.y = resolve_unit(control._y_expression, parent_content_extent(node.parent, 'y'))
+        if y_expression then
+            control.y = resolve_unit(y_expression, parent_height)
         end
-
         local desired_size
         if control.measure then
-            desired_size = control.measure(control, {x = math.huge, y = math.huge})
+            desired_size = control.measure(control, unconstrained_measure_constraint)
         end
         data.desired_size = desired_size
 
-        local intrinsic_width, intrinsic_height = false, false
-        if width_expression and (width_expression.percent or 0) ~= 0 then
-            local _, definite_width = parent_content_extent(node.parent, 'x')
-            intrinsic_width = not definite_width
-        end
-        if height_expression and (height_expression.percent or 0) ~= 0 then
-            local _, definite_height = parent_content_extent(node.parent, 'y')
-            intrinsic_height = not definite_height
-        end
+        -- Percentages under indefinite parents contribute intrinsic content during measurement.
+        local intrinsic_width = width_percent ~= 0 and not definite_width
+        local intrinsic_height = height_percent ~= 0 and not definite_height
         local auto_width = is_auto_unit(control.w) or intrinsic_width
         local auto_height = is_auto_unit(control.h) or intrinsic_height
         local content_width, content_height = 0, 0
@@ -642,24 +778,26 @@ function ugui.end_frame()
             content_width = desired_size.x
             content_height = desired_size.y
         elseif auto_width or auto_height then
+            local stack = control.stack
+            local stack_gap = control.stack_gap or 0
             local stack_extent = 0
             for i = 1, #node.children do
                 local child = node.children[i].control
                 local child_rect = ugui.internal.control_data[child.uid].render_rect
-                if control.stack and i > 1 then
-                    stack_extent = stack_extent + (control.stack_gap or 0)
+                if stack and i > 1 then
+                    stack_extent = stack_extent + stack_gap
                 end
-                if control.stack == 'h' then
+                if stack == 'h' then
                     stack_extent = stack_extent + child.x + child_rect.width
-                elseif control.stack == 'v' then
+                elseif stack == 'v' then
                     stack_extent = stack_extent + child.y + child_rect.height
                 end
                 if auto_width then
-                    content_width = control.stack == 'h' and math.max(content_width, stack_extent)
+                    content_width = stack == 'h' and math.max(content_width, stack_extent)
                         or math.max(content_width, child.x + child_rect.width)
                 end
                 if auto_height then
-                    content_height = control.stack == 'v' and math.max(content_height, stack_extent)
+                    content_height = stack == 'v' and math.max(content_height, stack_extent)
                         or math.max(content_height, child.y + child_rect.height)
                 end
             end
@@ -671,9 +809,8 @@ function ugui.end_frame()
             local adjustment = 0
             if width_expression and (is_auto_unit(width_expression) or intrinsic_width) then
                 local pixels = width_expression.pixels or 0
-                local percent = width_expression.percent or 0
-                local extent = percent == 0 and 0 or parent_content_extent(node.parent, 'x')
-                adjustment = pixels + percent * extent
+                local extent = width_percent == 0 and 0 or parent_width
+                adjustment = pixels + width_percent * extent
             end
             rect.width = content_width + adjustment
         else
@@ -683,18 +820,16 @@ function ugui.end_frame()
             local adjustment = 0
             if height_expression and (is_auto_unit(height_expression) or intrinsic_height) then
                 local pixels = height_expression.pixels or 0
-                local percent = height_expression.percent or 0
-                local extent = percent == 0 and 0 or parent_content_extent(node.parent, 'y')
-                adjustment = pixels + percent * extent
+                local extent = height_percent == 0 and 0 or parent_height
+                adjustment = pixels + height_percent * extent
             end
             rect.height = content_height + adjustment
         else
             rect.height = control.h
         end
 
-        local pl, pr, pt, pb = normalize_padding(control)
-        rect.width = rect.width + pl + pr
-        rect.height = rect.height + pt + pb
+        rect.width = rect.width + data.ugui_padding_left + data.ugui_padding_right
+        rect.height = rect.height + data.ugui_padding_top + data.ugui_padding_bottom
         if measure_start then
             ugui.internal.record_control_measure_time(control.uid, measure_start)
         end
@@ -704,18 +839,6 @@ function ugui.end_frame()
         section_start = os.clock()
     end
 
-    local function arrange_dimension(control, axis, extent, padding, intrinsic)
-        local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
-        if is_auto_unit(control[axis]) then
-            local adjustment = expression and (expression.pixels or 0)
-                + (expression.percent or 0) * extent or 0
-            return intrinsic + adjustment + padding
-        end
-        local size = expression and resolve_unit(expression, extent) or control[axis]
-        control[axis] = size
-        return size + padding
-    end
-
     local window_rect = {
         x = 0,
         y = 0,
@@ -723,47 +846,47 @@ function ugui.end_frame()
         height = ugui.internal.environment.window_size.y,
     }
     ugui.internal.foreach_scene_node(function(node)
-        local data = ugui.internal.control_data[node.control.uid]
+        local control = node.control
+        local data = ugui.internal.control_data[control.uid]
+        local rect = data.render_rect
         local parent_control = node.parent and node.parent.control
-        local pl, pr, pt, pb = normalize_padding(parent_control)
-
-        local parent_render_rect
+        local pl, pr, pt, pb = 0, 0, 0, 0
+        local parent_render_rect = window_rect
         if parent_control then
-            parent_render_rect = ugui.internal.control_data[parent_control.uid].render_rect
-        else
-            parent_render_rect = window_rect
+            local parent_data = ugui.internal.control_data[parent_control.uid]
+            parent_render_rect = parent_data.render_rect
+            pl, pr = parent_data.ugui_padding_left, parent_data.ugui_padding_right
+            pt, pb = parent_data.ugui_padding_top, parent_data.ugui_padding_bottom
         end
         local parent_width = parent_render_rect.width - pl - pr
         local parent_height = parent_render_rect.height - pt - pb
 
-        local control = node.control
-        local own_pl, own_pr, own_pt, own_pb = normalize_padding(control)
-        data.render_rect.width = arrange_dimension(control, 'w', parent_width,
-            own_pl + own_pr, data.intrinsic_size.x)
-        data.render_rect.height = arrange_dimension(control, 'h', parent_height,
-            own_pt + own_pb, data.intrinsic_size.y)
+        rect.width = arrange_dimension(control, 'w', parent_width,
+            data.ugui_padding_left + data.ugui_padding_right, data.intrinsic_size.x)
+        rect.height = arrange_dimension(control, 'h', parent_height,
+            data.ugui_padding_top + data.ugui_padding_bottom, data.intrinsic_size.y)
 
-        local x_expression = node.control._x_expression
-        local y_expression = node.control._y_expression
+        local x_expression = control._x_expression
+        local y_expression = control._y_expression
         if x_expression then
-            node.control.x = resolve_unit(x_expression, parent_width)
+            control.x = resolve_unit(x_expression, parent_width)
         end
         if y_expression then
-            node.control.y = resolve_unit(y_expression, parent_height)
+            control.y = resolve_unit(y_expression, parent_height)
         end
         local x, y = control.x, control.y
         if parent_control and parent_control.stack then
             local offset = node.parent.stack_offset or 0
             if parent_control.stack == 'h' then
                 x = offset + x
-                node.parent.stack_offset = x + data.render_rect.width + (parent_control.stack_gap or 0)
+                node.parent.stack_offset = x + rect.width + (parent_control.stack_gap or 0)
             else
                 y = offset + y
-                node.parent.stack_offset = y + data.render_rect.height + (parent_control.stack_gap or 0)
+                node.parent.stack_offset = y + rect.height + (parent_control.stack_gap or 0)
             end
         end
-        data.render_rect.x = x + parent_render_rect.x + pl
-        data.render_rect.y = y + parent_render_rect.y + pt
+        rect.x = x + parent_render_rect.x + pl
+        rect.y = y + parent_render_rect.y + pt
         node.stack_offset = 0
     end)
     if section_start then
@@ -771,125 +894,8 @@ function ugui.end_frame()
         section_start = os.clock()
     end
 
-    local function include_scroll_descendants(descendant, owner_uid, content_right, content_bottom)
-        if descendant.control._ugui_scrollbar_owner_uid == owner_uid then
-            return content_right, content_bottom
-        end
-        local child_rect = ugui.internal.control_data[descendant.control.uid].render_rect
-        content_right = math.max(content_right, child_rect.x + child_rect.width)
-        content_bottom = math.max(content_bottom, child_rect.y + child_rect.height)
-        for i = 1, #descendant.children do
-            content_right, content_bottom = include_scroll_descendants(descendant.children[i], owner_uid,
-                content_right, content_bottom)
-        end
-        return content_right, content_bottom
-    end
-
-    local function update_scroll_metrics(node)
-        local control = node.control
-        local data = ugui.internal.control_data[control.uid]
-        local rectangle = data.render_rect
-        local content_right = rectangle.x + rectangle.width
-        local content_bottom = rectangle.y + rectangle.height
-
-        for i = 1, #node.children do
-            content_right, content_bottom = include_scroll_descendants(node.children[i], control.uid,
-                content_right, content_bottom)
-        end
-
-        if data.desired_size then
-            content_right = math.max(content_right, rectangle.x + data.desired_size.x)
-            content_bottom = math.max(content_bottom, rectangle.y + data.desired_size.y)
-        end
-
-        local content_width = math.max(rectangle.width, content_right - rectangle.x)
-        local content_height = math.max(rectangle.height, content_bottom - rectangle.y)
-        local scroll_x_enabled = control.x_overflow == 'scroll'
-        local scroll_y_enabled = control.y_overflow == 'scroll'
-        local thickness = ugui.scrollbar_base.scrollbar_thickness
-        local has_x_overflow = scroll_x_enabled and content_width > rectangle.width
-        local has_y_overflow = scroll_y_enabled and content_height > rectangle.height
-        local scrollbar_corner_padding = has_x_overflow and has_y_overflow and thickness or 0
-        local scrollable_width = content_width + scrollbar_corner_padding
-        local scrollable_height = content_height + scrollbar_corner_padding
-        data.ugui_scroll_content_width = scrollable_width
-        data.ugui_scroll_content_height = scrollable_height
-        data.ugui_scroll_range_x = scroll_x_enabled and math.max(0, scrollable_width - rectangle.width) or 0
-        data.ugui_scroll_range_y = scroll_y_enabled and math.max(0, scrollable_height - rectangle.height) or 0
-        data.ugui_scroll_has_x = has_x_overflow
-        data.ugui_scroll_has_y = has_y_overflow
-        data.ugui_scroll_x = data.ugui_scroll_has_x
-            and ugui.internal.clamp(data.ugui_scroll_x or 0, 0, 1) or 0
-        data.ugui_scroll_y = data.ugui_scroll_has_y
-            and ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1) or 0
-
-        for i = 1, #node.children do
-            local child = node.children[i]
-            local child_control = child.control
-            if child_control._ugui_scrollbar_owner_uid == control.uid then
-                local horizontal = child_control._ugui_scrollbar_axis == 'x'
-                local has_overflow
-                local perpendicular_overflow
-                if horizontal then
-                    has_overflow = data.ugui_scroll_has_x
-                    perpendicular_overflow = data.ugui_scroll_has_y
-                else
-                    has_overflow = data.ugui_scroll_has_y
-                    perpendicular_overflow = data.ugui_scroll_has_x
-                end
-                local child_data = ugui.internal.control_data[child_control.uid]
-                local corner_inset = horizontal and perpendicular_overflow and thickness or 0
-                local bar_length = has_overflow and math.max(0,
-                    (horizontal and rectangle.width or rectangle.height) - corner_inset) or 0
-                local bar_thickness = has_overflow and math.min(thickness,
-                    horizontal and rectangle.height or rectangle.width) or 0
-                local value = horizontal and data.ugui_scroll_x or data.ugui_scroll_y
-                local content_size = horizontal and scrollable_width or scrollable_height
-                local ratio = content_size > 0 and math.min(1, bar_length / content_size) or 1
-
-                child_control.x = horizontal and 0 or math.max(0, rectangle.width - bar_thickness)
-                child_control.y = horizontal and math.max(0, rectangle.height - bar_thickness) or 0
-                child_control.w = horizontal and bar_length or bar_thickness
-                child_control.h = horizontal and bar_thickness or bar_length
-                child_control.value = value
-                child_control.ratio = ratio
-                child_control.hittestable = has_overflow == true
-                child_data.render_rect.x = rectangle.x + child_control.x
-                child_data.render_rect.y = rectangle.y + child_control.y
-                child_data.render_rect.width = child_control.w
-                child_data.render_rect.height = child_control.h
-                child_data.value = value
-                child_data.primary = value
-            end
-        end
-
-        for i = 1, #node.children do
-            update_scroll_metrics(node.children[i])
-        end
-    end
-
     for i = 1, #ugui.internal.scene_root.children do
         update_scroll_metrics(ugui.internal.scene_root.children[i])
-    end
-
-    local function apply_scroll_offsets(node, offset_x, offset_y)
-        local control = node.control
-        local data = ugui.internal.control_data[control.uid]
-        data.render_rect.x = data.render_rect.x - offset_x
-        data.render_rect.y = data.render_rect.y - offset_y
-
-        local own_offset_x = control.x_overflow == 'scroll'
-            and (data.ugui_scroll_range_x or 0) * (data.ugui_scroll_x or 0) or 0
-        local own_offset_y = control.y_overflow == 'scroll'
-            and (data.ugui_scroll_range_y or 0) * (data.ugui_scroll_y or 0) or 0
-        for i = 1, #node.children do
-            local child = node.children[i]
-            if child.control._ugui_scrollbar_owner_uid == control.uid then
-                apply_scroll_offsets(child, offset_x, offset_y)
-            else
-                apply_scroll_offsets(child, offset_x + own_offset_x, offset_y + own_offset_y)
-            end
-        end
     end
 
     for i = 1, #ugui.internal.scene_root.children do

@@ -24,6 +24,10 @@
 ---@class ControlData
 ---@field public render_rect UguiRect
 ---@field public desired_size UguiVector2?
+---@field public ugui_padding_left number
+---@field public ugui_padding_right number
+---@field public ugui_padding_top number
+---@field public ugui_padding_bottom number
 
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
@@ -1091,7 +1095,6 @@ function ugui.internal.resolve_control_visual_props(control)
     return ugui.internal.deep_merge(control, props)
 end
 
-
 local reserved_control_uids = {
     [ugui.internal.context_menu_uid] = true,
     [ugui.internal.tooltip_uid] = true,
@@ -1216,6 +1219,13 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             error(error_message, 0)
         end
     end
+
+    -- Keep shorthand inputs intact so padding can be recomputed when a control is reused.
+    local p, px, py = control.p, control.px, control.py
+    control_data.ugui_padding_left = p or px or control.pl or 0
+    control_data.ugui_padding_right = p or px or control.pr or 0
+    control_data.ugui_padding_top = p or py or control.pt or 0
+    control_data.ugui_padding_bottom = p or py or control.pb or 0
 
     local function place_overflow_scrollbar(axis, uid_offset)
         local is_horizontal = axis == 'x'
