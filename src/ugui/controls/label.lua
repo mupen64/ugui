@@ -11,28 +11,20 @@
 ---@field public fit boolean? Whether text is scaled to fit control bounds.
 ---@field public align_x UguiAlignment? Horizontal text alignment.
 ---@field public align_y UguiAlignment? Vertical text alignment.
-
----A label that contains text. Color is provided via `UguiControl.text_color`.
-
-local function label_get_text_properties(control)
-    return {
-        text_color = ugui.internal.get_inherited_prop_value(control, 'text_color'),
-        font_size = ugui.internal.get_inherited_prop_value(control, 'font_size'),
-        font_name = ugui.internal.get_inherited_prop_value(control, 'font_name'),
-        icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size'),
-        plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext'),
-    }
-end
+---A label that contains text.
 
 ugui.internal.register_validator('Label', function(control)
-    local properties = label_get_text_properties(control)
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local text_color<const> = ugui.internal.get_inherited_prop_value(control, 'text_color')
+    local font_size<const> = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local font_name<const> = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local icon_size<const> = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local plaintext<const> = ugui.internal.get_inherited_prop_value(control, 'plaintext')
     ugui.internal.validate_many({
         {'string', control.text},
-        {'UguiColorSource', properties.text_color},
-        {'number?', properties.font_size},
-        {'string?', properties.font_name},
-        {'number', properties.icon_size},
+        {'UguiColorSource', text_color},
+        {'number?', font_size},
+        {'string?', font_name},
+        {'number', icon_size},
         {'number?', control.align_x},
         {'number?', control.align_y},
         {'boolean?', control.wrap},
@@ -43,14 +35,17 @@ ugui.internal.register_validator('Label', function(control)
 end)
 
 local label_measure = function(control, constraint)
-    local properties = label_get_text_properties(control)
+    local plaintext<const> = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local font_name<const> = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size<const> = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local icon_size<const> = ugui.internal.get_inherited_prop_value(control, 'icon_size')
 
     return ugui.internal.compute_rich_text(
         control.text,
-        properties.plaintext,
-        properties.font_name,
-        properties.font_size,
-        properties.icon_size
+        plaintext,
+        font_name,
+        font_size,
+        icon_size
     ).size
 end
 
@@ -64,18 +59,22 @@ end
 ---@param control Label
 ---@param data UguiControlData
 function ugui.label_draw(control, data)
-    local properties = label_get_text_properties(control)
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+    local text_color<const> = ugui.internal.get_inherited_prop_value(control, 'text_color')
+    local plaintext<const> = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local font_name<const> = ugui.internal.get_inherited_prop_value(control, 'font_name')
+    local font_size<const> = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local icon_size<const> = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local text_antialiased<const> = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
     ugui.internal.draw_rich_text({
         rectangle = data.render_rect,
         align_x = control.align_x,
         align_y = control.align_y,
         text = control.text,
-        color = properties.text_color,
-        plaintext = properties.plaintext,
-        font_name = properties.font_name,
-        font_size = properties.font_size,
-        icon_size = properties.icon_size,
+        color = text_color,
+        plaintext = plaintext,
+        font_name = font_name,
+        font_size = font_size,
+        icon_size = icon_size,
         text_antialiased = text_antialiased,
         wrap = control.wrap,
         fit = control.fit,
@@ -84,6 +83,7 @@ function ugui.label_draw(control, data)
 end
 
 ugui.label_base = {
+    hittestable = false,
     draw = ugui.label_draw,
     measure = label_measure,
 }
@@ -93,9 +93,6 @@ ugui.label_base = {
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 function ugui.label(control, fn)
-    if control.hittestable == nil then
-        control.hittestable = false
-    end
     control = ugui.internal.deep_merge(ugui.label_base, control)
     ugui.internal.validate('Label', control)
 
