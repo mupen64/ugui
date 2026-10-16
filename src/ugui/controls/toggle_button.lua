@@ -36,17 +36,27 @@ end
 ---@param control ToggleButton
 ---@param data UguiControlData
 function ugui.toggle_button_logic(control, data)
-    data.is_checked = control.is_checked
-
-    local pressed = ugui.internal.clicked_control == control.uid
-
-    if pressed then
-        data.is_checked = not data.is_checked
+    if data.event_is_checked_pending then
+        data.event_is_checked_pending = nil
+    else
+        data.is_checked = control.is_checked or false
     end
 
-    data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
+    data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
+        data.is_checked ~= (control.is_checked or false))
 
     data.primary = data.is_checked
+end
+
+---@param e UguiClickEvent
+function ugui.toggle_button_click(e)
+    if e.button ~= 0 then return end
+
+    local data = e.current_data
+    data.is_checked = not data.is_checked
+    data.primary = data.is_checked
+    data.event_is_checked_pending = true
+    e.handled = true
 end
 
 ---Provides custom drawing for ToggleButton.
@@ -80,6 +90,7 @@ ugui.toggle_button_base = {
     states = ugui.button_base.states,
     draw = ugui.toggle_button_draw,
     logic = ugui.toggle_button_logic,
+    onclick = ugui.toggle_button_click,
 }
 
 ---Places a ToggleButton.
