@@ -325,7 +325,7 @@ function ugui.window(control, fn)
     local result = ugui.internal.control(control, 'window', function()
         local data = ugui.internal.control_data[control.uid]
         local is_enabled = data.ugui_enabled
-        ugui.panel(ugui.internal.fast_deep_merge(window_interaction_handlers(control, data, false), {
+        ugui.panel(ugui.internal.deep_merge(window_interaction_handlers(control, data, false), {
             uid = control.uid + window_uids.titlebar_panel,
             x = titlebar_rectangle.x,
             y = titlebar_rectangle.y,
@@ -386,7 +386,7 @@ function ugui.window(control, fn)
                     width = button_size,
                     height = titlebar_size,
                 }
-                local pressed = ugui.button(ugui.internal.fast_deep_merge(control.window_button_base, {
+                local pressed = ugui.button(ugui.internal.deep_merge(control.window_button_base, {
                     uid = control.uid + button.uid,
                     x = button_rectangle.x,
                     y = button_rectangle.y,
@@ -414,7 +414,7 @@ function ugui.window(control, fn)
         }, fn)
 
         if control.resizable ~= false then
-            ugui.panel(ugui.internal.fast_deep_merge(window_interaction_handlers(control, data, true), {
+            ugui.panel(ugui.internal.deep_merge(window_interaction_handlers(control, data, true), {
                 uid = control.uid + window_uids.resize_handle,
                 x = rectangle.width - resize_handle_size,
                 y = rectangle.height - resize_handle_size,

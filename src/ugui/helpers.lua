@@ -15,59 +15,21 @@ function ugui.internal.deep_merge(base, override)
 
     local result = {}
     for key, value in pairs(base) do
-        result[key] = type(value) == 'table' and ugui.internal.deep_merge(value, {}) or value
+        local override_value = override[key]
+        if override_value == nil then
+            result[key] = type(value) == 'table' and ugui.internal.deep_merge(value, {}) or value
+        elseif type(value) == 'table' and type(override_value) == 'table' then
+            result[key] = ugui.internal.deep_merge(value, override_value)
+        else
+            result[key] = override_value
+        end
     end
     for key, value in pairs(override) do
-        if type(value) == 'table' and type(result[key]) == 'table' then
-            result[key] = ugui.internal.deep_merge(result[key], value)
-        else
+        if base[key] == nil then
             result[key] = value
         end
     end
     return result
-end
-
----Merges an override table directly into the base.
----@param base table The table to mutate.
----@param override table? The table to merge into the base.
----@return table # The original base table.
-function ugui.internal.fast_deep_merge(base, override)
-    if override == nil or base == override then
-        return base
-    end
-
-    local type, pairs = type, pairs
-    local target, source = base, override
-    local stack
-    local top = 0
-
-    while true do
-        for key, value in pairs(source) do
-            if type(value) == 'table' then
-                local current = target[key]
-                if type(current) == 'table' then
-                    if current ~= value then
-                        stack = stack or {}
-                        stack[top + 1] = current
-                        stack[top + 2] = value
-                        top = top + 2
-                    end
-                else
-                    target[key] = value
-                end
-            else
-                target[key] = value
-            end
-        end
-
-        if top == 0 then
-            return base
-        end
-
-        target, source = stack[top - 1], stack[top]
-        stack[top - 1], stack[top] = nil, nil
-        top = top - 2
-    end
 end
 
 ---Converts a color source to an RGBA float color.

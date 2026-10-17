@@ -157,7 +157,7 @@ function ugui.spinner(control, fn)
         data = ugui.internal.control_data[control.uid]
         value = data.value
 
-        local new_text = ugui.textbox(ugui.internal.fast_deep_merge(control.spinner_textbox_base, {
+        local new_text = ugui.textbox(ugui.internal.deep_merge(control.spinner_textbox_base, {
             uid = textbox_uid,
             w = ugui.pct(1),
             h = ugui.pct(1),
@@ -173,7 +173,7 @@ function ugui.spinner(control, fn)
         data.event_text = nil
 
         if control.is_horizontal then
-            ugui.button(ugui.internal.fast_deep_merge(control.spinner_button_base, {
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                 uid = button_1_uid,
                 is_enabled = data.ugui_enabled and value ~= control.minimum_value,
                 x = ugui.pct(1),
@@ -183,7 +183,7 @@ function ugui.spinner(control, fn)
                 onclick = button_click(-1),
             }))
 
-            ugui.button(ugui.internal.fast_deep_merge(control.spinner_button_base, {
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                 uid = button_2_uid,
                 is_enabled = data.ugui_enabled and value ~= control.maximum_value,
                 x = ugui.pct(1) + ugui.px(button_size),
@@ -193,7 +193,7 @@ function ugui.spinner(control, fn)
                 onclick = button_click(1),
             }))
         else
-            ugui.button(ugui.internal.fast_deep_merge(control.spinner_button_base, {
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                 uid = button_1_uid,
                 is_enabled = data.ugui_enabled and value ~= control.maximum_value,
                 x = ugui.pct(1),
@@ -203,7 +203,7 @@ function ugui.spinner(control, fn)
                 onclick = button_click(1),
             }))
 
-            ugui.button(ugui.internal.fast_deep_merge(control.spinner_button_base, {
+            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
                 uid = button_2_uid,
                 is_enabled = data.ugui_enabled and value ~= control.minimum_value,
                 x = ugui.pct(1),

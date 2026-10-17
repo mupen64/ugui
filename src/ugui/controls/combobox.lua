@@ -259,7 +259,7 @@ function ugui.combobox(control, fn)
         if control.editable then
             local selected_index = combobox_selected_index(data)
             local current_text = (data.search_text or control.items[selected_index]) or ''
-            local search_text = ugui.textbox(ugui.internal.fast_deep_merge(control.combobox_textbox_base, {
+            local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_base, {
                 uid = textbox_uid,
                 w = ugui.pct(1) - ugui.px(button_size),
                 h = ugui.pct(1),
@@ -268,7 +268,7 @@ function ugui.combobox(control, fn)
                 text = current_text,
             }))
 
-            ugui.button(ugui.internal.fast_deep_merge(control.combobox_button_base, {
+            ugui.button(ugui.internal.deep_merge(control.combobox_button_base, {
                 uid = button_uid,
                 x = ugui.pct(1) - ugui.px(button_size),
                 w = ugui.px(button_size),
@@ -354,7 +354,7 @@ function ugui.combobox(control, fn)
         -- FIXME: Reimplement out-of-bounds avoidance for tall/wide listboxes that'd escape window_size
 
         -- Parent the listbox to the scene root to avoid drawing priority issues
-        local listbox = ugui.internal.fast_deep_merge(control.combobox_listbox_base, {
+        local listbox = ugui.internal.deep_merge(control.combobox_listbox_base, {
             uid = listbox_uid,
             x = render_rect.x,
             y = render_rect.y + render_rect.height,
