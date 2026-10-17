@@ -11,8 +11,6 @@
 
 ---@class Environment
 ---@field public mouse_position { x: number, y: number } The mouse position.
----@field public wheel number? **DEPRECATED**, use `mouse_events` instead. The mouse wheel delta.
----@field public is_primary_down boolean? Whether the primary mouse button is being pressed.
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
 ---@field public mouse_events MouseEventArgs[] The mouse events that happened since the last frame.
 ---@field public scale number? The global GUI scale. Defaults to 1.
@@ -453,6 +451,8 @@ function ugui.begin_frame(environment, core_properties)
         error('begin_frame() requires a core properties table as its second argument.', 2)
     end
 
+    ugui.internal.assert(environment.mouse_events ~= nil, 'environment.mouse_events must be provided')
+
     local function assert_core_property(property, expected_type)
         assert(type(core_properties[property]) == expected_type,
             string.format('core_properties.%s must be a %s.', property, expected_type))
@@ -490,28 +490,19 @@ function ugui.begin_frame(environment, core_properties)
         environment.window_size = {x = math.maxinteger, y = math.maxinteger}
     end
 
-    -- Compute scroll delta.
     local scroll_delta = {x = 0, y = 0}
-    if environment.mouse_events then
-        for i = 1, #environment.mouse_events, 1 do
-            local e = environment.mouse_events[i]
-            if e.x_wheel ~= nil then
-                scroll_delta.x = scroll_delta.x + ugui.internal.sign(e.x_wheel)
-            end
-            if e.y_wheel ~= nil then
-                scroll_delta.y = scroll_delta.y + ugui.internal.sign(e.y_wheel)
-            end
+    for i = 1, #environment.mouse_events do
+        local e = environment.mouse_events[i]
+        if e.x_wheel ~= nil then
+            scroll_delta.x = scroll_delta.x + ugui.internal.sign(e.x_wheel)
         end
-    elseif environment.wheel ~= nil then
-        scroll_delta = {x = 0, y = ugui.internal.sign(environment.wheel)}
+        if e.y_wheel ~= nil then
+            scroll_delta.y = scroll_delta.y + ugui.internal.sign(e.y_wheel)
+        end
     end
 
     ---@diagnostic disable-next-line: inject-field
     environment._scroll_delta = scroll_delta
-
-    if not environment.mouse_events then
-        environment.mouse_events = {}
-    end
 
     -- Replace paste operations with synthetic type events.
     local clipboard_text

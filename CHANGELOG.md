@@ -29,7 +29,7 @@ ugui.listbox_base = {
 }
 ```
 
-These base tables are just merged into the control table passed into the respective placement function (e.g. `ugui.button`), which allows you to override certain styling variables. 
+These base tables are just merged into the control table passed into the respective placement function (e.g. `ugui.button`), which allows you to override certain styling variables.
 
 This mechanism replaces styler mixins. Unlike styler mixins, the override applies only to the affected control, not its children. If you want children to be affected too, just modify the base directly, like `ugui.listbox_base.listbox_item_height = 24`.
 
@@ -128,6 +128,10 @@ Replace `UguiControl.rectangle` with the individual fields `x/y/w/h`. They're al
 #### `Panel` is now hittestable by default
 
 Ditto.
+
+#### `Environment.wheel` and `Environment.is_primary_down` have been removed
+
+Use only `Environment.mouse_events`.
 
 #### Property inheritance
 

@@ -262,16 +262,24 @@ ugui.internal = {
 
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
-        local value = ugui.internal.environment.is_primary_down and
-            not ugui.internal.previous_environment.is_primary_down
-        return value and true or false
+        for i = 1, #ugui.internal.environment.mouse_events do
+            local event = ugui.internal.environment.mouse_events[i]
+            if event.button == 0 and event.pressed then
+                return true
+            end
+        end
+        return false
     end,
 
     ---@return boolean # Whether LMB was just released.
     is_mouse_just_up = function()
-        local value = not ugui.internal.environment.is_primary_down and
-            ugui.internal.previous_environment.is_primary_down
-        return value and true or false
+        for i = 1, #ugui.internal.environment.mouse_events do
+            local event = ugui.internal.environment.mouse_events[i]
+            if event.button == 0 and not event.pressed then
+                return true
+            end
+        end
+        return false
     end,
 
     ---@return boolean # Whether the mouse wheel was just moved up.
@@ -487,7 +495,7 @@ ugui.internal = {
         end
 
         -- Clear the mouse captured control if we released the mouse
-        if not ugui.internal.environment.is_primary_down then
+        if ugui.internal.is_mouse_just_up() then
             mouse_captured_control = nil
         end
 
@@ -1257,7 +1265,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     end
 
     if control.tooltip and ugui.internal.hovered_node
-            and control.uid == ugui.internal.hovered_node.control.uid
+        and control.uid == ugui.internal.hovered_node.control.uid
         and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
         local padding = ugui.tooltip_style.padding
         local font_name = ugui.internal.resolve_prop(control, 'font_name')
