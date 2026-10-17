@@ -1139,40 +1139,40 @@ ugui.internal.place_tooltip = function(control)
                 icon_size = icon_size,
                 z_index = math.huge,
             }, function()
-            ugui.label({
-                uid = ugui.internal.tooltip_label_uid,
-                x = padding,
-                y = padding,
-                w = w - padding * 2,
-                h = text_height,
-                text = control.tooltip,
-                plaintext = plaintext,
-                align_x = ugui.alignment.start,
-                draw = function(label)
-                    local render_rect = ugui.internal.control_data[label.uid].render_rect
-                    local y = render_rect.y
-                    for i = 1, #lines do
-                        local line = lines[i]
-                        ugui.internal.draw_rich_text({
-                            rectangle = {
-                                x = render_rect.x,
-                                y = y,
-                                width = render_rect.width,
-                                height = line.height,
-                            },
-                            align_x = ugui.alignment.start,
-                            align_y = ugui.alignment.center,
-                            text = line.text,
-                            color = ugui.menu_base.menu_item_text_color,
-                            plaintext = plaintext,
-                            font_name = font_name,
-                            font_size = font_size,
-                            text_antialiased = text_antialiased,
-                            icon_size = icon_size,
-                        })
-                        y = y + line.height
-                    end
-                end,
+                ugui.label({
+                    uid = ugui.internal.tooltip_label_uid,
+                    x = padding,
+                    y = padding,
+                    w = w - padding * 2,
+                    h = text_height,
+                    text = control.tooltip,
+                    plaintext = plaintext,
+                    align_x = ugui.alignment.start,
+                    draw = function(label)
+                        local render_rect = ugui.internal.control_data[label.uid].render_rect
+                        local y = render_rect.y
+                        for i = 1, #lines do
+                            local line = lines[i]
+                            ugui.internal.draw_rich_text({
+                                rectangle = {
+                                    x = render_rect.x,
+                                    y = y,
+                                    width = render_rect.width,
+                                    height = line.height,
+                                },
+                                align_x = ugui.alignment.start,
+                                align_y = ugui.alignment.center,
+                                text = line.text,
+                                color = ugui.menu_base.menu_item_text_color,
+                                plaintext = plaintext,
+                                font_name = font_name,
+                                font_size = font_size,
+                                text_antialiased = text_antialiased,
+                                icon_size = icon_size,
+                            })
+                            y = y + line.height
+                        end
+                    end,
                 })
             end)
         end)
@@ -1327,11 +1327,8 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     if fn then
         local previous_parent = ugui.internal.current_parent
         ugui.internal.current_parent = scene_node
-        local ok, error_message = pcall(fn)
+        fn()
         ugui.internal.current_parent = previous_parent
-        if not ok then
-            error(error_message, 0)
-        end
     end
 
     -- Keep shorthand inputs intact so padding can be recomputed when a control is reused.
