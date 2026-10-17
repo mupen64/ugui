@@ -87,6 +87,7 @@ end
 ugui.carrousel_button_base = {
     states = ugui.button_base.states,
     px = 2,
+    stack = 'h',
     draw = ugui.carrousel_button_draw,
     logic = ugui.carrousel_button_logic,
     onclick = ugui.carrousel_button_click,
@@ -116,28 +117,26 @@ function ugui.carrousel_button(control, fn)
             text = '[icon:arrow_left]',
         })
 
-        ugui.label({
-            uid = label_text_uid,
-            x = ugui.px(icon_size),
-            w = ugui.pct(1) - ugui.px(icon_size * 2),
-            h = ugui.pct(1),
-            text = data.selected_index and control.items[data.selected_index] or '',
-            plaintext = plaintext,
-            wrap = false,
-            clip = true,
-        })
+        if fn then
+            fn()
+        else
+            ugui.label({
+                uid = label_text_uid,
+                w = ugui.pct(1) - ugui.px(icon_size * 2),
+                h = ugui.pct(1),
+                text = data.selected_index and control.items[data.selected_index] or '',
+                plaintext = plaintext,
+                wrap = false,
+                clip = true,
+            })
+        end
 
         ugui.label({
             uid = label_right_uid,
-            x = ugui.pct(1) - ugui.px(icon_size),
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_right]',
         })
-
-        if fn then
-            fn()
-        end
     end)
     ---@cast result ControlReturnValue
 
