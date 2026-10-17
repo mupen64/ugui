@@ -31,7 +31,7 @@ local icon_gallery_labels = {
 }
 
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function(enum_next)
-    local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
+    local card_uid_count = ugui.panel_uids() * 2 + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
 
@@ -503,6 +503,7 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         y = rectangle.y,
         w = rectangle.width,
         pb = 16,
+        stack = 'v',
         fill = {r = 255, g = 255, b = 255},
         stroke = {r = 215, g = 220, b = 228},
         stroke_style = {width = 1},
@@ -513,7 +514,6 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         ugui.label({
             uid = uid + card_panel_uid_count,
             x = 16,
-            y = 10,
             w = rectangle.width - 32,
             h = 21,
             text = title,
@@ -524,7 +524,6 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         ugui.label({
             uid = uid + card_panel_uid_count + ugui.label_uids(),
             x = 16,
-            y = 33,
             w = rectangle.width - 32,
             h = 28,
             text = subtitle,
@@ -533,7 +532,12 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
             hittestable = false,
             wrap = true,
         })
-        draw_contents(rectangle.width)
+        ugui.panel({
+            uid = uid + card_panel_uid_count + ugui.label_uids() * 2,
+            w = rectangle.width,
+        }, function()
+            draw_contents(rectangle.width)
+        end)
     end)
 end
 
@@ -2641,8 +2645,6 @@ local function draw_tab_content(window_width, window_height)
         y = viewport_y,
         w = viewport_width,
         h = ugui.pct(1) - ugui.px(viewport_y + 8),
-        fill = {r = 246, g = 247, b = 250},
-        stroke = {r = 222, g = 225, b = 231},
         x_overflow = 'clip',
         y_overflow = 'scroll',
         hittestable = false,
