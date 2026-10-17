@@ -383,7 +383,6 @@ function ugui.internal.add_debug_overlay_controls()
             stroke = '#526273',
             border_radius = {x = 6, y = 6},
             text_color = '#3E4854',
-            plaintext = true,
             hittestable = true,
             z_index = math.maxinteger,
         }, function()

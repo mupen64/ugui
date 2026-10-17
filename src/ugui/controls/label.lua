@@ -5,7 +5,7 @@
 --
 
 ---@class Label : UguiControl
----@field public text RichText The text.
+---@field public text string The text.
 ---@field public wrap boolean? Whether text wraps at control bounds.
 ---@field public clip boolean? Whether text is clipped to control bounds.
 ---@field public fit boolean? Whether text is scaled to fit control bounds.
@@ -17,36 +17,28 @@ ugui.internal.register_validator('Label', function(control)
     local text_color<const> = ugui.internal.resolve_prop(control, 'text_color')
     local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
     local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
-    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
-    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
     ugui.internal.validate_many({
         {'string', control.text},
         {'UguiColorSource', text_color},
         {'number?', font_size},
         {'string?', font_name},
-        {'number', icon_size},
         {'number?', control.align_x},
         {'number?', control.align_y},
         {'boolean?', control.wrap},
         {'boolean?', control.clip},
         {'boolean?', control.fit},
-        {'boolean', plaintext},
     })
 end)
 
 local label_measure = function(control, constraint)
-    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
     local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
     local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
-    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
 
-    return ugui.internal.compute_rich_text(
-        control.text,
-        plaintext,
-        font_name,
-        font_size,
-        icon_size
-    ).size
+    local size = painter.measure_text(control.text, {
+        family = font_name,
+        size = font_size,
+    })
+    return {x = size.w, y = size.h}
 end
 
 ---Gets the number of UID slots reserved by a Label.
@@ -60,26 +52,40 @@ end
 ---@param data UguiControlData
 function ugui.label_draw(control, data)
     local text_color<const> = ugui.internal.resolve_prop(control, 'text_color')
-    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
     local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
     local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
-    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
+
     local text_antialiased<const> = ugui.internal.resolve_prop(control, 'text_antialiased')
-    ugui.internal.draw_rich_text({
-        rectangle = data.render_rect,
-        align_x = control.align_x,
-        align_y = control.align_y,
-        text = control.text,
-        color = text_color,
-        plaintext = plaintext,
-        font_name = font_name,
-        font_size = font_size,
-        icon_size = icon_size,
-        text_antialiased = text_antialiased,
-        wrap = control.wrap,
-        fit = control.fit,
-        clip = control.clip,
+
+    local p = ugui.internal.painter
+    local rectangle = ugui.internal.rect_to_painter_rect(data.render_rect)
+    local align_x = control.align_x or ugui.alignment.center
+    local align_y = control.align_y or ugui.alignment.center
+    if control.clip then
+        p:save()
+        p:clip(rectangle)
+    end
+    p:begin_path()
+    p:text(control.text, rectangle, {
+        family = font_name,
+        size = font_size,
+        weight = 400,
+        slant = 'normal',
+        fit = control.fit or false,
+        wrap = control.wrap and 'word' or 'none',
+        align_x = align_x == ugui.alignment.center and 'center' or
+            align_x == ugui.alignment['end'] and 'right' or
+            align_x == ugui.alignment.stretch and 'justify' or 'left',
+        align_y = align_y == ugui.alignment.center and 'center' or
+            align_y == ugui.alignment['end'] and 'bottom' or 'top',
+        antialiased = text_antialiased ~= false,
+        overflow = 'visible',
+        clip = false,
     })
+    p:fill(ugui.internal.color_source_to_painter_color(text_color))
+    if control.clip then
+        p:restore()
+    end
 end
 
 ugui.label_base = {

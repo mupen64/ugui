@@ -11,7 +11,7 @@ ugui.internal.register_validator('UguiWindowTitlebarPosition', function(o)
 end)
 
 ---@class UguiWindow : UguiControl
----@field public title RichText The window's title.
+---@field public title string The window's title.
 ---@field public titlebar_size number? The titlebar height or width. Defaults to 24.
 ---@field public titlebar_position UguiWindowTitlebarPosition? The titlebar's position. Defaults to `top`.
 ---@field public resize_grip_size number? The resize grip's size. Defaults to 8.
@@ -103,10 +103,22 @@ local window_uids<const> = window_get_uids()
 
 local function window_draw_resize_handle(control)
     local data = ugui.internal.control_data[control.uid]
-    ugui.draw_icon(
-        data.render_rect,
-        ugui.internal.resolve_prop(control, 'window_border_color'),
-        'diagonal_grip_bottom_right')
+    local p = ugui.internal.painter
+    p:begin_path()
+    p:text('/', ugui.internal.rect_to_painter_rect(data.render_rect), {
+        family = ugui.internal.resolve_prop(control, 'font_name'),
+        size = ugui.internal.resolve_prop(control, 'font_size'),
+        weight = 400,
+        slant = 'normal',
+        fit = true,
+        wrap = 'none',
+        align_x = 'center',
+        align_y = 'center',
+        antialiased = ugui.internal.resolve_prop(control, 'text_antialiased') ~= false,
+        overflow = 'visible',
+        clip = false,
+    })
+    p:fill(ugui.internal.color_source_to_painter_color(ugui.internal.resolve_prop(control, 'window_border_color')))
 end
 
 ---Gets the number of UID slots reserved by a Window.
@@ -293,21 +305,21 @@ function ugui.window(control, fn)
     if control.minimizable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
             uid = window_uids.minimize_button,
-            text = '[icon:minimize]',
+            text = '-',
             action = 'minimize',
         }
     end
     if control.maximizable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
             uid = window_uids.maximize_button,
-            text = '[icon:maximize]',
+            text = '^',
             action = 'maximize',
         }
     end
     if control.closable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
             uid = window_uids.close_button,
-            text = '[icon:close]',
+            text = 'x',
             action = 'close',
         }
     end
@@ -345,7 +357,7 @@ function ugui.window(control, fn)
                     y = grip_rectangle.y,
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
-                    text = vertical_titlebar and '[icon:vgrip]' or '[icon:hgrip]',
+                    text = vertical_titlebar and '=' or '||',
                 })
                 title_start = 26
             end
@@ -393,6 +405,7 @@ function ugui.window(control, fn)
                     w = button_rectangle.width,
                     h = button_rectangle.height,
                     text = button.text,
+
                     is_enabled = is_enabled,
                 }))
                 if button.action == 'minimize' then

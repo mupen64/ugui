@@ -5,7 +5,7 @@
 --
 
 ---@class TabControl : UguiControl
----@field public items RichText[] The tab headers.
+---@field public items string[] The tab headers.
 ---@field public selected_index integer The index of the currently selected tab.
 ---@field public tabcontrol_rail_size? number The height of each tab header.
 ---@field public tabcontrol_draw_frame? boolean Whether to draw the frame around the content.
@@ -92,19 +92,14 @@ function ugui.tabcontrol(control, fn)
         local data = ugui.internal.control_data[control.uid]
         local rectangle = data.render_rect
         local available_width = rectangle.width > 0 and rectangle.width or math.huge
-        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
-        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
         local font_name = ugui.internal.resolve_prop(control, 'font_name')
         local font_size = ugui.internal.resolve_prop(control, 'font_size')
         for i = 1, #control.items do
             local item = control.items[i]
-            local width = ugui.internal.compute_rich_text(
-                item,
-                plaintext,
-                font_name,
-                font_size,
-                icon_size
-            ).size.x + 10
+            local width = painter.measure_text(item, {
+                family = font_name,
+                size = font_size,
+            }).w + 10
 
             -- If it would overflow, wrap onto a new line.
             if x > 0 and x + width > available_width then

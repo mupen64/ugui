@@ -8,7 +8,7 @@
 ---@field public items MenuItem[]? The item's child items. If nil or empty, the item has no child items and is clickable.
 ---@field public enabled boolean? Whether the item is enabled. If nil or true, the item is enabled.
 ---@field public checked boolean? Whether the item is checked. If true, the item is checked.
----@field public text RichText The item's text.
+---@field public text string The item's text.
 ---Represents an item inside of a Menu.
 
 ---@class MenuResult
@@ -25,7 +25,7 @@
 ---@field public menu_item_right_padding number? The space reserved after item text.
 ---@field public menu_item_back_color UguiColorSource? The item background color.
 ---@field public menu_item_border_color UguiColorSource? The item border color (reserved).
----@field public menu_item_text_color UguiColorSource? The item text and icon color.
+---@field public menu_item_text_color UguiColorSource? The item text and indicator color.
 ---A menu, which allows the user to choose from a list of items.
 
 ugui.internal.register_validator('Menu', function(control)
@@ -289,23 +289,49 @@ function ugui.menu_draw(control, data)
             p:clip(ugui.internal.rect_to_painter_rect(item_rectangle))
 
             if item.checked then
-                local icon_rect = ugui.internal.inflate_rect({
-                    x = item_rectangle.x + (control.menu_item_left_padding - item_rectangle.height) * 0.5,
-                    y = item_rectangle.y,
-                    width = item_rectangle.height,
-                    height = item_rectangle.height,
-                }, -3)
-                ugui.draw_icon(icon_rect, text_color, 'checkmark')
+                p:begin_path()
+                p:text('x', ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect({
+                        x = item_rectangle.x + (control.menu_item_left_padding - item_rectangle.height) * 0.5,
+                        y = item_rectangle.y,
+                        width = item_rectangle.height,
+                        height = item_rectangle.height,
+                    }, -3)), {
+                    family = font_name,
+                    size = font_size,
+                    weight = 400,
+                    slant = 'normal',
+                    fit = true,
+                    wrap = 'none',
+                    align_x = 'center',
+                    align_y = 'center',
+                    antialiased = text_antialiased ~= false,
+                    overflow = 'visible',
+                    clip = false,
+                })
+                p:fill(ugui.internal.color_source_to_painter_color(text_color))
             end
 
             if item.items then
-                local icon_rect = ugui.internal.inflate_rect({
-                    x = item_rectangle.x + item_rectangle.width - control.menu_item_right_padding,
-                    y = item_rectangle.y,
-                    width = control.menu_item_right_padding,
-                    height = item_rectangle.height,
-                }, -3)
-                ugui.draw_icon(icon_rect, text_color, 'arrow_right')
+                p:begin_path()
+                p:text('>', ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect({
+                        x = item_rectangle.x + item_rectangle.width - control.menu_item_right_padding,
+                        y = item_rectangle.y,
+                        width = control.menu_item_right_padding,
+                        height = item_rectangle.height,
+                    }, -3)), {
+                    family = font_name,
+                    size = font_size,
+                    weight = 400,
+                    slant = 'normal',
+                    fit = true,
+                    wrap = 'none',
+                    align_x = 'center',
+                    align_y = 'center',
+                    antialiased = text_antialiased ~= false,
+                    overflow = 'visible',
+                    clip = false,
+                })
+                p:fill(ugui.internal.color_source_to_painter_color(text_color))
             end
 
             local text_rect = {

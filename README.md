@@ -43,7 +43,6 @@ Read the [demo scripts](demos/) for usage examples.
   - Square saturation/value picker or circular hue/saturation picker with an adjustable band
 - `joystick`
 - `label`
-  - Rich text
   - Wrapping
   - Clipping
   - Fitting

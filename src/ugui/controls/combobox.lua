@@ -4,7 +4,7 @@
 --
 
 ---@class ComboBox : UguiControl
----@field public items RichText[] The items contained in the control.
+---@field public items string[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If nil, no item is selected.
 ---@field public editable boolean? Whether the user can type in the combobox to filter the items.
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
@@ -40,7 +40,7 @@ local function combobox_get_uids()
     local label_text<const> = n
     n = n + ugui.label_uids()
 
-    local label_icon<const> = n
+    local label_indicator<const> = n
     n = n + ugui.label_uids()
 
     return {
@@ -49,7 +49,7 @@ local function combobox_get_uids()
         button = button,
         listbox = listbox,
         label_text = label_text,
-        label_icon = label_icon,
+        label_indicator = label_indicator,
     }
 end
 local combobox_uids<const> = combobox_get_uids()
@@ -246,15 +246,14 @@ function ugui.combobox(control, fn)
     local button_uid<const> = control.uid + combobox_uids.button
     local listbox_uid<const> = control.uid + combobox_uids.listbox
     local label_text_uid<const> = control.uid + combobox_uids.label_text
-    local label_icon_uid<const> = control.uid + combobox_uids.label_icon
+    local label_indicator_uid<const> = control.uid + combobox_uids.label_indicator
 
     local button_size<const> = 30
     ugui.internal.control(control, 'combobox', function()
         local data = ugui.internal.control_data[control.uid]
         local selected_index = combobox_selected_index(data)
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
-        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
-        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
+        local indicator_size = ugui.internal.resolve_prop(control, 'font_size')
 
         if control.editable then
             local selected_index = combobox_selected_index(data)
@@ -275,7 +274,7 @@ function ugui.combobox(control, fn)
                 h = ugui.pct(1),
                 is_enabled = data.ugui_enabled,
                 opacity = control.opacity,
-                text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
+                text = data.open and '^' or 'v',
                 onclick = function(e)
                     if e.button ~= 0 then return end
                     combobox_toggle(control, data)
@@ -291,20 +290,19 @@ function ugui.combobox(control, fn)
         else
             ugui.label({
                 uid = label_text_uid,
-                w = ugui.pct(1) - ugui.px(icon_size),
+                w = ugui.pct(1) - ugui.px(indicator_size),
                 h = ugui.pct(1),
                 text = selected_text,
-                plaintext = plaintext,
                 align_x = ugui.alignment.start,
                 clip = true,
                 wrap = false,
             })
             ugui.label({
-                uid = label_icon_uid,
-                x = ugui.pct(1) - ugui.px(icon_size),
-                w = ugui.px(icon_size),
+                uid = label_indicator_uid,
+                x = ugui.pct(1) - ugui.px(indicator_size),
+                w = ugui.px(indicator_size),
                 h = ugui.pct(1),
-                text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
+                text = data.open and '^' or 'v',
                 align_x = ugui.alignment.center,
             })
         end
@@ -315,7 +313,6 @@ function ugui.combobox(control, fn)
     end, combobox_initialize_data)
 
     local data = ugui.internal.control_data[control.uid]
-    local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
     local render_rect = data.render_rect
 
     if data.open then
@@ -325,7 +322,7 @@ function ugui.combobox(control, fn)
             if data.update_filter then
                 local original_index = combobox_selected_index(data)
                 data.update_filter = false
-                ---@type RichText[]
+                ---@type string[]
                 data.filtered_items = {}
 
                 ---@type integer[]
@@ -361,7 +358,6 @@ function ugui.combobox(control, fn)
             w = render_rect.width,
             items = items_to_show,
             selected_index = data.selected_index,
-            plaintext = plaintext,
             opacity = control.opacity,
             is_enabled = data.ugui_enabled,
             z_index = math.maxinteger,

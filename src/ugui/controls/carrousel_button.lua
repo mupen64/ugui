@@ -5,7 +5,7 @@
 --
 
 ---@class CarrouselButton : UguiControl
----@field public items RichText[] The items contained in the carrousel button.
+---@field public items string[] The items contained in the carrousel button.
 ---@field public selected_index integer The index of the currently selected item into the items array.
 ---A button which cycles through a list of items.
 ---TODO: Make wraparound optional
@@ -105,34 +105,32 @@ function ugui.carrousel_button(control, fn)
     local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
 
     local result = ugui.internal.control(control, 'carrousel_button', function()
-        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
-        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
+        local indicator_size = ugui.internal.resolve_prop(control, 'font_size')
         local data = ugui.internal.control_data[control.uid]
 
         ugui.label({
             uid = label_left_uid,
-            w = ugui.px(icon_size),
+            w = ugui.px(indicator_size),
             h = ugui.pct(1),
-            text = '[icon:arrow_left]',
+            text = '<',
         })
 
         ugui.label({
             uid = label_text_uid,
-            x = ugui.px(icon_size),
-            w = ugui.pct(1) - ugui.px(icon_size * 2),
+            x = ugui.px(indicator_size),
+            w = ugui.pct(1) - ugui.px(indicator_size * 2),
             h = ugui.pct(1),
             text = data.selected_index and control.items[data.selected_index] or '',
-            plaintext = plaintext,
             wrap = false,
             clip = true,
         })
 
         ugui.label({
             uid = label_right_uid,
-            x = ugui.pct(1) - ugui.px(icon_size),
-            w = ugui.px(icon_size),
+            x = ugui.pct(1) - ugui.px(indicator_size),
+            w = ugui.px(indicator_size),
             h = ugui.pct(1),
-            text = '[icon:arrow_right]',
+            text = '>',
         })
 
         if fn then

@@ -5,7 +5,7 @@
 --
 
 ---@class ListBox : UguiControl
----@field public items RichText[] The items contained in the control.
+---@field public items string[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If `nil`, no item is selected.
 ---@field public horizontal_scroll boolean? Whether items' horizontal sizes contribute to control layout. Slow for large lists.
 ---@field public listbox_back_color UguiColorSource? The background color.
@@ -41,13 +41,14 @@ end
 local listbox_measure = function(control)
     local font_name = ugui.internal.resolve_prop(control, 'font_name')
     local font_size = ugui.internal.resolve_prop(control, 'font_size')
-    local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
-    local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
     local w = 0
     if control.horizontal_scroll then
         for i = 1, #control.items, 1 do
-            local result = ugui.internal.compute_rich_text(control.items[i], plaintext, font_name, font_size, icon_size)
-            w = math.max(w, result.size.x)
+            local result = painter.measure_text(control.items[i], {
+                family = font_name,
+                size = font_size,
+            })
+            w = math.max(w, result.w)
         end
     end
     local h = #control.items * control.listbox_item_height
@@ -254,9 +255,7 @@ function ugui.listbox_draw(control, data)
 
     local font_name = ugui.internal.resolve_prop(control, 'font_name')
     local font_size = ugui.internal.resolve_prop(control, 'font_size')
-    local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
     local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
-    local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
 
     p:save()
     p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
@@ -285,18 +284,21 @@ function ugui.listbox_draw(control, data)
             width = math.max(data.desired_size.x, rectangle.width) - 4,
             height = control.listbox_item_height,
         }
-        ugui.internal.draw_rich_text({
-            rectangle = rect,
-            align_x = ugui.alignment.start,
-            text = control.items[i],
-            color = selected and selected_text_color or item_text_color,
-            plaintext = plaintext,
-            text_antialiased = text_antialiased,
-            font_name = font_name,
-            font_size = font_size,
-            icon_size = icon_size,
-            wrap = false,
+        p:begin_path()
+        p:text(control.items[i], ugui.internal.rect_to_painter_rect(rect), {
+            family = font_name,
+            size = font_size,
+            weight = 400,
+            slant = 'normal',
+            fit = false,
+            wrap = 'none',
+            align_x = 'left',
+            align_y = 'center',
+            antialiased = text_antialiased ~= false,
+            overflow = 'visible',
+            clip = false,
         })
+        p:fill(ugui.internal.color_source_to_painter_color(selected and selected_text_color or item_text_color))
         ::continue::
     end
 

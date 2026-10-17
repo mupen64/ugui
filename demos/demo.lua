@@ -16,19 +16,7 @@ local tab_names = {
 
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 local window_titlebar_positions = {'top', 'left', 'right', 'bottom'}
-local icon_gallery = {
-    'arrow_left', 'arrow_right', 'arrow_up', 'arrow_down', 'checkmark',
-    'hgrip', 'vgrip',
-    'diagonal_grip_top_left', 'diagonal_grip_top_right',
-    'diagonal_grip_bottom_left', 'diagonal_grip_bottom_right',
-    'minimize', 'maximize', 'close',
-}
-local icon_gallery_labels = {
-    diagonal_grip_top_left = 'Diagonal arrow top-left',
-    diagonal_grip_top_right = 'Diagonal arrow top-right',
-    diagonal_grip_bottom_left = 'Diagonal arrow bottom-left',
-    diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
-}
+
 
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function(enum_next)
     local card_uid_count = ugui.panel_uids() + ugui.label_uids() * 2
@@ -65,9 +53,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function
         CardPanelImages = enum_next(card_uid_count),
         CardNumberValues = enum_next(card_uid_count),
         CardLabelStyles = enum_next(card_uid_count),
-        CardLabelIcons = enum_next(card_uid_count),
-        CardLabelRichText = enum_next(card_uid_count),
-        CardLabelRichTextFit = enum_next(card_uid_count),
+
+        CardLabelTextFit = enum_next(card_uid_count),
         CardButtonChildSlot = enum_next(card_uid_count),
         CardToggleChildSlot = enum_next(card_uid_count),
         CardTextboxChildSlot = enum_next(card_uid_count),
@@ -106,9 +93,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function
         ControlButtonBasic = enum_next(ugui.button_uids()),
         ControlButtonDisabled = enum_next(ugui.button_uids()),
         ControlButtonCustom = enum_next(ugui.button_uids()),
-        ControlRichTextButton = enum_next(ugui.button_uids()),
         ControlToggleChecked = enum_next(ugui.toggle_button_uids()),
-        ControlRichTextPlaintext = enum_next(ugui.toggle_button_uids()),
         ControlTextStart = enum_next(ugui.textbox_uids()),
         ControlTextCenter = enum_next(ugui.textbox_uids()),
         ControlTextEnd = enum_next(ugui.textbox_uids()),
@@ -121,14 +106,11 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function
         ControlListAuto = enum_next(ugui.listbox_uids()),
         ControlListNoSelection = enum_next(ugui.listbox_uids()),
         ControlListEmpty = enum_next(ugui.listbox_uids()),
-        ControlRichTextList = enum_next(ugui.listbox_uids()),
         ControlScrollHorizontal = enum_next(ugui.scrollbar_uids()),
         ControlScrollVertical = enum_next(ugui.scrollbar_uids()),
         ControlComboBasic = enum_next(ugui.combobox_uids()),
         ControlComboEditable = enum_next(ugui.combobox_uids()),
         ControlComboFontSize = enum_next(ugui.combobox_uids()),
-        ControlRichTextHorizontalAlignment = enum_next(ugui.combobox_uids()),
-        ControlRichTextVerticalAlignment = enum_next(ugui.combobox_uids()),
         ControlCarouselSelection = enum_next(ugui.carrousel_button_uids()),
         ControlCoreMovingPanel = enum_next(ugui.panel_uids()),
         ControlCoreClipPanel = enum_next(ugui.panel_uids()),
@@ -154,10 +136,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function
         ControlLabelHitTest = enum_next(ugui.label_uids()),
         ControlLabelWingdings = enum_next(ugui.label_uids()),
         ControlLabelConsolas = enum_next(ugui.label_uids()),
-        ControlLabelIcons = enum_next(ugui.label_uids() * #icon_gallery),
-        ControlRichTextLabel = enum_next(ugui.label_uids()),
-        ControlRichTextFit = enum_next(ugui.label_uids()),
-        ControlPlaintextFit = enum_next(ugui.label_uids()),
+
+        ControlTextFit = enum_next(ugui.label_uids()),
+        ControlSecondTextFit = enum_next(ugui.label_uids()),
         ControlSimpleTextFit = enum_next(ugui.label_uids()),
         ControlPanelRepeatLabel = enum_next(ugui.label_uids()),
         ControlPanelRepeatXLabel = enum_next(ugui.label_uids()),
@@ -273,8 +254,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function
         CardCoreStyleMerge = enum_next(card_uid_count),
         ControlCoreStyleDefaultButton = enum_next(ugui.button_uids()),
         ControlCoreStyleOverrideButton = enum_next(ugui.button_uids()),
-        ControlCoreIconSizePanel = enum_next(ugui.panel_uids()),
-        ControlCoreIconSizeLabel = enum_next(ugui.label_uids()),
+
         ControlCoreTextWrapCheckbox = enum_next(ugui.checkbox_uids()),
         ControlCoreTextClipCheckbox = enum_next(ugui.checkbox_uids()),
         ControlCoreTextFitCheckbox = enum_next(ugui.checkbox_uids()),
@@ -330,7 +310,6 @@ end)
 local state = {
     selected_tab = 1,
     viewport_enabled = true,
-    plaintext = false,
     checked = true,
     checkbox_checked = true,
     checkbox_width = 300,
@@ -338,9 +317,6 @@ local state = {
     checkbox_enabled = true,
     text = {'Hello world', 'Centered text', 'Right-aligned text'},
     text_auto = 'This textbox sizes itself to its text.',
-    richtext_align_x = ugui.alignment.center,
-    richtext_align_y = ugui.alignment.center,
-    richtext_selected_index = 1,
     joystick = {x = 0, y = 0},
     number = 50,
     negative_number = -50,
@@ -399,26 +375,12 @@ local state = {
     core_overflow_y_index = 1,
 }
 
-local richtext_alignments = {
-    'Start [icon:arrow_left]',
-    'Center [icon:arrow_up]',
-    'End [icon:arrow_right]',
-}
 local label_layout_alignments = {'Start', 'Center', 'End'}
 local overflow_values = {'visible', 'clip', 'scroll'}
 local label_layout_alignment_values = {
     ugui.alignment.start,
     ugui.alignment.center,
     ugui.alignment['end'],
-}
-local richtext_items = {
-    '[icon:arrow_up] Hello',
-    '[icon:arrow_up] Hello',
-    '[icon:arrow_up] Hello',
-    '[icon:arrow_up] Hello',
-    '[icon:arrow_up] Hello',
-    '[icon:arrow_up] Hello',
-    'ok[icon:arrow_right][icon:arrow_right]',
 }
 
 local stress_instance_count = 100
@@ -957,7 +919,7 @@ local function make_cards(view_width)
         add('CoreTextColorInheritance', 'Inherited text properties',
             'Each panel sets a text property; its child label leaves that property unset and inherits it.',
             function(width)
-                local panel_width = math.max(1, (width - 84) / 5)
+                local panel_width = math.max(1, (width - 72) / 4)
                 local panel_y = 76
                 local panel_height = 58
                 local label_x = 10
@@ -974,7 +936,7 @@ local function make_cards(view_width)
                         text_color = style.text_color,
                         font_size = style.font_size,
                         font_name = style.font_name,
-                        icon_size = style.icon_size,
+
                         text_antialiased = style.text_antialiased,
                         fill = style.fill,
                         stroke = style.stroke,
@@ -987,6 +949,7 @@ local function make_cards(view_width)
                             w = label_width,
                             h = label_height,
                             text = text,
+
                             clip = true,
                             hittestable = false,
                         })
@@ -1014,11 +977,7 @@ local function make_cards(view_width)
                     fill = {r = 245, g = 245, b = 245},
                     stroke = {r = 125, g = 125, b = 125},
                 }, 'Aliased text')
-                draw_sample_panel(UID.ControlCoreIconSizePanel, UID.ControlCoreIconSizeLabel, 5, {
-                    icon_size = 48,
-                    fill = {r = 250, g = 242, b = 255},
-                    stroke = {r = 150, g = 105, b = 180},
-                }, '[icon:checkmark]')
+
             end)
         add('CoreStyleMerge', 'Partial style overrides',
             'The second button overrides its normal fill and provides a rainbow text palette; unspecified state props remain inherited from the base style.',
@@ -1253,7 +1212,7 @@ local function make_cards(view_width)
                     w = button_width,
                     h = 42,
                     text = 'Normal tooltip',
-                    tooltip = '[icon:checkmark:#2E8B57] Ready to go.',
+                    tooltip = 'Ready to go.',
                 })
                 ugui.button({
                     uid = UID.ControlCoreTooltipLong,
@@ -1262,7 +1221,7 @@ local function make_cards(view_width)
                     w = button_width,
                     h = 42,
                     text = 'Long tooltip',
-                    tooltip = '[icon:arrow_left:#2D6CDF] This lengthy tooltip is intentionally much longer than the usual helper text. It gives the tooltip renderer enough content to wrap across multiple lines and demonstrate how larger descriptions are laid out for the user. [icon:checkmark:#D28B00]',
+                    tooltip = 'This lengthy tooltip is intentionally much longer than the usual helper text. It gives the tooltip renderer enough content to wrap across multiple lines and demonstrate how larger descriptions are laid out for the user.',
                 })
                 ugui.button({
                     uid = UID.ControlCoreTooltipTall,
@@ -1271,7 +1230,7 @@ local function make_cards(view_width)
                     w = button_width,
                     h = 42,
                     text = 'Tall tooltip',
-                    tooltip = '[icon:checkmark:#2E8B57] First line of the tooltip.\n[icon:arrow_left:#2D6CDF] Second line follows.\n[icon:checkmark:#D28B00] Third line adds more height.\n[icon:arrow_left:#9B59B6] Fourth line keeps going.\n[icon:checkmark:#E74C3C] Fifth line makes it tall.\n[icon:arrow_left:#16A085] Sixth line completes the example.',
+                    tooltip = 'First line of the tooltip.\nSecond line follows.\nThird line adds more height.\nFourth line keeps going.\nFifth line makes it tall.\nSixth line completes the example.',
                 })
             end)
         add('CoreContextMenu', 'Nested context menu', 'Right-click to explore many entries, checkable items, and deeply nested submenus.',
@@ -1763,84 +1722,20 @@ local function make_cards(view_width)
                 ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
                 ugui.label({uid = UID.ControlLabelConsolas, x = 190, y = 76, text = 'Hit-testable label', text_color = black, font_name = 'Consolas', font_size = 16, hittestable = true})
             end)
-        add('LabelIcons', 'Icon gallery', 'All built-in arrows, grips, and window action icons.',
-            function(width)
-                local columns = 3
-                local cell_width = (width - 36) / columns
-                for i = 1, #icon_gallery do
-                    local row = math.floor((i - 1) / columns)
-                    local column = (i - 1) % columns
-                    ugui.label({
-                        uid = UID.ControlLabelIcons + (i - 1) * ugui.label_uids(),
-                        x = 18 + column * cell_width,
-                        y = 120 + row * 44,
-                        text = '[icon:' .. icon_gallery[i] .. ']',
-                        text_color = black,
-                        fill = {r = 235, g = 242, b = 250},
-                        align_y = ugui.alignment.center,
-                        hittestable = false,
-                    })
-                end
-            end)
 
-        add('LabelRichText', 'Rich text and alignment',
-            'Combine text and inline icons. Use the global plaintext toggle to compare rendering modes.',
-            function(width)
-                ugui.button({
-                    uid = UID.ControlRichTextButton,
-                    x = 18,
-                    y = 76,
-                    text = '[icon:arrow_left] Go Back',
-                    tooltip = 'In the [icon:arrow_up] middle',
-                })
-                state.richtext_align_x = ugui.combobox({
-                    uid = UID.ControlRichTextHorizontalAlignment,
-                    x = 18,
-                    y = 130,
-                    items = richtext_alignments,
-                    selected_index = state.richtext_align_x,
-                })
-                state.richtext_align_y = ugui.combobox({
-                    uid = UID.ControlRichTextVerticalAlignment,
-                    x = 18,
-                    y = 170,
-                    items = richtext_alignments,
-                    selected_index = state.richtext_align_y,
-                })
-
-                state.richtext_selected_index = ugui.listbox({
-                    uid = UID.ControlRichTextList,
-                    x = 218,
-                    y = 76,
-                    items = richtext_items,
-                    selected_index = state.richtext_selected_index,
-                })
-                ugui.label({
-                    uid = UID.ControlRichTextLabel,
-                    x = 386,
-                    y = 76,
-                    text = '[icon:arrow_up:#FF00FF]party time[icon:arrow_up:#2D6CDF]',
-                    text_color = black,
-                    align_x = state.richtext_align_x,
-                    align_y = state.richtext_align_y,
-                    wrap = true,
-                    stroke = {r = 220, g = 45, b = 45},
-                    stroke_style = {width = 1},
-                })
-            end)
-        add('LabelRichTextFit', 'Text fitting',
+        add('LabelTextFit', 'Text fitting',
             '`Label.fit` makes text fit to the control rectangle.',
             function(width)
                 local time = os.clock()
                 local max_fit_width = math.max(80, math.min(width - 36, 360))
                 local fit_width = 80 + (max_fit_width - 80) * (0.5 + 0.5 * math.sin(time * 1.7 + math.sin(time * 0.31)))
                 local fit_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 2.3 + math.sin(time * 0.47 + 1.2)))
-                local plaintext_width = 80 + (max_fit_width - 80) * (0.5 + 0.5 * math.sin(time * 1.1 + math.sin(time * 0.53 + 0.8)))
-                local plaintext_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 2.8 + math.sin(time * 0.37)))
+                local second_fit_width = 80 + (max_fit_width - 80) * (0.5 + 0.5 * math.sin(time * 1.1 + math.sin(time * 0.53 + 0.8)))
+                local second_fit_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 2.8 + math.sin(time * 0.37)))
                 local simple_width = 80 + (max_fit_width - 80) * (0.5 + 0.5 * math.sin(time * 2.1 + math.sin(time * 0.29 + 1.5)))
                 local simple_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 1.6 + math.sin(time * 0.61 + 0.4)))
-                ugui.label({uid = UID.ControlRichTextFit, x = 18, y = 76, w = fit_width, h = fit_height, text = '[icon:arrow_left] Fit me! [icon:arrow_right]', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
-                ugui.label({uid = UID.ControlPlaintextFit, x = 18, y = 148, w = plaintext_width, h = plaintext_height, text = '[icon:arrow_left] Plaintext fit [icon:arrow_right]', text_color = black, font_size = 30, plaintext = true, fit = true, stroke = {r = 220, g = 45, b = 45}})
+                ugui.label({uid = UID.ControlTextFit, x = 18, y = 76, w = fit_width, h = fit_height, text = 'Fit me!', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
+                ugui.label({uid = UID.ControlSecondTextFit, x = 18, y = 148, w = second_fit_width, h = second_fit_height, text = 'Plain text fit', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
                 ugui.label({uid = UID.ControlSimpleTextFit, x = 18, y = 220, w = simple_width, h = simple_height, text = 'Simple text fit', text_color = black, font_size = 30, fit = true, stroke = {r = 220, g = 45, b = 45}})
             end)
         add('LabelChildSlot', 'Slot', 'A label is placed inside the label through its child callback.',
@@ -2669,15 +2564,6 @@ local function draw_content(window_width, window_height)
         text = 'Content enabled',
         is_checked = state.viewport_enabled,
     })
-    state.plaintext = ugui.toggle_button({
-        uid = UID.ControlRichTextPlaintext,
-        x = 176,
-        y = 8,
-        w = 160,
-        h = 26,
-        text = 'Plaintext',
-        is_checked = state.plaintext,
-    })
 
     local tabcontrol_width = math.max(1, window_width - 16)
     local tabcontrol_height = math.max(1, window_height - 50)
@@ -2704,15 +2590,13 @@ local core_properties = {
     text_color = '#000000',
     font_size = 12,
     font_name = 'Segoe UI',
-    icon_size = 16,
-    plaintext = false,
+
 }
 
 emu.atpaint(function()
     local window = wgui.info()
     local window_width = window.width
     local window_height = window.height - 23
-    core_properties.plaintext = state.plaintext
     begin_frame(core_properties)
 
 

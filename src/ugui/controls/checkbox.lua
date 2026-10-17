@@ -6,7 +6,7 @@
 
 ---@class CheckBox : UguiControl
 ---@field public checked boolean? Whether the checkbox is checked. If nil, it is unchecked.
----@field public text RichText? The accompanying text.
+---@field public text string? The accompanying text.
 ---@field public checkbox_indicator_back_color UguiColorSource? The indicator's background color.
 ---@field public checkbox_indicator_border_color UguiColorSource? The indicator's border color.
 ---@field public checkbox_text_color UguiColorSource? The accompanying text color.
@@ -146,7 +146,7 @@ function ugui.checkbox(control, fn)
                 uid = control.uid + checkbox_uids.label_checkmark,
                 w = ugui.pct(1),
                 h = ugui.pct(1),
-                text = data.checked and '[icon:checkmark]' or '',
+                text = data.checked and 'x' or '',
                 text_color = control.checkbox_indicator_color,
                 hittestable = false,
                 fit = true,

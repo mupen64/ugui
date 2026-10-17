@@ -5,7 +5,7 @@
 --
 
 ---@class Button : UguiControl
----@field public text RichText The text displayed on the button.
+---@field public text string The text displayed on the button.
 ---A button which can be clicked.
 
 ugui.internal.register_validator('Button', function(control)
@@ -91,6 +91,7 @@ function ugui.button(control, fn)
         ugui.label({
             uid = control.uid + button_uids.label,
             text = control.text,
+
             w = ugui.pct(1),
             h = ugui.pct(1),
         })

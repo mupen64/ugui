@@ -164,8 +164,8 @@ ugui.internal.register_validator('VisualState', function(o)
 end)
 
 local control_prop_schema = {
-    boolean = {'plaintext', 'text_antialiased', 'hittestable'},
-    number = {'font_size', 'icon_size', 'pl', 'pr', 'pt', 'pb', 'px', 'py', 'p',
+    boolean = {'text_antialiased', 'hittestable'},
+    number = {'font_size', 'pl', 'pr', 'pt', 'pb', 'px', 'py', 'p',
         'stack_gap', 'z_index', 'rotate_z'},
     string = {'font_name', 'tooltip'},
     ['function'] = {'draw', 'hittest', 'measure', 'logic'},

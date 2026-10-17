@@ -7,7 +7,7 @@ This update turns ugui on its head in a few fundamental ways, so here's the rund
 
 The standard styler, as well as the concept of a styler, have been completely removed. Nineslice drawing support has also been removed, but will be added back in some form eventually.
 
-The basic properties in `standard_styler.params` like `font_name`, `font_size`, and `icon_size` have moved into the control hierarchy.
+The basic properties in `standard_styler.params` like `font_name` and `font_size` have moved into the control hierarchy.
 You are now forced to provide those properties as a second parameter to `ugui.begin_frame()`, and controls naturally inherit them. Specific controls can also override them, and they will still cascade down and be inherited.
 
 This is similar to how it's done in CSS, just without the base fallback, so you should be familiar with it.
@@ -171,7 +171,7 @@ TODO: Reimplement in a nicer way for 6.0.0
 
 The styler concept has been removed completely along with styler mixins.
 
-If you're using styler mixins for changing text or icon sizes, switch to just using the text properties in `UguiControl`.
+If you're using styler mixins for changing text sizes, switch to just using the text properties in `UguiControl`.
 
 If you're using styler mixins for changing how a control looks (i.e. background color), switch to just passing in the appropriate override fields for the control. Consult the control's implementation in `ugui.<type>_base` for this.
 
@@ -183,19 +183,9 @@ ugui.button({ ..., button_back_colors = { [ugui.visual_state.normal] = "#FF0000"
 
 Simple huh? The table you provide is merged in, so values you don't provide (so [ugui.visual_state.hovered] and its friends in this contrived example) are filled in automatically with the base values.
 
-Other changes related to this:
+#### Rich text support removed
 
-- Moved `ugui.standard_styler.draw_icon` to `ugui.draw_icon`.
-- `ugui.standard_styler.compute_rich_text` and `ugui.standard_styler.draw_rich_text` are no longer available publicly.
-
-#### Styler lookups in rich text no longer available
-
-You can no longer look up styler params in rich text. There is no alternative to this functionality, but you can still specify colors directly.
-
-```diff
-- text = '[icon:arrow_up:textbox.selection]',
-+ text = '[icon:arrow_up:#0000FF]',
-```
+Control text, list items, and tooltips are now rendered as literal plain text. Rich-text markup such as `[icon:arrow_up]` is no longer parsed, and the `plaintext` property has been removed.
 
 ### 💡 Tips
 
