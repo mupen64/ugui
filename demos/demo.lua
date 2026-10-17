@@ -30,7 +30,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV34', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV35', function(enum_next)
     local card_uid_count = ugui.panel_uids() * 2 + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
@@ -267,7 +267,10 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV34', function
         ControlCorePaddingPrLabel = enum_next(ugui.label_uids()),
         ControlCorePaddingPbLabel = enum_next(ugui.label_uids()),
         CardCheckboxChecked = enum_next(card_uid_count),
+        CardCheckboxChildSlot = enum_next(card_uid_count),
         ControlCheckboxChecked = enum_next(ugui.checkbox_uids()),
+        ControlCheckboxChildSlot = enum_next(ugui.checkbox_uids()),
+        ControlCheckboxChildLabel = enum_next(ugui.label_uids()),
         ControlCheckboxWidthTrackbar = enum_next(ugui.trackbar_uids()),
         ControlCheckboxHeightTrackbar = enum_next(ugui.trackbar_uids()),
         ControlCheckboxWidthLabel = enum_next(ugui.label_uids()),
@@ -2264,6 +2267,18 @@ local function make_cards(view_width)
                     is_enabled = state.checkbox_enabled,
                     text = 'Remember this choice',
                 })
+            end)
+        add('CheckboxChildSlot', 'Slot', 'A label is placed inside the checkbox through its child callback.',
+            function()
+                ugui.checkbox({
+                    uid = UID.ControlCheckboxChildSlot,
+                    x = 18,
+                    y = 76,
+                    checked = false,
+                    text = 'Checkbox parent',
+                }, function()
+                    draw_child_slot_label(UID.ControlCheckboxChildLabel)
+                end)
             end)
     elseif state.selected_tab == 18 then
         add('Colorpicker', 'Color picker configurations',

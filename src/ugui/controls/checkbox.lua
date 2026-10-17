@@ -6,12 +6,11 @@
 
 ---@class CheckBox : UguiControl
 ---@field public checked boolean? Whether the checkbox is checked. If nil, it is unchecked.
----@field public text RichText? The accompanying text.
+---@field public text RichText? The accompanying text, used when no child callback is provided.
 ---@field public checkbox_indicator_back_color UguiColorSource? The indicator's background color.
 ---@field public checkbox_indicator_border_color UguiColorSource? The indicator's border color.
 ---@field public checkbox_text_color UguiColorSource? The accompanying text color.
 ---@field public checkbox_indicator_color UguiColorSource? The checkmark color.
----@field public checkbox_gap number? The gap between the indicator and text.
 ---@field public checkbox_indicator_max_size number? The maximum width and height of the indicator.
 ---A checkbox which can be toggled on and off.
 
@@ -23,7 +22,6 @@ ugui.internal.register_validator('CheckBox', function(control)
         {'UguiColorSource', control.checkbox_indicator_border_color},
         {'UguiColorSource', control.checkbox_text_color},
         {'UguiColorSource', control.checkbox_indicator_color},
-        {'number', control.checkbox_gap},
         {'number', control.checkbox_indicator_max_size},
     })
 end)
@@ -87,7 +85,9 @@ function ugui.checkbox_draw(control, data)
     indicator.control.fill = control.checkbox_indicator_back_color
     indicator.control.stroke = control.checkbox_indicator_border_color
     checkmark.control.text_color = control.checkbox_indicator_color
-    label.control.text_color = control.checkbox_text_color
+    if label then
+        label.control.text_color = control.checkbox_text_color
+    end
 end
 
 ugui.checkbox_base = {
@@ -95,7 +95,8 @@ ugui.checkbox_base = {
     checkbox_indicator_border_color = ugui.color_source_to_rgba8('#7A7A7A'),
     checkbox_text_color = ugui.color_source_to_rgba8('#000000'),
     checkbox_indicator_color = ugui.color_source_to_rgba8('#000000'),
-    checkbox_gap = 4,
+    stack = 'h',
+    stack_gap = 4,
     checkbox_indicator_max_size = 12,
     states = {
         [ugui.visual_states.hovered] = {
@@ -120,7 +121,7 @@ ugui.checkbox_base = {
 
 ---Places a CheckBox.
 ---@param control CheckBox The control table.
----@param fn fun()? A callback whose placed controls become children of the checkbox.
+---@param fn fun()? A callback whose placed controls replace the accompanying text and become children of the checkbox.
 ---@return boolean checked, Meta meta The new checked state and metadata.
 function ugui.checkbox(control, fn)
     control = ugui.internal.deep_merge(ugui.checkbox_base, control)
@@ -131,7 +132,6 @@ function ugui.checkbox(control, fn)
         local height = type(control.h) == 'number' and control.h
             or (data.render_rect.height > 0 and data.render_rect.height or control.checkbox_indicator_max_size)
         local indicator_size = math.min(control.checkbox_indicator_max_size, math.max(0, height))
-        local text_x = indicator_size + control.checkbox_gap
 
         ugui.panel({
             uid = control.uid + checkbox_uids.panel_indicator,
@@ -152,19 +152,18 @@ function ugui.checkbox(control, fn)
                 fit = true,
             })
         end)
-        ugui.label({
-            uid = control.uid + checkbox_uids.label_text,
-            x = text_x,
-            w = ugui.pct(1) - ugui.px(text_x),
-            h = ugui.pct(1),
-            text = control.text or '',
-            text_color = control.checkbox_text_color,
-            align_x = ugui.alignment.start,
-            hittestable = false,
-        })
-
         if fn then
             fn()
+        else
+            ugui.label({
+                uid = control.uid + checkbox_uids.label_text,
+                w = ugui.pct(1) - ugui.px(indicator_size + control.stack_gap),
+                h = ugui.pct(1),
+                text = control.text or '',
+                text_color = control.checkbox_text_color,
+                align_x = ugui.alignment.start,
+                hittestable = false,
+            })
         end
     end)
 
