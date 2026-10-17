@@ -451,7 +451,7 @@ function ugui.begin_frame(environment, core_properties)
         error('begin_frame() requires a core properties table as its second argument.', 2)
     end
 
-    assert(environment.mouse_events ~= nil, 'environment.mouse_events must be provided')
+    ugui.internal.validate('Environment', environment)
     ugui.internal.validate('UguiCoreProperties', core_properties)
 
     ugui.internal.core_properties = core_properties

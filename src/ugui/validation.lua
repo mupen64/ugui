@@ -197,6 +197,18 @@ for expected, fields in pairs(control_prop_schema) do
     }
 end
 
+ugui.internal.register_validator('Environment', function(o)
+    ugui.internal.validate('table', o)
+    ugui.internal.validate_many({
+        {'UguiVector2', o.mouse_position},
+        {'table', o.key_events},
+        {'table', o.mouse_events},
+        {'number?', o.scale},
+        {'UguiVector2?', o.window_size},
+        {'boolean?', o.shift},
+    })
+end)
+
 ugui.internal.register_validator('UguiCoreProperties', function(o)
     ugui.internal.validate_many({
         {'boolean', o.text_antialiased},
