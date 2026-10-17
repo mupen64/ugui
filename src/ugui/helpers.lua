@@ -510,13 +510,11 @@ function ugui.internal.find_node(uid)
     return ugui.internal.scene_nodes_by_uid[uid]
 end
 
----Gets a control's own property value, an ancestor value, or the frame's core property value.
+---Resolves a control property's value.
 ---@param control UguiControl
 ---@param property string
----@return any?
-function ugui.internal.get_inherited_prop_value(control, property)
-    -- TODO: Cache these in `control._computed_props`
-
+---@return any
+function ugui.internal.resolve_prop(control, property)
     local value = control[property]
     if value ~= nil then
         return value
@@ -537,7 +535,9 @@ function ugui.internal.get_inherited_prop_value(control, property)
         return value
     end
 
-    error(string.format('The control with UID %d couldn\'t have its \'%s\' property resolved. This can happen when the property isn\'t specified in the control, its ancestors, or the frame\'s core properties.', control.uid, property))
+    error(string.format(
+        'The control with UID %d couldn\'t have its \'%s\' property resolved. This can happen when the property isn\'t specified in the control, its ancestors, or the frame\'s core properties.',
+        control.uid, property))
 end
 
 ---Checks whether a point is inside every clipping ancestor of a node.

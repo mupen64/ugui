@@ -76,8 +76,8 @@ local function textbox_initialize_data(control, data)
 end
 
 local textbox_measure = function(control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
 
     local size = painter.measure_text(control.text, {
         family = font_name,
@@ -105,8 +105,8 @@ end
 local function textbox_update_view(control, data, click_count, shift, pointer_changed)
     textbox_clamp_indices(data)
     local previous_caret_index = data.caret_index
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
     local visible_width<const> = math.max(0, data.render_rect.width)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
     local clicked = click_count == 1
@@ -541,10 +541,10 @@ function ugui.textbox_draw(control, data)
 
     local p = ugui.internal.painter
 
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
+    local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
+    local text_color = ugui.internal.resolve_prop(control, 'text_color')
     local text<const> = data.text
     local scroll_offset = data.scroll_offset
     local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)

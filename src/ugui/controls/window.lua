@@ -105,7 +105,7 @@ local function window_draw_resize_handle(control)
     local data = ugui.internal.control_data[control.uid]
     ugui.draw_icon(
         data.render_rect,
-        ugui.internal.get_inherited_prop_value(control, 'window_border_color'),
+        ugui.internal.resolve_prop(control, 'window_border_color'),
         'diagonal_grip_bottom_right')
 end
 

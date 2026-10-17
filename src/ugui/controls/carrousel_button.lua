@@ -105,8 +105,8 @@ function ugui.carrousel_button(control, fn)
     local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
 
     local result = ugui.internal.control(control, 'carrousel_button', function()
-        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
+        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
         local data = ugui.internal.control_data[control.uid]
 
         ugui.label({

@@ -1097,7 +1097,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             {'function?', fn},
             {'function?', initialize_data},
         })
-        ugui.internal.validate('boolean', ugui.internal.get_inherited_prop_value(control, 'text_antialiased'))
+        ugui.internal.validate('boolean', ugui.internal.resolve_prop(control, 'text_antialiased'))
 
         if reserved_control_uids[control.uid] and not ugui.internal.placing_reserved_uid then
             error('UIDs -1, -2, and -3 are reserved for internal controls.', 2)
@@ -1263,11 +1263,11 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             and control.uid == ugui.internal.hovered_node.control.uid
         and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
         local padding = ugui.tooltip_style.padding
-        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-        local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+        local font_name = ugui.internal.resolve_prop(control, 'font_name')
+        local font_size = ugui.internal.resolve_prop(control, 'font_size')
+        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
+        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
+        local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
         local text_width = 0
         local text_height = 0
         local lines = {}

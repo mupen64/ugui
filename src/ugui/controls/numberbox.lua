@@ -50,8 +50,8 @@ end
 ---@param control NumberBox
 ---@return Vector2
 local function numberbox_measure(control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size') * control.numberbox_font_scale
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
 
     local text_width = painter.measure_text(text, {
@@ -102,8 +102,8 @@ function ugui.numberbox_click(e)
     ---@cast control NumberBox
     local data = e.current_data
     local function get_caret_index_at_relative_x(x)
-        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
+        local font_name = ugui.internal.resolve_prop(control, 'font_name')
+        local font_size = ugui.internal.resolve_prop(control, 'font_size') * control.numberbox_font_scale
         local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(data.value))
 
         -- award for most painful basic geometry
@@ -208,12 +208,12 @@ end
 ---@param data UguiControlData
 function ugui.numberbox_draw(control, data)
     local rectangle = data.render_rect
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size') * control.numberbox_font_scale
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size') * control.numberbox_font_scale
+    local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
     local text = string.format('%0' .. tostring(control.places) .. 'd', math.abs(control.value))
     local p = ugui.internal.painter
-    local text_color = ugui.internal.get_inherited_prop_value(control, 'text_color')
+    local text_color = ugui.internal.resolve_prop(control, 'text_color')
     ---@cast text_color UguiColorSource
 
     if ugui.internal.focused_control == control.uid then

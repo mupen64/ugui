@@ -51,8 +51,8 @@ end
 ---@param items MenuItem[]
 ---@param control Menu
 local function menu_size(items, control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
     local max_text_width = 0
     for i = 1, #items do
         local size = painter.measure_text(items[i].text, {
@@ -241,9 +241,9 @@ function ugui.menu_draw(control, data)
         return item_styles[state]
     end
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+    local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
 
     for i = 1, #visible_menus do
         local menu = visible_menus[i]

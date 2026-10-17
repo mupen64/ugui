@@ -253,8 +253,8 @@ function ugui.combobox(control, fn)
         local data = ugui.internal.control_data[control.uid]
         local selected_index = combobox_selected_index(data)
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
-        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
+        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
 
         if control.editable then
             local selected_index = combobox_selected_index(data)
@@ -315,7 +315,7 @@ function ugui.combobox(control, fn)
     end, combobox_initialize_data)
 
     local data = ugui.internal.control_data[control.uid]
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
     local render_rect = data.render_rect
 
     if data.open then

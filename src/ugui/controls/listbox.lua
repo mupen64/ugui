@@ -39,10 +39,10 @@ end
 
 ---@param control ListBox
 local listbox_measure = function(control)
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
+    local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
+    local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
     local w = 0
     if control.horizontal_scroll then
         for i = 1, #control.items, 1 do
@@ -252,11 +252,11 @@ function ugui.listbox_draw(control, data)
 
     local x_offset = math.max(scroll_range_x * scroll_x, 0)
 
-    local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    local text_antialiased = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
-    local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local font_name = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size = ugui.internal.resolve_prop(control, 'font_size')
+    local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
+    local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
+    local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
 
     p:save()
     p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))

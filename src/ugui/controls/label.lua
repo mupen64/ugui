@@ -14,11 +14,11 @@
 ---A label that contains text.
 
 ugui.internal.register_validator('Label', function(control)
-    local text_color<const> = ugui.internal.get_inherited_prop_value(control, 'text_color')
-    local font_size<const> = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local font_name<const> = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local icon_size<const> = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    local plaintext<const> = ugui.internal.get_inherited_prop_value(control, 'plaintext')
+    local text_color<const> = ugui.internal.resolve_prop(control, 'text_color')
+    local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
+    local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
+    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
+    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
     ugui.internal.validate_many({
         {'string', control.text},
         {'UguiColorSource', text_color},
@@ -35,10 +35,10 @@ ugui.internal.register_validator('Label', function(control)
 end)
 
 local label_measure = function(control, constraint)
-    local plaintext<const> = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    local font_name<const> = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size<const> = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local icon_size<const> = ugui.internal.get_inherited_prop_value(control, 'icon_size')
+    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
+    local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
+    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
 
     return ugui.internal.compute_rich_text(
         control.text,
@@ -59,12 +59,12 @@ end
 ---@param control Label
 ---@param data UguiControlData
 function ugui.label_draw(control, data)
-    local text_color<const> = ugui.internal.get_inherited_prop_value(control, 'text_color')
-    local plaintext<const> = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-    local font_name<const> = ugui.internal.get_inherited_prop_value(control, 'font_name')
-    local font_size<const> = ugui.internal.get_inherited_prop_value(control, 'font_size')
-    local icon_size<const> = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-    local text_antialiased<const> = ugui.internal.get_inherited_prop_value(control, 'text_antialiased')
+    local text_color<const> = ugui.internal.resolve_prop(control, 'text_color')
+    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
+    local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
+    local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
+    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
+    local text_antialiased<const> = ugui.internal.resolve_prop(control, 'text_antialiased')
     ugui.internal.draw_rich_text({
         rectangle = data.render_rect,
         align_x = control.align_x,

@@ -92,10 +92,10 @@ function ugui.tabcontrol(control, fn)
         local data = ugui.internal.control_data[control.uid]
         local rectangle = data.render_rect
         local available_width = rectangle.width > 0 and rectangle.width or math.huge
-        local plaintext = ugui.internal.get_inherited_prop_value(control, 'plaintext')
-        local icon_size = ugui.internal.get_inherited_prop_value(control, 'icon_size')
-        local font_name = ugui.internal.get_inherited_prop_value(control, 'font_name')
-        local font_size = ugui.internal.get_inherited_prop_value(control, 'font_size')
+        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
+        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
+        local font_name = ugui.internal.resolve_prop(control, 'font_name')
+        local font_size = ugui.internal.resolve_prop(control, 'font_size')
         for i = 1, #control.items do
             local item = control.items[i]
             local width = ugui.internal.compute_rich_text(
