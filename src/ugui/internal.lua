@@ -1089,6 +1089,143 @@ local reserved_control_uids = {
     [ugui.internal.tooltip_label_uid] = true,
 }
 
+---@param control UguiControl
+ugui.internal.place_tooltip = function(control)
+    if control.tooltip and ugui.internal.hovered_node
+        and control.uid == ugui.internal.hovered_node.control.uid
+        and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
+        local padding = ugui.tooltip_style.padding
+        local font_name = ugui.internal.resolve_prop(control, 'font_name')
+        local font_size = ugui.internal.resolve_prop(control, 'font_size')
+        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
+        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
+        local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
+        local text_width = 0
+        local text_height = 0
+        local lines = {}
+        local text = control.tooltip:gsub('\r\n?', '\n')
+        for line in (text .. '\n'):gmatch('(.-)\n') do
+            local size = ugui.internal.compute_rich_text(line, plaintext,
+                font_name, font_size, icon_size).size
+            local height = math.max(size.y, icon_size)
+            text_width = math.max(text_width, size.x)
+            text_height = text_height + height
+            lines[#lines + 1] = {text = line, height = height}
+        end
+        local window_size = ugui.internal.environment.window_size
+        local w = math.min(text_width + padding * 2, window_size.x)
+        local h = math.min(text_height + padding * 2, window_size.y)
+        local x = ugui.internal.environment.mouse_position.x
+        local y = ugui.internal.environment.mouse_position.y + ugui.menu_base.menu_item_height
+        if y + h > window_size.y then
+            y = y - ugui.menu_base.menu_item_height * 2 - h
+        end
+
+        local previous_parent = ugui.internal.current_parent
+        ugui.internal.current_parent = ugui.internal.scene_root
+        ugui.internal.placing_reserved_uid = true
+        ugui.panel({
+            uid = ugui.internal.tooltip_uid,
+            x = math.max(0, math.min(x, window_size.x - w)),
+            y = math.max(0, math.min(y, window_size.y - h)),
+            w = w,
+            h = h,
+            fill = ugui.menu_base.menu_back_color,
+            stroke = ugui.menu_base.menu_border_color,
+            text_color = ugui.menu_base.menu_item_text_color,
+            text_antialiased = text_antialiased,
+            font_name = font_name,
+            font_size = font_size,
+            plaintext = plaintext,
+            icon_size = icon_size,
+            z_index = math.huge,
+        }, function()
+            ugui.label({
+                uid = ugui.internal.tooltip_label_uid,
+                x = padding,
+                y = padding,
+                w = w - padding * 2,
+                h = text_height,
+                text = control.tooltip,
+                plaintext = plaintext,
+                align_x = ugui.alignment.start,
+                draw = function(label)
+                    local render_rect = ugui.internal.control_data[label.uid].render_rect
+                    local y = render_rect.y
+                    for i = 1, #lines do
+                        local line = lines[i]
+                        ugui.internal.draw_rich_text({
+                            rectangle = {
+                                x = render_rect.x,
+                                y = y,
+                                width = render_rect.width,
+                                height = line.height,
+                            },
+                            align_x = ugui.alignment.start,
+                            align_y = ugui.alignment.center,
+                            text = line.text,
+                            color = ugui.menu_base.menu_item_text_color,
+                            plaintext = plaintext,
+                            font_name = font_name,
+                            font_size = font_size,
+                            text_antialiased = text_antialiased,
+                            icon_size = icon_size,
+                        })
+                        y = y + line.height
+                    end
+                end,
+            })
+        end)
+        ugui.internal.placing_reserved_uid = false
+        ugui.internal.current_parent = previous_parent
+    end
+end
+
+---@param control UguiControl
+---@param control_data UguiControlData
+---@param return_value ControlReturnValue
+ugui.internal.place_context_menu = function(control, control_data, return_value)
+    local context_menu_state = ugui.internal.context_menu_state
+    if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
+        and context_menu_state.owner_uid == control.uid then
+        local items = control.context_menu
+        if not control_data.ugui_enabled or type(items) ~= 'table' or #items == 0 then
+            ugui.internal.context_menu_state = nil
+        else
+            ugui.internal.context_menu_owner_seen = true
+            local previous_parent = ugui.internal.current_parent
+            ugui.internal.current_parent = ugui.internal.scene_root
+            ugui.internal.placing_reserved_uid = true
+            ---@type any
+            local context_menu = {
+                uid = ugui.internal.context_menu_uid,
+                x = context_menu_state.position.x,
+                y = context_menu_state.position.y,
+                items = items,
+                z_index = math.huge,
+            }
+            local ok, menu_result = pcall(ugui.menu, context_menu)
+            ugui.internal.placing_reserved_uid = false
+            ugui.internal.current_parent = previous_parent
+            if not ok then
+                error(menu_result, 0)
+            end
+
+            if not context_menu_state.focus_requested then
+                context_menu_state.focus_requested = true
+                ugui.internal.pending_keyboard_focus_uid = ugui.internal.context_menu_uid
+            end
+            return_value.meta.context_menu_result = menu_result
+            if menu_result.item ~= nil then
+                ugui.internal.pending_keyboard_focus_uid = context_menu_state.owner_uid
+            end
+            if menu_result.item ~= nil or menu_result.dismissed then
+                ugui.internal.context_menu_state = nil
+            end
+        end
+    end
+end
+
 ---Places a control internally.
 ---@param control UguiControl The control.
 ---@param control_type string The control's type.
@@ -1264,134 +1401,9 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
         end)
     end
 
-    if control.tooltip and ugui.internal.hovered_node
-        and control.uid == ugui.internal.hovered_node.control.uid
-        and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
-        local padding = ugui.tooltip_style.padding
-        local font_name = ugui.internal.resolve_prop(control, 'font_name')
-        local font_size = ugui.internal.resolve_prop(control, 'font_size')
-        local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
-        local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
-        local text_antialiased = ugui.internal.resolve_prop(control, 'text_antialiased')
-        local text_width = 0
-        local text_height = 0
-        local lines = {}
-        local text = control.tooltip:gsub('\r\n?', '\n')
-        for line in (text .. '\n'):gmatch('(.-)\n') do
-            local size = ugui.internal.compute_rich_text(line, plaintext,
-                font_name, font_size, icon_size).size
-            local height = math.max(size.y, icon_size)
-            text_width = math.max(text_width, size.x)
-            text_height = text_height + height
-            lines[#lines + 1] = {text = line, height = height}
-        end
-        local window_size = ugui.internal.environment.window_size
-        local w = math.min(text_width + padding * 2, window_size.x)
-        local h = math.min(text_height + padding * 2, window_size.y)
-        local x = ugui.internal.environment.mouse_position.x
-        local y = ugui.internal.environment.mouse_position.y + ugui.menu_base.menu_item_height
-        if y + h > window_size.y then
-            y = y - ugui.menu_base.menu_item_height * 2 - h
-        end
+    ugui.internal.place_tooltip(control)
 
-        local previous_parent = ugui.internal.current_parent
-        ugui.internal.current_parent = ugui.internal.scene_root
-        ugui.internal.placing_reserved_uid = true
-        ugui.panel({
-            uid = ugui.internal.tooltip_uid,
-            x = math.max(0, math.min(x, window_size.x - w)),
-            y = math.max(0, math.min(y, window_size.y - h)),
-            w = w,
-            h = h,
-            fill = ugui.menu_base.menu_back_color,
-            stroke = ugui.menu_base.menu_border_color,
-            text_color = ugui.menu_base.menu_item_text_color,
-            text_antialiased = text_antialiased,
-            font_name = font_name,
-            font_size = font_size,
-            plaintext = plaintext,
-            icon_size = icon_size,
-            z_index = math.huge,
-        }, function()
-            ugui.label({
-                uid = ugui.internal.tooltip_label_uid,
-                x = padding,
-                y = padding,
-                w = w - padding * 2,
-                h = text_height,
-                text = control.tooltip,
-                plaintext = plaintext,
-                align_x = ugui.alignment.start,
-                draw = function(label)
-                    local render_rect = ugui.internal.control_data[label.uid].render_rect
-                    local y = render_rect.y
-                    for i = 1, #lines do
-                        local line = lines[i]
-                        ugui.internal.draw_rich_text({
-                            rectangle = {
-                                x = render_rect.x,
-                                y = y,
-                                width = render_rect.width,
-                                height = line.height,
-                            },
-                            align_x = ugui.alignment.start,
-                            align_y = ugui.alignment.center,
-                            text = line.text,
-                            color = ugui.menu_base.menu_item_text_color,
-                            plaintext = plaintext,
-                            font_name = font_name,
-                            font_size = font_size,
-                            text_antialiased = text_antialiased,
-                            icon_size = icon_size,
-                        })
-                        y = y + line.height
-                    end
-                end,
-            })
-        end)
-        ugui.internal.placing_reserved_uid = false
-        ugui.internal.current_parent = previous_parent
-    end
-
-    local context_menu_state = ugui.internal.context_menu_state
-    if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
-        and context_menu_state.owner_uid == control.uid then
-        local items = control.context_menu
-        if not control_data.ugui_enabled or type(items) ~= 'table' or #items == 0 then
-            ugui.internal.context_menu_state = nil
-        else
-            ugui.internal.context_menu_owner_seen = true
-            local previous_parent = ugui.internal.current_parent
-            ugui.internal.current_parent = ugui.internal.scene_root
-            ugui.internal.placing_reserved_uid = true
-            ---@type any
-            local context_menu = {
-                uid = ugui.internal.context_menu_uid,
-                x = context_menu_state.position.x,
-                y = context_menu_state.position.y,
-                items = items,
-                z_index = math.huge,
-            }
-            local ok, menu_result = pcall(ugui.menu, context_menu)
-            ugui.internal.placing_reserved_uid = false
-            ugui.internal.current_parent = previous_parent
-            if not ok then
-                error(menu_result, 0)
-            end
-
-            if not context_menu_state.focus_requested then
-                context_menu_state.focus_requested = true
-                ugui.internal.pending_keyboard_focus_uid = ugui.internal.context_menu_uid
-            end
-            return_value.meta.context_menu_result = menu_result
-            if menu_result.item ~= nil then
-                ugui.internal.pending_keyboard_focus_uid = context_menu_state.owner_uid
-            end
-            if menu_result.item ~= nil or menu_result.dismissed then
-                ugui.internal.context_menu_state = nil
-            end
-        end
-    end
+    ugui.internal.place_context_menu(control, control_data, return_value)
 
     return return_value
 end
