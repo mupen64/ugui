@@ -82,9 +82,10 @@ ugui.alignment = {
 ---@class UguiUnit
 ---@field public pixels number? Pixel component of a numeric unit.
 ---@field public percent number? Parent-size fraction of a numeric unit.
+---@field public align number? Alignment fraction of the remaining parent space on a position axis.
 ---@field public auto boolean? True for the auto-size unit returned by `ugui.auto()`.
 ---Public API: don't construct this manually.
----Start with `ugui.px`, `ugui.pct`, or `ugui.auto` and use arithmetic operators to combine them.
+---Start with `ugui.px`, `ugui.pct`, `ugui.align`, or `ugui.auto` and use arithmetic operators to combine them.
 
 local unit_mt = {}
 unit_mt.__index = unit_mt
@@ -119,6 +120,14 @@ function ugui.pct(value)
     return setmetatable({pixels = 0, percent = value}, unit_mt)
 end
 
+---Creates a position unit aligned within the remaining space of the parent.
+---@param value number Alignment fraction in range [0, 1].
+---@return UguiUnit
+function ugui.align(value)
+    assert(type(value) == 'number', 'expected alignment unit to be a number')
+    return setmetatable({pixels = 0, percent = 0, align = value}, unit_mt)
+end
+
 ---@param value number|UguiUnit
 ---@return UguiUnit
 local function coerce_unit(value)
@@ -146,6 +155,7 @@ unit_mt.__add = function(left, right)
     return setmetatable({
         pixels = (left.pixels or 0) + (right.pixels or 0),
         percent = (left.percent or 0) + (right.percent or 0),
+        align = (left.align or 0) + (right.align or 0),
         auto = left_auto or right_auto or nil,
     }, unit_mt)
 end
@@ -158,11 +168,26 @@ unit_mt.__sub = function(left, right)
     return setmetatable({
         pixels = (left.pixels or 0) - (right.pixels or 0),
         percent = (left.percent or 0) - (right.percent or 0),
+        align = (left.align or 0) - (right.align or 0),
         auto = left_auto or nil,
     }, unit_mt)
 end
 
 unit_mt.__mul = function(left, right)
+    if type(left) ~= 'number' and type(right) ~= 'number' then
+        left = core_as_unit(left)
+        right = core_as_unit(right)
+        assert(left.align == nil and right.align == nil,
+            'alignment units can only be multiplied by a number')
+        if left.percent ~= 0 and left.pixels == 0 and right.pixels ~= 0 and right.percent == 0 then
+            return ugui.px(left.percent * right.pixels)
+        end
+        if right.percent ~= 0 and right.pixels == 0 and left.pixels ~= 0 and left.percent == 0 then
+            return ugui.px(right.percent * left.pixels)
+        end
+        error('unit multiplication requires a numeric scalar or percentage times pixels')
+    end
+
     local value, scalar
     if type(left) == 'number' then
         value, scalar = core_as_unit(right), left
@@ -173,6 +198,7 @@ unit_mt.__mul = function(left, right)
     return setmetatable({
         pixels = value.pixels * scalar,
         percent = value.percent * scalar,
+        align = (value.align or 0) * scalar,
     }, unit_mt)
 end
 
@@ -184,19 +210,22 @@ unit_mt.__div = function(left, right)
     return setmetatable({
         pixels = left.pixels / right,
         percent = left.percent / right,
+        align = (left.align or 0) / right,
     }, unit_mt)
 end
 
 ---@param value number|UguiUnit
 ---@param extent number
+---@param control_extent number?
 ---@return number
-local function resolve_unit(value, extent)
+local function resolve_unit(value, extent, control_extent)
     if type(value) == 'number' then
         return value
     end
     assert(getmetatable(value) == unit_mt and not is_auto_unit(value),
         'expected a number or resolvable UguiUnit')
     return value.percent * extent + value.pixels
+        + (control_extent and (value.align or 0) * (extent - control_extent) or 0)
 end
 
 ---@param parent_node (SceneNode|SceneRoot)?
@@ -865,13 +894,13 @@ function ugui.end_frame()
 
         local x_expression = control._x_expression
         local y_expression = control._y_expression
+        local x, y = control.x, control.y
         if x_expression then
-            control.x = resolve_unit(x_expression, parent_width)
+            x = resolve_unit(x_expression, parent_width, rect.width)
         end
         if y_expression then
-            control.y = resolve_unit(y_expression, parent_height)
+            y = resolve_unit(y_expression, parent_height, rect.height)
         end
-        local x, y = control.x, control.y
         if parent_control and parent_control.stack then
             local offset = node.parent.stack_offset or 0
             if parent_control.stack == 'h' then

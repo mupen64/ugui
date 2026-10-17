@@ -30,13 +30,14 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV34', function(enum_next)
     local card_uid_count = ugui.panel_uids() * 2 + ugui.label_uids() * 2
     return {
         MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
 
         CardCoreOverlap = enum_next(card_uid_count),
         CardCoreChildPosition = enum_next(card_uid_count),
+        CardCoreAlignment = enum_next(card_uid_count),
         CardCoreClipChildren = enum_next(card_uid_count),
         CardCoreFontInheritance = enum_next(card_uid_count),
         CardCoreEnabled = enum_next(card_uid_count),
@@ -92,6 +93,8 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV33', function
         ControlCoreOverlapSwap = enum_next(ugui.button_uids()),
         ControlCoreClipButton = enum_next(ugui.button_uids()),
         ControlCoreMovingButton = enum_next(ugui.button_uids()),
+        ControlCoreAlignmentOuterButton = enum_next(ugui.button_uids()),
+        ControlCoreAlignmentInnerButton = enum_next(ugui.button_uids()),
         ControlCoreClipParentButton = enum_next(ugui.button_uids()),
         ControlCoreFontParentButton = enum_next(ugui.button_uids()),
         ControlCoreFontOverrideButton = enum_next(ugui.button_uids()),
@@ -631,6 +634,30 @@ local function make_cards(view_width)
                         w = 130,
                         h = 42,
                         text = 'Child button',
+                    })
+                end)
+            end)
+        add('CoreAlignment', 'Aligned child positions',
+            'ugui.align() centers a control within the remaining parent space on each axis.',
+            function(width)
+                local alignment_x = (math.sin(os.clock()) + 1) / 2
+                local alignment_y = (math.cos(os.clock()) + 1) / 2
+                local panel_width = math.max(1, width - 36)
+                ugui.button({
+                    uid = UID.ControlCoreAlignmentOuterButton,
+                    x = 18,
+                    y = 76,
+                    w = panel_width,
+                    h = 130,
+                    text = 'Parent button',
+                }, function()
+                    ugui.button({
+                        uid = UID.ControlCoreAlignmentInnerButton,
+                        x = ugui.align(alignment_x),
+                        y = ugui.align(alignment_y),
+                        w = 120,
+                        h = 34,
+                        text = 'Aligned child',
                     })
                 end)
             end)
