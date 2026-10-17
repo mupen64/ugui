@@ -330,6 +330,7 @@ end)
 local state = {
     selected_tab = 1,
     viewport_enabled = true,
+    plaintext = false,
     checked = true,
     checkbox_checked = true,
     checkbox_width = 300,
@@ -339,7 +340,6 @@ local state = {
     text_auto = 'This textbox sizes itself to its text.',
     richtext_align_x = ugui.alignment.center,
     richtext_align_y = ugui.alignment.center,
-    richtext_plaintext = false,
     richtext_selected_index = 1,
     joystick = {x = 0, y = 0},
     number = 50,
@@ -1784,7 +1784,7 @@ local function make_cards(view_width)
             end)
 
         add('LabelRichText', 'Rich text and alignment',
-            'Combine text and inline icons. Change alignment or toggle plaintext to compare rendering modes.',
+            'Combine text and inline icons. Use the global plaintext toggle to compare rendering modes.',
             function(width)
                 ugui.button({
                     uid = UID.ControlRichTextButton,
@@ -1792,7 +1792,6 @@ local function make_cards(view_width)
                     y = 76,
                     text = '[icon:arrow_left] Go Back',
                     tooltip = 'In the [icon:arrow_up] middle',
-                    plaintext = state.richtext_plaintext,
                 })
                 state.richtext_align_x = ugui.combobox({
                     uid = UID.ControlRichTextHorizontalAlignment,
@@ -1800,7 +1799,6 @@ local function make_cards(view_width)
                     y = 130,
                     items = richtext_alignments,
                     selected_index = state.richtext_align_x,
-                    plaintext = state.richtext_plaintext,
                 })
                 state.richtext_align_y = ugui.combobox({
                     uid = UID.ControlRichTextVerticalAlignment,
@@ -1808,23 +1806,14 @@ local function make_cards(view_width)
                     y = 170,
                     items = richtext_alignments,
                     selected_index = state.richtext_align_y,
-                    plaintext = state.richtext_plaintext,
                 })
-                state.richtext_plaintext = ugui.toggle_button({
-                    uid = UID.ControlRichTextPlaintext,
-                    x = 18,
-                    y = 208,
-                    text = 'Plaintext mode',
-                    is_checked = state.richtext_plaintext,
-                    tooltip = "Draw this control's text without rich rendering.",
-                })
+
                 state.richtext_selected_index = ugui.listbox({
                     uid = UID.ControlRichTextList,
                     x = 218,
                     y = 76,
                     items = richtext_items,
                     selected_index = state.richtext_selected_index,
-                    plaintext = state.richtext_plaintext,
                 })
                 ugui.label({
                     uid = UID.ControlRichTextLabel,
@@ -1834,7 +1823,6 @@ local function make_cards(view_width)
                     text_color = black,
                     align_x = state.richtext_align_x,
                     align_y = state.richtext_align_y,
-                    plaintext = state.richtext_plaintext,
                     wrap = true,
                     stroke = {r = 220, g = 45, b = 45},
                     stroke_style = {width = 1},
@@ -2681,6 +2669,15 @@ local function draw_content(window_width, window_height)
         text = 'Content enabled',
         is_checked = state.viewport_enabled,
     })
+    state.plaintext = ugui.toggle_button({
+        uid = UID.ControlRichTextPlaintext,
+        x = 176,
+        y = 8,
+        w = 160,
+        h = 26,
+        text = 'Plaintext',
+        is_checked = state.plaintext,
+    })
 
     local tabcontrol_width = math.max(1, window_width - 16)
     local tabcontrol_height = math.max(1, window_height - 50)
@@ -2715,6 +2712,7 @@ emu.atpaint(function()
     local window = wgui.info()
     local window_width = window.width
     local window_height = window.height - 23
+    core_properties.plaintext = state.plaintext
     begin_frame(core_properties)
 
 
