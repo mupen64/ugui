@@ -197,6 +197,17 @@ for expected, fields in pairs(control_prop_schema) do
     }
 end
 
+ugui.internal.register_validator('UguiCoreProperties', function(o)
+    ugui.internal.validate_many({
+        {'boolean', o.text_antialiased},
+        {'UguiColorSource', o.text_color},
+        {'number', o.font_size},
+        {'string', o.font_name},
+        {'number', o.icon_size},
+        {'boolean', o.plaintext},
+    })
+end)
+
 ugui.internal.register_validator('UguiControlProps', function(o)
     ugui.internal.validate('table', o)
     for i = 1, #control_prop_checks do

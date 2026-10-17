@@ -451,20 +451,8 @@ function ugui.begin_frame(environment, core_properties)
         error('begin_frame() requires a core properties table as its second argument.', 2)
     end
 
-    ugui.internal.assert(environment.mouse_events ~= nil, 'environment.mouse_events must be provided')
-
-    local function assert_core_property(property, expected_type)
-        assert(type(core_properties[property]) == expected_type,
-            string.format('core_properties.%s must be a %s.', property, expected_type))
-    end
-    assert_core_property('text_antialiased', 'boolean')
-    assert(type(core_properties.text_color) == 'table' or type(core_properties.text_color) == 'string'
-        or (type(core_properties.text_color) == 'number' and math.type(core_properties.text_color) == 'integer'),
-        'core_properties.text_color must be a color source.')
-    assert_core_property('font_size', 'number')
-    assert_core_property('font_name', 'string')
-    assert_core_property('icon_size', 'number')
-    assert_core_property('plaintext', 'boolean')
+    assert(environment.mouse_events ~= nil, 'environment.mouse_events must be provided')
+    ugui.internal.validate('UguiCoreProperties', core_properties)
 
     ugui.internal.core_properties = core_properties
     ugui.internal.painter = painter.current()
