@@ -1121,25 +1121,24 @@ ugui.internal.place_tooltip = function(control)
             y = y - ugui.menu_base.menu_item_height * 2 - h
         end
 
-        local previous_parent = ugui.internal.current_parent
-        ugui.internal.current_parent = ugui.internal.scene_root
         ugui.internal.placing_reserved_uid = true
-        ugui.panel({
-            uid = ugui.internal.tooltip_uid,
-            x = math.max(0, math.min(x, window_size.x - w)),
-            y = math.max(0, math.min(y, window_size.y - h)),
-            w = w,
-            h = h,
-            fill = ugui.menu_base.menu_back_color,
-            stroke = ugui.menu_base.menu_border_color,
-            text_color = ugui.menu_base.menu_item_text_color,
-            text_antialiased = text_antialiased,
-            font_name = font_name,
-            font_size = font_size,
-            plaintext = plaintext,
-            icon_size = icon_size,
-            z_index = math.huge,
-        }, function()
+        ugui.portal({}, function()
+            ugui.panel({
+                uid = ugui.internal.tooltip_uid,
+                x = math.max(0, math.min(x, window_size.x - w)),
+                y = math.max(0, math.min(y, window_size.y - h)),
+                w = w,
+                h = h,
+                fill = ugui.menu_base.menu_back_color,
+                stroke = ugui.menu_base.menu_border_color,
+                text_color = ugui.menu_base.menu_item_text_color,
+                text_antialiased = text_antialiased,
+                font_name = font_name,
+                font_size = font_size,
+                plaintext = plaintext,
+                icon_size = icon_size,
+                z_index = math.huge,
+            }, function()
             ugui.label({
                 uid = ugui.internal.tooltip_label_uid,
                 x = padding,
@@ -1174,10 +1173,10 @@ ugui.internal.place_tooltip = function(control)
                         y = y + line.height
                     end
                 end,
-            })
+                })
+            end)
         end)
         ugui.internal.placing_reserved_uid = false
-        ugui.internal.current_parent = previous_parent
     end
 end
 
@@ -1193,8 +1192,6 @@ ugui.internal.place_context_menu = function(control, control_data, return_value)
             ugui.internal.context_menu_state = nil
         else
             ugui.internal.context_menu_owner_seen = true
-            local previous_parent = ugui.internal.current_parent
-            ugui.internal.current_parent = ugui.internal.scene_root
             ugui.internal.placing_reserved_uid = true
             ---@type any
             local context_menu = {
@@ -1204,12 +1201,11 @@ ugui.internal.place_context_menu = function(control, control_data, return_value)
                 items = items,
                 z_index = math.huge,
             }
-            local ok, menu_result = pcall(ugui.menu, context_menu)
+            local menu_result
+            ugui.portal({}, function()
+                menu_result = ugui.menu(context_menu)
+            end)
             ugui.internal.placing_reserved_uid = false
-            ugui.internal.current_parent = previous_parent
-            if not ok then
-                error(menu_result, 0)
-            end
 
             if not context_menu_state.focus_requested then
                 context_menu_state.focus_requested = true
