@@ -274,7 +274,12 @@ function ugui.combobox(control, fn)
                 h = ugui.pct(1),
                 is_enabled = data.ugui_enabled,
                 opacity = control.opacity,
-                text = data.open and '^' or 'v',
+                text = '',
+                background_image = data.open and ugui.icons.arrow_up() or ugui.icons.arrow_down(),
+                background_repeat = 'no-repeat',
+                background_size = 'contain',
+                background_align_x = ugui.alignment.center,
+                background_align_y = ugui.alignment.center,
                 onclick = function(e)
                     if e.button ~= 0 then return end
                     combobox_toggle(control, data)
@@ -302,7 +307,12 @@ function ugui.combobox(control, fn)
                 x = ugui.pct(1) - ugui.px(indicator_size),
                 w = ugui.px(indicator_size),
                 h = ugui.pct(1),
-                text = data.open and '^' or 'v',
+                text = '',
+                background_image = data.open and ugui.icons.arrow_up() or ugui.icons.arrow_down(),
+                background_repeat = 'no-repeat',
+                background_size = 'contain',
+                background_align_x = ugui.alignment.center,
+                background_align_y = ugui.alignment.center,
                 align_x = ugui.alignment.center,
             })
         end

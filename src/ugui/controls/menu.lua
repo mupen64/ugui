@@ -289,49 +289,21 @@ function ugui.menu_draw(control, data)
             p:clip(ugui.internal.rect_to_painter_rect(item_rectangle))
 
             if item.checked then
-                p:begin_path()
-                p:text('x', ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect({
-                        x = item_rectangle.x + (control.menu_item_left_padding - item_rectangle.height) * 0.5,
-                        y = item_rectangle.y,
-                        width = item_rectangle.height,
-                        height = item_rectangle.height,
-                    }, -3)), {
-                    family = font_name,
-                    size = font_size,
-                    weight = 400,
-                    slant = 'normal',
-                    fit = true,
-                    wrap = 'none',
-                    align_x = 'center',
-                    align_y = 'center',
-                    antialiased = text_antialiased ~= false,
-                    overflow = 'visible',
-                    clip = false,
-                })
-                p:fill(ugui.internal.color_source_to_painter_color(text_color))
+                p:image(ugui.icons.checkmark(), ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect({
+                    x = item_rectangle.x + (control.menu_item_left_padding - item_rectangle.height) * 0.5,
+                    y = item_rectangle.y,
+                    width = item_rectangle.height,
+                    height = item_rectangle.height,
+                }, -3)), {sampling = 'linear'})
             end
 
             if item.items then
-                p:begin_path()
-                p:text('>', ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect({
-                        x = item_rectangle.x + item_rectangle.width - control.menu_item_right_padding,
-                        y = item_rectangle.y,
-                        width = control.menu_item_right_padding,
-                        height = item_rectangle.height,
-                    }, -3)), {
-                    family = font_name,
-                    size = font_size,
-                    weight = 400,
-                    slant = 'normal',
-                    fit = true,
-                    wrap = 'none',
-                    align_x = 'center',
-                    align_y = 'center',
-                    antialiased = text_antialiased ~= false,
-                    overflow = 'visible',
-                    clip = false,
-                })
-                p:fill(ugui.internal.color_source_to_painter_color(text_color))
+                p:image(ugui.icons.arrow_right(), ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect({
+                    x = item_rectangle.x + item_rectangle.width - control.menu_item_right_padding,
+                    y = item_rectangle.y,
+                    width = control.menu_item_right_padding,
+                    height = item_rectangle.height,
+                }, -3)), {sampling = 'linear'})
             end
 
             local text_rect = {

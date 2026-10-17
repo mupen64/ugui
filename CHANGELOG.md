@@ -29,7 +29,7 @@ ugui.listbox_base = {
 }
 ```
 
-These base tables are just merged into the control table passed into the respective placement function (e.g. `ugui.button`), which allows you to override certain styling variables. 
+These base tables are just merged into the control table passed into the respective placement function (e.g. `ugui.button`), which allows you to override certain styling variables.
 
 This mechanism replaces styler mixins. Unlike styler mixins, the override applies only to the affected control, not its children. If you want children to be affected too, just modify the base directly, like `ugui.listbox_base.listbox_item_height = 24`.
 
@@ -101,6 +101,7 @@ end))
 - Added `UguiControl.rotate_z`.
 - Added `UguiControl.x_overflow` and `UguiControl.y_overflow`
 - Added `UguiControl.stack` and `UguiControl.stack_gap`
+- Added `UguiControl.background_align_x` and `UguiControl.background_align_x`
 - Added line-based scrolling support to scrollbar.
 - Made scrollbar react to mouse wheel
 
@@ -186,6 +187,10 @@ Simple huh? The table you provide is merged in, so values you don't provide (so 
 #### Rich text support removed
 
 Control text, list items, and tooltips are now rendered as literal plain text. Rich-text markup such as `[icon:arrow_up]` is no longer parsed, and the `plaintext` property has been removed.
+
+Built-in icons are now available as images in `ugui.icons`
+
+You can use them like `background_image = ugui.icons.arrow_up()`, with the background sizing and repetition properties to control their presentation.
 
 ### 💡 Tips
 

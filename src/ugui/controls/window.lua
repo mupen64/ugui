@@ -101,26 +101,6 @@ end
 local window_uids<const> = window_get_uids()
 
 
-local function window_draw_resize_handle(control)
-    local data = ugui.internal.control_data[control.uid]
-    local p = ugui.internal.painter
-    p:begin_path()
-    p:text('/', ugui.internal.rect_to_painter_rect(data.render_rect), {
-        family = ugui.internal.resolve_prop(control, 'font_name'),
-        size = ugui.internal.resolve_prop(control, 'font_size'),
-        weight = 400,
-        slant = 'normal',
-        fit = true,
-        wrap = 'none',
-        align_x = 'center',
-        align_y = 'center',
-        antialiased = ugui.internal.resolve_prop(control, 'text_antialiased') ~= false,
-        overflow = 'visible',
-        clip = false,
-    })
-    p:fill(ugui.internal.color_source_to_painter_color(ugui.internal.resolve_prop(control, 'window_border_color')))
-end
-
 ---Gets the number of UID slots reserved by a Window.
 ---@return integer
 function ugui.window_uids()
@@ -305,21 +285,21 @@ function ugui.window(control, fn)
     if control.minimizable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
             uid = window_uids.minimize_button,
-            text = '-',
+            background_image = ugui.icons.minimize(),
             action = 'minimize',
         }
     end
     if control.maximizable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
             uid = window_uids.maximize_button,
-            text = '^',
+            background_image = ugui.icons.maximize(),
             action = 'maximize',
         }
     end
     if control.closable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
             uid = window_uids.close_button,
-            text = 'x',
+            background_image = ugui.icons.close(),
             action = 'close',
         }
     end
@@ -357,7 +337,12 @@ function ugui.window(control, fn)
                     y = grip_rectangle.y,
                     w = grip_rectangle.width,
                     h = grip_rectangle.height,
-                    text = vertical_titlebar and '=' or '||',
+                    text = '',
+                    background_image = vertical_titlebar and ugui.icons.vgrip() or ugui.icons.hgrip(),
+                    background_repeat = 'no-repeat',
+                    background_size = 'contain',
+                    background_align_x = ugui.alignment.center,
+                    background_align_y = ugui.alignment.center,
                 })
                 title_start = 26
             end
@@ -398,13 +383,21 @@ function ugui.window(control, fn)
                     width = button_size,
                     height = titlebar_size,
                 }
+                local icon_size = math.max(0, math.min(
+                    titlebar_size - 8,
+                    button_rectangle.width, button_rectangle.height))
                 local pressed = ugui.button(ugui.internal.deep_merge(control.window_button_base, {
                     uid = control.uid + button.uid,
                     x = button_rectangle.x,
                     y = button_rectangle.y,
                     w = button_rectangle.width,
                     h = button_rectangle.height,
-                    text = button.text,
+                    text = '',
+                    background_image = button.background_image,
+                    background_repeat = 'no-repeat',
+                    background_size = {x = icon_size, y = icon_size},
+                    background_align_x = ugui.alignment.center,
+                    background_align_y = ugui.alignment.center,
 
                     is_enabled = is_enabled,
                 }))
@@ -433,7 +426,9 @@ function ugui.window(control, fn)
                 y = rectangle.height - resize_handle_size,
                 w = resize_handle_size,
                 h = resize_handle_size,
-                draw = window_draw_resize_handle,
+                background_image = ugui.icons.diagonal_grip_bottom_right(),
+                background_repeat = 'no-repeat',
+                background_size = 'contain',
                 hittestable = true,
             }))
         end

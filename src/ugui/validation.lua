@@ -153,7 +153,7 @@ ugui.internal.register_validator('UguiBackgroundRepeat', function(o)
 end)
 
 ugui.internal.register_validator('UguiBackgroundSize', function(o)
-    if o ~= 'auto' and o ~= 'cover' and o ~= 'contain' then
+    if o ~= 'auto' and o ~= 'cover' and o ~= 'contain' and o ~= 'fill' then
         ugui.internal.validate('UguiVector2', o)
     end
 end)
@@ -161,6 +161,11 @@ end)
 ugui.internal.register_validator('VisualState', function(o)
     assert(o == ugui.visual_states.disabled or o == ugui.visual_states.normal
         or o == ugui.visual_states.hovered or o == ugui.visual_states.active, 'expected VisualState')
+end)
+
+ugui.internal.register_validator('UguiBackgroundAlignment', function(o)
+    assert(o == ugui.alignment.start or o == ugui.alignment.center or o == ugui.alignment['end'],
+        'expected background alignment start, center, or end')
 end)
 
 local control_prop_schema = {
@@ -179,6 +184,7 @@ local control_prop_schema = {
     ['string or PainterImage'] = {'background_image'},
     UguiBackgroundRepeat = {'background_repeat'},
     UguiBackgroundSize = {'background_size'},
+    UguiBackgroundAlignment = {'background_align_x', 'background_align_y'},
 }
 
 for _, event in ipairs({'mousedown', 'mouseup', 'mousemove', 'mouseenter', 'mouseleave',

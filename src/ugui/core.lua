@@ -856,6 +856,9 @@ function ugui.end_frame()
         if type(size) == 'table' then
             image_width = size.x
             image_height = size.y
+        elseif size == 'fill' then
+            image_width = rectangle.width
+            image_height = rectangle.height
         elseif size == 'cover' or size == 'contain' then
             local scale_x = rectangle.width / image.w
             local scale_y = rectangle.height / image.h
@@ -867,6 +870,16 @@ function ugui.end_frame()
         if image_width > 0 and image_height > 0 then
             local origin_x = rectangle.x + position.x
             local origin_y = rectangle.y + position.y
+            if control.background_align_x == ugui.alignment.center then
+                origin_x = origin_x + (rectangle.width - image_width) / 2
+            elseif control.background_align_x == ugui.alignment['end'] then
+                origin_x = origin_x + rectangle.width - image_width
+            end
+            if control.background_align_y == ugui.alignment.center then
+                origin_y = origin_y + (rectangle.height - image_height) / 2
+            elseif control.background_align_y == ugui.alignment['end'] then
+                origin_y = origin_y + rectangle.height - image_height
+            end
             local start_x = origin_x
             local start_y = origin_y
 

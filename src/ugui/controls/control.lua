@@ -37,7 +37,7 @@
 
 ---@alias UguiBackgroundRepeat "repeat" | "repeat-x" | "repeat-y" | "no-repeat"
 
----@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
+---@alias UguiBackgroundSize "auto" | "cover" | "contain" | "fill" | UguiVector2
 ---@alias UguiOverflow "visible" | "clip" | "scroll"
 
 ugui.tooltip_style = {
@@ -187,8 +187,10 @@ ugui.tooltip_style = {
 ---@field public border_radius UguiVector2? The control's border radii. Applies to `fill`/`stroke`, but not to custom-drawn control graphics. If nil, the control has square corners.
 ---@field public background_image (string | PainterImage)? Background image. Drawn before the control graphics. If nil, no background image will be drawn.
 ---@field public background_repeat UguiBackgroundRepeat? Background image repetition mode. Defaults to `"repeat"`. Requires `background_image`.
----@field public background_position UguiVector2? Background image offset in pixels from the control's top-left corner. Requires `background_image`.
----@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
+---@field public background_position UguiVector2? Background image offset in pixels, applied after background alignment. Defaults to `{x = 0, y = 0}`. Requires `background_image`.
+---@field public background_align_x UguiAlignment? Horizontal background image alignment. Defaults to `start`. Ignored for nine-slice images.
+---@field public background_align_y UguiAlignment? Vertical background image alignment. Defaults to `start`. Ignored for nine-slice images.
+---@field public background_size UguiBackgroundSize? Background image dimensions. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
 ---A control's properties.

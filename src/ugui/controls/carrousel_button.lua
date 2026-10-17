@@ -112,7 +112,12 @@ function ugui.carrousel_button(control, fn)
             uid = label_left_uid,
             w = ugui.px(indicator_size),
             h = ugui.pct(1),
-            text = '<',
+            text = '',
+            background_image = ugui.icons.arrow_left(),
+            background_repeat = 'no-repeat',
+            background_size = 'contain',
+            background_align_x = ugui.alignment.center,
+            background_align_y = ugui.alignment.center,
         })
 
         ugui.label({
@@ -130,7 +135,12 @@ function ugui.carrousel_button(control, fn)
             x = ugui.pct(1) - ugui.px(indicator_size),
             w = ugui.px(indicator_size),
             h = ugui.pct(1),
-            text = '>',
+            text = '',
+            background_image = ugui.icons.arrow_right(),
+            background_repeat = 'no-repeat',
+            background_size = 'contain',
+            background_align_x = ugui.alignment.center,
+            background_align_y = ugui.alignment.center,
         })
 
         if fn then
