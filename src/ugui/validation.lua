@@ -7,8 +7,6 @@
 ---@type table<string, fun(o: any)>
 local validators = {}
 
----@type table<string, {validator: fun(o: any), nullable: boolean}>
-local resolved_validators = {}
 
 ---Registers or replaces the validator for a type.
 ---@param type_name string
@@ -18,30 +16,21 @@ function ugui.internal.register_validator(type_name, validator)
         'expected validator type name to be non-empty string')
     assert(type(validator) == 'function', 'expected validator to be function')
     validators[type_name] = validator
-    -- A replacement can also change how an already-resolved nullable name is dispatched.
-    resolved_validators = {}
+    validators[type_name .. '?'] = function(o)
+        if o ~= nil then validator(o) end
+    end
 end
 
 ---Validates an object, raising an error if its type is unknown or validation fails.
 ---@param type_name string The type name. Trailing `?` means nullable.
 ---@param o any
 function ugui.internal.validate(type_name, o)
-    local resolved = resolved_validators[type_name]
-    if not resolved then
-        assert(type(type_name) == 'string', 'expected validator type name to be string')
-        local nullable = type_name:sub(-1) == '?'
-        local validator = validators[type_name]
-        if not validator and nullable then
-            validator = validators[type_name:sub(1, -2)]
-        end
-        if not validator then
-            assert(false, 'unknown validator: ' .. type_name)
-        end
-        resolved = {validator = validator, nullable = nullable}
-        resolved_validators[type_name] = resolved
+    assert(type(type_name) == 'string', 'expected validator type name to be string')
+    local validator = validators[type_name]
+    if not validator then
+        assert(false, 'unknown validator: ' .. type_name)
     end
-    if resolved.nullable and o == nil then return end
-    resolved.validator(o)
+    validator(o)
 end
 
 ---Validates type/value pairs in order, stopping at the first failure.
