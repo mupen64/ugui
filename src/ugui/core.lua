@@ -719,8 +719,6 @@ function ugui.end_frame()
         ugui.internal.add_debug_overlay_controls()
     end
 
-    _sort_scene_children(ugui.internal.scene_root)
-
     local section_start = ugui.DEBUG and os.clock()
 
     -- Measure
@@ -892,6 +890,8 @@ function ugui.end_frame()
         ugui.internal.record_debug_end_frame_time('Arrange', os.clock() - section_start)
         section_start = os.clock()
     end
+
+    _sort_scene_children(ugui.internal.scene_root)
 
     for i = 1, #ugui.internal.scene_root.children do
         update_scroll_metrics(ugui.internal.scene_root.children[i])
