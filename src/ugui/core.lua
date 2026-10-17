@@ -559,7 +559,6 @@ function ugui.begin_frame(environment, core_properties)
     end
 
     ugui.internal.scene_root.children = {}
-    ugui.internal.scene_root.sorted_children = nil
     ugui.internal.current_parent = ugui.internal.scene_root
     ugui.internal.scene_node_order = 0
 end
@@ -708,6 +707,28 @@ local function apply_scroll_offsets(node, offset_x, offset_y)
     end
 end
 
+local function _sort_control_cmp(a, b)
+    local a_z_index = a.control.z_index or 0
+    local b_z_index = b.control.z_index or 0
+    if a_z_index == b_z_index then
+        return a.order < b.order
+    end
+    return a_z_index < b_z_index
+end
+
+local function _sort_scene_children(node)
+    local children = node.children
+    for i = 2, #children do
+        if _sort_control_cmp(children[i], children[i - 1]) then
+            table.sort(children, _sort_control_cmp)
+            break
+        end
+    end
+    for i = 1, #children do
+        _sort_scene_children(children[i])
+    end
+end
+
 --- Ends the current frame.
 function ugui.end_frame()
     if not ugui.internal.frame_in_progress then
@@ -718,6 +739,8 @@ function ugui.end_frame()
     if ugui.DEBUG then
         ugui.internal.add_debug_overlay_controls()
     end
+
+    _sort_scene_children(ugui.internal.scene_root)
 
     local section_start = ugui.DEBUG and os.clock()
 
@@ -1120,7 +1143,7 @@ function ugui.end_frame()
             }))
         end
 
-        local children = ugui.internal.get_sorted_scene_children(node)
+        local children = node.children
         for i = 1, #children do
             draw_scene_node(children[i], opacity)
         end
@@ -1132,7 +1155,7 @@ function ugui.end_frame()
         node.control = base_control
     end
 
-    local scene_nodes = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
+    local scene_nodes = ugui.internal.scene_root.children
     local debug_draw_time = 0
     local debug_uids = ugui.DEBUG and ugui.internal.debug_overlay_control_uids
     for i = 1, #scene_nodes do
@@ -1160,7 +1183,6 @@ function ugui.end_frame()
 
 
     ugui.internal.scene_root.children = {}
-    ugui.internal.scene_root.sorted_children = nil
     ugui.internal.scene_nodes_by_uid = {}
     ugui.internal.current_parent = nil
     ugui.internal.core_properties = nil

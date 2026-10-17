@@ -411,45 +411,6 @@ function ugui.internal.remap(value, from1, to1, from2, to2)
     return (value - from1) / (to1 - from1) * (to2 - from2) + from2
 end
 
----Returns scene children in stable z-index order without reordering the placement array.
----@param node SceneNode|SceneRoot
----@return SceneNode[]
-function ugui.internal.get_sorted_scene_children(node)
-    if not node.sorted_children then
-        local children = node.children
-        local sorted = true
-        for i = 2, #children do
-            local previous = children[i - 1]
-            local current = children[i]
-            local previous_z_index = previous.control.z_index or 0
-            local current_z_index = current.control.z_index or 0
-            if current_z_index < previous_z_index
-                or (current_z_index == previous_z_index and current.order < previous.order) then
-                sorted = false
-                break
-            end
-        end
-
-        if sorted then
-            node.sorted_children = children
-        else
-            local sorted_children = {}
-            for i = 1, #children do
-                sorted_children[i] = children[i]
-            end
-            table.sort(sorted_children, function(a, b)
-                local a_z_index = a.control.z_index or 0
-                local b_z_index = b.control.z_index or 0
-                if a_z_index == b_z_index then
-                    return a.order < b.order
-                end
-                return a_z_index < b_z_index
-            end)
-            node.sorted_children = sorted_children
-        end
-    end
-    return node.sorted_children
-end
 
 ---Traverses a scene tree depth-first.
 ---@param node SceneNode
@@ -457,7 +418,7 @@ end
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 function ugui.internal.foreach_node(node, callback, reverse)
-    local children = ugui.internal.get_sorted_scene_children(node)
+    local children = node.children
     if reverse then
         for i = #children, 1, -1 do
             if not ugui.internal.foreach_node(children[i], callback, reverse) then
@@ -483,7 +444,7 @@ end
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 function ugui.internal.foreach_scene_node(callback, reverse)
-    local children = ugui.internal.get_sorted_scene_children(ugui.internal.scene_root)
+    local children = ugui.internal.scene_root.children
     if reverse then
         for i = #children, 1, -1 do
             if not ugui.internal.foreach_node(children[i], callback, true) then
