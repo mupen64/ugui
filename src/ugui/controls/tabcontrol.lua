@@ -42,7 +42,8 @@ end
 ---@param item_count integer The amount of items passed in to the TabControl.
 ---@return integer
 function ugui.tabcontrol_uids(item_count)
-    return ugui.internal.base_uids_per_control() + 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
+    return ugui.internal.base_uids_per_control() + 1 + item_count * ugui.toggle_button_uids()
+        + ugui.panel_uids() * 4
 end
 
 ---@param control TabControl
@@ -86,62 +87,68 @@ function ugui.tabcontrol(control, fn)
         + #control.items * ugui.toggle_button_uids()
     local current_uid = control.uid + ugui.internal.base_uids_per_control() + 1
 
+    local layout_uid = content_uid + ugui.panel_uids()
+    local headers_uid = layout_uid + ugui.panel_uids()
+    local body_uid = headers_uid + ugui.panel_uids()
+
     ugui.internal.control(control, 'tabcontrol', function()
-        local x = 0
-        local y = 0
         local data = ugui.internal.control_data[control.uid]
-        local rectangle = data.render_rect
-        local available_width = rectangle.width > 0 and rectangle.width or math.huge
         local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
         local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
         local font_name = ugui.internal.resolve_prop(control, 'font_name')
         local font_size = ugui.internal.resolve_prop(control, 'font_size')
-        for i = 1, #control.items do
-            local item = control.items[i]
-            local width = ugui.internal.compute_rich_text(
-                item,
-                plaintext,
-                font_name,
-                font_size,
-                icon_size
-            ).size.x + 10
-
-            -- If it would overflow, wrap onto a new line.
-            if x > 0 and x + width > available_width then
-                x = 0
-                y = y + control.tabcontrol_rail_size
-                    + control.tabcontrol_gap_y
-            end
-
-            local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_base, {
-                uid = current_uid,
-                is_enabled = data.ugui_enabled,
-                opacity = control.opacity,
-                x = x,
-                y = y,
-                w = width,
-                h = control.tabcontrol_rail_size,
-                text = item,
-                is_checked = selected_index == i,
-            }))
-
-            if meta.signal_change == ugui.signal_change_states.started then
-                selected_index = i
-            end
-
-            x = x + width + control.tabcontrol_gap_x
-            current_uid = current_uid + ugui.toggle_button_uids()
-        end
-
-        local content_y = control.tabcontrol_rail_size + y
-
         ugui.panel({
-            uid = content_uid,
-            y = content_y,
+            uid = layout_uid,
+            layout = ugui.flex():direction('column'),
             w = ugui.pct(1),
-            h = ugui.pct(1) - ugui.px(content_y),
-            stroke = control.tabcontrol_draw_frame and control.tabcontrol_content_stroke_color or nil,
-        }, fn)
+            h = ugui.pct(1),
+        }, function()
+            ugui.panel({
+                uid = headers_uid,
+                layout = ugui.flex():wrap('wrap'):gap(control.tabcontrol_gap_x, control.tabcontrol_gap_y)
+                    :align_items('start'):shrink(0),
+                minh = control.tabcontrol_rail_size,
+            }, function()
+                for i = 1, #control.items do
+                    local item = control.items[i]
+                    local width = ugui.internal.compute_rich_text(
+                        item,
+                        plaintext,
+                        font_name,
+                        font_size,
+                        icon_size
+                    ).size.x + 10
+                    local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_base, {
+                        uid = current_uid,
+                        is_enabled = data.ugui_enabled,
+                        opacity = control.opacity,
+                        layout = ugui.flex():shrink(0),
+                        x = 0,
+                        y = 0,
+                        w = width,
+                        h = control.tabcontrol_rail_size,
+                        text = item,
+                        is_checked = selected_index == i,
+                    }))
+                    if meta.signal_change == ugui.signal_change_states.started then
+                        selected_index = i
+                    end
+                    current_uid = current_uid + ugui.toggle_button_uids()
+                end
+            end)
+            ugui.panel({
+                uid = body_uid,
+                layout = ugui.flex():grow(1),
+                w = ugui.pct(1),
+            }, function()
+                ugui.panel({
+                    uid = content_uid,
+                    w = ugui.pct(1),
+                    h = ugui.pct(1),
+                    stroke = control.tabcontrol_draw_frame and control.tabcontrol_content_stroke_color or nil,
+                }, fn)
+            end)
+        end)
     end, tabcontrol_initialize_data)
     local data = ugui.internal.control_data[control.uid]
 
