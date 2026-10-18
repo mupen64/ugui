@@ -43,8 +43,11 @@ local function new_font(size)
         for line in (text .. '\n'):gmatch('(.-)\n') do width = math.max(width, length(line) * advance) end
         return width
     end
+
     function font:getHeight() return size end
+
     function font:getAscent() return size * 0.8 end
+
     function font:getWrap(text, limit)
         -- Character wrapping is intentionally deterministic, not font/word dependent.
         local columns = math.max(1, math.floor(limit / advance))
@@ -66,11 +69,13 @@ local function new_font(size)
         end
         return width, lines
     end
+
     return font
 end
 
-function HeadlessHost.new(root)
+function HeadlessHost.new(root, options)
     root = root or default_root
+    options = options or {}
     local env = setmetatable({}, {__index = _G})
     env._G = env
     env.math = copy(math)
@@ -87,10 +92,15 @@ function HeadlessHost.new(root)
     local function record(name, ...)
         host.stats.calls[name] = (host.stats.calls[name] or 0) + 1
         host.stats.draw_calls = host.stats.draw_calls + 1
+        if options.record_drawings == false then return end
         host.drawings[#host.drawings + 1] = {
-            kind = name, args = copy(table.pack(...)), transform = copy(state.transform),
-            color = copy(state.color), scissor = copy(state.scissor),
-            line_width = state.line_width, font_size = state.font_size,
+            kind = name,
+            args = copy(table.pack(...)),
+            transform = copy(state.transform),
+            color = copy(state.color),
+            scissor = copy(state.scissor),
+            line_width = state.line_width,
+            font_size = state.font_size,
             canvas = canvas and canvas.id or nil,
         }
     end
@@ -98,37 +108,52 @@ function HeadlessHost.new(root)
         host.stats.calls.newFont = (host.stats.calls.newFont or 0) + 1
         return new_font(size)
     end
+
     function graphics.setFont(font)
         state.font, state.font_size = font, font:getHeight()
     end
+
     function graphics.setColor(r, g, b, a) state.color = {r, g, b, a == nil and 1 or a} end
+
     function graphics.setLineWidth(width) state.line_width = width end
+
     function graphics.setLineStyle(style) state.line_style = style end
+
     function graphics.push(mode)
         assert(mode == nil or mode == 'all' or mode == 'transform', 'unsupported graphics.push mode')
         stack[#stack + 1] = {mode = mode or 'transform', state = copy(state)}
     end
+
     function graphics.pop()
         local saved = table.remove(stack)
         assert(saved, 'headless graphics stack underflow')
         if saved.mode == 'all' then state = saved.state else state.transform = saved.state.transform end
     end
+
     function graphics.getStackDepth() return #stack end
+
     function graphics.origin() state.transform = identity() end
+
     function graphics.translate(x, y) state.transform = multiply(state.transform, {1, 0, 0, 1, x, y}) end
+
     function graphics.rotate(angle)
         local c, s = math.cos(angle), math.sin(angle)
         state.transform = multiply(state.transform, {c, s, -s, c, 0, 0})
     end
+
     function graphics.scale(x, y) state.transform = multiply(state.transform, {x, 0, 0, y or x, 0, 0}) end
+
     function graphics.getTransform()
         local matrix = copy(state.transform)
         return {getMatrix = function() return table.unpack(matrix) end}
     end
+
     function graphics.applyTransform(transform)
         state.transform = multiply(state.transform, {transform:getMatrix()})
     end
+
     function graphics.setScissor(x, y, w, h) state.scissor = x and {x, y, w, h} or nil end
+
     function graphics.intersectScissor(x, y, w, h)
         local old = state.scissor
         if old then
@@ -138,15 +163,23 @@ function HeadlessHost.new(root)
         end
         graphics.setScissor(x, y, w, h)
     end
+
     function graphics.rectangle(...) record('rectangle', ...) end
+
     function graphics.ellipse(...) record('ellipse', ...) end
+
     function graphics.line(...) record('line', ...) end
+
     function graphics.polygon(...) record('polygon', ...) end
+
     function graphics.printf(...) record('printf', ...) end
+
     function graphics.clear(...) record('clear', ...) end
+
     function graphics.newMesh(vertices, mode, usage)
         return {vertices = copy(vertices), mode = mode, usage = usage}
     end
+
     function graphics.newCanvas(width, height)
         assert(type(width) == 'number' and width > 0 and width < math.huge and width % 1 == 0,
             'headless canvas width must be a positive integer')
@@ -155,23 +188,31 @@ function HeadlessHost.new(root)
         next_canvas_id = next_canvas_id + 1
         local texture = {id = next_canvas_id, width = width, height = height, filter = {'linear', 'linear'}}
         function texture:getWidth() return self.width end
+
         function texture:getHeight() return self.height end
+
         function texture:getDimensions() return self.width, self.height end
+
         function texture:typeOf(name)
             return name == 'Canvas' or name == 'Texture' or name == 'Drawable' or name == 'Object'
         end
+
         function texture:setFilter(min, mag)
             assert(not self.released, 'headless canvas has been released')
             assert((min == 'linear' or min == 'nearest') and (mag == nil or mag == 'linear' or mag == 'nearest'),
                 'unsupported headless texture filter')
             self.filter = {min, mag or min}
         end
+
         function texture:release() self.released = true end
+
         resources[texture] = 'Canvas'
         host.stats.calls.newCanvas = (host.stats.calls.newCanvas or 0) + 1
         return texture
     end
+
     function graphics.getCanvas() return canvas end
+
     function graphics.setCanvas(target)
         if target and resources[target] ~= 'Canvas' then
             assert(type(target) == 'table' and target[1] and target[2] == nil,
@@ -182,9 +223,11 @@ function HeadlessHost.new(root)
             'invalid or released headless canvas target')
         canvas = target
     end
+
     function graphics.reset()
         state, canvas = fresh_state(), nil
     end
+
     function graphics.newQuad(x, y, w, h, texture_width, texture_height)
         assert(type(x) == 'number' and type(y) == 'number' and type(w) == 'number' and type(h) == 'number'
             and w > 0 and h > 0 and type(texture_width) == 'number' and texture_width > 0
@@ -193,6 +236,7 @@ function HeadlessHost.new(root)
         resources[quad] = 'Quad'
         return quad
     end
+
     function graphics.draw(drawable, ...)
         if resources[drawable] == 'Canvas' then
             assert(not drawable.released, 'headless canvas has been released')
@@ -205,11 +249,14 @@ function HeadlessHost.new(root)
         end
         record('draw', drawable, ...)
     end
+
     function graphics.stencil(callback, action, value, keep)
         record('stencil', action, value, keep)
         callback()
     end
+
     function graphics.setStencilTest(compare, value) state.stencil = compare and {compare, value} or nil end
+
     local function unsupported_asset()
         error('headless host does not load image assets', 2)
     end
@@ -217,11 +264,13 @@ function HeadlessHost.new(root)
     env.love = {
         graphics = graphics,
         filesystem = {newFileData = unsupported_asset},
-        math = {newTransform = function(x, y, angle, sx, sy)
-            local c, s = math.cos(angle or 0), math.sin(angle or 0)
-            local matrix = {c * (sx or 1), s * (sx or 1), -s * (sy or sx or 1), c * (sy or sx or 1), x or 0, y or 0}
-            return {getMatrix = function() return table.unpack(matrix) end}
-        end},
+        math = {
+            newTransform = function(x, y, angle, sx, sy)
+                local c, s = math.cos(angle or 0), math.sin(angle or 0)
+                local matrix = {c * (sx or 1), s * (sx or 1), -s * (sy or sx or 1), c * (sy or sx or 1), x or 0, y or 0}
+                return {getMatrix = function() return table.unpack(matrix) end}
+            end
+        },
     }
 
     local clipboard_text = ''
@@ -231,26 +280,53 @@ function HeadlessHost.new(root)
         set = function(kind, text) if kind == 'text' then clipboard_text = text end end,
         clear = function() clipboard_text = '' end,
     }
-    env.Mupen = {keycode = {
-        SDLK_UP = 1073741906, SDLK_DOWN = 1073741905,
-        SDLK_LEFT = 1073741904, SDLK_RIGHT = 1073741903,
-        SDLK_RETURN = 13, SDLK_BACKSPACE = 8, SDLK_DELETE = 127,
-        SDLK_PAGEUP = 1073741899, SDLK_PAGEDOWN = 1073741902,
-        SDLK_HOME = 1073741898, SDLK_END = 1073741901,
-        SDLK_ESCAPE = 27, SDLK_TAB = 9, SDLK_SPACE = 32, SDLK_INSERT = 1073741897,
-    }}
+    env.Mupen = {
+        keycode = {
+            SDLK_UP = 1073741906,
+            SDLK_DOWN = 1073741905,
+            SDLK_LEFT = 1073741904,
+            SDLK_RIGHT = 1073741903,
+            SDLK_RETURN = 13,
+            SDLK_BACKSPACE = 8,
+            SDLK_DELETE = 127,
+            SDLK_PAGEUP = 1073741899,
+            SDLK_PAGEDOWN = 1073741902,
+            SDLK_HOME = 1073741898,
+            SDLK_END = 1073741901,
+            SDLK_ESCAPE = 27,
+            SDLK_TAB = 9,
+            SDLK_SPACE = 32,
+            SDLK_INSERT = 1073741897,
+        }
+    }
     for letter = string.byte('A'), string.byte('Z') do env.Mupen.keycode['SDLK_' .. string.char(letter)] = letter end
     for digit = 0, 9 do env.Mupen.keycode['SDLK_' .. digit] = string.byte(tostring(digit)) end
     local key_names = {
-        up = 'UP', down = 'DOWN', left = 'LEFT', right = 'RIGHT',
-        ['return'] = 'RETURN', kpenter = 'RETURN', backspace = 'BACKSPACE', delete = 'DELETE',
-        pageup = 'PAGEUP', pagedown = 'PAGEDOWN', home = 'HOME', ['end'] = 'END',
-        escape = 'ESCAPE', tab = 'TAB', space = 'SPACE', insert = 'INSERT',
+        up = 'UP',
+        down = 'DOWN',
+        left = 'LEFT',
+        right = 'RIGHT',
+        ['return'] = 'RETURN',
+        kpenter = 'RETURN',
+        backspace = 'BACKSPACE',
+        delete = 'DELETE',
+        pageup = 'PAGEUP',
+        pagedown = 'PAGEDOWN',
+        home = 'HOME',
+        ['end'] = 'END',
+        escape = 'ESCAPE',
+        tab = 'TAB',
+        space = 'SPACE',
+        insert = 'INSERT',
     }
     local function modifiers(options)
         options = options or {}
-        return {ctrl = not not options.ctrl, shift = not not options.shift,
-            alt = not not options.alt, meta = not not options.meta}
+        return {
+            ctrl = not not options.ctrl,
+            shift = not not options.shift,
+            alt = not not options.alt,
+            meta = not not options.meta
+        }
     end
     -- These construct host events only; ugui still processes all input itself.
     function host.key_event(key, pressed, options)
@@ -261,6 +337,7 @@ function HeadlessHost.new(root)
         event.pressed, event['repeat'] = pressed, options['repeat'] or false
         return event
     end
+
     -- Numeric buttons use Love's 1/2/3 convention, converted to host's 0/1/2.
     function host.mouse_event(x, y, button, pressed, options)
         options = options or {}
@@ -274,6 +351,7 @@ function HeadlessHost.new(root)
         end
         return event
     end
+
     function host.wheel_event(x, y, x_wheel, y_wheel, options)
         local event = modifiers(options)
         event.x, event.y, event.x_wheel, event.y_wheel = x, y, x_wheel, y_wheel
@@ -294,9 +372,11 @@ function HeadlessHost.new(root)
         end
         return true
     end
+
     function host.reset_stats()
         host.stats.calls, host.stats.draw_calls, host.drawings = {}, 0, {}
     end
+
     function host.begin_frame()
         if paint_thread then
             host.assert_balanced()
@@ -313,6 +393,7 @@ function HeadlessHost.new(root)
         assert(ok, message)
         return env.painter.current()
     end
+
     host.begin_frame()
     return env
 end

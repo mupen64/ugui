@@ -24,8 +24,12 @@ local function context()
     local t = {env = env, host = env.host, ugui = chunk()}
     local mouse = {x = -1000, y = -1000}
     local core = {
-        plaintext = true, text_antialiased = false, text_color = '#000000',
-        font_size = 12, font_name = 'Headless monospace', icon_size = 12,
+        plaintext = true,
+        text_antialiased = false,
+        text_color = '#000000',
+        font_size = 12,
+        font_name = 'Headless monospace',
+        icon_size = 12,
     }
 
     function t:frame(input, draw)
@@ -51,16 +55,20 @@ local function context()
     function t:down(x, y, button, options)
         return self.host.mouse_event(x, y, (button or 0) + 1, true, options)
     end
+
     function t:up(x, y, button, options)
         return self.host.mouse_event(x, y, (button or 0) + 1, false, options)
     end
+
     function t:click(x, y, button, options)
         return {self:down(x, y, button, options), self:up(x, y, button, options)}
     end
+
     function t:equal(actual, expected, message)
         assert(actual == expected, (message or 'values differ')
             .. ': expected ' .. tostring(expected) .. ', got ' .. tostring(actual))
     end
+
     return t
 end
 
@@ -70,6 +78,7 @@ function Harness.suite(name)
     function suite.case(description, run)
         cases[#cases + 1] = {name = description, run = run}
     end
+
     function suite.run(filter)
         local passed, failed = 0, 0
         for _, case in ipairs(cases) do
@@ -88,10 +97,28 @@ function Harness.suite(name)
         if passed + failed == 0 then io.stderr:write('No cases matched the filter.\n') end
         return failed == 0 and passed > 0
     end
+
     return suite
 end
 
 if arg and arg[0] and arg[0]:gsub('\\', '/') == source then
+    if arg[1] == '--bench' then
+        local Benchmark = dofile(root .. '/test/benchmark.lua')
+        local args = {}
+        for index = 2, #arg do args[#args + 1] = arg[index] end
+        local ok, options = pcall(Benchmark.options, args)
+        if not ok then
+            io.stderr:write(tostring(options) .. '\n\n' .. Benchmark.usage .. '\n')
+            os.exit(2)
+        end
+        if options.help then
+            print(Benchmark.usage); os.exit(0)
+        end
+        os.exit(Benchmark.run(root, options) and 0 or 1)
+    elseif arg[1] then
+        io.stderr:write('Unknown option: ' .. arg[1] .. '\nUse --bench --help for benchmark options.\n')
+        os.exit(2)
+    end
     local windows = package.config:sub(1, 1) == '\\'
     local function quote(value)
         if windows then return '"' .. value:gsub('"', '""') .. '"' end
@@ -104,7 +131,7 @@ if arg and arg[0] and arg[0]:gsub('\\', '/') == source then
         'core', 'button', 'carrousel_button', 'checkbox', 'colorpicker',
         'combobox', 'joystick', 'label', 'listbox', 'menu', 'numberbox',
         'scrollbar', 'spinner', 'tabcontrol', 'textbox', 'toggle_button',
-        'trackbar', 'window', 'flex', 'scroll_bounds',
+        'trackbar', 'window', 'flex', 'scroll_bounds', 'benchmark_checks',
     }
     local passed, failed = 0, 0
     for _, name in ipairs(suites) do

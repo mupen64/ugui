@@ -15,6 +15,12 @@
     "command": "python build.py; lua test/harness.lua",
   },
   {
+    "label": "run benchmarks",
+    "reveal": "no_focus",
+    "save": "all",
+    "command": "python build.py; lua test/harness.lua --bench",
+  },
+  {
     "label": "run host",
     "reveal": "no_focus",
     "save": "all",

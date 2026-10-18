@@ -126,3 +126,10 @@ Build the library, then run all headless test suites:
 python build.py
 lua test/harness.lua
 ```
+
+### 🕛 Benchmarks
+
+```sh
+python build.py
+lua test/harness.lua --bench
+```
