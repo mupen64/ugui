@@ -162,4 +162,26 @@ case('circle value bands use vertical inverse and horizontal forward brightness'
     end
 end)
 
+case('gradient images are shared across colors sizes and controls', function(t)
+    local function frame(size, color)
+        t:frame(nil, function(ugui)
+            for index, position in ipairs({'left', 'right', 'top', 'bottom', 'none'}) do
+                for shape_index, shape in ipairs({'square', 'circle'}) do
+                    ugui.colorpicker({uid = index * 100 + shape_index * 10,
+                        x = index * 300, y = shape_index * 300, w = size, h = size + 20,
+                        shape = shape, band_position = position, color = color})
+                end
+            end
+        end)
+    end
+
+    frame(200, {r = 1, g = 0, b = 0, a = 1})
+    t:equal(t.host.stats.calls.newCanvas, 7)
+    frame(100, {r = 0.2, g = 0.8, b = 0.5, a = 0.4})
+    t:equal(t.host.stats.calls.newCanvas or 0, 0)
+    frame(260, {r = 0.3, g = 0.1, b = 0.9, a = 1})
+
+    t:equal(t.host.stats.calls.newCanvas or 0, 0)
+end)
+
 os.exit(suite.run(arg and arg[1]) and 0 or 1)

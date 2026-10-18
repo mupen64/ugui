@@ -211,9 +211,6 @@ ugui.internal = {
     ---@type table<string, PainterImage>
     image_cache = {},
 
-    ---@type PainterImage?
-    ---A full-brightness 256x256 color wheel, shared by all controls.
-    colorpicker_circle_image = nil,
 
     base_uids_per_control = function()
         return 2

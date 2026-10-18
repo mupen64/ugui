@@ -309,6 +309,61 @@ function ugui.colorpicker_wheel(e)
     end
 end
 
+---@type PainterImage?
+local colorpicker_circle_image
+
+---@type table<string, PainterImage>
+local colorpicker_band_images = {}
+
+---@type PainterImage?
+local colorpicker_square_image
+
+---@type PainterImage?
+local colorpicker_square_hue_image
+
+local function colorpicker_get_band_image(horizontal, value_band)
+    local key = (value_band and 'value_' or 'hue_') .. (horizontal and 'horizontal' or 'vertical')
+    local image = colorpicker_band_images[key]
+    if not image then
+        local width = horizontal and 256 or 1
+        local height = horizontal and 1 or 256
+        image = painter.new_image(width, height)
+        image:paint(function(band_painter)
+            local stops
+            if value_band then
+                local black = {r = 0, g = 0, b = 0, a = 1}
+                local white = {r = 1, g = 1, b = 1, a = 1}
+                stops = {
+                    {offset = 0, color = horizontal and black or white},
+                    {offset = 1, color = horizontal and white or black},
+                }
+            else
+                stops = {
+                    {offset = 0, color = '#FF0000'},
+                    {offset = 1 / 6, color = '#FFFF00'},
+                    {offset = 2 / 6, color = '#00FF00'},
+                    {offset = 3 / 6, color = '#00FFFF'},
+                    {offset = 4 / 6, color = '#0000FF'},
+                    {offset = 5 / 6, color = '#FF00FF'},
+                    {offset = 1, color = '#FF0000'},
+                }
+            end
+            band_painter:begin_path()
+            band_painter:rect({x = 0, y = 0, w = width, h = height})
+            band_painter:fill({
+                type = 'linear_gradient',
+                x0 = 0,
+                y0 = 0,
+                x1 = horizontal and width or 0,
+                y1 = horizontal and 0 or height,
+                stops = stops,
+            })
+        end)
+        colorpicker_band_images[key] = image
+    end
+    return image
+end
+
 ---Provides custom drawing for ColorPicker.
 ---@param control ColorPicker
 function ugui.colorpicker_draw(control, data)
@@ -330,7 +385,7 @@ function ugui.colorpicker_draw(control, data)
         if square.width > 0 and square.height > 0 then
             local image_width = 256
             local image_height = 256
-            local image = ugui.internal.colorpicker_circle_image
+            local image = colorpicker_circle_image
             if not image then
                 image = painter.new_image(image_width, image_height)
                 image:paint(function(wheel_painter)
@@ -367,7 +422,7 @@ function ugui.colorpicker_draw(control, data)
                         },
                     })
                 end)
-                ugui.internal.colorpicker_circle_image = image
+                colorpicker_circle_image = image
             end
 
             p:image(image, painter_rect, {
@@ -381,17 +436,9 @@ function ugui.colorpicker_draw(control, data)
             local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
             local value_color = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, saturation, 1))
 
-            p:begin_path()
-            p:rect(band_painter_rect)
-            p:fill({
-                type = 'linear_gradient',
-                x0 = band_is_horizontal and band.x or band.x + band.width / 2,
-                y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
-                x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
-                y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
-                stops = band_is_horizontal
-                    and {{offset = 0, color = {r = 0, g = 0, b = 0, a = 1}}, {offset = 1, color = value_color}}
-                    or {{offset = 0, color = value_color}, {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}}},
+            p:image(colorpicker_get_band_image(band_is_horizontal, true), band_painter_rect, {
+                sampling = 'linear',
+                tint = value_color,
             })
 
             local value_marker = band_is_horizontal
@@ -435,23 +482,8 @@ function ugui.colorpicker_draw(control, data)
             local band_painter_rect = ugui.internal.rect_to_painter_rect(band)
             local band_is_horizontal = band_position == 'top' or band_position == 'bottom'
 
-            p:begin_path()
-            p:rect(band_painter_rect)
-            p:fill({
-                type = 'linear_gradient',
-                x0 = band_is_horizontal and band.x or band.x + band.width / 2,
-                y0 = band_is_horizontal and band.y + band.height / 2 or band.y,
-                x1 = band_is_horizontal and band.x + band.width or band.x + band.width / 2,
-                y1 = band_is_horizontal and band.y + band.height / 2 or band.y + band.height,
-                stops = {
-                    {offset = 0, color = '#FF0000'},
-                    {offset = 1 / 6, color = '#FFFF00'},
-                    {offset = 2 / 6, color = '#00FF00'},
-                    {offset = 3 / 6, color = '#00FFFF'},
-                    {offset = 4 / 6, color = '#0000FF'},
-                    {offset = 5 / 6, color = '#FF00FF'},
-                    {offset = 1, color = '#FF0000'},
-                },
+            p:image(colorpicker_get_band_image(band_is_horizontal, false), band_painter_rect, {
+                sampling = 'linear',
             })
 
             local hue_marker = band_is_horizontal
@@ -480,37 +512,58 @@ function ugui.colorpicker_draw(control, data)
             p:stroke(outline, {width = 1})
         end
 
-        p:begin_path()
-        p:rect(square_painter_rect)
-        p:fill(ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, 1, 1)))
+        if square.width > 0 and square.height > 0 then
+            local image = colorpicker_square_image
+            if not image then
+                image = painter.new_image(256, 256)
+                image:paint(function(square_painter)
+                    square_painter:begin_path()
+                    square_painter:rect({x = 0, y = 0, w = 256, h = 256})
+                    square_painter:fill({
+                        type = 'linear_gradient',
+                        x0 = 0,
+                        y0 = 0,
+                        x1 = 256,
+                        y1 = 0,
+                        stops = {
+                            {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
+                            {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
+                        },
+                    })
+                    square_painter:begin_path()
+                    square_painter:rect({x = 0, y = 0, w = 256, h = 256})
+                    square_painter:fill({
+                        type = 'linear_gradient',
+                        x0 = 0,
+                        y0 = 0,
+                        x1 = 0,
+                        y1 = 256,
+                        stops = {
+                            {offset = 0, color = {r = 0, g = 0, b = 0, a = 0}},
+                            {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}},
+                        },
+                    })
+                end)
+                colorpicker_square_image = image
+            end
 
-        p:begin_path()
-        p:rect(square_painter_rect)
-        p:fill({
-            type = 'linear_gradient',
-            x0 = square.x,
-            y0 = square.y,
-            x1 = square.x + square.width,
-            y1 = square.y,
-            stops = {
-                {offset = 0, color = {r = 1, g = 1, b = 1, a = 1}},
-                {offset = 1, color = {r = 1, g = 1, b = 1, a = 0}},
-            },
-        })
+            local hue_image = colorpicker_square_hue_image
+            if not hue_image then
+                hue_image = painter.new_image(1, 1)
+                hue_image:paint(function(hue_painter)
+                    hue_painter:begin_path()
+                    hue_painter:rect({x = 0, y = 0, w = 1, h = 1})
+                    hue_painter:fill({r = 1, g = 1, b = 1, a = 1})
+                end)
+                colorpicker_square_hue_image = hue_image
+            end
 
-        p:begin_path()
-        p:rect(square_painter_rect)
-        p:fill({
-            type = 'linear_gradient',
-            x0 = square.x,
-            y0 = square.y,
-            x1 = square.x,
-            y1 = square.y + square.height,
-            stops = {
-                {offset = 0, color = {r = 0, g = 0, b = 0, a = 0}},
-                {offset = 1, color = {r = 0, g = 0, b = 0, a = 1}},
-            },
-        })
+            p:image(hue_image, square_painter_rect, {
+                sampling = 'linear',
+                tint = ugui.internal.rgbaf_to_painter_color(ugui.internal.hsv_to_rgbaf(hue, 1, 1)),
+            })
+            p:image(image, square_painter_rect, {sampling = 'linear'})
+        end
 
         local marker_x = square.x + saturation * square.width
         local marker_y = square.y + (1 - value) * square.height
