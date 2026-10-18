@@ -110,10 +110,19 @@ python build.py
 That's it.  
 `breitbandgraphics-amalgamated.lua` and `ugui-amalgamated.lua` should now have been created in the `./build/` directory.
 
-## 🧪 Cross-platform Testing
+## 🎥 Cross-platform Demo
 
 ugui provides a simulated Mupen64 API environment via Love2D:
 
 ```
 love host
+```
+
+## 🧪 Tests
+
+Build the library, then run all headless test suites:
+
+```sh
+python build.py
+lua test/harness.lua
 ```
