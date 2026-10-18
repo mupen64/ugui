@@ -161,6 +161,18 @@ case('close requires release inside and does not drag the titlebar', function(t)
     idle(t, t:frame(draw))
 end)
 
+case('Ctrl+W requests close for closable windows', function(t)
+    local draw = window()
+    idle(t, t:frame(draw))
+    idle(t, t:frame({mouse_events = t:click(100, 52)}, draw))
+    idle(t, t:frame({key_events = {t.host.key_event('w', true)}}, draw))
+    t:equal(t:frame({key_events = {t.host.key_event('w', true, {ctrl = true})}}, draw).closed, true)
+    idle(t, t:frame(draw))
+
+    local not_closable = window({closable = false})
+    idle(t, t:frame({key_events = {t.host.key_event('w', true, {ctrl = true})}}, not_closable))
+end)
+
 case('close works on every titlebar side and lets the caller stop placing content', function(t)
     for i, bar in ipairs(titlebars) do
         local open, placements = true, 0

@@ -41,13 +41,32 @@ end
 function ugui.button_draw(control, data)
 end
 
+local function button_activate(data)
+    data.primary = true
+    ugui.internal.on_next_frame(function()
+        data.primary = false
+    end)
+end
+
 ---@param e UguiClickEvent
 function ugui.button_click(e)
-    e.target_data.primary = true
+    button_activate(e.target_data)
     e.handled = true
-    ugui.internal.on_next_frame(function()
-        e.target_data.primary = false
-    end)
+end
+
+---@param e UguiKeyDownEvent
+function ugui.button_keydown(e)
+    if e.keycode ~= Mupen.keycode.SDLK_SPACE or e.is_repeat then return end
+    e.target_data.ugui_secondary_visual_state = ugui.visual_states.active
+    button_activate(e.target_data)
+    e.handled = true
+end
+
+---@param e UguiKeyUpEvent
+function ugui.button_keyup(e)
+    if e.keycode ~= Mupen.keycode.SDLK_SPACE then return end
+    e.target_data.ugui_secondary_visual_state = nil
+    e.handled = true
 end
 
 ---Provides additional styling format for Button in an unstructured format.
@@ -77,6 +96,8 @@ ugui.button_base = {
     },
     logic = ugui.button_logic,
     onclick = ugui.button_click,
+    onkeydown = ugui.button_keydown,
+    onkeyup = ugui.button_keyup,
 }
 
 ---Places a Button.

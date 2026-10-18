@@ -30,6 +30,23 @@ case('toggles on and off and persists when the returned state is supplied', func
     end
 end)
 
+case('toggles with the spacebar while focused', function(t)
+    local checked = false
+    local function draw(ugui)
+        checked = toggle_button(ugui, {is_checked = checked})
+        return checked
+    end
+
+    t:equal(t:frame({mouse_events = t:click(30, 30)}, draw), false)
+    t:equal(t:frame(draw), true)
+    t:equal(t:frame({key_events = {
+        t.host.key_event('space', true),
+        t.host.key_event('space', false),
+    }}, draw), true)
+    t:equal(t:frame(draw), false)
+    t:equal(t:frame(draw), false)
+end)
+
 case('starts checked and persists unchecked after a click', function(t)
     local checked = true
     local function draw(ugui)

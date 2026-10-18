@@ -33,6 +33,19 @@ local function drawn_text(t, text)
     return false
 end
 
+case('arrow keys move between enabled items and Enter selects the highlight', function(t)
+    local items = {{text = 'Locked', enabled = false}, {text = 'Open'}, {text = 'Save'}}
+    local frame = fixture(t, items)
+    local function key(name) return t.host.key_event(name, true) end
+
+    expect(t, frame({mouse_events = t:click(30, 30)}), nil)
+    expect(t, frame(), nil)
+    expect(t, frame({key_events = {key('down')}}), nil)
+    expect(t, frame({key_events = {key('down')}}), nil)
+    expect(t, frame({key_events = {key('return')}}), items[3])
+    expect(t, frame(), nil)
+end)
+
 case('a leaf returns once after release, not while held', function(t)
     local items = {{text = 'Open'}, {text = 'Save'}}
     local frame = fixture(t, items)

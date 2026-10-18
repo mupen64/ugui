@@ -229,6 +229,17 @@ local function window_interaction_handlers(control, data, resize)
     }
 end
 
+function ugui.window_keydown(e)
+    local control = e.current
+    ---@cast control UguiWindow
+    if e.keycode ~= Mupen.keycode.SDLK_W or not e.ctrl or e.is_repeat or control.closable == false then
+        return
+    end
+
+    e.current_data.close_requested = true
+    e.handled = true
+end
+
 ugui.window_base = {
     window_back_color = '#E1E1E1',
     window_border_color = '#ADADAD',
@@ -251,6 +262,7 @@ ugui.window_base = {
     window_button_base = ugui.button_base,
     draw = ugui.window_draw,
     logic = ugui.window_logic,
+    onkeydowncapture = ugui.window_keydown,
 }
 
 ---Places a Window.
@@ -427,6 +439,8 @@ function ugui.window(control, fn)
     end)
 
     local data = ugui.internal.control_data[control.uid]
+    closed = closed or data.close_requested or false
+    data.close_requested = nil
 
     return {
         new_position = data.new_position,

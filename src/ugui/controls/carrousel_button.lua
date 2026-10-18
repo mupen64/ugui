@@ -84,6 +84,34 @@ end
 function ugui.carrousel_button_draw(control, data)
 end
 
+---@param e UguiKeyDownEvent
+function ugui.carrousel_button_keydown(e)
+    local control = e.current
+    ---@cast control CarrouselButton
+    local delta
+    if e.keycode == Mupen.keycode.SDLK_LEFT then
+        delta = -1
+    elseif e.keycode == Mupen.keycode.SDLK_RIGHT then
+        delta = 1
+    else
+        return
+    end
+
+    local data = e.current_data
+    data.ugui_secondary_visual_state = ugui.visual_states.active
+    data.selected_index = ((data.selected_index - 1 + delta) % #control.items) + 1
+    data.primary = data.selected_index
+    data.event_selected_index_pending = true
+    e.handled = true
+end
+
+function ugui.carrousel_button_keyup(e)
+    local keys = Mupen.keycode
+    if e.keycode == keys.SDLK_LEFT or e.keycode == keys.SDLK_RIGHT then
+        e.current_data.ugui_secondary_visual_state = nil
+    end
+end
+
 ugui.carrousel_button_base = {
     states = ugui.button_base.states,
     px = 2,
@@ -91,6 +119,8 @@ ugui.carrousel_button_base = {
     draw = ugui.carrousel_button_draw,
     logic = ugui.carrousel_button_logic,
     onclick = ugui.carrousel_button_click,
+    onkeydown = ugui.carrousel_button_keydown,
+    onkeyup = ugui.carrousel_button_keyup,
 }
 
 ---Places a CarrouselButton.

@@ -96,6 +96,20 @@ local function spinner_step(control, data, delta)
     return changed
 end
 
+local function spinner_keydown(control, e)
+    local delta
+    if e.keycode == Mupen.keycode.SDLK_UP then
+        delta = 1
+    elseif e.keycode == Mupen.keycode.SDLK_DOWN then
+        delta = -1
+    else
+        return
+    end
+
+    spinner_step(control, ugui.internal.control_data[control.uid], delta)
+    e.handled = true
+end
+
 ---@param e UguiWheelEvent
 function ugui.spinner_wheel(e)
     local control = e.current
@@ -164,6 +178,11 @@ function ugui.spinner(control, fn)
             is_enabled = data.ugui_enabled,
             opacity = control.opacity,
             text = tostring(value),
+            onkeydown = function(e)
+                local handler = control.spinner_textbox_base.onkeydown or ugui.textbox_base.onkeydown
+                if handler then handler(e) end
+                if not e.handled then spinner_keydown(control, e) end
+            end,
         }))
 
         local new_number = tonumber(new_text)

@@ -187,6 +187,52 @@ function ugui.menu_mousemove(e)
     end
 end
 
+---@param e UguiKeyDownEvent
+function ugui.menu_keydown(e)
+    local control = e.current
+    ---@cast control Menu
+    local data = e.current_data
+    local path = data.hovered_path or {}
+    local visible = menu_get_visible(control, path)
+    local depth = #visible
+    local menu = visible[depth]
+    if not menu then return end
+
+    local key = e.keycode
+    if key == Mupen.keycode.SDLK_UP or key == Mupen.keycode.SDLK_DOWN then
+        local step = key == Mupen.keycode.SDLK_UP and -1 or 1
+        local index = path[depth] or (step > 0 and 0 or #menu.items + 1)
+        for _ = 1, #menu.items do
+            index = ((index - 1 + step) % #menu.items) + 1
+            if menu.items[index].enabled ~= false then
+                for i = depth, #path do path[i] = nil end
+                path[depth] = index
+                data.hovered_path = path
+                break
+            end
+        end
+    elseif key == Mupen.keycode.SDLK_RIGHT then
+        local item = menu.items[path[depth] or 0]
+        if item and item.enabled ~= false and item.items and #item.items > 0 then
+            path[depth + 1] = 1
+            data.hovered_path = path
+        end
+    elseif key == Mupen.keycode.SDLK_LEFT and depth > 1 then
+        path[depth] = nil
+        data.hovered_path = path
+    elseif key == Mupen.keycode.SDLK_RETURN or key == Mupen.keycode.SDLK_KP_ENTER then
+        local item = menu.items[path[depth] or 0]
+        if item and item.enabled ~= false then
+            if item.items and #item.items > 0 then
+                path[depth + 1] = 1
+                data.hovered_path = path
+            else
+                data.event_item_pending = item
+            end
+        end
+    end
+end
+
 ---@param e UguiUnfocusEvent
 function ugui.menu_focuslost(e)
     e.current_data.dismissed = 1
@@ -360,6 +406,7 @@ ugui.menu_base = {
     logic = ugui.menu_logic,
     onmouseenter = ugui.menu_mousemove,
     onmousemove = ugui.menu_mousemove,
+    onkeydown = ugui.menu_keydown,
     onfocuslost = ugui.menu_focuslost,
     onclick = ugui.menu_click,
 }

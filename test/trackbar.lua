@@ -110,6 +110,19 @@ case('returns continuous values while accepting caller-stepped feedback', functi
     t:equal(frame(), 0.7)
 end)
 
+case('arrow keys nudge the focused trackbar and clamp its value', function(t)
+    local frame = trackbar(t, {value = 0.5})
+    frame()
+    frame({mouse_events = t:click(120, 30)})
+    frame({key_events = {t.host.key_event('right', true)}})
+    t:equal(frame(), 0.51)
+    frame({key_events = {t.host.key_event('left', true)}})
+    t:equal(frame(), 0.5)
+
+    frame({key_events = {t.host.key_event('right', true)}})
+    t:equal(frame(), 0.51)
+end)
+
 case('value feedback advances change signals through started ongoing ended and none', function(t)
     local frame = trackbar(t)
     local signals = t.ugui.signal_change_states

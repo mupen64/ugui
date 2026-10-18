@@ -118,6 +118,12 @@ function ugui.combobox_keydown(e)
     local control = e.current
     ---@cast control ComboBox
     local data = e.current_data
+    if e.keycode == Mupen.keycode.SDLK_SPACE then
+        data.ugui_secondary_visual_state = ugui.visual_states.active
+        combobox_toggle(control, data)
+        e.handled = true
+        return
+    end
     if not data.open then return end
     if e.keycode == Mupen.keycode.SDLK_RETURN then
         combobox_close(control, data, false)
@@ -199,6 +205,12 @@ end
 function ugui.combobox_draw(control, data)
 end
 
+function ugui.combobox_keyup(e)
+    if e.keycode == Mupen.keycode.SDLK_SPACE then
+        e.current_data.ugui_secondary_visual_state = nil
+    end
+end
+
 ugui.combobox_base = {
     states = {
         [ugui.visual_states.normal] = {
@@ -229,6 +241,7 @@ ugui.combobox_base = {
     logic = ugui.combobox_logic,
     onclick = ugui.combobox_click,
     onkeydowncapture = ugui.combobox_keydown,
+    onkeyup = ugui.combobox_keyup,
     onfocuslostcapture = ugui.combobox_focuslost,
 }
 

@@ -65,14 +65,31 @@ function ugui.checkbox_logic(control, data)
 end
 
 ---@param e UguiClickEvent
-function ugui.checkbox_click(e)
-    if e.button ~= 0 then return end
-
+local function checkbox_toggle(e)
     local data = e.current_data
     data.checked = not data.checked
     data.primary = data.checked
     data.event_checked_pending = true
     e.handled = true
+end
+
+---@param e UguiClickEvent
+function ugui.checkbox_click(e)
+    if e.button ~= 0 then return end
+    checkbox_toggle(e)
+end
+
+---@param e UguiKeyDownEvent
+function ugui.checkbox_keydown(e)
+    if e.keycode ~= Mupen.keycode.SDLK_SPACE or e.is_repeat then return end
+    e.current_data.ugui_secondary_visual_state = ugui.visual_states.active
+    checkbox_toggle(e)
+end
+
+function ugui.checkbox_keyup(e)
+    if e.keycode == Mupen.keycode.SDLK_SPACE then
+        e.current_data.ugui_secondary_visual_state = nil
+    end
 end
 
 ---Provides custom drawing for CheckBox.
@@ -116,6 +133,8 @@ ugui.checkbox_base = {
     draw = ugui.checkbox_draw,
     logic = ugui.checkbox_logic,
     onclick = ugui.checkbox_click,
+    onkeydown = ugui.checkbox_keydown,
+    onkeyup = ugui.checkbox_keyup,
 }
 
 ---Places a CheckBox.

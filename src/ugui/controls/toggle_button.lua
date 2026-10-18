@@ -59,6 +59,18 @@ function ugui.toggle_button_click(e)
     e.handled = true
 end
 
+---@param e UguiKeyEvent
+function ugui.toggle_button_keydown(e)
+    if e.keycode ~= Mupen.keycode.SDLK_SPACE or e.is_repeat then return end
+
+    local data = e.current_data
+    data.ugui_secondary_visual_state = ugui.visual_states.active
+    data.is_checked = not data.is_checked
+    data.primary = data.is_checked
+    data.event_is_checked_pending = true
+    e.handled = true
+end
+
 ---Provides custom drawing for ToggleButton.
 ---@param control ToggleButton
 ---@param data UguiControlData
@@ -86,11 +98,19 @@ function ugui.toggle_button_draw(control, data)
     end
 end
 
+function ugui.toggle_button_keyup(e)
+    if e.keycode == Mupen.keycode.SDLK_SPACE then
+        e.current_data.ugui_secondary_visual_state = nil
+    end
+end
+
 ugui.toggle_button_base = {
     states = ugui.button_base.states,
     draw = ugui.toggle_button_draw,
     logic = ugui.toggle_button_logic,
     onclick = ugui.toggle_button_click,
+    onkeydown = ugui.toggle_button_keydown,
+    onkeyup = ugui.toggle_button_keyup,
 }
 
 ---Places a ToggleButton.

@@ -337,6 +337,10 @@ function ugui.get_visual_state(control)
         return ugui.visual_states.active
     end
 
+    if data.ugui_secondary_visual_state then
+        return data.ugui_secondary_visual_state
+    end
+
     if ugui.internal.hovered_node and ugui.internal.hovered_node.control.uid == control.uid then
         return ugui.visual_states.hovered
     end

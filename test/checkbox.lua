@@ -30,6 +30,22 @@ case('toggles on and off through its label and persists with caller feedback', f
     end
 end)
 
+case('toggles with spacebar while keyboard focused', function(t)
+    local checked = false
+    local function draw(ugui)
+        checked = checkbox(ugui, {checked = checked})
+        return checked
+    end
+    t:equal(t:frame(draw), false)
+    t:frame({mouse_events = t:click(70, 36)}, draw)
+    t:equal(t:frame(draw), true)
+    t:equal(t:frame({key_events = {t.host.key_event('space', true)}}, draw), true)
+    t:equal(t:frame(draw), false)
+    t:equal(t:frame({key_events = {t.host.key_event('space', false)}}, draw), false)
+    t:equal(t:frame({key_events = {t.host.key_event('space', true)}}, draw), false)
+    t:equal(t:frame(draw), true)
+end)
+
 case('waits for indicator release without toggling repeatedly while held', function(t)
     local checked = true
     local function draw(ugui)

@@ -50,6 +50,17 @@ case('arrow clicks cycle in both directions and wrap at both ends', function(t)
     state:click(27, 30, 1)
 end)
 
+case('focused arrow keys cycle selection and wrap in both directions', function(t)
+    local state = carrousel(t)
+    state:frame()
+    state:frame({mouse_events = t:click(70, 30)})
+    t:equal(state:frame({key_events = {t.host.key_event('right', true)}}), 3)
+    t:equal(state:frame({key_events = {t.host.key_event('right', true)}}), 1)
+    t:equal(state:frame({key_events = {t.host.key_event('left', true)}}), 3)
+    t:equal(state:frame({key_events = {t.host.key_event('left', true)}}), 2)
+    t:equal(state:frame({key_events = {t.host.key_event('up', true)}}), 2, 'vertical arrows do not change selection')
+end)
+
 case('center label clicks use the local midpoint with the boundary on the left', function(t)
     local midpoint
     local state = carrousel(t, {draw = function(_, data)

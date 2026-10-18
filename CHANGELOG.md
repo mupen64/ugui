@@ -92,6 +92,7 @@ end))
 - Added `UguiControl.x_overflow` and `UguiControl.y_overflow`
 - Added flex layout
 - Added line-based scrolling support to scrollbar.
+- Added keyboard support to more controls.
 - Made scrollbar react to mouse wheel
 
 ### ⚡ Performance

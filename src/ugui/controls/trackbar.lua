@@ -97,6 +97,30 @@ function ugui.trackbar_mouseup(e)
     end
 end
 
+---@param e UguiKeyDownEvent
+function ugui.trackbar_keydown(e)
+    local keys = Mupen.keycode
+    local key = e.keycode
+    if key ~= keys.SDLK_LEFT and key ~= keys.SDLK_RIGHT and key ~= keys.SDLK_UP and key ~= keys.SDLK_DOWN then
+        return
+    end
+
+    local rectangle = e.current_data.render_rect
+    local is_horizontal = rectangle.width > rectangle.height
+    if (is_horizontal and key ~= keys.SDLK_LEFT and key ~= keys.SDLK_RIGHT)
+        or (not is_horizontal and key ~= keys.SDLK_UP and key ~= keys.SDLK_DOWN) then
+        return
+    end
+
+    local increasing = key == keys.SDLK_RIGHT or (not is_horizontal and key == keys.SDLK_DOWN)
+    local data = e.current_data
+    data.ugui_secondary_visual_state = ugui.visual_states.active
+    data.value = ugui.internal.clamp(data.value + (increasing and 0.01 or -0.01), 0, 1)
+    data.primary = data.value
+    data.event_value_pending = true
+    e.handled = true
+end
+
 ---@param e UguiClickEvent
 function ugui.trackbar_click(e)
     if e.button == 0 then
@@ -160,6 +184,14 @@ function ugui.trackbar_draw(control, data)
     p:fill(ugui.internal.color_source_to_painter_color(control.trackbar_thumb_color))
 end
 
+function ugui.trackbar_keyup(e)
+    local keys = Mupen.keycode
+    if e.keycode == keys.SDLK_LEFT or e.keycode == keys.SDLK_RIGHT
+        or e.keycode == keys.SDLK_UP or e.keycode == keys.SDLK_DOWN then
+        e.current_data.ugui_secondary_visual_state = nil
+    end
+end
+
 ugui.trackbar_base = {
     trackbar_track_thickness = 2,
     trackbar_bar_width = 6,
@@ -184,6 +216,8 @@ ugui.trackbar_base = {
     onmousemove = ugui.trackbar_mousemove,
     onmouseup = ugui.trackbar_mouseup,
     onclick = ugui.trackbar_click,
+    onkeydown = ugui.trackbar_keydown,
+    onkeyup = ugui.trackbar_keyup,
 }
 
 ---Places a Trackbar.
