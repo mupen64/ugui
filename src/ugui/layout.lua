@@ -41,27 +41,26 @@ end
 
 -- Resolve flexible lengths with freezing
 local function layout_flex_lengths(line, available, gap)
-    local used = gap * math.max(0, #line.items - 1)
-    for _, item in ipairs(line.items) do used = used + item.main_margin + item.main end
+    local used = line.main
+    if used == available then return end
     local growing = used < available
     local initial_free = available - gap * math.max(0, #line.items - 1)
+    local weight, factors, active = 0, 0, 0
     for _, item in ipairs(line.items) do
         local factor = growing and item.grow or item.shrink
         item.frozen = factor == 0 or (growing and item.base > item.main)
             or (not growing and item.base < item.main)
         initial_free = initial_free - item.main_margin - (item.frozen and item.main or item.base)
-    end
-    for _ = 1, #line.items + 1 do
-        local free = available - gap * math.max(0, #line.items - 1)
-        local weight, factors = 0, 0
-        for _, item in ipairs(line.items) do
-            free = free - item.main_margin - (item.frozen and item.main or item.base)
-            if not item.frozen then
-                factors = factors + (growing and item.grow or item.shrink)
-                weight = weight + (growing and item.grow or item.shrink * item.content_base)
-            end
+        if not item.frozen then
+            factors = factors + factor
+            weight = weight + (growing and factor or factor * item.content_base)
+            active = active + 1
         end
-        if weight == 0 then break end
+    end
+    local remaining_free = initial_free
+    for _ = 1, #line.items + 1 do
+        if active == 0 or weight == 0 then break end
+        local free = remaining_free
         if factors < 1 and math.abs(initial_free * factors) < math.abs(free) then
             free = initial_free * factors
         end
@@ -76,10 +75,19 @@ local function layout_flex_lengths(line, available, gap)
             end
         end
         if math.abs(violation) < 0.000001 then break end
+        remaining_free = available - gap * math.max(0, #line.items - 1)
+        weight, factors, active = 0, 0, 0
         for _, item in ipairs(line.items) do
             if not item.frozen and ((violation > 0 and item.violation > 0)
                     or (violation < 0 and item.violation < 0)) then
                 item.frozen = true
+            end
+            remaining_free = remaining_free - item.main_margin - (item.frozen and item.main or item.base)
+            if not item.frozen then
+                local factor = growing and item.grow or item.shrink
+                factors = factors + factor
+                weight = weight + (growing and factor or factor * item.content_base)
+                active = active + 1
             end
         end
     end
@@ -109,10 +117,21 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
     else
         main_extent, cross_extent = height, width
     end
+    local reflow = not intrinsic
+    if intrinsic then
+        for _, child_node in ipairs(node.children) do
+            local child = child_node.control
+            if child.layout and not child.measure and is_auto_unit(child[cross_axis]) then
+                reflow = true
+                break
+            end
+        end
+    end
     local gap = math.max(0, resolve_unit(layout._gap or 0, main_extent or 0))
     local cross_gap = math.max(0, resolve_unit(layout._cross_gap or layout._gap or 0, cross_extent or 0))
     local lines = {{items = {}, main = 0, cross = 0}}
     local line = lines[1]
+    local line_count = 0
     for _, child_node in ipairs(node.children) do
         local child = child_node.control
         local data = ugui.internal.control_data[child.uid]
@@ -157,27 +176,31 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
         minimum, maximum = minimum + main_padding, maximum + main_padding
         local main = math.max(minimum, math.min(maximum, base))
         local cross = row and h or w
-        if wrap ~= 'nowrap' and main_extent and #line.items > 0
+        if wrap ~= 'nowrap' and main_extent and line_count > 0
             and line.main + gap + main_margin + main > main_extent then
             line = {items = {}, main = 0, cross = 0}
             lines[#lines + 1] = line
+            line_count = 0
         end
-        if #line.items > 0 then line.main = line.main + gap end
-        local item = {
-            node = child_node,
-            base = base,
-            content_base = math.max(0, base - main_padding),
-            main = main,
-            cross = cross,
-            main_margin = main_margin,
-            cross_margin = cross_margin,
-            minimum = minimum,
-            maximum = maximum,
-            cross_padding = cross_padding,
-            grow = child_layout._grow or 0,
-            shrink = child_layout._shrink or 1,
-        }
-        line.items[#line.items + 1] = item
+        if line_count > 0 then line.main = line.main + gap end
+        line_count = line_count + 1
+        if reflow then
+            local item = {
+                node = child_node,
+                base = base,
+                content_base = math.max(0, base - main_padding),
+                main = main,
+                cross = cross,
+                main_margin = main_margin,
+                cross_margin = cross_margin,
+                minimum = minimum,
+                maximum = maximum,
+                cross_padding = cross_padding,
+                grow = child_layout._grow or 0,
+                shrink = child_layout._shrink or 1,
+            }
+            line.items[#line.items + 1] = item
+        end
         line.main = line.main + main_margin + main
         line.cross = math.max(line.cross, cross_margin + cross)
     end
@@ -185,6 +208,9 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
     for _, current in ipairs(lines) do
         natural_main = math.max(natural_main, current.main)
         natural_cross = natural_cross + current.cross
+    end
+    if not reflow then
+        return row and natural_main or natural_cross, row and natural_cross or natural_main
     end
     for _, current in ipairs(lines) do
         if main_extent then layout_flex_lengths(current, main_extent, gap) end
@@ -263,6 +289,7 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
 end
 
 layout_flex = function(node, width, height, intrinsic)
+    if #node.children == 0 then return 0, 0 end
     if not intrinsic or not layout_intrinsic_flex_cache then
         return layout_compute_flex_layout(node, width, height, intrinsic)
     end
@@ -283,7 +310,27 @@ layout_flex = function(node, width, height, intrinsic)
     return x, y
 end
 
+local function layout_sort_control_cmp(a, b)
+    local a_z_index = a.control.z_index or 0
+    local b_z_index = b.control.z_index or 0
+    if a_z_index == b_z_index then
+        return a.order < b.order
+    end
+    return a_z_index < b_z_index
+end
+
+local function layout_sort_scene_children(node)
+    local children = node.children
+    for i = 2, #children do
+        if layout_sort_control_cmp(children[i], children[i - 1]) then
+            table.sort(children, layout_sort_control_cmp)
+            break
+        end
+    end
+end
+
 local function layout_include_scroll_descendants(node)
+    layout_sort_scene_children(node)
     local control = node.control
     local rectangle = ugui.internal.control_data[control.uid].render_rect
     local subtree_right = rectangle.x + rectangle.width
@@ -304,25 +351,16 @@ local function layout_include_scroll_descendants(node)
     return subtree_right, subtree_bottom
 end
 
-local function layout_update_scroll_metrics(node)
+local function layout_update_scroll_metrics(node, offset_x, offset_y)
+    offset_x, offset_y = offset_x or 0, offset_y or 0
     local control = node.control
     local data = ugui.internal.control_data[control.uid]
     local rectangle = data.render_rect
-    local content_right = rectangle.x + rectangle.width
-    local content_bottom = rectangle.y + rectangle.height
-
-    -- Cached before any scrollbar rectangles are updated. Retain content sizes
-    -- even on disabled axes, without scanning descendants for either axis.
-    content_right = math.max(content_right, node.scroll_content_right)
-    content_bottom = math.max(content_bottom, node.scroll_content_bottom)
-
-    if data.desired_size then
-        content_right = math.max(content_right, rectangle.x + data.desired_size.x)
-        content_bottom = math.max(content_bottom, rectangle.y + data.desired_size.y)
-    end
-
-    local content_width = math.max(rectangle.width, content_right - rectangle.x)
-    local content_height = math.max(rectangle.height, content_bottom - rectangle.y)
+    local desired = data.desired_size
+    local content_width = math.max(rectangle.width, node.scroll_content_right - rectangle.x,
+        desired and desired.x or -math.huge)
+    local content_height = math.max(rectangle.height, node.scroll_content_bottom - rectangle.y,
+        desired and desired.y or -math.huge)
     local scroll_x_enabled = control.x_overflow == 'scroll'
     local scroll_y_enabled = control.y_overflow == 'scroll'
     local thickness = ugui.scrollbar_base.scrollbar_thickness
@@ -333,8 +371,8 @@ local function layout_update_scroll_metrics(node)
     local scrollable_height = content_height + scrollbar_corner_padding
     data.ugui_scroll_content_width = scrollable_width
     data.ugui_scroll_content_height = scrollable_height
-    data.ugui_scroll_range_x = scroll_x_enabled and math.max(0, scrollable_width - rectangle.width) or 0
-    data.ugui_scroll_range_y = scroll_y_enabled and math.max(0, scrollable_height - rectangle.height) or 0
+    data.ugui_scroll_range_x = scroll_x_enabled and (scrollable_width - rectangle.width) or 0
+    data.ugui_scroll_range_y = scroll_y_enabled and (scrollable_height - rectangle.height) or 0
     data.ugui_scroll_has_x = has_x_overflow
     data.ugui_scroll_has_y = has_y_overflow
     data.ugui_scroll_x = data.ugui_scroll_has_x
@@ -385,55 +423,27 @@ local function layout_update_scroll_metrics(node)
         ::continue::
     end
 
-    for i = 1, #node.children do
-        layout_update_scroll_metrics(node.children[i])
-    end
-end
-
-local function layout_apply_scroll_offsets(node, offset_x, offset_y)
-    local control = node.control
-    local data = ugui.internal.control_data[control.uid]
-    data.render_rect.x = data.render_rect.x - offset_x
-    data.render_rect.y = data.render_rect.y - offset_y
-
-    local own_offset_x = control.x_overflow == 'scroll'
-        and (data.ugui_scroll_range_x or 0) * (data.ugui_scroll_x or 0) or 0
-    local own_offset_y = control.y_overflow == 'scroll'
-        and (data.ugui_scroll_range_y or 0) * (data.ugui_scroll_y or 0) or 0
+    if offset_x ~= 0 then rectangle.x = rectangle.x - offset_x end
+    if offset_y ~= 0 then rectangle.y = rectangle.y - offset_y end
+    local own_offset_x = data.ugui_scroll_range_x * data.ugui_scroll_x
+    local own_offset_y = data.ugui_scroll_range_y * data.ugui_scroll_y
     local child_offset_x = offset_x + own_offset_x
     local child_offset_y = offset_y + own_offset_y
     for i = 1, #node.children do
         local child = node.children[i]
         if child.control._ugui_scrollbar_owner_uid == control.uid then
-            layout_apply_scroll_offsets(child, offset_x, offset_y)
+            layout_update_scroll_metrics(child, offset_x, offset_y)
             goto continue
         end
 
-        layout_apply_scroll_offsets(child, child_offset_x, child_offset_y)
+        layout_update_scroll_metrics(child, child_offset_x, child_offset_y)
         ::continue::
     end
 end
 
-local function layout_sort_control_cmp(a, b)
-    local a_z_index = a.control.z_index or 0
-    local b_z_index = b.control.z_index or 0
-    if a_z_index == b_z_index then
-        return a.order < b.order
-    end
-    return a_z_index < b_z_index
-end
-
-local function layout_sort_scene_children(node)
-    local children = node.children
-    for i = 2, #children do
-        if layout_sort_control_cmp(children[i], children[i - 1]) then
-            table.sort(children, layout_sort_control_cmp)
-            break
-        end
-    end
-    for i = 1, #children do
-        layout_sort_scene_children(children[i])
-    end
+local function layout_dimension_depends_on_parent(expression, minimum, maximum)
+    return (expression and (expression.percent or 0) ~= 0)
+        or type(minimum) == 'table' or type(maximum) == 'table'
 end
 
 layout_scene = function()
@@ -455,8 +465,16 @@ layout_scene = function()
         local width_percent = width_expression and (width_expression.percent or 0) or 0
         local height_percent = height_expression and (height_expression.percent or 0) or 0
 
-        local parent_width, definite_width = parent_content_extent(node.parent, 'x')
-        local parent_height, definite_height = parent_content_extent(node.parent, 'y')
+        local parent_width, definite_width = 0, false
+        local parent_height, definite_height = 0, false
+        if layout_dimension_depends_on_parent(width_expression, control.minw, control.maxw)
+            or (x_expression and (x_expression.percent or 0) ~= 0) then
+            parent_width, definite_width = parent_content_extent(node.parent, 'x')
+        end
+        if layout_dimension_depends_on_parent(height_expression, control.minh, control.maxh)
+            or (y_expression and (y_expression.percent or 0) ~= 0) then
+            parent_height, definite_height = parent_content_extent(node.parent, 'y')
+        end
         if width_expression and not is_auto_unit(width_expression) then
             local extent = width_percent == 0 and 0 or parent_width
             control.w = resolve_unit(width_expression, extent)
@@ -568,10 +586,14 @@ layout_scene = function()
             rect.width = node.flex_rect.width
             rect.height = node.flex_rect.height
         else
-            rect.width = layout_arrange_dimension(control, 'w', parent_width,
-                data.ugui_padding_left + data.ugui_padding_right, data.intrinsic_size.x)
-            rect.height = layout_arrange_dimension(control, 'h', parent_height,
-                data.ugui_padding_top + data.ugui_padding_bottom, data.intrinsic_size.y)
+            if layout_dimension_depends_on_parent(control._w_expression, control.minw, control.maxw) then
+                rect.width = layout_arrange_dimension(control, 'w', parent_width,
+                    data.ugui_padding_left + data.ugui_padding_right, data.intrinsic_size.x)
+            end
+            if layout_dimension_depends_on_parent(control._h_expression, control.minh, control.maxh) then
+                rect.height = layout_arrange_dimension(control, 'h', parent_height,
+                    data.ugui_padding_top + data.ugui_padding_bottom, data.intrinsic_size.y)
+            end
         end
 
         local x_expression = control._x_expression
@@ -589,7 +611,7 @@ layout_scene = function()
         end
         rect.x = x + parent_render_rect.x + pl
         rect.y = y + parent_render_rect.y + pt
-        if control.layout then
+        if control.layout and #node.children > 0 then
             layout_flex(node, math.max(0, rect.width - data.ugui_padding_left - data.ugui_padding_right),
                 math.max(0, rect.height - data.ugui_padding_top - data.ugui_padding_bottom), false)
         end
@@ -610,9 +632,6 @@ layout_scene = function()
         layout_update_scroll_metrics(ugui.internal.scene_root.children[i])
     end
 
-    for i = 1, #ugui.internal.scene_root.children do
-        layout_apply_scroll_offsets(ugui.internal.scene_root.children[i], 0, 0)
-    end
     if section_start then
         ugui.internal.record_debug_end_frame_time('Scroll layout', os.clock() - section_start)
     end

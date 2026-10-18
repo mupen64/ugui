@@ -850,6 +850,51 @@ case('carrousel keeps arrows at both edges around explicit custom slot content',
     rect(u, composed.children[3], 290, 0, 12, 52)
 end)
 
+for _, direction in ipairs({'row', 'column'}) do
+    case(direction .. ' freezing preserves small factors beside very large factors', function(u)
+        local row = direction == 'row'
+        local a = panel({w = row and 0 or 10, h = row and 10 or 0,
+            layout = u.flex():grow(1e16)})
+        local b = panel({w = row and 0 or 10, h = row and 10 or 0,
+            layout = u.flex():grow(1)})
+        a.control[row and 'maxw' or 'maxh'] = 10
+        local tree = container(u, {a, b}, {w = 100, h = 100,
+            layout = u.flex():direction(direction):align_items('start')})
+        frame(u, tree)
+        near(data(u, a).render_rect[row and 'width' or 'height'], 10, 'large grow factor freezes')
+        near(data(u, b).render_rect[row and 'width' or 'height'], 90, 'small grow factor receives remaining space')
+
+        a.control[row and 'maxw' or 'maxh'] = nil
+        a.control[row and 'minw' or 'minh'] = 90
+        a.control[row and 'w' or 'h'] = 100
+        b.control[row and 'w' or 'h'] = 100
+        a.control.layout, b.control.layout = u.flex():shrink(1e16), u.flex():shrink(1)
+        frame(u, tree)
+        near(data(u, a).render_rect[row and 'width' or 'height'], 90, 'large shrink factor freezes')
+        near(data(u, b).render_rect[row and 'width' or 'height'], 10, 'small shrink factor receives remaining deficit')
+    end)
+end
+
+case('absolute arrange retains independent sizes but resolves dependent bounds after resizing', function(u)
+    local content_width, content_height = 30, 12
+    local fixed = measured(30, 12, {w = 40, h = 18, minw = 50, maxh = 15})
+    local intrinsic = panel({x = 2, y = 3, w = u.auto() + u.px(7), h = u.auto() + u.px(3),
+        px = 2, py = 1, measure = function() return {x = content_width, y = content_height} end})
+    local relative = measured(30, 12, {w = u.pct(0.5) + u.px(2), maxw = u.pct(0.4), minh = u.pct(0.25)})
+    local tree = panel({x = 10, y = 20, w = 100, h = 80, p = 5}, {fixed, intrinsic, relative})
+    frame(u, tree)
+    rect(u, fixed, 15, 25, 50, 15)
+    rect(u, intrinsic, 17, 28, 41, 17)
+    rect(u, relative, 15, 25, 40, 20)
+
+    tree.control.w, tree.control.h = 200, 120
+    content_width, content_height = 60, 22
+    frame(u, tree)
+    rect(u, fixed, 15, 25, 50, 15)
+    rect(u, intrinsic, 17, 28, 71, 27)
+    rect(u, relative, 15, 25, 80, 30)
+end)
+
 local passed, failed = 0, 0
 for _, test in ipairs(cases) do
     if not filter or test.name:find(filter, 1, true) then

@@ -34,19 +34,18 @@ ugui.internal.register_validator('Label', function(control)
     })
 end)
 
-local label_measure = function(control, constraint)
-    local plaintext<const> = ugui.internal.resolve_prop(control, 'plaintext')
-    local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
-    local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
-    local icon_size<const> = ugui.internal.resolve_prop(control, 'icon_size')
+local label_measure_properties = {'plaintext', 'font_name', 'font_size', 'icon_size'}
 
-    return ugui.internal.compute_rich_text(
+local label_measure = function(control, constraint)
+    local props<const> = ugui.internal.resolve_props(control, label_measure_properties)
+
+    return ugui.internal.measure_rich_text(
         control.text,
-        plaintext,
-        font_name,
-        font_size,
-        icon_size
-    ).size
+        props.plaintext,
+        props.font_name,
+        props.font_size,
+        props.icon_size
+    )
 end
 
 ---Gets the number of UID slots reserved by a Label.

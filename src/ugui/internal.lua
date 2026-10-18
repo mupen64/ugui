@@ -30,6 +30,7 @@
 ---@field public ugui_padding_top number
 ---@field public ugui_padding_bottom number
 
+local rich_text_icon_pattern = '%[icon:([^%]:]+)(:?)([^%]]*)%]'
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
     return {n = select('#', ...), ...}
@@ -386,19 +387,17 @@ ugui.internal = {
     ---@return RichTextSegment[] # The content segments.
     parse_rich_text = function(text)
         local segments = {}
-        local pattern = '(.-)%[icon:([^%]:]+)(:?)([^%]]*)%]'
         local text_length = #text
 
         local last_pos = 1
-        for before_text, icon_name, color_prefix, color in text:gmatch(pattern) do
-            if before_text ~= '' then
-                segments[#segments + 1] = {type = 'text', value = before_text}
+        while true do
+            local first, last, icon_name, _, color = text:find(rich_text_icon_pattern, last_pos)
+            if not first then break end
+            if first > last_pos then
+                segments[#segments + 1] = {type = 'text', value = text:sub(last_pos, first - 1)}
             end
-            color = color or ''
-            local color_length = #color
             segments[#segments + 1] = {type = 'icon', value = icon_name, color = color ~= '' and color or nil}
-            color_prefix = color_prefix or ''
-            last_pos = last_pos + #before_text + 7 + #icon_name + #color_prefix + color_length
+            last_pos = last + 1
         end
 
         if last_pos <= text_length then
@@ -823,6 +822,42 @@ ugui.internal = {
                 end
             end
         end
+    end,
+
+    ---Measures rich text.
+    ---@param text RichText? The rich text.
+    ---@param plaintext boolean? Whether rich formatting is disabled.
+    ---@param font_name string? The font name, or the painter's fallback.
+    ---@param font_size number? The font size, or the painter's fallback.
+    ---@param icon_size number The icon size.
+    ---@return UguiVector2 # The intrinsic size.
+    measure_rich_text = function(text, plaintext, font_name, font_size, icon_size)
+        if not text then
+            return {x = 0, y = 0}
+        end
+
+        local style = {family = font_name, size = font_size}
+        if plaintext or text:find('[', 1, true) == nil then
+            local size = painter.measure_text(text, style)
+            return {x = size.w, y = size.h}
+        end
+
+        local width, height = 0, 0
+        local last_pos = 1
+        while true do
+            local first, last = text:find(rich_text_icon_pattern, last_pos)
+            local text_end = first and first - 1 or #text
+            if text_end >= last_pos then
+                local size = painter.measure_text(text:sub(last_pos, text_end), style)
+                width = width + size.w
+                if size.h > height then height = size.h end
+            end
+            if not first then break end
+            width = width + icon_size
+            if icon_size > height then height = icon_size end
+            last_pos = last + 1
+        end
+        return {x = width, y = height}
     end,
 
     ---Computes the segment data of rich text.

@@ -84,6 +84,169 @@ case('autosizes Unicode text using the real measure and updates when text change
     values(text[1].args, {content, 20, 30, 36, 'center'})
 end)
 
+case('preserves rich segment boundaries, colors and malformed trailing markup', function(t)
+    local segments = t.ugui.internal.parse_rich_text(
+        'pre[icon:checkmark:#abc]mid[icon:missing:]tail[icon:]')
+    local expected = {
+        {'text', 'pre'}, {'icon', 'checkmark', '#abc'},
+        {'text', 'mid'}, {'icon', 'missing'}, {'text', 'tail[icon:]'},
+    }
+    t:equal(#segments, #expected)
+    for index, segment in ipairs(segments) do
+        t:equal(segment.type, expected[index][1])
+        t:equal(segment.value, expected[index][2])
+        t:equal(segment.color, expected[index][3])
+    end
+end)
+
+case('size-only measurement agrees with drawing layout including fallback fonts', function(t)
+    local internal = t.ugui.internal
+    local contents = {
+        '', 'Aé猫', '[', '[not an icon]', '[icon:]', '[icon:checkmark',
+        'A[icon:checkmark]B', '[icon:checkmark][icon:missing:#abc]',
+        'pre[icon:checkmark:]mid[icon:missing:rgba(1:2:3)]post',
+        'bad[icon:][icon:checkmark]tail', '[icon:[icon:checkmark]',
+        'line\nbreak[icon:checkmark]tail\n', string.rep('unmatched [ text ', 64),
+    }
+    for _, font in ipairs({{name = 'Headless monospace', size = 10.75}, {}}) do
+        for _, plaintext in ipairs({false, true}) do
+            for _, icon_size in ipairs({0, 8, 20}) do
+                for _, text in ipairs(contents) do
+                    local expected = internal.compute_rich_text(text, plaintext,
+                        font.name, font.size, icon_size).size
+                    local actual = internal.measure_rich_text(text, plaintext,
+                        font.name, font.size, icon_size)
+                    near(actual.x, expected.x, 'measured width for ' .. text)
+                    near(actual.y, expected.y, 'measured height for ' .. text)
+                end
+            end
+        end
+    end
+    local size = internal.measure_rich_text(nil, nil, nil, nil, 20)
+    values({size.x, size.y}, {0, 0}, 'nil text')
+    size = internal.measure_rich_text('[icon:missing]', nil, nil, nil, 20)
+    values({size.x, size.y}, {20, 20}, 'default rich formatting')
+end)
+
+case('label measurement skips drawing layout and retains core and inherited properties', function(t)
+    local internal, painter = t.ugui.internal, t.env.painter
+    local compute, parse, measure = internal.compute_rich_text, internal.parse_rich_text, painter.measure_text
+    internal.compute_rich_text = function() error('measurement must not build drawing layout') end
+    internal.parse_rich_text = function() error('measurement must not allocate parsed segments') end
+    local inherited_runs = 0
+    painter.measure_text = function(text, style)
+        if text == 'A' or text == 'B' then
+            t:equal(style.family, 'Inherited font')
+            t:equal(style.size, 30)
+            inherited_runs = inherited_runs + 1
+        end
+        return measure(text, style)
+    end
+    t:frame(function(u)
+        local size = u.label_base.measure({uid = 200, text = 'Core'})
+        values({size.x, size.y}, {28.8, 12}, 'core font measurement')
+        size = u.label_base.measure({uid = 201})
+        values({size.x, size.y}, {0, 0}, 'nil label measurement')
+        label(u, {uid = 1000, text = '', plaintext = false, font_name = 'Inherited font',
+            font_size = 30, icon_size = 20, draw = function() end}, function()
+            u.label({uid = 100, x = 0, y = 0, w = u.auto(), h = u.auto(),
+                text = 'A[icon:checkmark]B', draw = function() end})
+        end)
+    end)
+    local size = internal.control_data[100].desired_size
+    values({size.x, size.y}, {56, 30}, 'inherited font and icon measurement')
+    assert(inherited_runs >= 2, 'each text run must use the inherited font')
+    internal.compute_rich_text, internal.parse_rich_text, painter.measure_text = compute, parse, measure
+end)
+
+local text_measure_properties = {'plaintext', 'font_name', 'font_size', 'icon_size'}
+local function resolved_text_values(internal, control)
+    local props = internal.resolve_props(control, text_measure_properties)
+    return {props.plaintext, props.font_name, props.font_size, props.icon_size}
+end
+
+case('batched text properties preserve local, ancestor and core precedence without caching', function(t)
+    local internal = t.ugui.internal
+    internal.core_properties = {plaintext = true, font_name = 'Core font', font_size = 12, icon_size = 19}
+    local far = {control = {plaintext = true, font_name = 'Far font', font_size = 24},
+        parent = internal.scene_root}
+    local near_parent = {control = {plaintext = false, font_size = 18}, parent = far}
+    internal.current_parent = {control = {plaintext = true, font_name = 'Placement font',
+        font_size = 11, icon_size = 7}, parent = internal.scene_root}
+    local control = {uid = 100, font_size = 10}
+    internal.scene_nodes_by_uid = {[100] = {control = control, parent = near_parent}}
+
+    values(resolved_text_values(internal, control), {false, 'Far font', 10, 19})
+    near_parent.control.plaintext, far.control.plaintext = nil, nil
+    internal.core_properties.plaintext = false
+    internal.core_properties.icon_size = 23
+    far.control.font_name = 'Changed font'
+    values(resolved_text_values(internal, control), {false, 'Changed font', 10, 23})
+    control.plaintext = true
+    values(resolved_text_values(internal, control), {true, 'Changed font', 10, 23})
+
+    -- A new control sharing an old UID must inherit from the placement parent, not the old node.
+    values(resolved_text_values(internal, {uid = 100}), {true, 'Placement font', 11, 7})
+    values(resolved_text_values(internal, {uid = 200}), {true, 'Placement font', 11, 7})
+end)
+
+case('batched text properties traverse ancestor links once and stop when resolved', function(t)
+    local internal = t.ugui.internal
+    local parent, visits = internal.scene_root, 0
+    for _ = 1, 6 do
+        local next_parent = parent
+        parent = setmetatable({control = {}}, {__index = function(_, key)
+            if key == 'parent' then
+                visits = visits + 1
+                return next_parent
+            end
+        end})
+    end
+    internal.current_parent, internal.scene_nodes_by_uid = parent, {}
+    internal.core_properties = {plaintext = false, font_name = 'Core font', font_size = 12, icon_size = 20}
+    local control = {uid = 100}
+    values(resolved_text_values(internal, control), {false, 'Core font', 12, 20})
+    t:equal(visits, 6, 'batched ancestor-link reads')
+    visits = 0
+    local size = t.ugui.label_base.measure({uid = 101, text = 'A'})
+    values({size.x, size.y}, {7.2, 12}, 'measurement through batched resolver')
+    t:equal(visits, 6, 'label measurement ancestor-link reads')
+    visits = 0
+    for _, property in ipairs({'plaintext', 'font_name', 'font_size', 'icon_size'}) do
+        internal.resolve_prop(control, property)
+    end
+    t:equal(visits, 24, 'individual ancestor-link reads')
+
+    visits = 0
+    parent.control = {plaintext = false, font_name = 'Near font', font_size = 8, icon_size = 0}
+    values(resolved_text_values(internal, control), {false, 'Near font', 8, 0})
+    t:equal(visits, 0, 'fully resolved ancestor must stop traversal')
+    control.plaintext, control.font_name, control.font_size, control.icon_size = true, 'Local font', 9, 1
+    values(resolved_text_values(internal, control), {true, 'Local font', 9, 1})
+    t:equal(visits, 0, 'fully local properties must not traverse ancestors')
+end)
+
+case('batched text properties retain missing-property errors and their order', function(t)
+    local internal = t.ugui.internal
+    internal.current_parent, internal.scene_nodes_by_uid, internal.core_properties = nil, {}, nil
+    local control = {uid = 345}
+    local ok, message = pcall(internal.resolve_props, control, text_measure_properties)
+    t:equal(ok, false)
+    assert(message:find("'plaintext' property resolved", 1, true), 'missing core must still report plaintext')
+
+    local defaults = {plaintext = false, font_name = 'Core font', font_size = 12, icon_size = 20}
+    internal.core_properties = {}
+    for _, property in ipairs({'plaintext', 'font_name', 'font_size', 'icon_size'}) do
+        ok, message = pcall(internal.resolve_props, control, text_measure_properties)
+        local single_ok, single_message = pcall(internal.resolve_prop, control, property)
+        t:equal(ok, false)
+        t:equal(single_ok, false)
+        t:equal(message:match('The control.*'), single_message:match('The control.*'))
+        internal.core_properties[property] = defaults[property]
+    end
+    values(resolved_text_values(internal, control), {false, 'Core font', 12, 20})
+end)
+
 case('wraps at fixed bounds without changing the intrinsic measurement', function(t)
     local wrap = false
     local function draw(u)

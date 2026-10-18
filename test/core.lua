@@ -28,6 +28,46 @@ local function tree(ugui, handlers)
     end)
 end
 
+case('resolve_props supports arbitrary keys, duplicates and empty requests', function(t)
+    local internal = t.ugui.internal
+    local control = {uid = 100, custom_value = 0}
+    internal.current_parent = {control = {custom_enabled = false, custom_value = 99},
+        parent = internal.scene_root}
+    internal.core_properties = {custom_value = 42, custom_enabled = true, custom_name = 'Core'}
+    local properties = {'custom_value', 'custom_enabled', 'custom_name', 'custom_enabled'}
+    local resolved = internal.resolve_props(control, properties)
+    t:equal(resolved.custom_value, 0)
+    t:equal(resolved.custom_enabled, false)
+    t:equal(resolved.custom_name, 'Core')
+    t:equal(#properties, 4, 'resolver must not mutate the request')
+    t:equal(properties[4], 'custom_enabled')
+    local count = 0
+    for _ in pairs(resolved) do count = count + 1 end
+    t:equal(count, 3, 'result contains only requested keys')
+    for _, property in ipairs(properties) do
+        t:equal(resolved[property], internal.resolve_prop(control, property))
+    end
+    resolved.custom_name = 'Changed result'
+    t:equal(internal.core_properties.custom_name, 'Core', 'result must not alias property sources')
+    local empty = internal.resolve_props(control, {})
+    t:equal(next(empty), nil)
+    assert(empty ~= internal.resolve_props(control, {}), 'each call returns its own table')
+end)
+
+case('resolve_props reports missing arbitrary properties in request order', function(t)
+    local internal = t.ugui.internal
+    internal.current_parent, internal.scene_nodes_by_uid, internal.core_properties = nil, {}, nil
+    local control = {uid = 100, present = false}
+    for _, properties in ipairs({{'present', 'second', 'first'}, {'first', 'second'}}) do
+        local missing = properties[1] == 'present' and 'second' or 'first'
+        local ok, message = pcall(internal.resolve_props, control, properties)
+        local single_ok, single_message = pcall(internal.resolve_prop, control, missing)
+        t:equal(ok, false)
+        t:equal(single_ok, false)
+        t:equal(message:match('The control.*'), single_message:match('The control.*'))
+    end
+end)
+
 case('higher z-index wins even when placed before an overlapping panel', function(t)
     local targets = {}
     local function clicked(e) targets[#targets + 1] = e.target.uid end

@@ -229,8 +229,8 @@ local function resolve_unit(value, extent, control_extent)
 end
 
 local function dimension_bounds(control, axis, extent)
-    local minimum = control['min' .. axis]
-    local maximum = control['max' .. axis]
+    local minimum = control[axis == 'w' and 'minw' or 'minh']
+    local maximum = control[axis == 'w' and 'maxw' or 'maxh']
     minimum = minimum and resolve_unit(minimum, extent) or 0
     maximum = maximum and resolve_unit(maximum, extent) or math.huge
     minimum = math.max(0, minimum)
@@ -238,6 +238,11 @@ local function dimension_bounds(control, axis, extent)
 end
 
 local function clamp_dimension(control, axis, size, extent)
+    if axis == 'w' then
+        if not control.minw and not control.maxw then return math.max(0, size) end
+    else
+        if not control.minh and not control.maxh then return math.max(0, size) end
+    end
     local minimum, maximum = dimension_bounds(control, axis, extent)
     return math.max(minimum, math.min(maximum, size))
 end

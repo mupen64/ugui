@@ -472,6 +472,12 @@ function ugui.internal.find_node(uid)
     return ugui.internal.scene_nodes_by_uid[uid]
 end
 
+local function unresolved_prop_error(control, property)
+    error(string.format(
+        'The control with UID %d couldn\'t have its \'%s\' property resolved. This can happen when the property isn\'t specified in the control, its ancestors, or the frame\'s core properties.',
+        control.uid, property))
+end
+
 ---Resolves a control property's value.
 ---@param control UguiControl
 ---@param property string
@@ -497,9 +503,59 @@ function ugui.internal.resolve_prop(control, property)
         return value
     end
 
-    error(string.format(
-        'The control with UID %d couldn\'t have its \'%s\' property resolved. This can happen when the property isn\'t specified in the control, its ancestors, or the frame\'s core properties.',
-        control.uid, property))
+    unresolved_prop_error(control, property)
+end
+
+---Resolves multiple control properties.
+---@param control UguiControl
+---@param properties string[]
+---@return table<string, any>
+function ugui.internal.resolve_props(control, properties)
+    local resolved = {}
+    local missing = 0
+    for i = 1, #properties do
+        local property = properties[i]
+        local value = control[property]
+        if value == nil then
+            missing = missing + 1
+        else
+            resolved[property] = value
+        end
+    end
+    if missing == 0 then return resolved end
+
+    local internal = ugui.internal
+    local node = internal.scene_nodes_by_uid[control.uid]
+    local parent = node and node.control == control and node.parent or internal.current_parent
+    local root = internal.scene_root
+    while parent and parent ~= root do
+        local props = parent.control
+        missing = 0
+        for i = 1, #properties do
+            local property = properties[i]
+            if resolved[property] == nil then
+                local value = props[property]
+                if value == nil then
+                    missing = missing + 1
+                else
+                    resolved[property] = value
+                end
+            end
+        end
+        if missing == 0 then return resolved end
+        parent = parent.parent
+    end
+
+    local core = internal.core_properties
+    for i = 1, #properties do
+        local property = properties[i]
+        if resolved[property] == nil then
+            local value = core and core[property]
+            if value == nil then unresolved_prop_error(control, property) end
+            resolved[property] = value
+        end
+    end
+    return resolved
 end
 
 ---Checks whether a point is inside every clipping ancestor of a node.

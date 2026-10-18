@@ -20,7 +20,7 @@ local function fixture()
         local control = properties or {}
         control.uid = uid
         u.internal.control_data[uid] = {render_rect = {x = x, y = y, width = w, height = h}}
-        return {control = control, children = children or {}}
+        return {control = control, order = uid, children = children or {}}
     end
     return u, node, prepare, update
 end
@@ -139,8 +139,50 @@ local function operation_count(size, enabled)
     return count
 end
 
+local function offsets()
+    local u, node, prepare, update = fixture()
+    local content = node(300, 250, 50, 40)
+    local nested = node(30, 40, 80, 60, {x_overflow = 'scroll', y_overflow = 'scroll'}, {content})
+    local tree = node(10, 20, 100, 100, {x_overflow = 'scroll', y_overflow = 'scroll'}, {nested})
+    local function bar(owner, axis)
+        local result = node(0, 0, 0, 0, {_ugui_scrollbar_owner_uid = owner.control.uid,
+            _ugui_scrollbar_axis = axis})
+        owner.children[#owner.children + 1] = result
+        return result
+    end
+    local root_x, root_y = bar(tree, 'x'), bar(tree, 'y')
+    local nested_x, nested_y = bar(nested, 'x'), bar(nested, 'y')
+    local function data(n) return u.internal.control_data[n.control.uid] end
+    data(tree).ugui_scroll_x, data(tree).ugui_scroll_y = 0.5, 0.25
+    data(nested).ugui_scroll_x, data(nested).ugui_scroll_y = 0.25, 0.5
+    local expected = expected_metrics(u, tree)
+    prepare(tree)
+    update(tree)
+    for uid, fields in pairs(expected) do
+        for key, value in pairs(fields) do equal(u.internal.control_data[uid][key], value, key) end
+    end
+    local dx = data(tree).ugui_scroll_range_x * 0.5
+    local dy = data(tree).ugui_scroll_range_y * 0.25
+    local nx = data(nested).ugui_scroll_range_x * 0.25
+    local ny = data(nested).ugui_scroll_range_y * 0.5
+    equal(data(tree).render_rect.x, 10, 'root stays fixed')
+    equal(data(nested).render_rect.x, 30 - dx, 'nested inherits horizontal offset')
+    equal(data(nested).render_rect.y, 40 - dy, 'nested inherits vertical offset')
+    equal(data(content).render_rect.x, 300 - dx - nx, 'content accumulates horizontal offsets')
+    equal(data(content).render_rect.y, 250 - dy - ny, 'content accumulates vertical offsets')
+    for _, pair in ipairs({{tree, root_x}, {tree, root_y}, {nested, nested_x}, {nested, nested_y}}) do
+        local owner, scrollbar = pair[1], pair[2]
+        equal(data(scrollbar).render_rect.x, data(owner).render_rect.x + scrollbar.control.x,
+            'bar follows owner, not content horizontal scroll')
+        equal(data(scrollbar).render_rect.y, data(owner).render_rect.y + scrollbar.control.y,
+            'bar follows owner, not content vertical scroll')
+    end
+end
+
 semantics()
 print('PASS old rectangle bounds, scrollbar ownership, clipping, desired sizes, disabled axes and cache refresh')
+offsets()
+print('PASS fused metrics and offsets preserve nested scrolling and scrollbar ownership')
 for _, enabled in ipairs({false, true}) do
     local small, large = operation_count(64, enabled), operation_count(256, enabled)
     assert(large <= small * 4 + 16, 'quadrupling depth must not cause quadratic bounds work')
