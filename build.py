@@ -23,7 +23,9 @@ JOBS: list[tuple[list[Path], Path]] = [
     (
         [
             Path("src/ugui/ugui.lua"),
+            Path("src/ugui/render.lua"),
             Path("src/ugui/core.lua"),
+            Path("src/ugui/layout.lua"),
             Path("src/ugui/flex.lua"),
             Path("src/ugui/internal.lua"),
             Path("src/ugui/helpers.lua"),

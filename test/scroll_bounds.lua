@@ -11,8 +11,9 @@ end
 
 local function fixture()
     local u = assert(loadfile(root .. 'build/ugui-amalgamated.lua'))()
-    local prepare = upvalue(u.end_frame, 'include_scroll_descendants')
-    local update = upvalue(u.end_frame, 'update_scroll_metrics')
+    local layout = upvalue(u.end_frame, 'layout_scene')
+    local prepare = upvalue(layout, 'layout_include_scroll_descendants')
+    local update = upvalue(layout, 'layout_update_scroll_metrics')
     local uid = 0
     local function node(x, y, w, h, properties, children)
         uid = uid + 1000
