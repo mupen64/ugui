@@ -9,7 +9,7 @@ local path_root = assert(source_path:match('^(.*)/[^/]+$')) .. '/'
 dofile(path_root .. 'base.lua')
 
 local tab_names = {
-    'core', 'stress', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
+    'core', 'stress', 'stress2', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
     'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol', 'window',
     'checkbox', 'colorpicker', 'trackbar',
 }
@@ -31,6 +31,8 @@ local icon_gallery_labels = {
 }
 
 local stress_instance_count = 50
+local stress2_depth = 10
+local stress2_column_uid_count = stress2_depth * (ugui.panel_uids() * 3 + ugui.label_uids() * 7)
 
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV35', function(enum_next)
     local card_uid_count = ugui.panel_uids() * 2 + ugui.label_uids() * 2
@@ -193,6 +195,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV35', function
         ControlStressCheckboxes = enum_next(ugui.checkbox_uids() * stress_instance_count),
         ControlStressColorpickers = enum_next(ugui.colorpicker_uids() * stress_instance_count),
         ControlStressWindows = enum_next(ugui.window_uids() * stress_instance_count),
+        ControlStress2Viewport = enum_next(ugui.panel_uids()),
+        ControlStress2Caption = enum_next(ugui.label_uids()),
+        ControlStress2Columns = enum_next(stress2_column_uid_count * stress_instance_count),
         ControlSpinnerDefault = enum_next(ugui.spinner_uids()),
         ControlSpinnerBounded = enum_next(ugui.spinner_uids()),
         ControlSpinnerHorizontal = enum_next(ugui.spinner_uids()),
@@ -1351,7 +1356,7 @@ local function make_cards(view_width)
                     })
                 end
             end)
-    elseif state.selected_tab == 3 then
+    elseif state.selected_tab == 4 then
         add('ButtonBasic', 'Button states', 'Some buttons.',
             function()
                 ugui.button({uid = UID.ControlButtonBasic, x = 18, y = 76, text = 'Enabled button'})
@@ -1409,7 +1414,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlButtonChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 4 then
+    elseif state.selected_tab == 5 then
         add('ToggleChecked', 'Checked state', 'Toggle the value and observe the checked visual state.',
             function()
                 state.checked = ugui.toggle_button({uid = UID.ControlToggleChecked, x = 18, y = 76, w = 240, h = 38, text = 'Remember this choice', is_checked = state.checked})
@@ -1428,7 +1433,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlToggleChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 5 then
+    elseif state.selected_tab == 6 then
         add('TextAlignment', 'Text alignment and editing', 'Edit each field. The same text is shown with start, centered, and end alignment.',
             function(width)
                 local alignments = {nil, ugui.alignment.center, ugui.alignment['end']}
@@ -1463,7 +1468,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlTextboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 6 then
+    elseif state.selected_tab == 7 then
         add('StickPositions', 'Joysticks', 'A few joysticks.',
             function()
                 state.joystick = ugui.joystick({uid = UID.ControlStickCenter, x = 18, y = 74, w = 120, h = 80, position = state.joystick})
@@ -1483,7 +1488,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlJoystickChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 7 then
+    elseif state.selected_tab == 8 then
         add('ListLong', 'Long list and scrolling', 'Select an item and scroll through the full list.',
             function()
                 state.selected_index = ugui.listbox({uid = UID.ControlListLong, x = 18, y = 74, w = 300, h = 150, items = items, selected_index = state.selected_index})
@@ -1542,7 +1547,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlListboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 8 then
+    elseif state.selected_tab == 9 then
         add('ScrollAxes', 'Horizontal and vertical scrollbars', 'Drag either thumb or click on its track while holding Shift.',
             function()
                 state.scroll_vertical = ugui.scrollbar({uid = UID.ControlScrollVertical, x = 24, y = 74, w = 14, h = 150, value = state.scroll_vertical, ratio = 0.35})
@@ -1562,7 +1567,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlScrollbarChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 9 then
+    elseif state.selected_tab == 10 then
         add('ComboBasic', 'Choose from a list', 'Open the list and select an item.',
             function()
                 state.selected_index = ugui.combobox({uid = UID.ControlComboBasic, x = 18, y = 76, items = items, selected_index = state.selected_index})
@@ -1594,7 +1599,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlComboboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 10 then
+    elseif state.selected_tab == 11 then
         add('CarouselSelection', 'Carousel selection', 'Use the arrows or click either side to cycle through the list.',
             function()
                 state.carousel_index = ugui.carrousel_button({uid = UID.ControlCarouselSelection, x = 18, y = 76, items = items, selected_index = state.carousel_index})
@@ -1613,7 +1618,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlCarouselChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 11 then
+    elseif state.selected_tab == 12 then
         add('PanelStyles', 'Panel fills, borders, and corners', 'Compare a solid fill, a dashed outline, and a textured panel with its own fill and border.',
             function(width)
                 local gap = 16
@@ -1781,7 +1786,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlPanelChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 12 then
+    elseif state.selected_tab == 13 then
         add('NumberValues', 'Number editing and sign', 'Use arrow keys or the wheel to change the selected digit. The second control also toggles sign.',
             function()
                 state.number = ugui.numberbox({uid = UID.ControlNumberPositive, x = 18, y = 76, value = state.number, places = 4})
@@ -1799,7 +1804,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlNumberboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 13 then
+    elseif state.selected_tab == 14 then
         add('LabelStyles', 'Text and fitting', 'Labels support different fonts, fitting, and explicit hit testing.',
             function()
                 ugui.label({uid = UID.ControlLabelWingdings, x = 18, y = 76, text = 'Wingdings sample', text_color = black, font_name = 'Wingdings', font_size = 18, fit = true, hittestable = false})
@@ -1900,7 +1905,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlLabelChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 14 then
+    elseif state.selected_tab == 15 then
         add('Spinner', 'Spinner configurations', 'Edit values directly or use the increment buttons; the bounded spinner clamps to its limits.',
             function()
                 state.spinner_values[1] = ugui.spinner({
@@ -1943,7 +1948,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlSpinnerChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 15 then
+    elseif state.selected_tab == 16 then
         add('Tabcontrol', 'Tabcontrol and page content', 'Switch tabs to see the callback-built content panel update with the selected page.',
             function(width)
                 local control_width = math.min(560, width - 36)
@@ -1990,7 +1995,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlTabcontrolChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 16 then
+    elseif state.selected_tab == 17 then
         add('Window', 'Window with hosted content', 'Drag the titlebar to move the window and the lower-right grip to resize it.',
             function(width)
                 local window_width = 560
@@ -2202,7 +2207,7 @@ local function make_cards(view_width)
                     hittestable = false,
                 })
             end)
-    elseif state.selected_tab == 17 then
+    elseif state.selected_tab == 18 then
         add('CheckboxChecked', 'Checked state', 'Use the sliders to adjust the checkbox dimensions, or disable it with the togglebutton.',
             function(width)
                 local checkbox_width_min = 80
@@ -2290,7 +2295,7 @@ local function make_cards(view_width)
                     draw_child_slot_label(UID.ControlCheckboxChildLabel)
                 end)
             end)
-    elseif state.selected_tab == 18 then
+    elseif state.selected_tab == 19 then
         add('Colorpicker', 'Color picker configurations',
             'Choose a square or circular picker, move its hue/value band, and drag the picker to select a color.',
             function(width)
@@ -2368,7 +2373,7 @@ local function make_cards(view_width)
                     hittestable = false,
                 })
             end)
-    elseif state.selected_tab == 19 then
+    elseif state.selected_tab == 20 then
         add('Trackbar', 'Trackbar configuration',
             'Adjust the value, orientation, track thickness, thumb dimensions, and visual palette.',
             function(width)
@@ -2700,7 +2705,149 @@ local function draw_stress_content(window_width, window_height)
     end)
 end
 
+local function draw_stress2_column(first_uid, column, time)
+    local next_uid = first_uid
+    local function allocate(count)
+        local uid = next_uid
+        next_uid = uid + count
+        return uid
+    end
+    local directions = {'row', 'row-reverse', 'column', 'column-reverse'}
+    local distributions = {'start', 'center', 'space-between', 'space-around', 'space-evenly'}
+    local alignments = {'start', 'center', 'end', 'stretch'}
+
+    local function place_level(level)
+        local phase = time * 1.4 + level * 0.7 + column * 0.23
+        local animated = level % 3 == 0
+        -- Padding on these wrappers provides margin-like space around their children.
+        local margin_x = animated and 4 + 4 * math.sin(phase) or 2
+        local margin_y = animated and 3 + 3 * math.cos(phase * 0.8) or 2
+        ugui.panel({
+            uid = allocate(ugui.panel_uids()),
+            layout = ugui.flex():direction('column'):gap(3):shrink(0),
+            w = level == 1 and 580 or ugui.pct(1),
+            h = ugui.auto(),
+            minw = level == 1 and 580 or 0,
+            px = margin_x,
+            py = margin_y,
+            fill = {r = 225 + level * 2, g = 232 + level, b = 250 - level},
+            stroke = {r = 130 + level * 6, g = 155, b = 190},
+        }, function()
+            ugui.panel({
+                uid = allocate(ugui.panel_uids()),
+                layout = ugui.flex():direction(level % 2 == 0 and 'row-reverse' or 'row')
+                    :gap(ugui.pct(0.01) + ugui.px(2)):align_items('center'),
+                w = ugui.pct(1),
+                h = ugui.auto(),
+                p = 2,
+            }, function()
+                ugui.label({
+                    uid = allocate(ugui.label_uids()),
+                    layout = ugui.flex():basis(ugui.pct(0.6)):grow(1):shrink(1),
+                    minw = 60,
+                    maxw = 360,
+                    h = ugui.auto(),
+                    text = string.format('Column %02d / level %02d', column, level),
+                    wrap = true,
+                })
+                ugui.label({
+                    uid = allocate(ugui.label_uids()),
+                    layout = ugui.flex():basis(80):grow(1):shrink(2):align_self('end'),
+                    minw = 40,
+                    maxw = 160,
+                    h = ugui.auto(),
+                    text = animated and 'Moving x/y spacing' or 'Intrinsic + flex',
+                    wrap = true,
+                    text_color = {r = 65, g = 90, b = 130},
+                })
+            end)
+
+            ugui.panel({
+                uid = allocate(ugui.panel_uids()),
+                layout = ugui.flex():direction(directions[(level - 1) % #directions + 1])
+                    :wrap(level % 2 == 0 and 'wrap-reverse' or 'wrap')
+                    :gap(4, 3):justify_content(distributions[(level - 1) % #distributions + 1])
+                    :align_items(alignments[(level - 1) % #alignments + 1]):align_content('space-around'),
+                w = ugui.pct(1) - ugui.px(4),
+                h = level % 4 < 2 and 58 or 76,
+                p = 2,
+            }, function()
+                for item = 1, 4 do
+                    ugui.label({
+                        uid = allocate(ugui.label_uids()),
+                        layout = ugui.flex():basis(ugui.pct(0.3) + ugui.px(item * 2))
+                            :grow(item % 2):shrink(item):align_self(item == 4 and 'center' or 'auto'),
+                        w = ugui.auto(),
+                        h = ugui.auto(),
+                        minw = 42,
+                        maxw = 150,
+                        minh = 16,
+                        maxh = 30,
+                        px = 3,
+                        py = 1,
+                        text = ({'Auto size', '30% + px', 'Min / max', 'Grow / shrink'})[item],
+                        fill = {r = 248 - item * 8, g = 245, b = 220 + item * 6},
+                        text_color = black,
+                        wrap = true,
+                    })
+                end
+            end)
+
+            if level < stress2_depth then
+                place_level(level + 1)
+            else
+                ugui.label({
+                    uid = allocate(ugui.label_uids()),
+                    layout = ugui.flex():align_self('center'):shrink(0),
+                    w = ugui.pct(0.75) + ugui.px(8),
+                    h = ugui.auto(),
+                    p = 4,
+                    text = 'Ten levels deep: percentage sizing, intrinsic measurement, wrapping and animated spacing.',
+                    wrap = true,
+                    fill = {r = 210, g = 239, b = 221},
+                })
+            end
+        end)
+    end
+
+    place_level(1)
+end
+
+local function draw_stress2_content(window_width, window_height)
+    local time = os.clock()
+    ugui.label({
+        uid = UID.ControlStress2Caption,
+        x = 8,
+        y = 4,
+        w = math.max(1, window_width - 16),
+        h = 32,
+        text = '50 horizontal flex columns / 10 levels each / animated x-y spacing. Scroll to explore.',
+        wrap = true,
+        hittestable = false,
+    })
+    ugui.panel({
+        uid = UID.ControlStress2Viewport,
+        x = 8,
+        y = 40,
+        w = math.max(1, window_width - 16),
+        h = math.max(1, window_height - 48),
+        layout = ugui.flex():direction('row'):gap(12):align_items('start'),
+        p = 8,
+        x_overflow = 'scroll',
+        y_overflow = 'scroll',
+        fill = {r = 246, g = 247, b = 250},
+    }, function()
+        for column = 1, stress_instance_count do
+            draw_stress2_column(UID.ControlStress2Columns + (column - 1) * stress2_column_uid_count, column, time)
+        end
+    end)
+end
+
 local function draw_tab_content(window_width, window_height)
+    if tab_names[state.selected_tab] == 'stress2' then
+        draw_stress2_content(window_width, window_height)
+        return
+    end
     if state.selected_tab == 2 then
         draw_stress_content(window_width, window_height)
         return
