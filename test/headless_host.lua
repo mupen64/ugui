@@ -1,3 +1,9 @@
+--
+-- Copyright (c) 2026, Mupen64 Organization (https://github.com/mupen64)
+--
+-- SPDX-License-Identifier: GPL-3.0-or-later
+--
+
 -- Headless adapter for the real host painter; requires Lua 5.4 or newer.
 -- Usage: local env = dofile('test/headless_host.lua').new(root)
 --        local u = assert(loadfile(root .. '/build/ugui-amalgamated.lua', 't', env))()
@@ -67,9 +73,13 @@ function HeadlessHost.new(root)
     root = root or default_root
     local env = setmetatable({}, {__index = _G})
     env._G = env
+    env.math = copy(math)
+    env.math.pow = math.pow or function(a, b) return a ^ b end
     local host = {stats = {calls = {}, draw_calls = 0}, drawings = {}}
     env.host = host
     local graphics, stack = {}, {}
+    local canvas, next_canvas_id = nil, 0
+    local resources = setmetatable({}, {__mode = 'k'})
     local function fresh_state()
         return {transform = identity(), color = {1, 1, 1, 1}, line_width = 1, line_style = 'smooth'}
     end
@@ -81,6 +91,7 @@ function HeadlessHost.new(root)
             kind = name, args = copy(table.pack(...)), transform = copy(state.transform),
             color = copy(state.color), scissor = copy(state.scissor),
             line_width = state.line_width, font_size = state.font_size,
+            canvas = canvas and canvas.id or nil,
         }
     end
     function graphics.newFont(size)
@@ -136,9 +147,63 @@ function HeadlessHost.new(root)
     function graphics.newMesh(vertices, mode, usage)
         return {vertices = copy(vertices), mode = mode, usage = usage}
     end
-    function graphics.draw(mesh)
-        assert(type(mesh) == 'table' and mesh.vertices, 'headless graphics.draw only supports meshes')
-        record('draw', mesh)
+    function graphics.newCanvas(width, height)
+        assert(type(width) == 'number' and width > 0 and width < math.huge and width % 1 == 0,
+            'headless canvas width must be a positive integer')
+        assert(type(height) == 'number' and height > 0 and height < math.huge and height % 1 == 0,
+            'headless canvas height must be a positive integer')
+        next_canvas_id = next_canvas_id + 1
+        local texture = {id = next_canvas_id, width = width, height = height, filter = {'linear', 'linear'}}
+        function texture:getWidth() return self.width end
+        function texture:getHeight() return self.height end
+        function texture:getDimensions() return self.width, self.height end
+        function texture:typeOf(name)
+            return name == 'Canvas' or name == 'Texture' or name == 'Drawable' or name == 'Object'
+        end
+        function texture:setFilter(min, mag)
+            assert(not self.released, 'headless canvas has been released')
+            assert((min == 'linear' or min == 'nearest') and (mag == nil or mag == 'linear' or mag == 'nearest'),
+                'unsupported headless texture filter')
+            self.filter = {min, mag or min}
+        end
+        function texture:release() self.released = true end
+        resources[texture] = 'Canvas'
+        host.stats.calls.newCanvas = (host.stats.calls.newCanvas or 0) + 1
+        return texture
+    end
+    function graphics.getCanvas() return canvas end
+    function graphics.setCanvas(target)
+        if target and resources[target] ~= 'Canvas' then
+            assert(type(target) == 'table' and target[1] and target[2] == nil,
+                'headless host supports a single canvas target')
+            target = target[1]
+        end
+        assert(target == nil or (resources[target] == 'Canvas' and not target.released),
+            'invalid or released headless canvas target')
+        canvas = target
+    end
+    function graphics.reset()
+        state, canvas = fresh_state(), nil
+    end
+    function graphics.newQuad(x, y, w, h, texture_width, texture_height)
+        assert(type(x) == 'number' and type(y) == 'number' and type(w) == 'number' and type(h) == 'number'
+            and w > 0 and h > 0 and type(texture_width) == 'number' and texture_width > 0
+            and type(texture_height) == 'number' and texture_height > 0, 'invalid headless quad dimensions')
+        local quad = {x = x, y = y, w = w, h = h, texture_width = texture_width, texture_height = texture_height}
+        resources[quad] = 'Quad'
+        return quad
+    end
+    function graphics.draw(drawable, ...)
+        if resources[drawable] == 'Canvas' then
+            assert(not drawable.released, 'headless canvas has been released')
+            assert(drawable ~= canvas, 'cannot draw a headless canvas onto itself')
+            local quad = select(1, ...)
+            assert(type(quad) ~= 'table' or resources[quad] == 'Quad', 'invalid headless draw quad')
+        else
+            assert(type(drawable) == 'table' and drawable.vertices,
+                'headless graphics.draw only supports meshes and headless canvases')
+        end
+        record('draw', drawable, ...)
     end
     function graphics.stencil(callback, action, value, keep)
         record('stencil', action, value, keep)
@@ -146,9 +211,9 @@ function HeadlessHost.new(root)
     end
     function graphics.setStencilTest(compare, value) state.stencil = compare and {compare, value} or nil end
     local function unsupported_asset()
-        error('headless host does not load image assets or allocate canvases', 2)
+        error('headless host does not load image assets', 2)
     end
-    graphics.newImage, graphics.newCanvas = unsupported_asset, unsupported_asset
+    graphics.newImage = unsupported_asset
     env.love = {
         graphics = graphics,
         filesystem = {newFileData = unsupported_asset},
@@ -223,6 +288,7 @@ function HeadlessHost.new(root)
         assert(#env.painter.current().stack == 0, 'unbalanced host painter save/restore stack')
         assert(state.scissor == nil, 'headless scissor was not restored')
         assert(state.stencil == nil, 'headless stencil test was not restored')
+        assert(canvas == nil, 'headless canvas target was not restored')
         for i, expected in ipairs(identity()) do
             assert(math.abs(state.transform[i] - expected) < 1e-9, 'headless transform was not restored')
         end

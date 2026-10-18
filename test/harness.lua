@@ -100,7 +100,12 @@ if arg and arg[0] and arg[0]:gsub('\\', '/') == source then
     local index = -1
     while arg[index - 1] do index = index - 1 end
     local executable = arg[index] or 'lua'
-    local suites = {'button', 'flex', 'scroll_bounds'}
+    local suites = {
+        'core', 'button', 'carrousel_button', 'checkbox', 'colorpicker',
+        'combobox', 'joystick', 'label', 'listbox', 'menu', 'numberbox',
+        'scrollbar', 'spinner', 'tabcontrol', 'textbox', 'toggle_button',
+        'trackbar', 'window', 'flex', 'scroll_bounds',
+    }
     local passed, failed = 0, 0
     for _, name in ipairs(suites) do
         print('\nRunning ' .. name)

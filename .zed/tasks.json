@@ -9,6 +9,12 @@
     ]
   },
   {
+    "label": "run tests",
+    "reveal": "no_focus",
+    "save": "all",
+    "command": "python build.py; lua test/harness.lua",
+  },
+  {
     "label": "run host",
     "reveal": "no_focus",
     "save": "all",
