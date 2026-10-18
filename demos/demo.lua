@@ -509,7 +509,6 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         y = rectangle.y,
         w = rectangle.width,
         pb = 16,
-        stack = 'v',
         fill = {r = 255, g = 255, b = 255},
         stroke = {r = 215, g = 220, b = 228},
         stroke_style = {width = 1},
@@ -530,6 +529,7 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         ugui.label({
             uid = uid + card_panel_uid_count + ugui.label_uids(),
             x = 16,
+            y = 21,
             w = rectangle.width - 32,
             h = 28,
             text = subtitle,
@@ -580,19 +580,20 @@ local function make_cards(view_width)
             function()
                 ugui.panel({
                     uid = UID.Fixme,
-                    stack = 'h',
-                    stack_gap = 10,
+                    layout = ugui.flex():gap(10):align_items('start'),
                 }, function()
                     local rear_z = state.front_button_on_top and 0 or 1
                     local front_z = state.front_button_on_top and 1 or 0
                     ugui.button({
                         uid = UID.ControlCoreBackButton,
+                        layout = ugui.flex():shrink(0),
                         p = 10,
                         text = 'Rear button',
                         z_index = rear_z,
                     })
                     ugui.button({
                         uid = UID.ControlCoreFrontButton,
+                        layout = ugui.flex():shrink(0),
                         x = -30,
                         p = 10,
                         text = 'Front button',
@@ -600,6 +601,7 @@ local function make_cards(view_width)
                     })
                     if ugui.button({
                             uid = UID.ControlCoreOverlapSwap,
+                            layout = ugui.flex():shrink(0),
                             text = 'Switch z order',
                         }) then
                         state.front_button_on_top = not state.front_button_on_top
@@ -664,10 +666,10 @@ local function make_cards(view_width)
                     })
                 end)
             end)
-        add('CoreStacks', 'Horizontal and vertical stacks',
-            'Panels arrange auto-sized children with stack = "h" or "v" and a numeric stack_gap.',
+        add('CoreStacks', 'Horizontal and vertical flex layouts',
+            'Panels arrange children with ugui.flex():direction("row" or "column"):gap(size).',
             function(width)
-                local directions = {'h', 'v'}
+                local directions = {'row', 'column'}
                 local gaps = {8, 12}
                 for index, direction in ipairs(directions) do
                     ugui.panel({
@@ -677,19 +679,19 @@ local function make_cards(view_width)
                         w = ugui.auto(),
                         h = ugui.auto(),
                         p = 10,
-                        stack = direction,
-                        stack_gap = gaps[index],
+                        layout = ugui.flex():direction(direction):gap(gaps[index]):align_items('start'),
                         fill = {r = 238, g = 246, b = 255},
                         stroke = {r = 45, g = 100, b = 175},
                         stroke_style = {width = 1},
                     }, function()
                         ugui.label({
                             uid = UID.ControlCoreStackLabels + (index - 1) * ugui.label_uids(),
+                            layout = ugui.flex():shrink(0),
                             x = math.sin(os.clock() * 5) * 20,
                             y = math.sin(os.clock() * 5) * 20,
                             w = ugui.auto(),
                             h = ugui.auto(),
-                            text = string.format('%s stack: %d px gap', direction, gaps[index]),
+                            text = string.format('%s flex: %d px gap', direction, gaps[index]),
                             text_color = black,
                             hittestable = false,
                         })
@@ -697,6 +699,7 @@ local function make_cards(view_width)
                             ugui.button({
                                 uid = UID.ControlCoreStackButtons
                                     + ((index - 1) * 2 + button_index - 1) * ugui.button_uids(),
+                                layout = ugui.flex():shrink(0),
                                 w = ugui.auto(),
                                 h = ugui.auto(),
                                 p = 8,
@@ -2107,8 +2110,7 @@ local function make_cards(view_width)
                     }, function()
                         ugui.panel({
                             uid = UID.ControlWindowContentPanel,
-                            stack = 'v',
-                            stack_gap = 4,
+                            layout = ugui.flex():direction('column'):gap(4):align_items('start'),
                             w = ugui.pct(1),
                             h = ugui.pct(1),
                             x_overflow = 'scroll',
@@ -2118,6 +2120,7 @@ local function make_cards(view_width)
                         }, function()
                             ugui.label({
                                 uid = UID.ControlWindowContentLabel,
+                                layout = ugui.flex():shrink(0),
                                 p = 8,
                                 text = 'This panel is hosted below the titlebar.',
                                 text_color = black,
@@ -2125,6 +2128,7 @@ local function make_cards(view_width)
                             })
                             if ugui.button({
                                     uid = UID.ControlWindowContentButton,
+                                    layout = ugui.flex():shrink(0),
                                     p = 8,
                                     text = 'Click me',
                                 }) then
@@ -2132,6 +2136,7 @@ local function make_cards(view_width)
                             end
                             ugui.label({
                                 uid = UID.ControlWindowClickCountLabel,
+                                layout = ugui.flex():shrink(0),
                                 p = 8,
                                 text = 'Clicks: ' .. state.window_clicks,
                                 text_color = black,

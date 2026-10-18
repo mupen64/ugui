@@ -16,7 +16,9 @@ function ugui.internal.deep_merge(base, override)
     local result = {}
     for key, value in pairs(base) do
         local override_value = override[key]
-        if override_value == nil then
+        if key == 'layout' then
+            result[key] = override_value ~= nil and override_value or value
+        elseif override_value == nil then
             result[key] = type(value) == 'table' and ugui.internal.deep_merge(value, {}) or value
         elseif type(value) == 'table' and type(override_value) == 'table' then
             result[key] = ugui.internal.deep_merge(value, override_value)
@@ -410,7 +412,6 @@ end
 function ugui.internal.remap(value, from1, to1, from2, to2)
     return (value - from1) / (to1 - from1) * (to2 - from2) + from2
 end
-
 
 ---Traverses a scene tree depth-first.
 ---@param node SceneNode

@@ -228,6 +228,22 @@ local function resolve_unit(value, extent, control_extent)
         + (control_extent and (value.align or 0) * (extent - control_extent) or 0)
 end
 
+local function dimension_bounds(control, axis, extent)
+    local minimum = control['min' .. axis]
+    local maximum = control['max' .. axis]
+    minimum = minimum and resolve_unit(minimum, extent) or 0
+    maximum = maximum and resolve_unit(maximum, extent) or math.huge
+    minimum = math.max(0, minimum)
+    return minimum, math.max(minimum, maximum)
+end
+
+local function clamp_dimension(control, axis, size, extent)
+    local minimum, maximum = dimension_bounds(control, axis, extent)
+    return math.max(minimum, math.min(maximum, size))
+end
+
+local content_extent_cache
+
 ---@param parent_node (SceneNode|SceneRoot)?
 ---@param axis 'x'|'y'
 ---@return number extent
@@ -239,23 +255,32 @@ local function parent_content_extent(parent_node, axis)
         return ugui.internal.environment.window_size[dimension], true
     end
 
+    local cached = content_extent_cache and content_extent_cache[parent_node]
+    if cached and cached[axis] then
+        return cached[axis][1], cached[axis][2]
+    end
     local dimension = axis == 'x' and 'w' or 'h'
     local expression_key = axis == 'x' and '_w_expression' or '_h_expression'
     local expression = parent_control[expression_key]
     if is_auto_unit(expression) or is_auto_unit(parent_control[dimension]) then
+        if content_extent_cache then
+            cached = cached or {}
+            content_extent_cache[parent_node] = cached
+            cached[axis] = {0, false}
+        end
         return 0, false
     end
-    if expression then
-        if expression.percent == 0 then
-            return resolve_unit(expression, 0), true
-        end
-        local extent, definite = parent_content_extent(parent_node.parent, axis)
-        return resolve_unit(expression, extent), definite
+    local extent, definite = parent_content_extent(parent_node and parent_node.parent, axis)
+    local size = expression and resolve_unit(expression, extent) or parent_control[dimension]
+    assert(type(size) == 'number', 'expected parent dimension to be a number')
+    local result = clamp_dimension(parent_control, dimension, size, extent)
+    local result_definite = not expression or (expression.percent or 0) == 0 or definite
+    if content_extent_cache then
+        cached = cached or {}
+        content_extent_cache[parent_node] = cached
+        cached[axis] = {result, result_definite}
     end
-
-    assert(type(parent_control[dimension]) == 'number',
-        'expected parent dimension to be a number')
-    return parent_control[dimension], true
+    return result, result_definite
 end
 
 ---@param control UguiControl
@@ -578,31 +603,297 @@ local unconstrained_measure_constraint = {x = math.huge, y = math.huge}
 ---@param extent number
 ---@param padding number
 ---@param intrinsic number
+---@param unconstrained boolean? Preserve the raw flex basis before applying min/max.
 ---@return number
-local function arrange_dimension(control, axis, extent, padding, intrinsic)
+local function arrange_dimension(control, axis, extent, padding, intrinsic, unconstrained)
     local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
     if is_auto_unit(control[axis]) then
         local adjustment = expression and (expression.pixels or 0)
             + (expression.percent or 0) * extent or 0
-        return intrinsic + adjustment + padding
+        local size = intrinsic + adjustment
+        return (unconstrained and math.max(0, size) or clamp_dimension(control, axis, size, extent)) + padding
     end
     local size = expression and resolve_unit(expression, extent) or control[axis]
     control[axis] = size
-    return size + padding
+    return (unconstrained and math.max(0, size) or clamp_dimension(control, axis, size, extent)) + padding
 end
 
-local function include_scroll_descendants(descendant, owner_uid, content_right, content_bottom)
-    if descendant.control._ugui_scrollbar_owner_uid == owner_uid then
-        return content_right, content_bottom
+local function flex_spacing(alignment, free, count)
+    if alignment == 'end' then return free, 0 end
+    if alignment == 'center' then return free / 2, 0 end
+    if free > 0 then
+        if alignment == 'space-between' and count > 1 then return 0, free / (count - 1) end
+        if alignment == 'space-around' and count > 0 then return free / (2 * count), free / count end
+        if alignment == 'space-evenly' then return free / (count + 1), free / (count + 1) end
+    elseif alignment == 'space-around' or alignment == 'space-evenly' then
+        return free / 2, 0
     end
-    local child_rect = ugui.internal.control_data[descendant.control.uid].render_rect
-    content_right = math.max(content_right, child_rect.x + child_rect.width)
-    content_bottom = math.max(content_bottom, child_rect.y + child_rect.height)
-    for i = 1, #descendant.children do
-        content_right, content_bottom = include_scroll_descendants(descendant.children[i], owner_uid,
-            content_right, content_bottom)
+    return 0, 0
+end
+
+-- Resolve flexible lengths with freezing
+local function flex_lengths(line, available, gap)
+    local used = gap * math.max(0, #line.items - 1)
+    for _, item in ipairs(line.items) do used = used + item.main_margin + item.main end
+    local growing = used < available
+    local initial_free = available - gap * math.max(0, #line.items - 1)
+    for _, item in ipairs(line.items) do
+        local factor = growing and item.grow or item.shrink
+        item.frozen = factor == 0 or (growing and item.base > item.main)
+            or (not growing and item.base < item.main)
+        initial_free = initial_free - item.main_margin - (item.frozen and item.main or item.base)
     end
-    return content_right, content_bottom
+    for _ = 1, #line.items + 1 do
+        local free = available - gap * math.max(0, #line.items - 1)
+        local weight, factors = 0, 0
+        for _, item in ipairs(line.items) do
+            free = free - item.main_margin - (item.frozen and item.main or item.base)
+            if not item.frozen then
+                factors = factors + (growing and item.grow or item.shrink)
+                weight = weight + (growing and item.grow or item.shrink * item.content_base)
+            end
+        end
+        if weight == 0 then break end
+        if factors < 1 and math.abs(initial_free * factors) < math.abs(free) then
+            free = initial_free * factors
+        end
+        local violation = 0
+        for _, item in ipairs(line.items) do
+            if not item.frozen then
+                local factor = growing and item.grow or item.shrink * item.content_base
+                local target = item.base + free * factor / weight
+                item.main = math.max(item.minimum, math.min(item.maximum, target))
+                item.violation = item.main - target
+                violation = violation + item.violation
+            end
+        end
+        if math.abs(violation) < 0.000001 then break end
+        for _, item in ipairs(line.items) do
+            if not item.frozen and ((violation > 0 and item.violation > 0)
+                    or (violation < 0 and item.violation < 0)) then
+                item.frozen = true
+            end
+        end
+    end
+end
+
+local function intrinsic_extent(node, axis)
+    local extent, definite = parent_content_extent(node, axis)
+    if definite then return extent end
+    local parent_extent = parent_content_extent(node.parent, axis)
+    local _, maximum = dimension_bounds(node.control, axis == 'x' and 'w' or 'h', parent_extent)
+    return maximum < math.huge and maximum or nil
+end
+
+local intrinsic_flex_cache
+local layout_flex
+
+local function compute_flex_layout(node, width, height, intrinsic)
+    local layout = node.control.layout
+    local direction = layout._direction or 'row'
+    local row = direction == 'row' or direction == 'row-reverse'
+    local reverse = direction == 'row-reverse' or direction == 'column-reverse'
+    local wrap = layout._wrap or 'nowrap'
+    local main_axis, cross_axis = row and 'w' or 'h', row and 'h' or 'w'
+    local main_extent, cross_extent
+    if row then
+        main_extent, cross_extent = width, height
+    else
+        main_extent, cross_extent = height, width
+    end
+    local gap = math.max(0, resolve_unit(layout._gap or 0, main_extent or 0))
+    local cross_gap = math.max(0, resolve_unit(layout._cross_gap or layout._gap or 0, cross_extent or 0))
+    local lines = {{items = {}, main = 0, cross = 0}}
+    local line = lines[1]
+    for _, child_node in ipairs(node.children) do
+        local child = child_node.control
+        local data = ugui.internal.control_data[child.uid]
+        local child_layout = child.layout or {}
+        local horizontal_padding = data.ugui_padding_left + data.ugui_padding_right
+        local vertical_padding = data.ugui_padding_top + data.ugui_padding_bottom
+        local main_padding = row and horizontal_padding or vertical_padding
+        local cross_padding = row and vertical_padding or horizontal_padding
+        local main_margin = row and (child.x or 0) or (child.y or 0)
+        local cross_margin = row and (child.y or 0) or (child.x or 0)
+        local align = child_layout._align_self or 'auto'
+        if align == 'auto' then align = layout._align_items or 'stretch' end
+        if child.layout and not child.measure and cross_extent and wrap == 'nowrap'
+            and align == 'stretch' and is_auto_unit(child[cross_axis]) then
+            local stretched = clamp_dimension(child, cross_axis, cross_extent - cross_padding, cross_extent)
+            local cw, ch = intrinsic_extent(child_node, 'x'), intrinsic_extent(child_node, 'y')
+            if row then ch = stretched else cw = stretched end
+            local iw, ih = layout_flex(child_node, cw, ch, true)
+            if row then data.intrinsic_size.x = iw else data.intrinsic_size.y = ih end
+        end
+        local w = arrange_dimension(child, 'w', width or 0, horizontal_padding, data.intrinsic_size.x, row)
+        local h = arrange_dimension(child, 'h', height or 0, vertical_padding, data.intrinsic_size.y, not row)
+        if intrinsic then
+            local we, he = child._w_expression, child._h_expression
+            if width == nil and we and (we.percent or 0) ~= 0 then
+                w = clamp_dimension(child, 'w', data.intrinsic_size.x + (we.pixels or 0), 0)
+                    + horizontal_padding
+            end
+            if height == nil and he and (he.percent or 0) ~= 0 then
+                h = clamp_dimension(child, 'h', data.intrinsic_size.y + (he.pixels or 0), 0)
+                    + vertical_padding
+            end
+        end
+        local base = row and w or h
+        local basis = child_layout._basis
+        if basis and not is_auto_unit(basis) then
+            if main_extent or type(basis) == 'number' or (basis.percent or 0) == 0 then
+                base = math.max(0, resolve_unit(basis, main_extent or 0)) + main_padding
+            end
+        end
+        local minimum, maximum = dimension_bounds(child, main_axis, main_extent or 0)
+        minimum, maximum = minimum + main_padding, maximum + main_padding
+        local main = math.max(minimum, math.min(maximum, base))
+        local cross = row and h or w
+        if wrap ~= 'nowrap' and main_extent and #line.items > 0
+            and line.main + gap + main_margin + main > main_extent then
+            line = {items = {}, main = 0, cross = 0}
+            lines[#lines + 1] = line
+        end
+        if #line.items > 0 then line.main = line.main + gap end
+        local item = {
+            node = child_node,
+            base = base,
+            content_base = math.max(0, base - main_padding),
+            main = main,
+            cross = cross,
+            main_margin = main_margin,
+            cross_margin = cross_margin,
+            minimum = minimum,
+            maximum = maximum,
+            cross_padding = cross_padding,
+            grow = child_layout._grow or 0,
+            shrink = child_layout._shrink or 1,
+        }
+        line.items[#line.items + 1] = item
+        line.main = line.main + main_margin + main
+        line.cross = math.max(line.cross, cross_margin + cross)
+    end
+    local natural_main, natural_cross = 0, cross_gap * math.max(0, #lines - 1)
+    for _, current in ipairs(lines) do
+        natural_main = math.max(natural_main, current.main)
+        natural_cross = natural_cross + current.cross
+    end
+    for _, current in ipairs(lines) do
+        if main_extent then flex_lengths(current, main_extent, gap) end
+        current.main = gap * math.max(0, #current.items - 1)
+        current.cross = 0
+        for _, item in ipairs(current.items) do
+            current.main = current.main + item.main_margin + item.main
+            local child = item.node.control
+            local child_data = ugui.internal.control_data[child.uid]
+            if child.layout and is_auto_unit(child[cross_axis]) and not child.measure then
+                local child_main_padding = row
+                    and (child_data.ugui_padding_left + child_data.ugui_padding_right)
+                    or (child_data.ugui_padding_top + child_data.ugui_padding_bottom)
+                local cw, ch = intrinsic_extent(item.node, 'x'), intrinsic_extent(item.node, 'y')
+                if row then
+                    cw = math.max(0, item.main - child_main_padding)
+                else
+                    ch = math.max(0, item.main - child_main_padding)
+                end
+                local iw, ih = layout_flex(item.node, cw, ch, true)
+                if row then
+                    child_data.intrinsic_size.y = ih
+                else
+                    child_data.intrinsic_size.x = iw
+                end
+                item.cross = arrange_dimension(child, cross_axis, cross_extent or 0,
+                    item.cross_padding, row and ih or iw)
+            end
+            current.cross = math.max(current.cross, item.cross_margin + item.cross)
+        end
+    end
+    natural_cross = cross_gap * math.max(0, #lines - 1)
+    for _, current in ipairs(lines) do natural_cross = natural_cross + current.cross end
+    if intrinsic then
+        return row and natural_main or natural_cross, row and natural_cross or natural_main
+    end
+    local content_align = layout._align_content or 'stretch'
+    local cross_free = cross_extent - natural_cross
+    if wrap == 'nowrap' then
+        lines[1].cross = cross_extent
+        cross_free = 0
+    elseif content_align == 'stretch' and cross_free > 0 then
+        for _, current in ipairs(lines) do current.cross = current.cross + cross_free / #lines end
+        cross_free = 0
+    end
+    local cross_position, cross_spacing = flex_spacing(content_align, cross_free, #lines)
+    for _, current in ipairs(lines) do
+        local main_position, main_spacing = flex_spacing(layout._justify_content or 'start',
+            main_extent - current.main, #current.items)
+        for _, item in ipairs(current.items) do
+            local child = item.node.control
+            local align = child.layout and child.layout._align_self or 'auto'
+            if align == 'auto' then align = layout._align_items or 'stretch' end
+            if align == 'stretch' and is_auto_unit(child[cross_axis]) then
+                item.cross = clamp_dimension(child, cross_axis,
+                        current.cross - item.cross_margin - item.cross_padding, cross_extent)
+                    + item.cross_padding
+            end
+            local cross_offset = flex_spacing(align,
+                current.cross - item.cross - item.cross_margin, 1)
+            local main_position_with_margin = main_position + item.main_margin
+            local main = reverse and main_extent - main_position_with_margin - item.main or main_position_with_margin
+            local cross = cross_position + cross_offset + item.cross_margin
+            if wrap == 'wrap-reverse' then cross = cross_extent - cross - item.cross end
+            item.node.flex_rect = {
+                x = row and main or cross,
+                y = row and cross or main,
+                width = row and item.main or item.cross,
+                height = row and item.cross or item.main,
+            }
+            main_position = main_position + item.main_margin + item.main + gap + main_spacing
+        end
+        cross_position = cross_position + current.cross + cross_gap + cross_spacing
+    end
+    return row and natural_main or natural_cross, row and natural_cross or natural_main
+end
+
+layout_flex = function(node, width, height, intrinsic)
+    if not intrinsic or not intrinsic_flex_cache then
+        return compute_flex_layout(node, width, height, intrinsic)
+    end
+    local entries = intrinsic_flex_cache[node]
+    if entries then
+        for i = 1, #entries do
+            local entry = entries[i]
+            if entry.width == width and entry.height == height then
+                return entry.x, entry.y
+            end
+        end
+    else
+        entries = {}
+        intrinsic_flex_cache[node] = entries
+    end
+    local x, y = compute_flex_layout(node, width, height, true)
+    entries[#entries + 1] = {width = width, height = height, x = x, y = y}
+    return x, y
+end
+
+local function include_scroll_descendants(node)
+    local control = node.control
+    local rectangle = ugui.internal.control_data[control.uid].render_rect
+    local subtree_right = rectangle.x + rectangle.width
+    local subtree_bottom = rectangle.y + rectangle.height
+    local content_right, content_bottom = -math.huge, -math.huge
+    for i = 1, #node.children do
+        local child = node.children[i]
+        local right, bottom = include_scroll_descendants(child)
+        if child.control._ugui_scrollbar_owner_uid ~= control.uid then
+            content_right = math.max(content_right, right)
+            content_bottom = math.max(content_bottom, bottom)
+        end
+        subtree_right = math.max(subtree_right, right)
+        subtree_bottom = math.max(subtree_bottom, bottom)
+    end
+    node.scroll_content_right = content_right
+    node.scroll_content_bottom = content_bottom
+    return subtree_right, subtree_bottom
 end
 
 local function update_scroll_metrics(node)
@@ -612,10 +903,10 @@ local function update_scroll_metrics(node)
     local content_right = rectangle.x + rectangle.width
     local content_bottom = rectangle.y + rectangle.height
 
-    for i = 1, #node.children do
-        content_right, content_bottom = include_scroll_descendants(node.children[i], control.uid,
-            content_right, content_bottom)
-    end
+    -- Cached before any scrollbar rectangles are updated. Retain content sizes
+    -- even on disabled axes, without scanning descendants for either axis.
+    content_right = math.max(content_right, node.scroll_content_right)
+    content_bottom = math.max(content_bottom, node.scroll_content_bottom)
 
     if data.desired_size then
         content_right = math.max(content_right, rectangle.x + data.desired_size.x)
@@ -750,6 +1041,8 @@ function ugui.end_frame()
 
     local section_start = ugui.DEBUG and os.clock()
 
+    content_extent_cache = {}
+    intrinsic_flex_cache = {}
     -- Measure
     ugui.internal.foreach_scene_node(function(node)
         local measure_start = ugui.DEBUG and os.clock()
@@ -764,14 +1057,8 @@ function ugui.end_frame()
         local width_percent = width_expression and (width_expression.percent or 0) or 0
         local height_percent = height_expression and (height_expression.percent or 0) or 0
 
-        local parent_width, definite_width = 0, true
-        local parent_height, definite_height = 0, true
-        if width_percent ~= 0 or x_expression then
-            parent_width, definite_width = parent_content_extent(node.parent, 'x')
-        end
-        if height_percent ~= 0 or y_expression then
-            parent_height, definite_height = parent_content_extent(node.parent, 'y')
-        end
+        local parent_width, definite_width = parent_content_extent(node.parent, 'x')
+        local parent_height, definite_height = parent_content_extent(node.parent, 'y')
         if width_expression and not is_auto_unit(width_expression) then
             local extent = width_percent == 0 and 0 or parent_width
             control.w = resolve_unit(width_expression, extent)
@@ -804,27 +1091,16 @@ function ugui.end_frame()
             content_width = desired_size.x
             content_height = desired_size.y
         elseif auto_width or auto_height then
-            local stack = control.stack
-            local stack_gap = control.stack_gap or 0
-            local stack_extent = 0
-            for i = 1, #node.children do
-                local child = node.children[i].control
-                local child_rect = ugui.internal.control_data[child.uid].render_rect
-                if stack and i > 1 then
-                    stack_extent = stack_extent + stack_gap
-                end
-                if stack == 'h' then
-                    stack_extent = stack_extent + child.x + child_rect.width
-                elseif stack == 'v' then
-                    stack_extent = stack_extent + child.y + child_rect.height
-                end
-                if auto_width then
-                    content_width = stack == 'h' and math.max(content_width, stack_extent)
-                        or math.max(content_width, child.x + child_rect.width)
-                end
-                if auto_height then
-                    content_height = stack == 'v' and math.max(content_height, stack_extent)
-                        or math.max(content_height, child.y + child_rect.height)
+            if control.layout then
+                local available_width = intrinsic_extent(node, 'x')
+                local available_height = intrinsic_extent(node, 'y')
+                content_width, content_height = layout_flex(node, available_width, available_height, true)
+            else
+                for i = 1, #node.children do
+                    local child = node.children[i].control
+                    local child_rect = ugui.internal.control_data[child.uid].render_rect
+                    if auto_width then content_width = math.max(content_width, child.x + child_rect.width) end
+                    if auto_height then content_height = math.max(content_height, child.y + child_rect.height) end
                 end
             end
         end
@@ -854,8 +1130,10 @@ function ugui.end_frame()
             rect.height = control.h
         end
 
-        rect.width = rect.width + data.ugui_padding_left + data.ugui_padding_right
-        rect.height = rect.height + data.ugui_padding_top + data.ugui_padding_bottom
+        rect.width = clamp_dimension(control, 'w', rect.width, parent_width)
+            + data.ugui_padding_left + data.ugui_padding_right
+        rect.height = clamp_dimension(control, 'h', rect.height, parent_height)
+            + data.ugui_padding_top + data.ugui_padding_bottom
         if measure_start then
             ugui.internal.record_control_measure_time(control.uid, measure_start)
         end
@@ -887,10 +1165,16 @@ function ugui.end_frame()
         local parent_width = parent_render_rect.width - pl - pr
         local parent_height = parent_render_rect.height - pt - pb
 
-        rect.width = arrange_dimension(control, 'w', parent_width,
-            data.ugui_padding_left + data.ugui_padding_right, data.intrinsic_size.x)
-        rect.height = arrange_dimension(control, 'h', parent_height,
-            data.ugui_padding_top + data.ugui_padding_bottom, data.intrinsic_size.y)
+        if not parent_control or not parent_control.layout then node.flex_rect = nil end
+        if node.flex_rect then
+            rect.width = node.flex_rect.width
+            rect.height = node.flex_rect.height
+        else
+            rect.width = arrange_dimension(control, 'w', parent_width,
+                data.ugui_padding_left + data.ugui_padding_right, data.intrinsic_size.x)
+            rect.height = arrange_dimension(control, 'h', parent_height,
+                data.ugui_padding_top + data.ugui_padding_bottom, data.intrinsic_size.y)
+        end
 
         local x_expression = control._x_expression
         local y_expression = control._y_expression
@@ -901,27 +1185,30 @@ function ugui.end_frame()
         if y_expression then
             y = resolve_unit(y_expression, parent_height, rect.height)
         end
-        if parent_control and parent_control.stack then
-            local offset = node.parent.stack_offset or 0
-            if parent_control.stack == 'h' then
-                x = offset + x
-                node.parent.stack_offset = x + rect.width + (parent_control.stack_gap or 0)
-            else
-                y = offset + y
-                node.parent.stack_offset = y + rect.height + (parent_control.stack_gap or 0)
-            end
+        if node.flex_rect then
+            x = node.flex_rect.x
+            y = node.flex_rect.y
         end
         rect.x = x + parent_render_rect.x + pl
         rect.y = y + parent_render_rect.y + pt
-        node.stack_offset = 0
+        if control.layout then
+            layout_flex(node, math.max(0, rect.width - data.ugui_padding_left - data.ugui_padding_right),
+                math.max(0, rect.height - data.ugui_padding_top - data.ugui_padding_bottom), false)
+        end
     end)
     if section_start then
         ugui.internal.record_debug_end_frame_time('Arrange', os.clock() - section_start)
         section_start = os.clock()
     end
 
+    content_extent_cache = nil
+    intrinsic_flex_cache = nil
     _sort_scene_children(ugui.internal.scene_root)
 
+    -- Snapshot arranged bounds before the top-down metrics pass mutates bars.
+    for i = 1, #ugui.internal.scene_root.children do
+        include_scroll_descendants(ugui.internal.scene_root.children[i])
+    end
     for i = 1, #ugui.internal.scene_root.children do
         update_scroll_metrics(ugui.internal.scene_root.children[i])
     end

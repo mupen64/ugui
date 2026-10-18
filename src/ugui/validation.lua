@@ -138,8 +138,19 @@ ugui.internal.register_validator('UguiOverflow', function(o)
     assert(o == 'visible' or o == 'clip' or o == 'scroll', 'expected UguiOverflow')
 end)
 
-ugui.internal.register_validator('h or v', function(o)
-    assert(o == 'h' or o == 'v', 'expected h or v')
+ugui.internal.register_validator('UguiLayoutParams', function(o)
+    assert(type(o) == 'table' and getmetatable(o) == flex_mt, 'expected UguiLayoutParams from ugui.flex()')
+    flex_choice(o._direction, flex_directions, 'direction')
+    flex_choice(o._wrap, flex_wraps, 'wrap')
+    flex_unit(o._gap, 'gap')
+    flex_unit(o._cross_gap, 'cross gap')
+    flex_choice(o._justify_content, flex_justify, 'justify_content')
+    flex_choice(o._align_items, flex_align, 'align_items')
+    flex_choice(o._align_content, flex_content, 'align_content')
+    flex_unit(o._basis, 'basis')
+    ugui.internal.validate('non-negative number', o._grow)
+    ugui.internal.validate('non-negative number', o._shrink)
+    flex_choice(o._align_self, flex_self, 'align_self')
 end)
 
 ugui.internal.register_validator('string or PainterImage', function(o)
@@ -166,13 +177,13 @@ end)
 local control_prop_schema = {
     boolean = {'plaintext', 'text_antialiased', 'hittestable'},
     number = {'font_size', 'icon_size', 'pl', 'pr', 'pt', 'pb', 'px', 'py', 'p',
-        'stack_gap', 'z_index', 'rotate_z'},
+        'z_index', 'rotate_z'},
     string = {'font_name', 'tooltip'},
     ['function'] = {'draw', 'hittest', 'measure', 'logic'},
     table = {'states', 'context_menu', 'stroke_style'},
-    ['number or UguiUnit'] = {'x', 'y', 'w', 'h'},
+    ['number or UguiUnit'] = {'x', 'y', 'w', 'h', 'minw', 'maxw', 'minh', 'maxh'},
     UguiOverflow = {'x_overflow', 'y_overflow'},
-    ['h or v'] = {'stack'},
+    UguiLayoutParams = {'layout'},
     UguiColorSource = {'text_color', 'fill', 'stroke'},
     UguiVector2 = {'border_radius', 'background_position'},
     PainterRect = {'background_nineslice_source', 'background_nineslice_center'},

@@ -168,6 +168,10 @@ ugui.tooltip_style = {
 ---@field public y (number|UguiUnit)? The control's y offset from its parent's origin. See `UguiUnit` for how to construct a complex unit. Defaults to `0`.
 ---@field public w (number|UguiUnit)? The control's width. Defaults to `ugui.auto()`.
 ---@field public h (number|UguiUnit)? The control's height. Defaults to `ugui.auto()`.
+---@field public minw (number|UguiUnit)? The control's minimum width. Defaults to `0`.
+---@field public minh (number|UguiUnit)? The control's minimum height. Defaults to `0`.
+---@field public maxw (number|UguiUnit)? The control's maximum width. Defaults to `math.huge`.
+---@field public maxh (number|UguiUnit)? The control's maximum height. Defaults to `math.huge`.
 ---@field public pl number? Left padding. Defaults to `0`.
 ---@field public pr number? Right padding. Defaults to `0`.
 ---@field public pt number? Top padding. Defaults to `0`.
@@ -177,8 +181,7 @@ ugui.tooltip_style = {
 ---@field public p number? Left/right/top/bottom padding. Equivalent to setting `pl`, `pr`, `pt`, and `pb` to the same value. Defaults to `0`.
 ---@field public x_overflow UguiOverflow? How child controls overflow this control horizontally. Defaults to "visible". "scroll" clips overflowing children and creates a horizontal scrollbar at `uid + 1` when needed.
 ---@field public y_overflow UguiOverflow? How child controls overflow this control vertically. Defaults to "visible". "scroll" clips overflowing children and creates a vertical scrollbar at `uid + 2` when needed.
----@field public stack ("h" | "v")? Lays out direct children in placement order horizontally ("h") or vertically ("v"), with stack-axis offsets adding space before each child and shifting following siblings. Cross-axis offsets are preserved. If nil, children retain their explicit positions.
----@field public stack_gap number? The gap between direct children. Defaults to 0. Only applies when `stack` is not nil.
+---@field public layout UguiLayoutParams? Layout settings, built with `ugui.flex()`. `nil` means overlay layout.
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.

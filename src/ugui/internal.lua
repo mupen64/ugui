@@ -10,6 +10,9 @@
 ---@field public parent SceneNode|SceneRoot
 ---@field public children SceneNode[]
 ---@field public order integer
+---@field public flex_rect UguiRect? Parent-assigned flex bounds relative to its content origin.
+---@field public scroll_content_right number? Descendant right bound excluding this owner's scrollbar subtrees.
+---@field public scroll_content_bottom number? Descendant bottom bound excluding this owner's scrollbar subtrees.
 
 
 ---@class SceneRoot

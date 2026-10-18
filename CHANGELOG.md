@@ -54,21 +54,11 @@ x = ugui.pct(0.5) + ugui.px(2) -- CSS: calc(50% + 2px)
 w = ugui.auto() + ugui.px(8)
 ```
 
-2. Stack layout
+2. Flex layout
 
-Controls can lay out their children in a stack:
+Controls can lay out their children in a flex layout:
 
-```lua
-ugui.panel({
-    stack = "h", -- or "v" for vertical
-    stack_gap = 4,
-    ...
-}, function()
-    ugui.button({ ... })
-    ugui.button({ ..., x = 10 }) -- Will shift the next item to the right
-    ugui.button({ ... })
-end))
-```
+TODO: Add example
 
 3. Overflow behavior
 
@@ -100,7 +90,7 @@ end))
 - Added unit support
 - Added `UguiControl.rotate_z`.
 - Added `UguiControl.x_overflow` and `UguiControl.y_overflow`
-- Added `UguiControl.stack` and `UguiControl.stack_gap`
+- Added flex layout
 - Added line-based scrolling support to scrollbar.
 - Made scrollbar react to mouse wheel
 

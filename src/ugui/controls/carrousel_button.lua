@@ -87,7 +87,7 @@ end
 ugui.carrousel_button_base = {
     states = ugui.button_base.states,
     px = 2,
-    stack = 'h',
+    layout = ugui.flex():justify_content('space-between'):align_items('start'),
     draw = ugui.carrousel_button_draw,
     logic = ugui.carrousel_button_logic,
     onclick = ugui.carrousel_button_click,
@@ -112,6 +112,7 @@ function ugui.carrousel_button(control, fn)
 
         ugui.label({
             uid = label_left_uid,
+            layout = ugui.flex():shrink(0),
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_left]',
@@ -122,7 +123,7 @@ function ugui.carrousel_button(control, fn)
         else
             ugui.label({
                 uid = label_text_uid,
-                w = ugui.pct(1) - ugui.px(icon_size * 2),
+                layout = ugui.flex():grow(1),
                 h = ugui.pct(1),
                 text = data.selected_index and control.items[data.selected_index] or '',
                 plaintext = plaintext,
@@ -133,6 +134,7 @@ function ugui.carrousel_button(control, fn)
 
         ugui.label({
             uid = label_right_uid,
+            layout = ugui.flex():shrink(0),
             w = ugui.px(icon_size),
             h = ugui.pct(1),
             text = '[icon:arrow_right]',

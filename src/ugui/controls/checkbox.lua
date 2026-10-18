@@ -95,8 +95,7 @@ ugui.checkbox_base = {
     checkbox_indicator_border_color = ugui.color_source_to_rgba8('#7A7A7A'),
     checkbox_text_color = ugui.color_source_to_rgba8('#000000'),
     checkbox_indicator_color = ugui.color_source_to_rgba8('#000000'),
-    stack = 'h',
-    stack_gap = 4,
+    layout = ugui.flex():gap(4),
     checkbox_indicator_max_size = 12,
     states = {
         [ugui.visual_states.hovered] = {
@@ -138,6 +137,7 @@ function ugui.checkbox(control, fn)
             y = ugui.pct(0.5) - ugui.px(indicator_size / 2),
             w = indicator_size,
             h = indicator_size,
+            layout = ugui.flex():shrink(0),
             fill = control.checkbox_indicator_back_color,
             stroke = control.checkbox_indicator_border_color,
             hittestable = false,
@@ -157,7 +157,7 @@ function ugui.checkbox(control, fn)
         else
             ugui.label({
                 uid = control.uid + checkbox_uids.label_text,
-                w = ugui.pct(1) - ugui.px(indicator_size + control.stack_gap),
+                layout = ugui.flex():grow(1),
                 h = ugui.pct(1),
                 text = control.text or '',
                 text_color = control.checkbox_text_color,

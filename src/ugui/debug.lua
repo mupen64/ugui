@@ -362,6 +362,7 @@ function ugui.internal.add_debug_overlay_controls()
     local function label(uid, text, tooltip)
         ugui.label({
             uid = uid,
+            layout = ugui.flex():shrink(0),
             w = ugui.pct(1),
             text = text,
             clip = true,
@@ -377,8 +378,7 @@ function ugui.internal.add_debug_overlay_controls()
             y = 8,
             w = math.max(1, width - 20),
             p = 10,
-            stack = 'v',
-            stack_gap = 6,
+            layout = ugui.flex():direction('column'):gap(6):align_items('start'),
             fill = '#F5F7FA',
             stroke = '#526273',
             border_radius = {x = 6, y = 6},
@@ -387,9 +387,19 @@ function ugui.internal.add_debug_overlay_controls()
             hittestable = true,
             z_index = math.maxinteger,
         }, function()
-            ugui.panel({uid = uids.header, w = ugui.pct(1), stack = 'h', stack_gap = 6}, function()
-                ugui.label({uid = uids.title, w = math.max(1, width - 56), text = 'Control timings', clip = true})
-                if ugui.button({uid = uids.collapse, w = 30, h = 24,
+            ugui.panel({
+                uid = uids.header,
+                w = ugui.pct(1),
+                layout = ugui.flex():gap(6):align_items('start'):shrink(0),
+            }, function()
+                ugui.label({
+                    uid = uids.title,
+                    w = math.max(1, width - 56),
+                    layout = ugui.flex():shrink(0),
+                    text = 'Control timings',
+                    clip = true,
+                })
+                if ugui.button({uid = uids.collapse, w = 30, h = 24, layout = ugui.flex():shrink(0),
                         text = collapsed and '+' or '-',
                         tooltip = collapsed and 'Maximize control timings' or 'Minimize control timings'}) then
                     ugui.internal.debug_panel_collapsed = not collapsed
@@ -400,18 +410,23 @@ function ugui.internal.add_debug_overlay_controls()
             label(uids.frame, #ugui.internal.frame_times == 0 and 'Frame: waiting for samples'
                 or string.format('Frame: %.2f ms | %.1f FPS', average * 1000, average > 0 and 1 / average or 0))
             label(uids.scale, string.format('Scale: %.0f%% | Ctrl+Up/Down', ugui.internal.scale * 100))
-            if ugui.button({uid = uids.profile, w = ugui.pct(1), h = 24,
+            if ugui.button({uid = uids.profile, w = ugui.pct(1), h = 24, layout = ugui.flex():shrink(0),
                     text = ugui.DEBUG_PROFILE and 'Function profiler: ON' or 'Function profiler: OFF',
                     tooltip = 'Toggle debug-hook profiling (adds overhead)'}) then
                 ugui.DEBUG_PROFILE = not ugui.DEBUG_PROFILE
             end
-            ugui.panel({uid = uids.chart_header, w = ugui.pct(1), stack = 'h', stack_gap = 6}, function()
+            ugui.panel({
+                uid = uids.chart_header,
+                w = ugui.pct(1),
+                layout = ugui.flex():gap(6):align_items('start'):shrink(0),
+            }, function()
                 if view then
                     if ugui.button({uid = uids.back, w = math.max(1, width - 86), h = 24,
+                            layout = ugui.flex():shrink(0),
                             text = '< internals / ' .. string.lower(view)}) then
                         ugui.internal.debug_timing_view = nil
                     end
-                    if ugui.button({uid = uids.group, w = 60, h = 24,
+                    if ugui.button({uid = uids.group, w = 60, h = 24, layout = ugui.flex():shrink(0),
                             text = ugui.internal.debug_control_time_group_by_type and 'Type' or 'UID',
                             tooltip = 'Toggle grouping (Ctrl+G)'}) then
                         ugui.internal.debug_control_time_group_by_type =
@@ -443,6 +458,7 @@ function ugui.internal.add_debug_overlay_controls()
             end
             ugui.panel({
                 uid = uids.chart,
+                layout = ugui.flex():shrink(0),
                 w = ugui.pct(1),
                 h = 96,
                 debug_entries = entries,
