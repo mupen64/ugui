@@ -30,6 +30,8 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
+local stress_instance_count = 50
+
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV35', function(enum_next)
     local card_uid_count = ugui.panel_uids() * 2 + ugui.label_uids() * 2
     return {
@@ -173,21 +175,24 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV35', function
 
         ControlStressViewport = enum_next(ugui.panel_uids()),
         ControlStressNestedPanels = enum_next(ugui.panel_uids() * 10),
-        ControlStressButtons = enum_next(ugui.button_uids() * 100),
-        ControlStressCarrouselButtons = enum_next(ugui.carrousel_button_uids() * 100),
-        ControlStressComboboxes = enum_next(ugui.combobox_uids() * 100),
-        ControlStressJoysticks = enum_next(ugui.joystick_uids() * 100),
-        ControlStressLabels = enum_next(ugui.label_uids() * 100),
-        ControlStressListboxes = enum_next(ugui.listbox_uids() * 100),
-        ControlStressMenus = enum_next(256 * 100),
-        ControlStressNumberboxes = enum_next(ugui.numberbox_uids() * 100),
-        ControlStressPanels = enum_next(ugui.panel_uids() * 100),
-        ControlStressScrollbars = enum_next(ugui.scrollbar_uids() * 100),
-        ControlStressSpinners = enum_next(ugui.spinner_uids() * 100),
-        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids(2) * 100),
-        ControlStressTextboxes = enum_next(ugui.textbox_uids() * 100),
-        ControlStressToggleButtons = enum_next(ugui.toggle_button_uids() * 100),
-        ControlStressTrackbars = enum_next(ugui.trackbar_uids() * 100),
+        ControlStressButtons = enum_next(ugui.button_uids() * stress_instance_count),
+        ControlStressCarrouselButtons = enum_next(ugui.carrousel_button_uids() * stress_instance_count),
+        ControlStressComboboxes = enum_next(ugui.combobox_uids() * stress_instance_count),
+        ControlStressJoysticks = enum_next(ugui.joystick_uids() * stress_instance_count),
+        ControlStressLabels = enum_next(ugui.label_uids() * stress_instance_count),
+        ControlStressListboxes = enum_next(ugui.listbox_uids() * stress_instance_count),
+        ControlStressMenus = enum_next(256 * stress_instance_count),
+        ControlStressNumberboxes = enum_next(ugui.numberbox_uids() * stress_instance_count),
+        ControlStressPanels = enum_next(ugui.panel_uids() * stress_instance_count),
+        ControlStressScrollbars = enum_next(ugui.scrollbar_uids() * stress_instance_count),
+        ControlStressSpinners = enum_next(ugui.spinner_uids() * stress_instance_count),
+        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids(2) * stress_instance_count),
+        ControlStressTextboxes = enum_next(ugui.textbox_uids() * stress_instance_count),
+        ControlStressToggleButtons = enum_next(ugui.toggle_button_uids() * stress_instance_count),
+        ControlStressTrackbars = enum_next(ugui.trackbar_uids() * stress_instance_count),
+        ControlStressCheckboxes = enum_next(ugui.checkbox_uids() * stress_instance_count),
+        ControlStressColorpickers = enum_next(ugui.colorpicker_uids() * stress_instance_count),
+        ControlStressWindows = enum_next(ugui.window_uids() * stress_instance_count),
         ControlSpinnerDefault = enum_next(ugui.spinner_uids()),
         ControlSpinnerBounded = enum_next(ugui.spinner_uids()),
         ControlSpinnerHorizontal = enum_next(ugui.spinner_uids()),
@@ -427,7 +432,7 @@ local richtext_items = {
     'ok[icon:arrow_right][icon:arrow_right]',
 }
 
-local stress_instance_count = 100
+
 local stress_panel_depth = 10
 local stress_menu_items = {
     {text = 'menu item 1'},
@@ -2499,6 +2504,27 @@ end
 local stress_tabcontrol_uid_count = ugui.tabcontrol_uids(#stress_tab_items)
 
 local stress_control_builders = {
+    {
+        first_uid = UID.ControlStressCheckboxes,
+        uid_count = ugui.checkbox_uids,
+        place = function(uid, index, rectangle)
+            ugui.checkbox({uid = uid, x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height, text = string.format('Check %02d', index), is_checked = index % 2 == 0})
+        end,
+    },
+    {
+        first_uid = UID.ControlStressColorpickers,
+        uid_count = ugui.colorpicker_uids,
+        place = function(uid, index, rectangle)
+            ugui.colorpicker({uid = uid, x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height, color = {r = index / stress_instance_count * 255, g = 128, b = 200}})
+        end,
+    },
+    {
+        first_uid = UID.ControlStressWindows,
+        uid_count = ugui.window_uids,
+        place = function(uid, index, rectangle)
+            ugui.window({uid = uid, x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height, title = string.format('Window %02d', index)})
+        end,
+    },
     {
         first_uid = UID.ControlStressButtons,
         uid_count = ugui.button_uids,
