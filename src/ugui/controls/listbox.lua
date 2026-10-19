@@ -9,20 +9,10 @@
 ---@field public selected_index integer? The index of the currently selected item into the items array. If `nil`, no item is selected.
 ---@field public horizontal_scroll boolean? Whether horizontal scrolling will be enabled when items go beyond the width of the control. Will impact performance greatly, use with care.
 ---A listbox which allows the user to choose from a list of items.
----If the items don't fit in the control's bounds vertically, vertical scrolling will be enabled.
----If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
----The `rectangle` field might be mutated to accommodate the scrollbars.
-
-local listbox_scrollbar_1_uid<const> = -3
-local listbox_scrollbar_2_uid<const> = -4
 
 local function initialize_listbox_data(control, data)
-    if data.scroll_x == nil then
-        data.scroll_x = 0
-    end
-    if data.scroll_y == nil then
-        data.scroll_y = 0
-    end
+    data.ugui_scroll_x = data.ugui_scroll_x or 0
+    data.ugui_scroll_y = data.ugui_scroll_y or 0
 end
 
 ---@param control ListBox
@@ -31,38 +21,15 @@ end
 local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
 
-    local render_rect = control._render_rect
-    local rectangle = {
-        x = render_rect.x,
-        y = render_rect.y,
-        width = render_rect.width,
-        height = render_rect.height,
-    }
-    local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local x_overflow = content_bounds.width > rectangle.width
-    local y_overflow = content_bounds.height > rectangle.height
+    local rectangle = ugui.internal.get_listbox_viewport(control)
+    local y_overflow = data.ugui_overflow_layout.show_y
 
-    if x_overflow then
-        rectangle.height = rectangle.height - ugui.standard_styler.params.scrollbar.thickness
-    end
-    if y_overflow then
-        rectangle.width = rectangle.width - ugui.standard_styler.params.scrollbar.thickness
-    end
-
-    local one_item_scroll_y<const> = 1 / #control.items
+    local one_item_scroll_y<const> = 1 / math.max(1, #control.items)
     local items_per_page<const> = math.floor(rectangle.height / ugui.standard_styler.params.listbox_item.height)
 
-    -- FIXME: This is pretty weird... we should have a mechanism at the ugui core level for this
-    local can_mouse_scroll = false
-    if ugui.internal.mouse_captured_control == nil then
-        can_mouse_scroll = ugui.internal.hovered_control == control._uid
-    end
-    if ugui.internal.mouse_captured_control == control._uid then
-        can_mouse_scroll = true
-    end
 
     local function index_from_y(y)
-        return math.ceil((y + (data.scroll_y *
+        return math.ceil((y + (data.ugui_scroll_y *
                 ((ugui.standard_styler.params.listbox_item.height * #control.items) - rectangle.height))) /
             ugui.standard_styler.params.listbox_item.height)
     end
@@ -79,14 +46,14 @@ local function listbox_get_return_value(control, data)
             return
         end
 
-        local scroll_offset_px = data.scroll_y * scroll_range
+        local scroll_offset_px = data.ugui_scroll_y * scroll_range
         local first_visible = math.floor(scroll_offset_px / item_height) + 1
         local last_visible = math.floor((scroll_offset_px + rectangle.height) / item_height)
 
         if data.selected_index < first_visible then
-            data.scroll_y = (data.selected_index - 1) * item_height / scroll_range
+            data.ugui_scroll_y = (data.selected_index - 1) * item_height / scroll_range
         elseif data.selected_index > last_visible then
-            data.scroll_y = (data.selected_index * item_height - rectangle.height) / scroll_range
+            data.ugui_scroll_y = (data.selected_index * item_height - rectangle.height) / scroll_range
         end
     end
 
@@ -104,13 +71,10 @@ local function listbox_get_return_value(control, data)
         end
         if overshoot ~= nil then
             overshoot = ugui.internal.clamp(overshoot, -50, 50)
-            data.scroll_y = data.scroll_y + one_item_scroll_y * ugui.internal.delta_time * overshoot * 2
+            data.ugui_scroll_y = data.ugui_scroll_y + one_item_scroll_y * ugui.internal.delta_time * overshoot * 2
         end
     end
 
-    if can_mouse_scroll then
-        data.scroll_y = data.scroll_y - ugui.internal.environment._scroll_delta.y * one_item_scroll_y
-    end
 
     if ugui.internal.keyboard_captured_control == control._uid then
         for i = 1, #ugui.internal.environment.key_events do
@@ -152,9 +116,9 @@ local function listbox_get_return_value(control, data)
         end
     end
 
-    data.scroll_y = ugui.internal.clamp(data.scroll_y, 0, 1)
+    data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y, 0, 1)
     if not y_overflow then
-        data.scroll_y = 0
+        data.ugui_scroll_y = 0
     end
     if data.selected_index ~= nil then
         data.selected_index = ugui.internal.clamp(data.selected_index, 1, #control.items)
@@ -174,6 +138,13 @@ local listbox_draw = function(control)
     ugui.standard_styler.draw_listbox(control)
 end
 
+---@param control ListBox
+---@return UguiVector2
+local function listbox_measure(control)
+    local bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
+    return {x = control.horizontal_scroll and bounds.width or 1, y = bounds.height}
+end
+
 ---Places a ListBox.
 ---@param control ListBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
@@ -185,55 +156,10 @@ ugui.listbox = function(control, fn)
     ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
         'expected horizontal_scroll to be boolean or nil')
     control.draw = control.draw or listbox_draw
-    local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    local x_overflow = content_bounds.width > control.rectangle.width
-    local y_overflow = content_bounds.height > control.rectangle.height
-
-    -- If we need scrollbars, we shrink the control rectangle to accomodate them.
-    if x_overflow then
-        control.rectangle.height = control.rectangle.height - ugui.standard_styler.params.scrollbar.thickness
-    end
-    if y_overflow then
-        control.rectangle.width = control.rectangle.width - ugui.standard_styler.params.scrollbar.thickness
-    end
+    control.measure = control.measure or listbox_measure
 
     control.get_return_value = control.get_return_value or listbox_get_return_value
     local result = ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
-    local data = ugui.internal.control_data[control._uid]
-
-    if x_overflow then
-        data.scroll_x = ugui.scrollbar({
-            uid = ugui.internal.child_uid(control, listbox_scrollbar_1_uid),
-            is_enabled = ugui.internal.is_control_enabled(control),
-            opacity = control.opacity,
-            rectangle = {
-                x = control.rectangle.x,
-                y = control.rectangle.y + control.rectangle.height,
-                width = control.rectangle.width,
-                height = ugui.standard_styler.params.scrollbar.thickness,
-            },
-            value = data.scroll_x,
-            ratio = 1 / (content_bounds.width / control.rectangle.width),
-            z_index = control.z_index,
-        })
-    end
-
-    if y_overflow then
-        data.scroll_y = ugui.scrollbar({
-            uid = ugui.internal.child_uid(control, listbox_scrollbar_2_uid),
-            is_enabled = ugui.internal.is_control_enabled(control),
-            opacity = control.opacity,
-            rectangle = {
-                x = control.rectangle.x + control.rectangle.width,
-                y = control.rectangle.y,
-                width = ugui.standard_styler.params.scrollbar.thickness,
-                height = control.rectangle.height,
-            },
-            value = data.scroll_y,
-            ratio = 1 / (content_bounds.height / control.rectangle.height),
-            z_index = control.z_index,
-        })
-    end
 
     return result.primary, result.meta
 end

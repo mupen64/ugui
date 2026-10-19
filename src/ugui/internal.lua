@@ -633,6 +633,10 @@ local control_impl = function(control, control_type, fn, initialize_data)
         initialize_data(control, control_data)
     end
 
+    if control_type == 'listbox' then
+        control_data.ugui_overflow_layout = ugui.internal.measure_overflow(control, control_type)
+    end
+
     -- Run the control callback once to stabilize the return value for the first state.
     if is_new_control then
         return_value = get_return_value(control, control_data)
@@ -659,13 +663,14 @@ local control_impl = function(control, control_type, fn, initialize_data)
 
     ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
+    local x_mode, y_mode = ugui.internal.get_overflow_modes(control, control_type)
     local scene_node = {
         control = control,
         type = control_type,
         parent = parent_node,
         children = {},
-        scroll_x = control.x_overflow == ugui.overflow.scroll and (control_data.overflow_scroll_x or 0) or 0,
-        scroll_y = control.y_overflow == ugui.overflow.scroll and (control_data.overflow_scroll_y or 0) or 0,
+        scroll_x = x_mode == ugui.overflow.scroll and (control_data.overflow_scroll_x or 0) or 0,
+        scroll_y = y_mode == ugui.overflow.scroll and (control_data.overflow_scroll_y or 0) or 0,
         order = ugui.internal.scene_node_order,
         is_enabled = control.is_enabled ~= false
             and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),

@@ -530,14 +530,32 @@ ugui.internal.find_node = function(uid)
     return ugui.internal.scene_nodes_by_uid[uid]
 end
 
+ugui.internal.get_overflow_modes = function(control, control_type)
+    local x_mode, y_mode = control.x_overflow, control.y_overflow
+    if control_type == 'listbox' then
+        x_mode = x_mode or (control.horizontal_scroll and ugui.overflow.scroll or ugui.overflow.clip)
+        y_mode = y_mode or ugui.overflow.scroll
+    end
+    return x_mode, y_mode
+end
+
+---@param control ListBox
+---@return UguiRect
+ugui.internal.get_listbox_viewport = function(control)
+    local rect = control._render_rect
+    local layout = ugui.internal.control_data[control._uid].ugui_overflow_layout
+    return {x = rect.x, y = rect.y, width = layout.viewport_width, height = layout.viewport_height}
+end
+
 ---Returns the per-axis clipping bounds for a child, or nil when both axes are visible.
 ---@param node SceneNode
 ---@param child SceneNode
 ---@return UguiRect?
 ugui.internal.get_child_clip_rect = function(node, child)
     local control = node.control
-    local clip_x = control.x_overflow and control.x_overflow ~= ugui.overflow.visible
-    local clip_y = control.y_overflow and control.y_overflow ~= ugui.overflow.visible
+    local x_mode, y_mode = ugui.internal.get_overflow_modes(control, node.type)
+    local clip_x = x_mode and x_mode ~= ugui.overflow.visible
+    local clip_y = y_mode and y_mode ~= ugui.overflow.visible
     if not clip_x and not clip_y then
         return nil
     end
@@ -562,10 +580,11 @@ local function child_content_bounds(node)
         if not control._overflow_scrollbar then
             local child_width, child_height = child_content_bounds(child)
             local rect = control.rectangle
-            if control.x_overflow and control.x_overflow ~= ugui.overflow.visible then
+            local x_mode, y_mode = ugui.internal.get_overflow_modes(control, child.type)
+            if x_mode and x_mode ~= ugui.overflow.visible then
                 child_width = rect.width
             end
-            if control.y_overflow and control.y_overflow ~= ugui.overflow.visible then
+            if y_mode and y_mode ~= ugui.overflow.visible then
                 child_height = rect.height
             end
             width = math.max(width, rect.x + math.max(rect.width, child_width))
@@ -575,18 +594,19 @@ local function child_content_bounds(node)
     return width, height
 end
 
----Finalizes a control's viewport and places its reserved scrollbar children.
----@param node SceneNode
-ugui.internal.layout_overflow = function(node)
-    local control = node.control
-    local scroll_x = control.x_overflow == ugui.overflow.scroll
-    local scroll_y = control.y_overflow == ugui.overflow.scroll
-    if not scroll_x and not scroll_y then
-        return
-    end
-    local data = ugui.internal.control_data[control._uid]
-    local width, height = child_content_bounds(node)
+---Measures content and resolves the mutually dependent scrollbar sizes.
+ugui.internal.measure_overflow = function(control, control_type, node)
     local rect = control.rectangle
+    local size = control.measure and control.measure(control, {x = rect.width, y = rect.height})
+    local width, height = 0, 0
+    if size then
+        width, height = size.x, size.y
+    elseif node then
+        width, height = child_content_bounds(node)
+    end
+    local x_mode, y_mode = ugui.internal.get_overflow_modes(control, control_type)
+    local scroll_x = x_mode == ugui.overflow.scroll
+    local scroll_y = y_mode == ugui.overflow.scroll
     local thickness = ugui.standard_styler.params.scrollbar.thickness
     local show_x, show_y = false, false
     local viewport_width, viewport_height = rect.width, rect.height
@@ -597,11 +617,43 @@ ugui.internal.layout_overflow = function(node)
         viewport_width = math.max(0, rect.width - (show_y and thickness or 0))
         viewport_height = math.max(0, rect.height - (show_x and thickness or 0))
     end
+    return {
+        width = width,
+        height = height,
+        viewport_width = viewport_width,
+        viewport_height = viewport_height,
+        show_x = show_x,
+        show_y = show_y,
+        uses_child_sizes = size == nil,
+    }
+end
+
+---Finalizes a control's viewport and places its reserved scrollbar children.
+---@param node SceneNode
+ugui.internal.layout_overflow = function(node)
+    local control = node.control
+    local x_mode, y_mode = ugui.internal.get_overflow_modes(control, node.type)
+    if x_mode ~= ugui.overflow.scroll and y_mode ~= ugui.overflow.scroll then
+        return
+    end
+    local data = ugui.internal.control_data[control._uid]
+    local layout = node.type == 'listbox' and data.ugui_overflow_layout
+    if not layout or layout.uses_child_sizes then
+        layout = ugui.internal.measure_overflow(control, node.type, node)
+    end
+    if node.type == 'listbox' then
+        data.ugui_overflow_layout = layout
+    end
+    local width, height = layout.width, layout.height
+    local viewport_width, viewport_height = layout.viewport_width, layout.viewport_height
+    local show_x, show_y = layout.show_x, layout.show_y
+    local rect = control.rectangle
+    local thickness = ugui.standard_styler.params.scrollbar.thickness
     node.overflow_viewport = {width = viewport_width, height = viewport_height}
     local range_x = math.max(0, width - viewport_width)
     local range_y = math.max(0, height - viewport_height)
-    data.overflow_x = show_x and ugui.internal.clamp(data.overflow_x or 0, 0, 1) or 0
-    data.overflow_y = show_y and ugui.internal.clamp(data.overflow_y or 0, 0, 1) or 0
+    data.ugui_scroll_x = show_x and ugui.internal.clamp(data.ugui_scroll_x or 0, 0, 1) or 0
+    data.ugui_scroll_y = show_y and ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1) or 0
 
     node.overflow_range_x = show_x and range_x or 0
     node.overflow_range_y = show_y and range_y or 0
@@ -615,21 +667,22 @@ ugui.internal.layout_overflow = function(node)
     end
     local delta = ugui.internal.environment._scroll_delta
     local dx, dy = delta.x, delta.y
-    if hovered and hovered.type == 'listbox' then
-        -- Listboxes already consume vertical wheel input in their value callback.
-        dy = 0
-    end
+
     if ugui.internal.environment.shift then
         dx, dy = dy, dx
     end
     while hovered and hovered ~= ugui.internal.scene_root do
         if hovered == node then
-            if node.is_enabled and ugui.internal.hittest_node(ugui.internal.environment.mouse_position, node) then
+            local captured = ugui.internal.mouse_captured_control
+            if node.is_enabled and (captured == nil or captured == control._uid)
+                and ((node.type == 'listbox' and captured == control._uid)
+                    or ugui.internal.hittest_node(ugui.internal.environment.mouse_position, node)) then
                 if show_x and range_x > 0 then
-                    data.overflow_x = ugui.internal.clamp(data.overflow_x - dx * 30 / range_x, 0, 1)
+                    data.ugui_scroll_x = ugui.internal.clamp(data.ugui_scroll_x - dx * 30 / range_x, 0, 1)
                 end
                 if show_y and range_y > 0 then
-                    data.overflow_y = ugui.internal.clamp(data.overflow_y - dy * 30 / range_y, 0, 1)
+                    local step = node.type == 'listbox' and 1 / math.max(1, #control.items) or 30 / range_y
+                    data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y - dy * step, 0, 1)
                 end
             end
             break
@@ -645,30 +698,32 @@ ugui.internal.layout_overflow = function(node)
 
     ugui.internal.with_parent(node, function()
         if show_x and viewport_width > 0 then
-            data.overflow_x = ugui.scrollbar({
+            data.ugui_scroll_x = ugui.scrollbar({
                 uid = -1,
                 _overflow_scrollbar = true,
                 _overflow_axis = 'x',
+                opacity = control.opacity,
                 z_index = math.huge,
                 rectangle = {x = 0, y = viewport_height, width = viewport_width, height = math.min(thickness, rect.height)},
-                value = data.overflow_x,
+                value = data.ugui_scroll_x,
                 ratio = viewport_width / width,
             })
         end
         if show_y and viewport_height > 0 then
-            data.overflow_y = ugui.scrollbar({
+            data.ugui_scroll_y = ugui.scrollbar({
                 uid = -2,
                 _overflow_scrollbar = true,
                 _overflow_axis = 'y',
+                opacity = control.opacity,
                 z_index = math.huge,
                 rectangle = {x = viewport_width, y = 0, width = math.min(thickness, rect.width), height = viewport_height},
-                value = data.overflow_y,
+                value = data.ugui_scroll_y,
                 ratio = viewport_height / height,
             })
         end
     end)
-    node.scroll_x = data.overflow_x * range_x
-    node.scroll_y = data.overflow_y * range_y
+    node.scroll_x = data.ugui_scroll_x * range_x
+    node.scroll_y = data.ugui_scroll_y * range_y
     data.overflow_scroll_x = node.scroll_x
     data.overflow_scroll_y = node.scroll_y
     ugui.internal.update_render_rect(control)

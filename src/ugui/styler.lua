@@ -731,8 +731,8 @@ ugui.standard_styler = {
         local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
         -- item y position:
         -- y = (20 * (i - 1)) - (scroll_y * ((20 * #control.items) - rectangle.height))
-        local scroll_x = data.scroll_x and data.scroll_x or 0
-        local scroll_y = data.scroll_y and data.scroll_y or 0
+        local scroll_x = data.ugui_scroll_x or 0
+        local scroll_y = data.ugui_scroll_y or 0
 
         local index_begin = (scroll_y *
                 (content_bounds.height - rectangle.height)) /
@@ -1485,7 +1485,7 @@ ugui.standard_styler = {
     ---Draws a ListBox with the specified parameters.
     ---@param control ListBox The control table.
     draw_listbox = function(control)
-        ugui.standard_styler.draw_list(control, control._render_rect)
+        ugui.standard_styler.draw_list(control, ugui.internal.get_listbox_viewport(control))
     end,
 
     ---Gets the desired bounds of a listbox's content.
