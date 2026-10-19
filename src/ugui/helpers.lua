@@ -716,7 +716,7 @@ ugui.internal.layout_overflow = function(node)
                 _overflow_axis = 'y',
                 opacity = control.opacity,
                 z_index = math.huge,
-                rectangle = {x = viewport_width, y = 0, width = math.min(thickness, rect.width), height = viewport_height},
+                rectangle = {x = viewport_width, y = 0, width = math.min(thickness, rect.width), height = rect.height},
                 value = data.ugui_scroll_y,
                 ratio = viewport_height / height,
             })
