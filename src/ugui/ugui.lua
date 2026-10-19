@@ -5,7 +5,7 @@
 --
 
 local ugui = {
-    _VERSION = '5.1.0',
+    _VERSION = '6.0.0',
     _URL = 'https://codeberg.org/mupen64/ugui',
     _DESCRIPTION = 'Flexible immediate-mode GUI library for Mupen Lua',
     _LICENSE = 'GPL-3',
