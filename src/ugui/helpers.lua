@@ -479,7 +479,7 @@ local function uid_segment(uid)
         return uid
     end
     local integer = math.tointeger(uid)
-    return integer and tostring(integer) or string.format('%.17g', uid)
+    return integer and string.format('%d', integer) or string.format('%.17g', uid)
 end
 
 ---Resolves a local UID against the current scene parent. Strings are private, already-resolved IDs.
@@ -505,7 +505,7 @@ end
 ugui.internal.child_uid = function(control, slot)
     local node = ugui.internal.scene_nodes_by_uid[control._uid]
     local uid = node and node.control == control and control._uid or ugui.internal.resolve_uid(control.uid)
-    return uid_segment(uid) .. '/' .. tostring(slot)
+    return uid_segment(uid) .. '/' .. uid_segment(slot)
 end
 
 ---Tests ownership even for private controls reparented to the scene root, such as popups.
