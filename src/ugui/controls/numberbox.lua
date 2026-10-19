@@ -60,8 +60,9 @@ local function numberbox_get_return_value(control, data)
     end
 
     if ugui.internal.clicked_control == control._uid then
-        data.caret_index = get_caret_index_at_relative_x(ugui.internal.environment.mouse_position.x -
-            rectangle.x)
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
+        data.caret_index = get_caret_index_at_relative_x(mouse_position.x - rectangle.x)
     end
 
     if ugui.internal.keyboard_captured_control == control._uid then

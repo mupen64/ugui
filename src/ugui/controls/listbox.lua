@@ -58,7 +58,9 @@ local function listbox_get_return_value(control, data)
     end
 
     if ugui.internal.mouse_captured_control == control._uid then
-        local relative_y = ugui.internal.environment.mouse_position.y - rectangle.y
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
+        local relative_y = mouse_position.y - rectangle.y
         local new_index = index_from_y(relative_y)
         data.selected_index = new_index
 

@@ -22,7 +22,9 @@ local function carrousel_button_get_return_value(control, data)
     local rectangle = control._render_rect
 
     if ugui.internal.clicked_control == control._uid then
-        local relative_x = ugui.internal.environment.mouse_position.x - rectangle.x
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
+        local relative_x = mouse_position.x - rectangle.x
         if relative_x > rectangle.width / 2 then
             data.selected_index = data.selected_index + 1
             if data.selected_index > #control.items then

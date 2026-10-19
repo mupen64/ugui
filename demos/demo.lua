@@ -267,10 +267,29 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV26', function
         ControlCoreOverflowRightButton = enum_next(),
         ControlCoreOverflowBottomButton = enum_next(),
         ControlCoreOverflowCornerButton = enum_next(),
+        CardCoreTransforms = enum_next(card_uid_count),
+        ControlCoreTransformSettings = enum_next(),
+        ControlCoreTransformPreview = enum_next(),
+        ControlCoreTransformLegend = enum_next(),
     }
 end)
 
+local transform_fields = {
+    {key = 'tx', min = -180, max = 180, default = 0, decimals = 1},
+    {key = 'ty', min = -120, max = 120, default = 0, decimals = 1},
+    {key = 'cx', min = -90, max = 270, default = 90, decimals = 1},
+    {key = 'cy', min = -45, max = 135, default = 45, decimals = 1},
+    {key = 'sx', min = -2, max = 2, default = 1, decimals = 2},
+    {key = 'sy', min = -2, max = 2, default = 1, decimals = 2},
+    {key = 'r', min = 0, max = 255, default = 90, decimals = 0},
+    {key = 'g', min = 0, max = 255, default = 165, decimals = 0},
+    {key = 'b', min = 0, max = 255, default = 235, decimals = 0},
+    {key = 'a', min = 0, max = 255, default = 210, decimals = 0},
+}
+
 local state = {
+    transform = {tx = 0, ty = 0, cx = 90, cy = 45, sx = 1, sy = 1, r = 90, g = 165, b = 235, a = 210},
+    transform_clicks = 0,
     selected_tab = 1,
     scroll = {},
     checked = true,
@@ -527,6 +546,117 @@ local function make_cards(view_width)
                         text = 'Child button',
                     })
                 end)
+            end)
+        add('CoreTransforms', 'Transforms and fill',
+            'Translate, choose a local origin, scale (including zero and reflection), and edit the panel fill.', 658,
+            function(width)
+                local values = state.transform
+                ugui.panel({
+                    uid = UID.ControlCoreTransformSettings,
+                    rectangle = {x = 18, y = 72, width = width - 36, height = 266},
+                }, function()
+                    local column_width = (width - 52) / 2
+                    for i, field in ipairs(transform_fields) do
+                        local x = ((i - 1) % 2) * (column_width + 16)
+                        local y = math.floor((i - 1) / 2) * 44
+                        local normalized = ugui.trackbar({
+                            uid = i * 2,
+                            rectangle = {x = x, y = y + 22, width = column_width, height = 18},
+                            value = (values[field.key] - field.min) / (field.max - field.min),
+                        })
+                        -- Quantization makes zero scale reachable and keeps RGBA integral.
+                        local precision = 10 ^ field.decimals
+                        values[field.key] = math.floor((field.min + normalized * (field.max - field.min))
+                            * precision + 0.5) / precision
+                        ugui.label({
+                            uid = i * 2 + 1,
+                            rectangle = {x = x, y = y, width = column_width, height = 20},
+                            text = string.format('%s = %.' .. field.decimals .. 'f  [%g .. %g]',
+                                i > 6 and 'fill.' .. field.key or field.key, values[field.key], field.min, field.max),
+                            color = black,
+                            hittestable = false,
+                        })
+                    end
+                    if ugui.button({
+                            uid = 1,
+                            rectangle = {x = 0, y = 230, width = 120, height = 30},
+                            text = 'Reset',
+                        }) then
+                        for _, field in ipairs(transform_fields) do
+                            values[field.key] = field.default
+                        end
+                        state.transform_clicks = 0
+                    end
+                    ugui.label({
+                        uid = 22,
+                        rectangle = {x = 136, y = 230, width = width - 172, height = 30},
+                        text = 'Child clicks: ' .. state.transform_clicks,
+                        color = black,
+                        hittestable = false,
+                    })
+                end)
+                ugui.panel({
+                    uid = UID.ControlCoreTransformPreview,
+                    rectangle = {x = 18, y = 350, width = width - 36, height = 250},
+                    fill = {r = 245, g = 247, b = 250},
+                    stroke = {r = 190, g = 200, b = 215},
+                    x_overflow = ugui.overflow.clip,
+                    y_overflow = ugui.overflow.clip,
+                }, function()
+                    local x = (width - 36 - 180) / 2
+                    local y = 80
+                    ugui.panel({
+                        uid = 1,
+                        rectangle = {x = x, y = y, width = 180, height = 90},
+                        fill = {r = 0, g = 0, b = 0, a = 0},
+                        stroke = {r = 110, g = 120, b = 135},
+                        stroke_style = {width = 1},
+                        hittestable = false,
+                    })
+                    ugui.panel({
+                        uid = 2,
+                        rectangle = {x = x, y = y, width = 180, height = 90},
+                        tx = values.tx,
+                        ty = values.ty,
+                        cx = values.cx,
+                        cy = values.cy,
+                        sx = values.sx,
+                        sy = values.sy,
+                        fill = {r = values.r, g = values.g, b = values.b, a = values.a},
+                        stroke = {r = 35, g = 80, b = 140},
+                        stroke_style = {width = 2},
+                    }, function()
+                        if ugui.button({
+                                uid = 1,
+                                rectangle = {x = 20, y = 25, width = 140, height = 40},
+                                text = 'Click transformed child',
+                            }) then
+                            state.transform_clicks = state.transform_clicks + 1
+                        end
+                    end)
+                    for i = 1, 2 do
+                        ugui.panel({
+                            uid = 2 + i,
+                            rectangle = {
+                                x = x + values.cx - (i == 1 and 6 or 1),
+                                y = y + values.cy - (i == 1 and 1 or 6),
+                                width = i == 1 and 12 or 2,
+                                height = i == 1 and 2 or 12,
+                            },
+                            fill = {r = 210, g = 45, b = 60},
+                            hittestable = false,
+                        })
+                    end
+                end)
+                ugui.label({
+                    uid = UID.ControlCoreTransformLegend,
+                    rectangle = {x = 18, y = 608, width = width - 36, height = 38},
+                    text = 'Preview: 180 x 90 panel. Outline: original layout. Red cross: local origin before translation.\nThe child inherits transforms and hit testing; zero scale collapses that axis.',
+                    color = black,
+                    font_size = 12,
+                    hittestable = false,
+                    wrap = true,
+                })
             end)
         add('CoreClipChildren', 'Child overflow',
             'Content overflows both axes. Choose visible, clip, or scroll independently for X and Y.', 360,

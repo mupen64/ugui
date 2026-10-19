@@ -113,7 +113,8 @@ local function menu_get_return_value(control, data)
     data.hovered_path = data.hovered_path or {}
     local result = {item = nil, dismissed = false}
     local visible_menus = menu_get_visible(control, data.hovered_path)
-    local mouse_position = ugui.internal.environment.mouse_position
+    local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+        or ugui.internal.environment.mouse_position
 
     if data.dismissed == 2 then
         data.dismissed = 0
@@ -122,7 +123,8 @@ local function menu_get_return_value(control, data)
         data.dismissed = 2
     end
 
-    local mouse_down_position = ugui.internal.mouse_down_position
+    local mouse_down_position = ugui.internal.untransform_point(control, ugui.internal.mouse_down_position)
+        or ugui.internal.mouse_down_position
     if ugui.internal.is_mouse_just_down() then
         local inside_menu = false
         for i = 1, #visible_menus do

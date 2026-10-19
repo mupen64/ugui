@@ -16,10 +16,12 @@ local function trackbar_get_return_value(control, data)
     local rectangle = control._render_rect
 
     if ugui.internal.mouse_captured_control == control._uid then
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
         if rectangle.width > rectangle.height then
-            data.value = (ugui.internal.environment.mouse_position.x - rectangle.x) / rectangle.width
+            data.value = (mouse_position.x - rectangle.x) / rectangle.width
         else
-            data.value = (ugui.internal.environment.mouse_position.y - rectangle.y) / rectangle.height
+            data.value = (mouse_position.y - rectangle.y) / rectangle.height
         end
     end
 

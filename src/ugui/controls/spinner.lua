@@ -98,8 +98,10 @@ ugui.spinner = function(control, fn)
             value = clamp_value(new_number)
         end
 
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
         if ugui.internal.is_control_enabled(control)
-            and (ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, textbox_render_rect)
+            and (ugui.internal.point_in_rect(mouse_position, textbox_render_rect)
                 or ugui.internal.mouse_captured_control == ugui.internal.child_uid(control, spinner_textbox_uid))
         then
             if ugui.internal.environment._scroll_delta.y ~= 0 then

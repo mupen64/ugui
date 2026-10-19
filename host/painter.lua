@@ -42,6 +42,12 @@ local function normalized_rect(rect)
     }
 end
 
+local function clip_transformed_rect(rect)
+    local x1, y1 = love.graphics.transformPoint(rect.x, rect.y)
+    local x2, y2 = love.graphics.transformPoint(rect.x + rect.w, rect.y + rect.h)
+    love.graphics.intersectScissor(math.min(x1, x2), math.min(y1, y2), math.abs(x2 - x1), math.abs(y2 - y1))
+end
+
 local function points_on_circle(cx, cy, rx, ry, start_angle, end_angle, steps)
     local points = {}
     for i = 0, steps do
@@ -107,8 +113,7 @@ local function draw_shape(shape, mode)
         end
         if style.clip or style.overflow == 'clip' then
             love.graphics.push('all')
-            local clip_rect = normalized_rect(rect)
-            love.graphics.intersectScissor(clip_rect.x, clip_rect.y, clip_rect.w, clip_rect.h)
+            clip_transformed_rect(rect)
         end
         love.graphics.setColor(rgba(shape.color, shape.alpha))
         for i = 1, #lines do
@@ -441,8 +446,7 @@ function methods:restore()
 end
 
 function methods:clip(rect)
-    local clip_rect = normalized_rect(rect)
-    love.graphics.intersectScissor(clip_rect.x, clip_rect.y, clip_rect.w, clip_rect.h)
+    clip_transformed_rect(rect)
 end
 
 function methods:translate(x, y) love.graphics.translate(x, y) end

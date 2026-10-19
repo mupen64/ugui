@@ -56,6 +56,12 @@
 ---@field public plaintext boolean? Whether the control's text content is drawn as plain text without rich rendering.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
 ---@field public opacity number? The control's opacity, normally in [0, 1]. Defaults to 1.
+---@field public tx number? The control's horizontal translate transform in pixels. Affects hittesting and rendering, but not layout. Defaults to `0`.
+---@field public ty number? The control's vertical translate transform in pixels. Affects hittesting and rendering, but not layout. Defaults to `0`.
+---@field public cx number? The control's horizontal transform origin in pixels relative to the control's origin. Used by `sx`/`sy`. Defaults to `rectangle.width / 2`.
+---@field public cy number? The control's vertical transform origin in pixels relative to the control's origin. Used by `sx`/`sy`. Defaults to `rectangle.height / 2`.
+---@field public sx number? The control's horizontal scale factor. Affects hittesting and rendering, but not layout. Defaults to `1`.
+---@field public sy number? The control's vertical scale factor. Affects hittesting and rendering, but not layout. Defaults to `1`.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.

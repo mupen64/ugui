@@ -266,13 +266,12 @@ ugui.window = function(control, fn)
     if dragging then
         if not data.drag_start_position then
             data.drag_start_position = {x = control.rectangle.x, y = control.rectangle.y}
-            data.drag_start_mouse_position = {
-                x = ugui.internal.mouse_down_position.x,
-                y = ugui.internal.mouse_down_position.y,
-            }
+            data.drag_start_mouse_position = ugui.internal.untransform_point(control,
+                ugui.internal.mouse_down_position, true) or ugui.internal.mouse_down_position
         end
 
-        local mouse_position = ugui.internal.environment.mouse_position
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position, true)
+            or ugui.internal.environment.mouse_position
         local delta_x = mouse_position.x - data.drag_start_mouse_position.x
         local delta_y = mouse_position.y - data.drag_start_mouse_position.y
         if delta_x ~= 0 or delta_y ~= 0 then
@@ -299,13 +298,12 @@ ugui.window = function(control, fn)
     if resizing then
         if not data.resize_start_size then
             data.resize_start_size = {x = rectangle.width, y = rectangle.height}
-            data.resize_start_mouse_position = {
-                x = ugui.internal.mouse_down_position.x,
-                y = ugui.internal.mouse_down_position.y,
-            }
+            data.resize_start_mouse_position = ugui.internal.untransform_point(control,
+                ugui.internal.mouse_down_position) or ugui.internal.mouse_down_position
         end
 
-        local mouse_position = ugui.internal.environment.mouse_position
+        local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
         local delta_x = mouse_position.x - data.resize_start_mouse_position.x
         local delta_y = mouse_position.y - data.resize_start_mouse_position.y
         if delta_x ~= 0 or delta_y ~= 0 then

@@ -25,14 +25,17 @@ local function scrollbar_get_return_value(control, data)
         or rectangle.height * control.ratio
 
     if ugui.internal.clicked_control == control._uid and ugui.internal.environment.shift then
-        local mouse_pos = ugui.internal.environment.mouse_position
+        local mouse_pos = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+            or ugui.internal.environment.mouse_position
         local current_pos = is_horizontal and (mouse_pos.x - rectangle.x) or (mouse_pos.y - rectangle.y)
         local track_length = (is_horizontal and rectangle.width or rectangle.height) - thumb_size
         data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
     else
         if ugui.internal.mouse_captured_control == control._uid then
-            local mouse_pos = ugui.internal.environment.mouse_position
-            local mouse_down = ugui.internal.mouse_down_position
+            local mouse_pos = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+                or ugui.internal.environment.mouse_position
+            local mouse_down = ugui.internal.untransform_point(control, ugui.internal.mouse_down_position)
+                or ugui.internal.mouse_down_position
 
             if data.drag_offset == nil then
                 if is_horizontal then

@@ -94,8 +94,10 @@ local function textbox_get_return_value(control, data)
     local clicked<const> = ugui.internal.clicked_control == control._uid
     local double_clicked<const> = ugui.internal.doubleclicked_control == control._uid
     local triple_clicked<const> = ugui.internal.tripleclicked_control == control._uid
-    local mouse_position<const> = ugui.internal.environment.mouse_position
-    local mouse_down_position<const> = ugui.internal.mouse_down_position
+    local mouse_position<const> = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
+        or ugui.internal.environment.mouse_position
+    local mouse_down_position<const> = ugui.internal.untransform_point(control, ugui.internal.mouse_down_position)
+        or ugui.internal.mouse_down_position
     local mouse_moved_since_press<const> = mouse_position.x ~= mouse_down_position.x or
         mouse_position.y ~= mouse_down_position.y
     local dragging<const> = ugui.internal.mouse_captured_control == control._uid and mouse_moved_since_press and

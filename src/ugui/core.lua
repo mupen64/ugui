@@ -408,11 +408,23 @@ ugui.end_frame = function()
     ---@param node SceneNode
     local function draw_scene_node(node)
         local control = node.control
+        local sx, sy = control.sx or 1, control.sy or 1
+        if sx == 0 or sy == 0 then
+            return
+        end
         local revert_styler_mixin
 
         revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
         local draw_start = ugui.DEBUG and os.clock()
+
+        current_painter:save()
+        local rect = control._render_rect
+        local cx = rect.x + (control.cx or rect.width / 2)
+        local cy = rect.y + (control.cy or rect.height / 2)
+        current_painter:translate((control.tx or 0) + cx, (control.ty or 0) + cy)
+        current_painter:scale(sx, sy)
+        current_painter:translate(-cx, -cy)
 
         current_painter:save()
         current_painter:set_alpha(control.opacity or 1)
@@ -442,6 +454,7 @@ ugui.end_frame = function()
             end
         end
 
+        current_painter:restore()
         revert_styler_mixin()
     end
 
