@@ -8,7 +8,7 @@
 ---@field public is_checked boolean? Whether the button is checked. If nil, the ToggleButton is considered unchecked.
 ---A button which can be toggled on and off.
 
-local toggle_button_label_uid<const> = -1
+local toggle_button_label_uid<const> = -3
 
 ---@param control ToggleButton
 ---@param data any

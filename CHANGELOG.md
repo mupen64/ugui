@@ -1,3 +1,15 @@
+# 6.1.0
+
+### ✨ Features
+
+- Added scroll overflow.
+
+### ⛔ Breaking changes
+
+#### `UguiControl.clip_children` removed
+
+`UguiControl.clip_children` has been replaced by `x_overflow` and `y_overflow`. Use those, they're better in every way.
+
 # 6.0.0
 
 ### ✨ Features

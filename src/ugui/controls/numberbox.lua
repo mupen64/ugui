@@ -10,7 +10,7 @@
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
-local numberbox_button_1_uid<const> = -1
+local numberbox_button_1_uid<const> = -3
 
 local function initialize_numberbox_data(control, data)
     data.caret_index = 1

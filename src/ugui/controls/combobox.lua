@@ -10,11 +10,11 @@
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
 ---A combobox which allows the user to choose from a list of items.
 
-local combobox_textbox_uid<const> = -1
-local combobox_button_uid<const> = -2
-local combobox_listbox_uid<const> = -3
-local combobox_label_text_uid<const> = -4
-local combobox_label_icon_uid<const> = -5
+local combobox_textbox_uid<const> = -3
+local combobox_button_uid<const> = -4
+local combobox_listbox_uid<const> = -5
+local combobox_label_text_uid<const> = -6
+local combobox_label_icon_uid<const> = -7
 
 local function initialize_combobox_data(control, data)
     data.open = false

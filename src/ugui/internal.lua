@@ -12,6 +12,11 @@
 ---@field public sorted_children SceneNode[]?
 ---@field public order integer
 ---@field public is_enabled boolean The control's effective enabled state, including its ancestors.
+---@field public scroll_x number? Horizontal content offset in pixels.
+---@field public scroll_y number? Vertical content offset in pixels.
+---@field public overflow_range_x number? Horizontal scroll range in pixels.
+---@field public overflow_range_y number? Vertical scroll range in pixels.
+---@field public overflow_viewport {width: number, height: number}? Content viewport excluding scrollbars.
 
 ---@class SceneRoot
 ---@field public children SceneNode[]
@@ -659,6 +664,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
         type = control_type,
         parent = parent_node,
         children = {},
+        scroll_x = control.x_overflow == ugui.overflow.scroll and (control_data.overflow_scroll_x or 0) or 0,
+        scroll_y = control.y_overflow == ugui.overflow.scroll and (control_data.overflow_scroll_y or 0) or 0,
         order = ugui.internal.scene_node_order,
         is_enabled = control.is_enabled ~= false
             and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),
@@ -681,6 +688,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
             error(error_message, 0)
         end
     end
+
+    ugui.internal.layout_overflow(scene_node)
 
     local context_menu_state = ugui.internal.context_menu_state
     if control._uid ~= ugui.internal.context_menu_uid and context_menu_state

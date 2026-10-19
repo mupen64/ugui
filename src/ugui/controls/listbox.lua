@@ -13,8 +13,8 @@
 ---If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
-local listbox_scrollbar_1_uid<const> = -1
-local listbox_scrollbar_2_uid<const> = -2
+local listbox_scrollbar_1_uid<const> = -3
+local listbox_scrollbar_2_uid<const> = -4
 
 local function initialize_listbox_data(control, data)
     if data.scroll_x == nil then

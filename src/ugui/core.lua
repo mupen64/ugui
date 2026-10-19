@@ -87,6 +87,16 @@ ugui.alignment = {
     stretch = 4,
 }
 
+---@enum UguiOverflow
+--- The overflow behavior for child controls.
+ugui.overflow = {
+    --- Child controls are not clipped and can overflow outside the parent bounds.
+    visible = 1,
+    --- Child controls are clipped to the parent's bounds.
+    clip = 2,
+    --- Child controls are clipped to the parent's bounds and scrollbars are shown when content overflows.
+    scroll = 3,
+}
 
 ---Gets the basic visual state of a control.
 ---@param control UguiControl The control.
@@ -418,18 +428,18 @@ ugui.end_frame = function()
             ugui.internal.draw_debug_control_state(control)
         end
 
-        if control.clip_children then
-            current_painter:save()
-            current_painter:clip(ugui.internal.rect_to_painter_rect(control._render_rect))
-        end
-
         local children = ugui.internal.get_sorted_scene_children(node)
         for i = 1, #children do
-            draw_scene_node(children[i])
-        end
-
-        if control.clip_children then
-            current_painter:restore()
+            local child = children[i]
+            local clip = ugui.internal.get_child_clip_rect(node, child)
+            if clip then
+                current_painter:save()
+                current_painter:clip(ugui.internal.rect_to_painter_rect(clip))
+            end
+            draw_scene_node(child)
+            if clip then
+                current_painter:restore()
+            end
         end
 
         revert_styler_mixin()

@@ -20,6 +20,9 @@ local tab_uid_names = {
 }
 local tabcontrol_items = {'Overview', 'Details', 'Settings', 'More options'}
 local window_titlebar_positions = {'top', 'left', 'right', 'bottom'}
+local overflow_modes = {ugui.overflow.visible, ugui.overflow.clip, ugui.overflow.scroll}
+local x_overflow_items = {'X: visible', 'X: clip', 'X: scroll'}
+local y_overflow_items = {'Y: visible', 'Y: clip', 'Y: scroll'}
 local icon_gallery = {
     'arrow_left', 'arrow_right', 'arrow_up', 'arrow_down', 'checkmark',
     'hgrip', 'vgrip',
@@ -34,7 +37,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV26', function(enum_next)
     local card_uid_count = 3
     return {
         TabCore = enum_next(),
@@ -259,6 +262,11 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV25', function
         ControlSpinnerChildLabel = enum_next(),
         ControlTabcontrolChildSlot = enum_next(),
         ControlTabcontrolChildLabel = enum_next(),
+        ControlCoreXOverflow = enum_next(),
+        ControlCoreYOverflow = enum_next(),
+        ControlCoreOverflowRightButton = enum_next(),
+        ControlCoreOverflowBottomButton = enum_next(),
+        ControlCoreOverflowCornerButton = enum_next(),
     }
 end)
 
@@ -298,6 +306,8 @@ local state = {
     window_result_text = 'No window result yet.',
     combo_styled_index = 1,
     carousel_index = 1,
+    x_overflow_index = 2,
+    y_overflow_index = 2,
     enabled_outer = true,
     moving_button = 0,
     front_button_on_top = true,
@@ -416,7 +426,8 @@ local function make_card(uid, rectangle, title, subtitle, draw_contents)
         stroke = {r = 215, g = 220, b = 228},
         stroke_style = {width = 1},
         border_radius = {x = 8, y = 8},
-        clip_children = true,
+        x_overflow = ugui.overflow.clip,
+        y_overflow = ugui.overflow.clip,
     }, function()
         ugui.label({
             uid = uid + card_panel_uid_count,
@@ -517,21 +528,50 @@ local function make_cards(view_width)
                     })
                 end)
             end)
-        add('CoreClipChildren', 'Child clipping',
-            'The child button extends beyond the panel, but the panel clips anything outside its bounds.', 172,
-            function()
+        add('CoreClipChildren', 'Child overflow',
+            'Content overflows both axes. Choose visible, clip, or scroll independently for X and Y.', 360,
+            function(width)
+                local selector_width = math.min(250, (width - 54) / 2)
+                state.x_overflow_index = ugui.carrousel_button({
+                    uid = UID.ControlCoreXOverflow,
+                    rectangle = {x = 18, y = 76, width = selector_width, height = 30},
+                    items = x_overflow_items,
+                    selected_index = state.x_overflow_index,
+                })
+                state.y_overflow_index = ugui.carrousel_button({
+                    uid = UID.ControlCoreYOverflow,
+                    rectangle = {x = 36 + selector_width, y = 76, width = selector_width, height = 30},
+                    items = y_overflow_items,
+                    selected_index = state.y_overflow_index,
+                })
                 ugui.panel({
                     uid = UID.ControlCoreClipPanel,
-                    rectangle = {x = 45, y = 78, width = 250, height = 66},
+                    rectangle = {x = 45, y = 132, width = 250, height = 110},
                     fill = {r = 225, g = 239, b = 255},
                     stroke = {r = 45, g = 100, b = 175},
                     stroke_style = {width = 2},
-                    clip_children = true,
+                    x_overflow = overflow_modes[state.x_overflow_index],
+                    y_overflow = overflow_modes[state.y_overflow_index],
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreClipParentButton,
-                        rectangle = {x = 170, y = 12, width = 120, height = 42},
-                        text = 'Clipped child',
+                        rectangle = {x = 10, y = 10, width = 140, height = 38},
+                        text = 'Top left',
+                    })
+                    ugui.button({
+                        uid = UID.ControlCoreOverflowRightButton,
+                        rectangle = {x = 210, y = 10, width = 140, height = 38},
+                        text = 'X overflow',
+                    })
+                    ugui.button({
+                        uid = UID.ControlCoreOverflowBottomButton,
+                        rectangle = {x = 10, y = 150, width = 140, height = 38},
+                        text = 'Y overflow',
+                    })
+                    ugui.button({
+                        uid = UID.ControlCoreOverflowCornerButton,
+                        rectangle = {x = 210, y = 150, width = 140, height = 38},
+                        text = 'X + Y overflow',
                     })
                 end)
             end)
@@ -568,7 +608,8 @@ local function make_cards(view_width)
                     fill = {r = 245, g = 245, b = 230},
                     stroke = {r = 100, g = 100, b = 70},
                     stroke_style = {width = 1},
-                    clip_children = true,
+                    x_overflow = ugui.overflow.clip,
+                    y_overflow = ugui.overflow.clip,
                 }, function()
                     ugui.button({
                         uid = UID.ControlCoreEnabledButton,
@@ -1349,7 +1390,8 @@ local function make_cards(view_width)
                         closable = state.window_options.closable,
                         fill = {r = 255, g = 255, b = 255},
                         stroke = {r = 145, g = 151, b = 162},
-                        clip_children = true,
+                        x_overflow = ugui.overflow.clip,
+                        y_overflow = ugui.overflow.clip,
                     }, function()
                         ugui.panel({
                             uid = UID.ControlWindowContentPanel,
@@ -1618,7 +1660,8 @@ local function place_stress_nested_panels(level, width, height)
     ugui.panel({
         uid = UID.ControlStressNestedPanels + (level - 1) * 1,
         rectangle = {x = inset, y = inset, width = panel_width, height = panel_height},
-        clip_children = true,
+        x_overflow = ugui.overflow.clip,
+        y_overflow = ugui.overflow.clip,
     }, function()
         place_stress_nested_panels(level + 1, panel_width, panel_height)
     end)
@@ -1633,7 +1676,8 @@ local function draw_stress_content(window_width, window_height)
         rectangle = {x = 8, y = viewport_y, width = viewport_width, height = viewport_height},
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
-        clip_children = true,
+        x_overflow = ugui.overflow.clip,
+        y_overflow = ugui.overflow.clip,
         hittestable = false,
     }, function()
         place_stress_nested_panels(1, viewport_width, viewport_height)
@@ -1682,7 +1726,8 @@ local function draw_content(window_width, window_height)
         rectangle = {x = viewport_x, y = viewport_y, width = viewport_width, height = viewport_height},
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
-        clip_children = true,
+        x_overflow = ugui.overflow.clip,
+        y_overflow = ugui.overflow.clip,
         hittestable = false,
     }, function()
         local y = 14 - scroll * scroll_max

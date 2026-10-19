@@ -530,6 +530,150 @@ ugui.internal.find_node = function(uid)
     return ugui.internal.scene_nodes_by_uid[uid]
 end
 
+---Returns the per-axis clipping bounds for a child, or nil when both axes are visible.
+---@param node SceneNode
+---@param child SceneNode
+---@return UguiRect?
+ugui.internal.get_child_clip_rect = function(node, child)
+    local control = node.control
+    local clip_x = control.x_overflow and control.x_overflow ~= ugui.overflow.visible
+    local clip_y = control.y_overflow and control.y_overflow ~= ugui.overflow.visible
+    if not clip_x and not clip_y then
+        return nil
+    end
+    local rect = control._render_rect
+    local viewport = node.overflow_viewport or rect
+    local scrollbar = child.control._overflow_scrollbar
+    local window = ugui.internal.environment.window_size
+    return {
+        x = clip_x and rect.x or 0,
+        y = clip_y and rect.y or 0,
+        width = clip_x and (scrollbar and rect.width or viewport.width) or window.x,
+        height = clip_y and (scrollbar and rect.height or viewport.height) or window.y,
+    }
+end
+
+---Measures unscrolled child bounds, including descendants that are visible outside their parent.
+local function child_content_bounds(node)
+    local width, height = 0, 0
+    for i = 1, #node.children do
+        local child = node.children[i]
+        local control = child.control
+        if not control._overflow_scrollbar then
+            local child_width, child_height = child_content_bounds(child)
+            local rect = control.rectangle
+            if control.x_overflow and control.x_overflow ~= ugui.overflow.visible then
+                child_width = rect.width
+            end
+            if control.y_overflow and control.y_overflow ~= ugui.overflow.visible then
+                child_height = rect.height
+            end
+            width = math.max(width, rect.x + math.max(rect.width, child_width))
+            height = math.max(height, rect.y + math.max(rect.height, child_height))
+        end
+    end
+    return width, height
+end
+
+---Finalizes a control's viewport and places its reserved scrollbar children.
+---@param node SceneNode
+ugui.internal.layout_overflow = function(node)
+    local control = node.control
+    local scroll_x = control.x_overflow == ugui.overflow.scroll
+    local scroll_y = control.y_overflow == ugui.overflow.scroll
+    if not scroll_x and not scroll_y then
+        return
+    end
+    local data = ugui.internal.control_data[control._uid]
+    local width, height = child_content_bounds(node)
+    local rect = control.rectangle
+    local thickness = ugui.standard_styler.params.scrollbar.thickness
+    local show_x, show_y = false, false
+    local viewport_width, viewport_height = rect.width, rect.height
+    -- A scrollbar can cause overflow on the other axis, so resolve both together.
+    for _ = 1, 3 do
+        show_x = scroll_x and width > viewport_width
+        show_y = scroll_y and height > viewport_height
+        viewport_width = math.max(0, rect.width - (show_y and thickness or 0))
+        viewport_height = math.max(0, rect.height - (show_x and thickness or 0))
+    end
+    node.overflow_viewport = {width = viewport_width, height = viewport_height}
+    local range_x = math.max(0, width - viewport_width)
+    local range_y = math.max(0, height - viewport_height)
+    data.overflow_x = show_x and ugui.internal.clamp(data.overflow_x or 0, 0, 1) or 0
+    data.overflow_y = show_y and ugui.internal.clamp(data.overflow_y or 0, 0, 1) or 0
+
+    node.overflow_range_x = show_x and range_x or 0
+    node.overflow_range_y = show_y and range_y or 0
+    -- Route each wheel axis to the nearest ancestor that can scroll that axis.
+    local hovered_uid = ugui.internal.hovered_control
+    local hovered = ugui.internal.find_node(hovered_uid)
+    if hovered_uid == ugui.internal.child_uid(control, -1)
+        or hovered_uid == ugui.internal.child_uid(control, -2) then
+        -- These reserved children have not been placed yet this frame.
+        hovered = node
+    end
+    local delta = ugui.internal.environment._scroll_delta
+    local dx, dy = delta.x, delta.y
+    if hovered and hovered.type == 'listbox' then
+        -- Listboxes already consume vertical wheel input in their value callback.
+        dy = 0
+    end
+    if ugui.internal.environment.shift then
+        dx, dy = dy, dx
+    end
+    while hovered and hovered ~= ugui.internal.scene_root do
+        if hovered == node then
+            if node.is_enabled and ugui.internal.hittest_node(ugui.internal.environment.mouse_position, node) then
+                if show_x and range_x > 0 then
+                    data.overflow_x = ugui.internal.clamp(data.overflow_x - dx * 30 / range_x, 0, 1)
+                end
+                if show_y and range_y > 0 then
+                    data.overflow_y = ugui.internal.clamp(data.overflow_y - dy * 30 / range_y, 0, 1)
+                end
+            end
+            break
+        end
+        if (hovered.overflow_range_x or 0) > 0 then
+            dx = 0
+        end
+        if (hovered.overflow_range_y or 0) > 0 then
+            dy = 0
+        end
+        hovered = hovered.parent
+    end
+
+    ugui.internal.with_parent(node, function()
+        if show_x and viewport_width > 0 then
+            data.overflow_x = ugui.scrollbar({
+                uid = -1,
+                _overflow_scrollbar = true,
+                _overflow_axis = 'x',
+                z_index = math.huge,
+                rectangle = {x = 0, y = viewport_height, width = viewport_width, height = math.min(thickness, rect.height)},
+                value = data.overflow_x,
+                ratio = viewport_width / width,
+            })
+        end
+        if show_y and viewport_height > 0 then
+            data.overflow_y = ugui.scrollbar({
+                uid = -2,
+                _overflow_scrollbar = true,
+                _overflow_axis = 'y',
+                z_index = math.huge,
+                rectangle = {x = viewport_width, y = 0, width = math.min(thickness, rect.width), height = viewport_height},
+                value = data.overflow_y,
+                ratio = viewport_height / height,
+            })
+        end
+    end)
+    node.scroll_x = data.overflow_x * range_x
+    node.scroll_y = data.overflow_y * range_y
+    data.overflow_scroll_x = node.scroll_x
+    data.overflow_scroll_y = node.scroll_y
+    ugui.internal.update_render_rect(control)
+end
+
 ---Checks whether a point is inside every clipping ancestor of a node.
 ---@param point UguiVector2
 ---@param node SceneNode
@@ -538,12 +682,11 @@ ugui.internal.is_point_inside_clip_ancestors = function(point, node)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
         local control = ancestor.control
-        if control.clip_children and not ugui.internal.point_in_rect(
-                point,
-                control._render_rect
-            ) then
+        local clip = ugui.internal.get_child_clip_rect(ancestor, node)
+        if clip and not ugui.internal.point_in_rect(point, clip) then
             return false
         end
+        node = ancestor
         ancestor = ancestor.parent
     end
     return true
@@ -580,7 +723,12 @@ end
 ---@return UguiRect
 ugui.internal.compute_render_rect = function(control)
     local parent = ugui.internal.current_parent
-    return render_rectangle_from_parent(control.rectangle, get_parent_render_rectangle(parent))
+    local rect = render_rectangle_from_parent(control.rectangle, get_parent_render_rectangle(parent))
+    if parent and parent ~= ugui.internal.scene_root and not control._overflow_scrollbar then
+        rect.x = rect.x - (parent.scroll_x or 0)
+        rect.y = rect.y - (parent.scroll_y or 0)
+    end
+    return rect
 end
 
 
@@ -609,7 +757,11 @@ ugui.internal.update_render_rect = function(control)
             current_control.rectangle,
             parent_rectangle
         )
-        current_control.render_rect = render_rect
+        if current_node.parent ~= ugui.internal.scene_root and not current_control._overflow_scrollbar then
+            render_rect.x = render_rect.x - (current_node.parent.scroll_x or 0)
+            render_rect.y = render_rect.y - (current_node.parent.scroll_y or 0)
+        end
+        current_control._render_rect = render_rect
         for i = 1, #current_node.children do
             update_node(current_node.children[i], render_rect)
         end

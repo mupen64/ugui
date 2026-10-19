@@ -13,7 +13,7 @@
 ---@field public selected_index integer The index of the selected tab.
 ---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
 
-local tabcontrol_content_panel_uid<const> = -1
+local tabcontrol_content_panel_uid<const> = -3
 
 local function initialize_tabcontrol_data(control, data)
     data.scroll_x = 0
@@ -42,7 +42,7 @@ ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     local selected_index = control.selected_index
     local content_rectangle
-    local current_uid = -2
+    local current_uid = -4
 
     control.get_return_value = control.get_return_value or tabcontrol_get_return_value
     ugui.internal.control(control, 'tabcontrol', function()

@@ -7,6 +7,7 @@
 ---@class ScrollBar : UguiControl
 ---@field public value number The scroll proportion in the range 0-1.
 ---@field public ratio number The overflow ratio, which is calculated by dividing the desired content dimensions by the relevant attached control's (e.g.: a listbox's) dimensions.
+---@field private _overflow_axis "x"|"y"? Fixed orientation for an automatic overflow scrollbar.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
 ---@param control ScrollBar
@@ -16,7 +17,8 @@ local function scrollbar_get_return_value(control, data)
     data.value = control.value
     local rectangle = control._render_rect
 
-    local is_horizontal = rectangle.width > rectangle.height
+    local is_horizontal = control._overflow_axis == 'x'
+        or (control._overflow_axis == nil and rectangle.width > rectangle.height)
 
     local thumb_size = is_horizontal
         and rectangle.width * control.ratio
@@ -64,7 +66,8 @@ end
 local scrollbar_draw = function(control)
     local data = ugui.internal.control_data[control._uid]
     local rectangle = control._render_rect
-    local is_horizontal = rectangle.width > rectangle.height
+    local is_horizontal = control._overflow_axis == 'x'
+        or (control._overflow_axis == nil and rectangle.width > rectangle.height)
 
     ---@type UguiRect
     local thumb_rectangle

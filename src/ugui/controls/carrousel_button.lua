@@ -10,9 +10,9 @@
 ---A button which can be toggled on and off.
 ---TODO: Make wraparound optional
 
-local carrousel_button_label_left_uid<const> = -1
-local carrousel_button_label_text_uid<const> = -2
-local carrousel_button_label_right_uid<const> = -3
+local carrousel_button_label_left_uid<const> = -3
+local carrousel_button_label_text_uid<const> = -4
+local carrousel_button_label_right_uid<const> = -5
 
 ---@param control CarrouselButton
 ---@param data any

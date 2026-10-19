@@ -25,14 +25,14 @@
 ---@field public maximized boolean? Whether the maximize button was pressed.
 ---@field public closed boolean? Whether the close button was pressed.
 
-local window_titlebar_panel_uid<const> = -1
-local window_content_panel_uid<const> = -2
-local window_title_uid<const> = -3
-local window_minimize_button_uid<const> = -4
-local window_maximize_button_uid<const> = -5
-local window_close_button_uid<const> = -6
-local window_resize_handle_uid<const> = -7
-local window_drag_grip_uid<const> = -8
+local window_titlebar_panel_uid<const> = -3
+local window_content_panel_uid<const> = -4
+local window_title_uid<const> = -5
+local window_minimize_button_uid<const> = -6
+local window_maximize_button_uid<const> = -7
+local window_close_button_uid<const> = -8
+local window_resize_handle_uid<const> = -9
+local window_drag_grip_uid<const> = -10
 
 local function window_draw_rotated_title(control, angle)
     local rectangle = control._render_rect

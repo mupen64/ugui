@@ -12,9 +12,9 @@
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
-local spinner_textbox_uid<const> = -1
-local spinner_button_1_uid<const> = -2
-local spinner_button_2_uid<const> = -3
+local spinner_textbox_uid<const> = -3
+local spinner_button_1_uid<const> = -4
+local spinner_button_2_uid<const> = -5
 
 local function initialize_spinner_data(control, data)
     data.value = control.value or 0

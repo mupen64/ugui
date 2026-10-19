@@ -40,14 +40,15 @@
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
 
 ---@class UguiControl
----@field public uid UID|ResolvedUID The control's local numeric identifier, unique among siblings and stable across frames. Ancestors scope its persistent state. Negative local IDs are reserved for built-in children, leaving non-negative sibling IDs available to callers. Resolved string IDs are reserved for library-owned controls.
+---@field public uid UID|ResolvedUID The control's local numeric identifier, unique among siblings and stable across frames. Ancestors scope its persistent state. Negative local IDs are reserved for built-in children (-1 and -2 for horizontal and vertical overflow scrollbars), leaving non-negative sibling IDs available to callers. Resolved string IDs are reserved for library-owned controls.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `control._render_rect` instead of `control.rectangle`.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `control._render_rect`.
 ---@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `control._render_rect` for absolute bounds.
 ---@field public hittestable boolean? Whether this control instance participates in hit-testing. Defaults to `true`, except controls with a different placement default, such as labels and panels. Set this to `true` or `false` to override the default.
 ---@field public styler_mixin any? An optional styler mixin table which can override specific styler parameters for this control. Inherited by children.
 ---@field public rectangle UguiRect The control's rectangle relative to its parent's origin. Top-level controls are relative to the scene origin.
----@field public clip_children boolean? Whether to clip child controls to this control's rectangle. Defaults to false.
+---@field public x_overflow UguiOverflow? Horizontal overflow behavior for child controls. Defaults to `ugui.overflow.visible`.
+---@field public y_overflow UguiOverflow? Vertical overflow behavior for child controls. Defaults to `ugui.overflow.visible`.
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables this control too.
 ---@field public tooltip string? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
@@ -66,5 +67,6 @@
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
 ---@field public _uid ResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
 ---@field public _render_rect UguiRect? **Internal, only use when authoring controls.** The control's effective rectangle.
+---@field private _overflow_scrollbar boolean? Whether this is a fixed overflow scrollbar child.
 
 ---The base class for all controls.

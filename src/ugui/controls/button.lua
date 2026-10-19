@@ -8,7 +8,7 @@
 ---@field public text RichText The text displayed on the button.
 ---A button which can be clicked.
 
-local button_label_uid<const> = -1
+local button_label_uid<const> = -3
 
 ---@param control Button
 ---@param data any
