@@ -14,18 +14,10 @@ jobs:
     runs-on: codeberg-tiny
 
     steps:
-      - name: Checkout main
+      - name: Checkout selected branch
         uses: https://data.forgejo.org/actions/checkout@v6
         with:
-          ref: main
           fetch-depth: 0
-
-      - name: Guard against non-main branches
-        run: |
-          if [[ "$(git rev-parse --abbrev-ref HEAD)" != "main" ]]; then
-            echo "❌ This workflow must be run from the main branch."
-            exit 1
-          fi
 
       - name: Build release artifacts
         run: |
