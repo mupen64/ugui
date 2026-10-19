@@ -6,8 +6,11 @@
 
 
 ---@alias UID number
----Unique identifier for a control. Must be unique within a frame.
---- UID `-1` is reserved for the global context menu.
+---Local identifier for a control. Must be unique among siblings and stable across frames.
+---Negative local IDs are reserved for controls owned by the library.
+
+---@alias ResolvedUID number|string
+---Internal identifier including the control's hierarchy.
 
 ---@class Environment
 ---@field public mouse_position { x: number, y: number } The mouse position.
@@ -93,15 +96,16 @@ ugui.get_visual_state = function(control)
         return ugui.visual_states.disabled
     end
 
-    if ugui.internal.clicked_control == control.uid then
+    local uid = control._uid or ugui.internal.resolve_uid(control.uid)
+    if ugui.internal.clicked_control == uid then
         return ugui.visual_states.active
     end
 
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == uid then
         return ugui.visual_states.active
     end
 
-    if ugui.internal.hovered_control == control.uid then
+    if ugui.internal.hovered_control == uid then
         return ugui.visual_states.hovered
     end
 
@@ -410,7 +414,7 @@ ugui.end_frame = function()
         current_painter:restore()
 
         if draw_start then
-            ugui.internal.record_control_draw_time(control.uid, draw_start)
+            ugui.internal.record_control_draw_time(control._uid, draw_start)
             ugui.internal.draw_debug_control_state(control)
         end
 

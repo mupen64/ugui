@@ -8,20 +8,12 @@
 ---@field public is_checked boolean? Whether the button is checked. If nil, the ToggleButton is considered unchecked.
 ---A button which can be toggled on and off.
 
-local function toggle_button_get_uids()
-    local n = 1
-
-    local label<const> = n
-    n = n + ugui.label_uids()
-
-    return {total = n, label = label}
-end
-local toggle_button_uids<const> = toggle_button_get_uids()
+local toggle_button_label_uid<const> = -1
 
 ---Gets the number of UID slots reserved by a ToggleButton.
 ---@return integer
 ugui.toggle_button_uids = function()
-    return toggle_button_uids.total
+    return 1
 end
 
 ---@param control ToggleButton
@@ -30,7 +22,7 @@ end
 local function toggle_button_get_return_value(control, data)
     data.is_checked = control.is_checked
 
-    local pressed = ugui.internal.clicked_control == control.uid
+    local pressed = ugui.internal.clicked_control == control._uid
 
     if pressed then
         data.is_checked = not data.is_checked
@@ -71,7 +63,7 @@ ugui.toggle_button = function(control, fn)
         end
 
         ugui.label({
-            uid = control.uid + toggle_button_uids.label,
+            uid = toggle_button_label_uid,
             text = control.text,
             color = ugui.standard_styler.params.button.text[visual_state],
             rectangle = {x = 0, y = 0, width = control.rectangle.width, height = control.rectangle.height},

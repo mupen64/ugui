@@ -8,28 +8,19 @@
 ---@field public text RichText The text displayed on the button.
 ---A button which can be clicked.
 
-local function button_get_uids()
-    local n = 1
-
-    local label<const> = n
-    n = n + ugui.label_uids()
-
-
-    return {total = n, label = label}
-end
-local button_uids<const> = button_get_uids()
+local button_label_uid<const> = -1
 
 ---Gets the number of UID slots reserved by a Button.
 ---@return integer
 ugui.button_uids = function()
-    return button_uids.total
+    return 1
 end
 
 ---@param control Button
 ---@param data any
 ---@return ControlReturnValue
 local function button_get_return_value(control, data)
-    local pressed = ugui.internal.clicked_control == control.uid
+    local pressed = ugui.internal.clicked_control == control._uid
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
 
@@ -58,7 +49,7 @@ ugui.button = function(control, fn)
     local result = ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
         ugui.label({
-            uid = control.uid + button_uids.label,
+            uid = button_label_uid,
             text = control.text,
             color = ugui.standard_styler.params.button.text[visual_state],
             rectangle = {x = 0, y = 0, width = control.rectangle.width, height = control.rectangle.height},

@@ -474,8 +474,54 @@ ugui.internal.foreach_scene_node = function(callback, reverse)
     return true
 end
 
----Finds a scene node by the UID of its control.
----@param uid UID?
+local function uid_segment(uid)
+    if type(uid) == 'string' then
+        return uid
+    end
+    local integer = math.tointeger(uid)
+    return integer and tostring(integer) or string.format('%.17g', uid)
+end
+
+---Resolves a local UID against the current scene parent. Strings are private, already-resolved IDs.
+---@param uid UID|ResolvedUID
+---@return ResolvedUID
+ugui.internal.resolve_uid = function(uid)
+    if type(uid) == 'string' then
+        return uid
+    end
+    ugui.internal.assert(type(uid) == 'number' and uid == uid and math.abs(uid) ~= math.huge,
+        'expected uid to be a finite number')
+    local parent = ugui.internal.current_parent
+    if not parent or parent == ugui.internal.scene_root then
+        return uid
+    end
+    return uid_segment(parent.control._uid) .. '/' .. uid_segment(uid)
+end
+
+---Resolves an owned local ID independently of the child's scene parent.
+---@param control UguiControl
+---@param slot integer
+---@return ResolvedUID
+ugui.internal.child_uid = function(control, slot)
+    local node = ugui.internal.scene_nodes_by_uid[control._uid]
+    local uid = node and node.control == control and control._uid or ugui.internal.resolve_uid(control.uid)
+    return uid_segment(uid) .. '/' .. tostring(slot)
+end
+
+---Tests ownership even for private controls reparented to the scene root, such as popups.
+---@param control UguiControl
+---@param uid ResolvedUID?
+---@return boolean
+ugui.internal.is_owned_uid = function(control, uid)
+    if uid == nil then
+        return false
+    end
+    local prefix = uid_segment(control._uid) .. '/-'
+    return uid == control._uid or uid_segment(uid):sub(1, #prefix) == prefix
+end
+
+---Finds a scene node by the resolved UID of its control.
+---@param uid ResolvedUID?
 ---@return SceneNode?
 ugui.internal.find_node = function(uid)
     if uid == nil then
@@ -552,7 +598,7 @@ end
 ---Recomputes a placed node and its descendants after a local rectangle changes.
 ---@param control UguiControl
 ugui.internal.update_render_rect = function(control)
-    local node = ugui.internal.find_node(control.uid)
+    local node = ugui.internal.find_node(control._uid)
     if not node then
         return
     end

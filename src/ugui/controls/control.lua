@@ -40,7 +40,7 @@
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
 
 ---@class UguiControl
----@field public uid UID The unique identifier of the control.
+---@field public uid UID|ResolvedUID The control's local numeric identifier, unique among siblings and stable across frames. Ancestors scope its persistent state. Negative local IDs are reserved for built-in children, leaving non-negative sibling IDs available to callers. Resolved string IDs are reserved for library-owned controls.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `control._render_rect` instead of `control.rectangle`.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `control._render_rect`.
 ---@field public get_return_value (fun(control: UguiControl, data: any): ControlReturnValue)? Computes the control's current return value and updates its data; use `control._render_rect` for absolute bounds.
@@ -64,6 +64,7 @@
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
+---@field public _uid ResolvedUID **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
 ---@field public _render_rect UguiRect **Internal, only use when authoring controls.** The control's effective rectangle.
 
 ---The base class for all controls.

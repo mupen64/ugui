@@ -1,3 +1,51 @@
+# 5.2.0
+
+### ✨ Features
+
+- Made UIDs sibling-scoped
+
+### ⛔ Breaking changes
+
+#### Negative UIDs disallowed
+
+Negative UIDs are now forbidden.
+
+If you were using negative UIDs, change them to positive values.
+
+This doesn't affect cases where you're authoring and control and using the internal API.
+
+### 💡 Tips
+
+#### Use sibling-scoped UIDs
+
+UIDs are no longer scene-global, but scoped to their siblings, thereby making the following pattern legal:
+
+```lua
+ugui.panel({ uid = 1 }, function()
+    ugui.button({ uid = 1 }) -- ✅ allowed and unique! :D
+end))
+```
+
+#### `ugui.<type>_uids()` functions no longer take parameters
+
+This only affects the `tabcontrol`, but it helps simplify your UID allocations.
+
+```diff
+local tabcontrol_items = { "Item A", "Item B" }
+
+local current_uid = 1
+
+local tabcontrol_uid = current_uid
+-current_uid = ugui.tabcontrol_uids(#tabcontrol_items)
++current_uid = ugui.tabcontrol_uids()
+
+local button_uid = current_uid
+current_uid = ugui.button_uids()
+
+ugui.tabcontrol({ uid = tabcontrol_uid, items = tabcontrol_items })
+ugui.button({ uid = button_uid })
+```
+
 # 5.1.0
 
 ### ✨ Features

@@ -103,9 +103,7 @@ ugui.internal.add_debug_overlay_controls = function()
                 frame = frame,
                 scale = scale,
                 grouping_button = grouping_button,
-                grouping_button_label = grouping_button + 1,
                 button = button,
-                button_label = button + 1,
             }
         end)
     end
@@ -396,7 +394,7 @@ ugui.internal.update_debug_frame_time = function(current_time)
 end
 
 ---Records time spent executing a control.
----@param uid UID The control's UID.
+---@param uid ResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before execution began.
 ugui.internal.record_control_execution_time = function(uid, start_time)
     if not ugui.DEBUG then
@@ -408,7 +406,7 @@ ugui.internal.record_control_execution_time = function(uid, start_time)
 end
 
 ---Records time spent drawing a control.
----@param uid UID The control's UID.
+---@param uid ResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before drawing began.
 ugui.internal.record_control_draw_time = function(uid, start_time)
     if not ugui.DEBUG then
@@ -428,7 +426,7 @@ ugui.internal.draw_debug_control_state = function(control)
 
     local p = ugui.internal.painter
     local render_rect = control._render_rect
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         local rectangle = {
             x = render_rect.x - 4,
             y = render_rect.y - 4,
@@ -439,7 +437,7 @@ ugui.internal.draw_debug_control_state = function(control)
         p:rect(ugui.internal.rect_to_painter_rect(rectangle))
         p:stroke('#000000', {width = 2})
     end
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == control._uid then
         local rectangle = {
             x = render_rect.x - 8,
             y = render_rect.y - 8,
@@ -469,12 +467,17 @@ ugui.internal.draw_debug_overlay = function()
     local debug_uids = ugui.internal.debug_overlay_control_uids
     local control_entries = {}
     ugui.internal.foreach_scene_node(function(node)
-        local uid = node.control.uid
-        local is_debug_control = debug_uids and
-            (uid == debug_uids.panel or uid == debug_uids.title or uid == debug_uids.frame
-                or uid == debug_uids.scale or uid == debug_uids.grouping_button
-                or uid == debug_uids.grouping_button_label or uid == debug_uids.button
-                or uid == debug_uids.button_label)
+        local uid = node.control._uid
+        local is_debug_control = false
+        ---@type SceneNode|SceneRoot?
+        local ancestor = node
+        while debug_uids and ancestor and ancestor ~= ugui.internal.scene_root do
+            if ancestor.control._uid == debug_uids.panel then
+                is_debug_control = true
+                break
+            end
+            ancestor = ancestor.parent
+        end
         if not is_debug_control then
             local timing = ugui.internal.average_debug_control_times[uid] or {}
             control_entries[#control_entries + 1] = {
@@ -562,7 +565,7 @@ ugui.internal.draw_debug_overlay = function()
 
         table.sort(entries, function(a, b)
             if a.type == b.type then
-                return (a.uid or 0) < (b.uid or 0)
+                return tostring(a.uid or 0) < tostring(b.uid or 0)
             end
             return a.type < b.type
         end)
@@ -614,14 +617,15 @@ ugui.internal.draw_debug_overlay = function()
             p:close_path()
 
             local color_index
-            if entry.uid then
+            if type(entry.uid) == 'number' then
                 color_index = (entry.uid % #palette) + 1
             else
-                local type_hash = 0
-                for i = 1, #entry.type do
-                    type_hash = (type_hash + string.byte(entry.type, i)) % #palette
+                local color_key = entry.uid or entry.type
+                local color_hash = 0
+                for i = 1, #color_key do
+                    color_hash = (color_hash + string.byte(color_key, i)) % #palette
                 end
-                color_index = type_hash + 1
+                color_index = color_hash + 1
             end
             local slice_hovered = mouse_distance <= radius and angle_from_start >= elapsed_angle
                 and angle_from_start < elapsed_angle + sweep
@@ -713,7 +717,7 @@ ugui.internal.draw_debug_overlay = function()
             if group_by_type then
                 control_label = string.format('%s (%d controls)', hovered_slice.type, hovered_slice.control_count)
             else
-                control_label = string.format('%s (%d)', hovered_slice.type, hovered_slice.uid)
+                control_label = string.format('%s (%s)', hovered_slice.type, tostring(hovered_slice.uid))
             end
             tooltip_text = string.format('%s\n%s: %.3f ms\n%.1f%% of total',
                 control_label, view, hovered_time * 1000, percentage)

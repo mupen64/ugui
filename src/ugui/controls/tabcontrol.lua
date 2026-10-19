@@ -13,11 +13,12 @@
 ---@field public selected_index integer The index of the selected tab.
 ---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
 
+local tabcontrol_content_panel_uid<const> = -1
+
 ---Gets the number of UID slots reserved by a TabControl.
----@param item_count integer The amount of items passed in to the TabControl.
 ---@return integer
-ugui.tabcontrol_uids = function(item_count)
-    return 1 + item_count * ugui.toggle_button_uids() + ugui.panel_uids()
+ugui.tabcontrol_uids = function()
+    return 1
 end
 
 local function initialize_tabcontrol_data(control, data)
@@ -47,7 +48,7 @@ ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     local selected_index = control.selected_index
     local content_rectangle
-    local current_uid = control.uid + 1
+    local current_uid = -2
 
     control.get_return_value = control.get_return_value or tabcontrol_get_return_value
     ugui.internal.control(control, 'tabcontrol', function()
@@ -89,7 +90,7 @@ ugui.tabcontrol = function(control, fn)
             end
 
             x = x + width + ugui.standard_styler.params.tabcontrol.gap_x
-            current_uid = current_uid + ugui.toggle_button_uids()
+            current_uid = current_uid - 1
         end
 
         local rail_size = ugui.standard_styler.params.tabcontrol.rail_size
@@ -101,11 +102,11 @@ ugui.tabcontrol = function(control, fn)
         }
 
         ugui.panel({
-            uid = control.uid + 1 + #control.items * ugui.toggle_button_uids(),
+            uid = tabcontrol_content_panel_uid,
             rectangle = content_rectangle,
         }, fn)
     end, initialize_tabcontrol_data)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
 
     if ugui.standard_styler.params.tabcontrol.draw_frame then
         local clone = ugui.internal.deep_clone(control)

@@ -28,13 +28,13 @@ local function scrollbar_get_return_value(control, data)
         and rectangle.width * control.ratio
         or rectangle.height * control.ratio
 
-    if ugui.internal.clicked_control == control.uid and ugui.internal.environment.shift then
+    if ugui.internal.clicked_control == control._uid and ugui.internal.environment.shift then
         local mouse_pos = ugui.internal.environment.mouse_position
         local current_pos = is_horizontal and (mouse_pos.x - rectangle.x) or (mouse_pos.y - rectangle.y)
         local track_length = (is_horizontal and rectangle.width or rectangle.height) - thumb_size
         data.value = ugui.internal.clamp(current_pos / track_length, 0, 1)
     else
-        if ugui.internal.mouse_captured_control == control.uid then
+        if ugui.internal.mouse_captured_control == control._uid then
             local mouse_pos = ugui.internal.environment.mouse_position
             local mouse_down = ugui.internal.mouse_down_position
 
@@ -68,7 +68,7 @@ end
 
 
 local scrollbar_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local rectangle = control._render_rect
     local is_horizontal = rectangle.width > rectangle.height
 

@@ -18,8 +18,8 @@
 ---@field public sorted_children SceneNode[]?
 
 ---@class ControlState
----@field public type string The type last used with this UID.
----@field public frame integer The most recent frame in which this UID was placed.
+---@field public type string The type last used with this resolved UID.
+---@field public frame integer The most recent frame in which this resolved UID was placed.
 
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
@@ -30,8 +30,8 @@ ugui.internal = {
     ---@type SceneRoot
     scene_root = {children = {}},
 
-    ---@type table<UID, SceneNode>
-    ---Current scene nodes indexed by their control UID.
+    ---@type table<ResolvedUID, SceneNode>
+    ---Current scene nodes indexed by their control's resolved UID.
     scene_nodes_by_uid = {},
 
     ---@type (SceneNode|SceneRoot)?
@@ -43,17 +43,17 @@ ugui.internal = {
     ---@type Painter
     painter = nil,
 
-    ---@type table<UID, ControlState>
+    ---@type table<ResolvedUID, ControlState>
     control_types = {},
 
     ---@type integer
     frame_index = 0,
 
-    ---@type table<UID, any>
+    ---@type table<ResolvedUID, any>
     ---Map of control UIDs to their data.
     control_data = {},
 
-    ---@type { owner_uid: UID, items: MenuItem[], position: UguiVector2, opened_frame: integer }?
+    ---@type { owner_uid: ResolvedUID, items: MenuItem[], position: UguiVector2, opened_frame: integer }?
     ---The single currently open control context menu.
     context_menu_state = nil,
 
@@ -66,11 +66,11 @@ ugui.internal = {
     ---Reserved UID for the global context menu control.
     context_menu_uid = -1,
 
-    ---@type table<UID, number>
+    ---@type table<ResolvedUID, number>
     ---Execution time, in seconds, accumulated for each control during the current frame.
     control_execution_times = {},
 
-    ---@type table<UID, number>
+    ---@type table<ResolvedUID, number>
     ---Draw time, in seconds, accumulated for each control during the current frame.
     control_draw_times = {},
 
@@ -87,27 +87,27 @@ ugui.internal = {
     -- The position of the mouse the last time the primary button was pressed.
     mouse_down_position = {x = 0, y = 0},
 
-    ---@type UID?
+    ---@type ResolvedUID?
     ---The control that was clicked this frame.
     clicked_control = nil,
 
-    ---@type UID?
+    ---@type ResolvedUID?
     ---The control that was double-clicked this frame.
     doubleclicked_control = nil,
 
-    ---@type UID?
+    ---@type ResolvedUID?
     ---The control that was triple-clicked this frame.
     tripleclicked_control = nil,
 
-    ---@type UID?
+    ---@type ResolvedUID?
     ---The control that is being hovered over.
     hovered_control = nil,
 
-    ---@type UID?
+    ---@type ResolvedUID?
     ---The control that is currently capturing mouse inputs.
     mouse_captured_control = nil,
 
-    ---@type UID?
+    ---@type ResolvedUID?
     ---The control that is currently capturing keyboard inputs. Synonymous to a "focused" control.
     keyboard_captured_control = nil,
 
@@ -147,11 +147,11 @@ ugui.internal = {
     ---Smoothed one-second rolling averages of end_frame section durations, in seconds.
     average_debug_end_frame_times = {},
 
-    ---@type { t: number, controls: table<UID, { execution_time: number, draw_time: number }> }[]
+    ---@type { t: number, controls: table<ResolvedUID, { execution_time: number, draw_time: number }> }[]
     ---Recent control timing samples used by the debug overlay.
     debug_control_time_samples = {},
 
-    ---@type table<UID, { execution_time: number, draw_time: number }>
+    ---@type table<ResolvedUID, { execution_time: number, draw_time: number }>
     ---Smoothed one-second rolling averages of per-control timings, in seconds.
     average_debug_control_times = {},
 
@@ -236,7 +236,7 @@ ugui.internal = {
             return false
         end
 
-        local node = ugui.internal.find_node(control.uid)
+        local node = ugui.internal.find_node(control._uid)
         if node then
             return node.is_enabled ~= false
         end
@@ -253,7 +253,7 @@ ugui.internal = {
         if not ugui.internal.is_control_enabled(control) then
             return false
         end
-        local node = ugui.internal.find_node(control.uid)
+        local node = ugui.internal.find_node(control._uid)
         if not node or not ugui.internal.hittest_node(point, node) then
             return false
         end
@@ -467,7 +467,7 @@ ugui.internal = {
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
                 if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
-                    ugui.internal.hovered_control = control.uid
+                    ugui.internal.hovered_control = control._uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
                         ugui.internal.hover_start_time = os.clock()
@@ -494,9 +494,9 @@ ugui.internal = {
 
                 local target = target_node and target_node.control
                 if target and target_node.is_enabled and type(target.context_menu) == 'table'
-                    and #target.context_menu > 0 and target.uid ~= ugui.internal.context_menu_uid then
+                    and #target.context_menu > 0 and target._uid ~= ugui.internal.context_menu_uid then
                     ugui.internal.context_menu_state = {
-                        owner_uid = target.uid,
+                        owner_uid = target._uid,
                         items = target.context_menu,
                         position = point,
                         opened_frame = ugui.internal.frame_index,
@@ -519,12 +519,12 @@ ugui.internal = {
 
         -- If we have a captured control, the hovered control must be locked to that as well.
         if mouse_captured_control ~= nil then
-            ugui.internal.hovered_control = mouse_captured_control.control.uid
+            ugui.internal.hovered_control = mouse_captured_control.control._uid
         end
 
         -- If the clicked control is disabled, we clear it now at the end of input processing, effectively "swallowing" the click.
         if clicked_control then
-            local clicked_node = ugui.internal.find_node(clicked_control.uid)
+            local clicked_node = ugui.internal.find_node(clicked_control._uid)
             if clicked_node and not clicked_node.is_enabled then
                 clicked_control = nil
             end
@@ -576,12 +576,12 @@ ugui.internal = {
             keyboard_captured_control = nil
         end
 
-        ugui.internal.mouse_captured_control = mouse_captured_control and mouse_captured_control.control.uid or nil
-        ugui.internal.keyboard_captured_control = keyboard_captured_control and keyboard_captured_control.control.uid or
+        ugui.internal.mouse_captured_control = mouse_captured_control and mouse_captured_control.control._uid or nil
+        ugui.internal.keyboard_captured_control = keyboard_captured_control and keyboard_captured_control.control._uid or
             nil
-        ugui.internal.clicked_control = clicked_control and clicked_control.uid or nil
-        ugui.internal.doubleclicked_control = doubleclicked_control and doubleclicked_control.uid or nil
-        ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control.uid or nil
+        ugui.internal.clicked_control = clicked_control and clicked_control._uid or nil
+        ugui.internal.doubleclicked_control = doubleclicked_control and doubleclicked_control._uid or nil
+        ugui.internal.tripleclicked_control = tripleclicked_control and tripleclicked_control._uid or nil
 
         local context_menu_state = ugui.internal.context_menu_state
         if context_menu_state and context_menu_state.opened_frame < ugui.internal.frame_index
@@ -599,7 +599,12 @@ ugui.internal = {
 ---@return ControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
-    if control.uid == ugui.internal.context_menu_uid and not ugui.internal.context_menu_placing then
+    local previous_node = ugui.internal.scene_nodes_by_uid[control._uid]
+    if previous_node and previous_node.control == control then
+        error('Attempted to show the same control table more than once in a frame; use a separate table for each placement.', 2)
+    end
+    control._uid = ugui.internal.resolve_uid(control.uid)
+    if control._uid == ugui.internal.context_menu_uid and not ugui.internal.context_menu_placing then
         error('UID -1 is reserved for the global context menu.', 2)
     end
 
@@ -611,14 +616,14 @@ local control_impl = function(control, control_type, fn, initialize_data)
     control._render_rect = render_rect
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
-    local is_new_control = ugui.internal.control_data[control.uid] == nil
+    local is_new_control = ugui.internal.control_data[control._uid] == nil
     if is_new_control then
-        ugui.internal.control_data[control.uid] = {
+        ugui.internal.control_data[control._uid] = {
             signal_change = ugui.signal_change_states.none,
         }
     end
 
-    local control_data = ugui.internal.control_data[control.uid]
+    local control_data = ugui.internal.control_data[control._uid]
     if is_new_control and initialize_data then
         initialize_data(control, control_data)
     end
@@ -628,14 +633,14 @@ local control_impl = function(control, control_type, fn, initialize_data)
         return_value = get_return_value(control, control_data)
     end
 
-    local stored_control_type = ugui.internal.control_types[control.uid]
+    local stored_control_type = ugui.internal.control_types[control._uid]
     if stored_control_type then
         if stored_control_type.frame == ugui.internal.frame_index then
             error(string.format(
-                'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
-                control.uid))
+                'Attempted to show a control with uid %s, which is already in use at this hierarchy level!',
+                control._uid))
         elseif stored_control_type.type ~= control_type then
-            error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
+            error(string.format('Attempted to reuse UID %s of %s for %s.', control._uid,
                 stored_control_type.type, control_type))
         end
     end
@@ -644,7 +649,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     return_value = get_return_value(control, control_data)
 
     if execution_start then
-        ugui.internal.record_control_execution_time(control.uid, execution_start)
+        ugui.internal.record_control_execution_time(control._uid, execution_start)
     end
 
     ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
@@ -660,8 +665,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
     }
     parent_node.children[#parent_node.children + 1] = scene_node
     parent_node.sorted_children = nil
-    ugui.internal.scene_nodes_by_uid[control.uid] = scene_node
-    ugui.internal.control_types[control.uid] = {
+    ugui.internal.scene_nodes_by_uid[control._uid] = scene_node
+    ugui.internal.control_types[control._uid] = {
         type = control_type,
         frame = ugui.internal.frame_index,
     }
@@ -678,8 +683,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     local context_menu_state = ugui.internal.context_menu_state
-    if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
-        and context_menu_state.owner_uid == control.uid then
+    if control._uid ~= ugui.internal.context_menu_uid and context_menu_state
+        and context_menu_state.owner_uid == control._uid then
         local items = control.context_menu
         if not ugui.internal.is_control_enabled(control) or type(items) ~= 'table' or #items == 0 then
             ugui.internal.context_menu_state = nil

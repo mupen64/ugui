@@ -12,26 +12,14 @@
 ---@field public is_horizontal boolean? Whether the increment buttons are stacked horizontally.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
-local function spinner_get_uids()
-    local n = 1
-
-    local textbox<const> = n
-    n = n + ugui.textbox_uids()
-
-    local button_1<const> = n
-    n = n + ugui.button_uids()
-
-    local button_2<const> = n
-    n = n + ugui.button_uids()
-
-    return {total = n, textbox = textbox, button_1 = button_1, button_2 = button_2}
-end
-local spinner_uids<const> = spinner_get_uids()
+local spinner_textbox_uid<const> = -1
+local spinner_button_1_uid<const> = -2
+local spinner_button_2_uid<const> = -3
 
 ---Gets the number of UID slots reserved by a Spinner.
 ---@return integer
 ugui.spinner_uids = function()
-    return spinner_uids.total
+    return 1
 end
 
 local function initialize_spinner_data(control, data)
@@ -67,10 +55,6 @@ ugui.spinner = function(control, fn)
         'expected is_horizontal to be boolean or nil')
     control.get_return_value = control.get_return_value or spinner_get_return_value
 
-    local textbox_uid<const> = control.uid + spinner_uids.textbox
-    local button_1_uid<const> = control.uid + spinner_uids.button_1
-    local button_2_uid<const> = control.uid + spinner_uids.button_2
-
     local increment = control.increment or 1
 
     local function clamp_value(candidate)
@@ -93,7 +77,7 @@ ugui.spinner = function(control, fn)
     local data
     local value
     local result = ugui.internal.control(control, 'spinner', function()
-        data = ugui.internal.control_data[control.uid]
+        data = ugui.internal.control_data[control._uid]
         value = data.value
 
         local textbox_rect = {
@@ -103,12 +87,12 @@ ugui.spinner = function(control, fn)
             height = control.rectangle.height,
         }
         local textbox_render_rect = ugui.internal.compute_render_rect({
-            uid = textbox_uid,
+            uid = spinner_textbox_uid,
             rectangle = textbox_rect,
         })
 
         local new_text = ugui.textbox({
-            uid = textbox_uid,
+            uid = spinner_textbox_uid,
             rectangle = textbox_rect,
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
@@ -122,7 +106,7 @@ ugui.spinner = function(control, fn)
 
         if ugui.internal.is_control_enabled(control)
             and (ugui.internal.point_in_rect(ugui.internal.environment.mouse_position, textbox_render_rect)
-                or ugui.internal.mouse_captured_control == textbox_uid)
+                or ugui.internal.mouse_captured_control == ugui.internal.child_uid(control, spinner_textbox_uid))
         then
             if ugui.internal.environment._scroll_delta.y ~= 0 then
                 value = clamp_value(value + increment * ugui.internal.environment._scroll_delta.y)
@@ -131,7 +115,7 @@ ugui.spinner = function(control, fn)
 
         if control.is_horizontal then
             if ugui.button({
-                    uid = button_1_uid,
+                    uid = spinner_button_1_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.minimum_value),
                     opacity = control.opacity,
                     rectangle = {
@@ -147,7 +131,7 @@ ugui.spinner = function(control, fn)
             end
 
             if ugui.button({
-                    uid = button_2_uid,
+                    uid = spinner_button_2_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.maximum_value),
                     opacity = control.opacity,
                     rectangle = {
@@ -163,7 +147,7 @@ ugui.spinner = function(control, fn)
             end
         else
             if ugui.button({
-                    uid = button_1_uid,
+                    uid = spinner_button_1_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.maximum_value),
                     opacity = control.opacity,
                     rectangle = {
@@ -179,7 +163,7 @@ ugui.spinner = function(control, fn)
             end
 
             if ugui.button({
-                    uid = button_2_uid,
+                    uid = spinner_button_2_uid,
                     is_enabled = ugui.internal.is_control_enabled(control) and not (value == control.minimum_value),
                     opacity = control.opacity,
                     rectangle = {

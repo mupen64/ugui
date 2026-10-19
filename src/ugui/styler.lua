@@ -724,7 +724,7 @@ ugui.standard_styler = {
     ---@param rectangle UguiRect The list item's bounds.
     draw_list = function(control, rectangle)
         local visual_state = ugui.get_visual_state(control)
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
 
         ugui.standard_styler.draw_list_frame(rectangle, visual_state)
 
@@ -853,7 +853,7 @@ ugui.standard_styler = {
         local visual_state = ugui.get_visual_state(control)
         ugui.standard_styler.draw_menu_frame(rectangle, visual_state)
         if hovered_index == nil then
-            hovered_index = ugui.internal.control_data[control.uid].hovered_index
+            hovered_index = ugui.internal.control_data[control._uid].hovered_index
         end
 
         local y = rectangle.y
@@ -970,13 +970,13 @@ ugui.standard_styler = {
     ---@param control TextBox The control table.
     ---@param visual_state VisualState The visual state.
     draw_textbox = function(control, visual_state)
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local rectangle = control._render_rect
         local text<const> = data.text
         local scroll_offset = data.scroll_offset
         local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)
 
-        local keyboard_captured = ugui.internal.keyboard_captured_control == control.uid
+        local keyboard_captured = ugui.internal.keyboard_captured_control == control._uid
 
         local p = ugui.internal.painter
         p:save()
@@ -1242,9 +1242,9 @@ ugui.standard_styler = {
     draw_trackbar = function(control)
         local rectangle = control._render_rect
         local visual_state = ugui.get_visual_state(control)
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
 
-        if ugui.internal.mouse_captured_control == control.uid and ugui.internal.is_control_enabled(control) then
+        if ugui.internal.mouse_captured_control == control._uid and ugui.internal.is_control_enabled(control) then
             visual_state = ugui.visual_states.active
         end
 

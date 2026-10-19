@@ -25,46 +25,14 @@
 ---@field public maximized boolean? Whether the maximize button was pressed.
 ---@field public closed boolean? Whether the close button was pressed.
 
-local function window_get_uids()
-    local n = 1
-
-    local titlebar_panel<const> = n
-    n = n + ugui.panel_uids()
-
-    local content_panel<const> = n
-    n = n + ugui.panel_uids()
-
-    local title<const> = n
-    n = n + ugui.label_uids()
-
-    local minimize_button<const> = n
-    n = n + ugui.button_uids()
-
-    local maximize_button<const> = n
-    n = n + ugui.button_uids()
-
-    local close_button<const> = n
-    n = n + ugui.button_uids()
-
-    local resize_handle<const> = n
-    n = n + ugui.panel_uids()
-
-    local drag_grip<const> = n
-    n = n + ugui.label_uids()
-
-    return {
-        total = n,
-        titlebar_panel = titlebar_panel,
-        content_panel = content_panel,
-        title = title,
-        minimize_button = minimize_button,
-        maximize_button = maximize_button,
-        close_button = close_button,
-        resize_handle = resize_handle,
-        drag_grip = drag_grip,
-    }
-end
-local window_uids<const> = window_get_uids()
+local window_titlebar_panel_uid<const> = -1
+local window_content_panel_uid<const> = -2
+local window_title_uid<const> = -3
+local window_minimize_button_uid<const> = -4
+local window_maximize_button_uid<const> = -5
+local window_close_button_uid<const> = -6
+local window_resize_handle_uid<const> = -7
+local window_drag_grip_uid<const> = -8
 
 local function window_draw_rotated_title(control, angle)
     local rectangle = control._render_rect
@@ -102,7 +70,7 @@ end
 ---Gets the number of UID slots reserved by a Window.
 ---@return integer
 ugui.window_uids = function()
-    return window_uids.total
+    return 1
 end
 
 ---Places a Window.
@@ -159,21 +127,21 @@ ugui.window = function(control, fn)
 
     if control.minimizable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
-            uid = window_uids.minimize_button,
+            uid = window_minimize_button_uid,
             text = '[icon:minimize]',
             action = 'minimize',
         }
     end
     if control.maximizable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
-            uid = window_uids.maximize_button,
+            uid = window_maximize_button_uid,
             text = '[icon:maximize]',
             action = 'maximize',
         }
     end
     if control.closable ~= false then
         titlebar_buttons[#titlebar_buttons + 1] = {
-            uid = window_uids.close_button,
+            uid = window_close_button_uid,
             text = '[icon:close]',
             action = 'close',
         }
@@ -191,7 +159,7 @@ ugui.window = function(control, fn)
 
     local result = ugui.internal.control(control, 'window', function()
         ugui.panel({
-            uid = control.uid + window_uids.titlebar_panel,
+            uid = window_titlebar_panel_uid,
             rectangle = titlebar_rectangle,
             fill = ugui.standard_styler.params.button.back[ugui.visual_states.normal],
             stroke = ugui.standard_styler.params.button.border[ugui.visual_states.normal],
@@ -202,7 +170,7 @@ ugui.window = function(control, fn)
             local title_start = 8
             if control.draggable ~= false then
                 ugui.label({
-                    uid = control.uid + window_uids.drag_grip,
+                    uid = window_drag_grip_uid,
                     rectangle = vertical_titlebar
                         and {x = 0, y = 6, width = titlebar_size, height = 12}
                         or {x = 6, y = 0, width = 12, height = titlebar_size},
@@ -214,7 +182,7 @@ ugui.window = function(control, fn)
             end
 
             local title_label = {
-                uid = control.uid + window_uids.title,
+                uid = window_title_uid,
                 rectangle = vertical_titlebar and {
                     x = 0,
                     y = title_start,
@@ -258,7 +226,7 @@ ugui.window = function(control, fn)
                     height = titlebar_size,
                 }
                 local pressed = ugui.button({
-                    uid = control.uid + button.uid,
+                    uid = button.uid,
                     rectangle = button_rectangle,
                     text = button.text,
                     is_enabled = is_enabled,
@@ -275,14 +243,14 @@ ugui.window = function(control, fn)
         end)
 
         ugui.panel({
-            uid = control.uid + window_uids.content_panel,
+            uid = window_content_panel_uid,
             rectangle = content_rectangle,
             opacity = control.opacity,
         }, fn)
 
         if control.resizable ~= false then
             ugui.panel({
-                uid = control.uid + window_uids.resize_handle,
+                uid = window_resize_handle_uid,
                 rectangle = {
                     x = rectangle.width - resize_handle_size,
                     y = rectangle.height - resize_handle_size,
@@ -296,9 +264,9 @@ ugui.window = function(control, fn)
         end
     end)
 
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local dragging = control.draggable ~= false
-        and ugui.internal.mouse_captured_control == control.uid + window_uids.titlebar_panel
+        and ugui.internal.mouse_captured_control == ugui.internal.child_uid(control, window_titlebar_panel_uid)
     local new_position
 
     if dragging then
@@ -329,7 +297,7 @@ ugui.window = function(control, fn)
     end
 
     local resizing = control.resizable ~= false
-        and ugui.internal.mouse_captured_control == control.uid + window_uids.resize_handle
+        and ugui.internal.mouse_captured_control == ugui.internal.child_uid(control, window_resize_handle_uid)
     local minimum_width = vertical_titlebar and math.max(1, titlebar_size) or 1
     local minimum_height = vertical_titlebar and 1 or math.max(1, titlebar_size)
     local new_size

@@ -10,20 +10,12 @@
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
-local function numberbox_get_uids()
-    local n = 1
-
-    local button_1<const> = n
-    n = n + ugui.button_uids()
-
-    return {total = n, button_1 = button_1}
-end
-local numberbox_uids<const> = numberbox_get_uids()
+local numberbox_button_1_uid<const> = -1
 
 ---Gets the number of UID slots reserved by a NumberBox.
 ---@return integer
 ugui.numberbox_uids = function()
-    return numberbox_uids.total
+    return 1
 end
 
 local function initialize_numberbox_data(control, data)
@@ -73,12 +65,12 @@ local function numberbox_get_return_value(control, data)
             ugui.internal.get_digit(data.value, control.places, index) + value, index)
     end
 
-    if ugui.internal.clicked_control == control.uid then
+    if ugui.internal.clicked_control == control._uid then
         data.caret_index = get_caret_index_at_relative_x(ugui.internal.environment.mouse_position.x -
             rectangle.x)
     end
 
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         -- handle number key press
         for i = 1, #ugui.internal.environment.key_events do
             local e = ugui.internal.environment.key_events[i]
@@ -143,7 +135,7 @@ end
 
 
 local numberbox_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local rectangle = control._render_rect
     local font_size = ugui.standard_styler.params.font_size * ugui.standard_styler.params.numberbox.font_scale
     local font_name = ugui.standard_styler.params.monospace_font_name
@@ -151,7 +143,7 @@ local numberbox_draw = function(control)
     local p = ugui.internal.painter
 
     local visual_state = ugui.get_visual_state(control)
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         visual_state = ugui.visual_states.active
     end
     ugui.standard_styler.draw_edit_frame(control, rectangle, visual_state)
@@ -198,7 +190,7 @@ local numberbox_draw = function(control)
         height = rectangle.height,
     }
 
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
         local selection_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.numberbox.selection)
@@ -226,7 +218,7 @@ ugui.numberbox = function(control, fn)
     control.draw = control.draw or numberbox_draw
     control.get_return_value = control.get_return_value or numberbox_get_return_value
     local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
 
     if control.show_negative then
         local negative_button_size = control.rectangle.width / 8
@@ -239,7 +231,7 @@ ugui.numberbox = function(control, fn)
         }
 
         if ugui.button({
-                uid = control.uid + numberbox_uids.button_1,
+                uid = ugui.internal.child_uid(control, numberbox_button_1_uid),
                 is_enabled = ugui.internal.is_control_enabled(control),
                 opacity = control.opacity,
                 rectangle = {

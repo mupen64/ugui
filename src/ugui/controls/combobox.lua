@@ -10,39 +10,16 @@
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
 ---A combobox which allows the user to choose from a list of items.
 
-local function combobox_get_uids()
-    local n = 1
-
-    local textbox<const> = n
-    n = n + ugui.textbox_uids()
-
-    local button<const> = n
-    n = n + ugui.button_uids()
-
-    local listbox<const> = n
-    n = n + ugui.listbox_uids()
-
-    local label_text<const> = n
-    n = n + ugui.label_uids()
-
-    local label_icon<const> = n
-    n = n + ugui.label_uids()
-
-    return {
-        total = n,
-        textbox = textbox,
-        button = button,
-        listbox = listbox,
-        label_text = label_text,
-        label_icon = label_icon,
-    }
-end
-local combobox_uids<const> = combobox_get_uids()
+local combobox_textbox_uid<const> = -1
+local combobox_button_uid<const> = -2
+local combobox_listbox_uid<const> = -3
+local combobox_label_text_uid<const> = -4
+local combobox_label_icon_uid<const> = -5
 
 ---Gets the number of UID slots reserved by a ComboBox.
 ---@return integer
 ugui.combobox_uids = function()
-    return combobox_uids.total
+    return 1
 end
 
 local function initialize_combobox_data(control, data)
@@ -62,7 +39,7 @@ local function combobox_get_return_value(control, data)
     end
 
     -- Only toggle on click if NOT editable (editable mode handles this via the button)
-    if not control.editable and ugui.internal.clicked_control == control.uid then
+    if not control.editable and ugui.internal.clicked_control == control._uid then
         data.open = not data.open
     end
 
@@ -88,7 +65,7 @@ end
 
 local combobox_draw = function(control)
     local visual_state = ugui.get_visual_state(control)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
 
     if visual_state ~= ugui.visual_states.disabled and data.open then
         visual_state = ugui.visual_states.active
@@ -110,19 +87,11 @@ ugui.combobox = function(control, fn)
         'expected selected_index to be number or nil')
     control.draw = control.draw or combobox_draw
 
-    local textbox_uid<const> = control.uid + combobox_uids.textbox
-    local button_uid<const> = control.uid + combobox_uids.button
-    local listbox_uid<const> = control.uid + combobox_uids.listbox
-    local label_text_uid<const> = control.uid + combobox_uids.label_text
-    local label_icon_uid<const> = control.uid + combobox_uids.label_icon
-
-    local highest_owned_uid<const> = control.uid + combobox_uids.total - 1
-
     local button_size<const> = 30
     control.get_return_value = control.get_return_value or combobox_get_return_value
     local result = ugui.internal.control(control, 'combobox', function()
         local visual_state = ugui.get_visual_state(control)
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         if data.open and control.is_enabled ~= false then
             visual_state = ugui.visual_states.active
         end
@@ -136,7 +105,7 @@ ugui.combobox = function(control, fn)
         local icon_size = ugui.standard_styler.params.icon_size
 
         ugui.label({
-            uid = label_text_uid,
+            uid = combobox_label_text_uid,
             rectangle = {
                 x = padding * 2,
                 y = 0,
@@ -151,7 +120,7 @@ ugui.combobox = function(control, fn)
             clip = true,
         })
         ugui.label({
-            uid = label_icon_uid,
+            uid = combobox_label_icon_uid,
             rectangle = {
                 x = control.rectangle.width - icon_size - padding * 2,
                 y = 0,
@@ -168,14 +137,14 @@ ugui.combobox = function(control, fn)
             fn()
         end
     end, initialize_combobox_data)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
 
 
     if control.editable then
         local selected_index = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
         local current_text = (data.search_text or control.items[selected_index]) or ''
         local search_text = ugui.textbox({
-            uid = textbox_uid,
+            uid = ugui.internal.child_uid(control, combobox_textbox_uid),
             rectangle = {
                 x = control.rectangle.x,
                 y = control.rectangle.y,
@@ -188,7 +157,7 @@ ugui.combobox = function(control, fn)
         })
 
         if ugui.button({
-                uid = button_uid,
+                uid = ugui.internal.child_uid(control, combobox_button_uid),
                 rectangle = {
                     x = control.rectangle.x + control.rectangle.width - button_size,
                     y = control.rectangle.y,
@@ -263,6 +232,7 @@ ugui.combobox = function(control, fn)
         }
 
         -- HACK: Parent the listbox to the scene root to avoid drawing priority issues
+        local listbox_uid<const> = ugui.internal.child_uid(control, combobox_listbox_uid)
         local listbox = {
             uid = listbox_uid,
             rectangle = list_rect,
@@ -284,10 +254,7 @@ ugui.combobox = function(control, fn)
 
         local enter_pressed = false
         -- allow confirming the selection with return when any of the owned controls captures keyboard input
-        if ugui.internal.keyboard_captured_control ~= nil
-            and ugui.internal.keyboard_captured_control >= control.uid
-            and ugui.internal.keyboard_captured_control <= highest_owned_uid
-        then
+        if ugui.internal.is_owned_uid(control, ugui.internal.keyboard_captured_control) then
             for i = 1, #ugui.internal.environment.key_events do
                 local e = ugui.internal.environment.key_events[i]
                 if e.keycode2 == Mupen.keycode.SDLK_RETURN and e.pressed then
@@ -302,7 +269,7 @@ ugui.combobox = function(control, fn)
         local clicked_outside =
             ugui.internal.is_mouse_just_down()
             and ugui.internal.hovered_control ~= nil
-            and (ugui.internal.hovered_control < control.uid or ugui.internal.hovered_control > highest_owned_uid)
+            and not ugui.internal.is_owned_uid(control, ugui.internal.hovered_control)
 
         if enter_pressed or released_inside or clicked_outside then
             data.open = false

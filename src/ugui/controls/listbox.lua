@@ -13,23 +13,13 @@
 ---If the items don't fit in the control's bounds horizontally, horizontal scrolling will be enabled if horizontal_scroll is true.
 ---The `rectangle` field might be mutated to accommodate the scrollbars.
 
-local function listbox_get_uids()
-    local n = 1
-
-    local scrollbar_1<const> = n
-    n = n + ugui.scrollbar_uids()
-
-    local scrollbar_2<const> = n
-    n = n + ugui.scrollbar_uids()
-
-    return {total = n, scrollbar_1 = scrollbar_1, scrollbar_2 = scrollbar_2}
-end
-local listbox_uids<const> = listbox_get_uids()
+local listbox_scrollbar_1_uid<const> = -1
+local listbox_scrollbar_2_uid<const> = -2
 
 ---Gets the number of UID slots reserved by a ListBox.
 ---@return integer
 ugui.listbox_uids = function()
-    return listbox_uids.total
+    return 1
 end
 
 local function initialize_listbox_data(control, data)
@@ -71,9 +61,9 @@ local function listbox_get_return_value(control, data)
     -- FIXME: This is pretty weird... we should have a mechanism at the ugui core level for this
     local can_mouse_scroll = false
     if ugui.internal.mouse_captured_control == nil then
-        can_mouse_scroll = ugui.internal.hovered_control == control.uid
+        can_mouse_scroll = ugui.internal.hovered_control == control._uid
     end
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == control._uid then
         can_mouse_scroll = true
     end
 
@@ -106,7 +96,7 @@ local function listbox_get_return_value(control, data)
         end
     end
 
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == control._uid then
         local relative_y = ugui.internal.environment.mouse_position.y - rectangle.y
         local new_index = index_from_y(relative_y)
         data.selected_index = new_index
@@ -128,7 +118,7 @@ local function listbox_get_return_value(control, data)
         data.scroll_y = data.scroll_y - ugui.internal.environment._scroll_delta.y * one_item_scroll_y
     end
 
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         for i = 1, #ugui.internal.environment.key_events do
             local e = ugui.internal.environment.key_events[i]
             if not e.keycode2 or not e.pressed then
@@ -215,14 +205,11 @@ ugui.listbox = function(control, fn)
 
     control.get_return_value = control.get_return_value or listbox_get_return_value
     local result = ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
-    local data = ugui.internal.control_data[control.uid]
-
-    local scrollbar_1_uid<const> = control.uid + listbox_uids.scrollbar_1
-    local scrollbar_2_uid<const> = control.uid + listbox_uids.scrollbar_2
+    local data = ugui.internal.control_data[control._uid]
 
     if x_overflow then
         data.scroll_x = ugui.scrollbar({
-            uid = scrollbar_1_uid,
+            uid = ugui.internal.child_uid(control, listbox_scrollbar_1_uid),
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             rectangle = {
@@ -239,7 +226,7 @@ ugui.listbox = function(control, fn)
 
     if y_overflow then
         data.scroll_y = ugui.scrollbar({
-            uid = scrollbar_2_uid,
+            uid = ugui.internal.child_uid(control, listbox_scrollbar_2_uid),
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
             rectangle = {

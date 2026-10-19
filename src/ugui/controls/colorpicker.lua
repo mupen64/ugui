@@ -89,7 +89,7 @@ local function colorpicker_get_return_value(control, data)
     local square, band = colorpicker_get_geometry(control._render_rect, band_position)
 
     local selection_changed = false
-    if ugui.internal.clicked_control == control.uid then
+    if ugui.internal.clicked_control == control._uid then
         local mouse_down_position = ugui.internal.mouse_down_position
         if shape == 'circle' then
             if square.width > 0 and ugui.internal.point_in_circle(mouse_down_position, square) then
@@ -108,7 +108,7 @@ local function colorpicker_get_return_value(control, data)
         end
     end
 
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == control._uid then
         local mouse_position = ugui.internal.environment.mouse_position
         if data.drag_mode == 'circle' and square.width > 0 then
             local center_x = square.x + square.width / 2
@@ -154,16 +154,16 @@ local function colorpicker_get_return_value(control, data)
 
     local mouse_position = ugui.internal.environment.mouse_position
     local circle_is_active = shape == 'circle' and (
-        ugui.internal.mouse_captured_control == control.uid and data.drag_mode == 'circle' or
-        ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
+        ugui.internal.mouse_captured_control == control._uid and data.drag_mode == 'circle' or
+        ugui.internal.mouse_captured_control ~= control._uid and ugui.internal.hovered_control == control._uid and
         ugui.internal.point_in_circle(mouse_position, square))
     local band_is_active = band.width > 0 and band.height > 0 and (
-        ugui.internal.mouse_captured_control == control.uid and
+        ugui.internal.mouse_captured_control == control._uid and
         (data.drag_mode == 'band' or data.drag_mode == 'value') or
-        ugui.internal.mouse_captured_control ~= control.uid and ugui.internal.hovered_control == control.uid and
+        ugui.internal.mouse_captured_control ~= control._uid and ugui.internal.hovered_control == control._uid and
         ugui.internal.point_in_rect(mouse_position, band))
 
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         for i = 1, #ugui.internal.environment.key_events do
             local event = ugui.internal.environment.key_events[i]
             if event.keycode2 and event.pressed then
@@ -247,7 +247,7 @@ local function colorpicker_get_return_value(control, data)
         end
     end
 
-    if ugui.internal.hovered_control == control.uid and ugui.internal.is_control_enabled(control) then
+    if ugui.internal.hovered_control == control._uid and ugui.internal.is_control_enabled(control) then
         local scroll_delta = ugui.internal.environment._scroll_delta.y
         if scroll_delta ~= 0 then
             local nudge = scroll_delta * 0.01

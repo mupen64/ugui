@@ -101,7 +101,7 @@ end
 ---@param point UguiVector2
 ---@return boolean
 local function menu_hittest(control, point)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local hovered_path = data and data.hovered_path or {}
     local visible_menus = menu_get_visible(control, hovered_path)
     for i = 1, #visible_menus do
@@ -165,7 +165,7 @@ local function menu_get_return_value(control, data)
         end
     end
 
-    if ugui.internal.clicked_control == control.uid and hovered_menu and hovered_item_index then
+    if ugui.internal.clicked_control == control._uid and hovered_menu and hovered_item_index then
         local item = hovered_menu.items[hovered_item_index]
         if item.enabled ~= false and (not item.items or #item.items == 0) then
             result.item = item
@@ -185,7 +185,7 @@ local function menu_get_return_value(control, data)
 end
 
 local menu_draw = function(control)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
     for i = 1, #visible_menus do
         local menu = visible_menus[i]

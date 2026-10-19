@@ -97,14 +97,14 @@ local function textbox_get_return_value(control, data)
     local scroll_width<const> = math.max(0, visible_width - 1) -- Leave room for the caret stroke.
     local font_name<const> = ugui.standard_styler.params.font_name
     local font_size<const> = ugui.standard_styler.params.font_size
-    local clicked<const> = ugui.internal.clicked_control == control.uid
-    local double_clicked<const> = ugui.internal.doubleclicked_control == control.uid
-    local triple_clicked<const> = ugui.internal.tripleclicked_control == control.uid
+    local clicked<const> = ugui.internal.clicked_control == control._uid
+    local double_clicked<const> = ugui.internal.doubleclicked_control == control._uid
+    local triple_clicked<const> = ugui.internal.tripleclicked_control == control._uid
     local mouse_position<const> = ugui.internal.environment.mouse_position
     local mouse_down_position<const> = ugui.internal.mouse_down_position
     local mouse_moved_since_press<const> = mouse_position.x ~= mouse_down_position.x or
         mouse_position.y ~= mouse_down_position.y
-    local dragging<const> = ugui.internal.mouse_captured_control == control.uid and mouse_moved_since_press and
+    local dragging<const> = ugui.internal.mouse_captured_control == control._uid and mouse_moved_since_press and
         data.selection_mode ~= 'all' and not clicked and not triple_clicked
     local scroll_target = data.caret_index
     if data.last_changed_anchor == 'selection_start' then
@@ -117,7 +117,7 @@ local function textbox_get_return_value(control, data)
         scroll_state.width ~= scroll_width or scroll_state.font_name ~= font_name or
         scroll_state.font_size ~= font_size or scroll_state.target ~= scroll_target or
         scroll_state.offset ~= data.scroll_offset
-    local keyboard_input<const> = ugui.internal.keyboard_captured_control == control.uid and
+    local keyboard_input<const> = ugui.internal.keyboard_captured_control == control._uid and
         #ugui.internal.environment.key_events > 0
 
     -- Idle frames need no text shaping, measurement, or mouse hit-testing.
@@ -242,7 +242,7 @@ local function textbox_get_return_value(control, data)
     end
 
     -- If we're capturing the keyboard, we process all the key presses.
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         for i = 1, #ugui.internal.environment.key_events do
             local e = ugui.internal.environment.key_events[i]
             local before_edit<const> = {
@@ -502,7 +502,7 @@ local textbox_draw = function(control)
     local rectangle = control._render_rect
 
     -- Special case: if we're capturing the keyboard, we consider ourselves "active"
-    if ugui.internal.keyboard_captured_control == control.uid then
+    if ugui.internal.keyboard_captured_control == control._uid then
         visual_state = ugui.visual_states.active
     end
 
