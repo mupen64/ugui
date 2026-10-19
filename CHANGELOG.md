@@ -4,6 +4,10 @@
 
 - Made UIDs sibling-scoped
 
+### 🐞 Bugfixes
+
+- Fixed type checking for `UguiControl`
+
 ### ⛔ Breaking changes
 
 #### `ugui.<type>_uids()` functions removed

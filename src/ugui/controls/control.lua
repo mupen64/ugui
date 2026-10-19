@@ -64,7 +64,7 @@
 ---@field public background_size UguiBackgroundSize? Background image dimensions in pixels, `"auto"`, `"cover"`, or `"contain"`. Requires `background_image`.
 ---@field public background_nineslice_source PainterRect? Source rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_center`.
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
----@field public _uid ResolvedUID **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
----@field public _render_rect UguiRect **Internal, only use when authoring controls.** The control's effective rectangle.
+---@field public _uid ResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
+---@field public _render_rect UguiRect? **Internal, only use when authoring controls.** The control's effective rectangle.
 
 ---The base class for all controls.
