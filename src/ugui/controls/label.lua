@@ -16,13 +16,6 @@
 ---@field public fit boolean? Whether the text is scaled to fit the control rectangle. If `nil`, false is assumed.
 ---A label that contains text.
 
----Gets the number of UID slots reserved by a Label.
----@return integer
-ugui.label_uids = function()
-    return 1
-end
-
-
 local label_draw = function(control)
     ugui.standard_styler.draw_rich_text({
         rectangle = control._render_rect,

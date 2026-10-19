@@ -16,12 +16,6 @@
 local listbox_scrollbar_1_uid<const> = -1
 local listbox_scrollbar_2_uid<const> = -2
 
----Gets the number of UID slots reserved by a ListBox.
----@return integer
-ugui.listbox_uids = function()
-    return 1
-end
-
 local function initialize_listbox_data(control, data)
     if data.scroll_x == nil then
         data.scroll_x = 0

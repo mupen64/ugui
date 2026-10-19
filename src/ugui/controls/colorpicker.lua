@@ -10,12 +10,6 @@
 ---@field public band_position "right"|"top"|"left"|"bottom"|"none"? Where the hue/value band is placed. Defaults to "right".
 ---A color picker with either a square saturation/value field and hue band, or a circular hue/saturation picker with a value band.
 
----Gets the number of UID slots reserved by a ColorPicker.
----@return integer
-ugui.colorpicker_uids = function()
-    return 1
-end
-
 local valid_band_positions = {right = true, top = true, left = true, bottom = true, none = true}
 local valid_shapes = {square = true, circle = true}
 

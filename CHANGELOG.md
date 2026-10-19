@@ -6,6 +6,12 @@
 
 ### ⛔ Breaking changes
 
+#### `ugui.<type>_uids()` functions removed
+
+These functions have been removed.
+
+All controls now consume only one (1) UID slot, which greatly simplifies UID accounting.
+
 #### Negative UIDs disallowed
 
 Negative UIDs are now forbidden.
@@ -23,27 +29,13 @@ UIDs are no longer scene-global, but scoped to their siblings, thereby making th
 ```lua
 ugui.panel({ uid = 1 }, function()
     ugui.button({ uid = 1 }) -- ✅ allowed and unique! :D
+    ugui.button({ uid = 2 }) -- ✅ allowed and unique! :D
 end))
-```
 
-#### `ugui.<type>_uids()` functions no longer take parameters
-
-This only affects the `tabcontrol`, but it helps simplify your UID allocations.
-
-```diff
-local tabcontrol_items = { "Item A", "Item B" }
-
-local current_uid = 1
-
-local tabcontrol_uid = current_uid
--current_uid = ugui.tabcontrol_uids(#tabcontrol_items)
-+current_uid = ugui.tabcontrol_uids()
-
-local button_uid = current_uid
-current_uid = ugui.button_uids()
-
-ugui.tabcontrol({ uid = tabcontrol_uid, items = tabcontrol_items })
-ugui.button({ uid = button_uid })
+ugui.panel({ uid = 2 }, function()
+    ugui.button({ uid = 1 }) -- ✅ allowed and unique! :D
+    ugui.button({ uid = 2 }) -- ✅ allowed and unique! :D
+end))
 ```
 
 # 5.1.0

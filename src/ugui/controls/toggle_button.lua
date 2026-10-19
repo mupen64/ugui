@@ -10,12 +10,6 @@
 
 local toggle_button_label_uid<const> = -1
 
----Gets the number of UID slots reserved by a ToggleButton.
----@return integer
-ugui.toggle_button_uids = function()
-    return 1
-end
-
 ---@param control ToggleButton
 ---@param data any
 ---@return ControlReturnValue

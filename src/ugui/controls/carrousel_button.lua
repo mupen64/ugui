@@ -14,12 +14,6 @@ local carrousel_button_label_left_uid<const> = -1
 local carrousel_button_label_text_uid<const> = -2
 local carrousel_button_label_right_uid<const> = -3
 
----Gets the number of UID slots reserved by a CarrouselButton.
----@return integer
-ugui.carrousel_button_uids = function()
-    return 1
-end
-
 ---@param control CarrouselButton
 ---@param data any
 ---@return ControlReturnValue

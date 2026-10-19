@@ -12,12 +12,6 @@
 
 local numberbox_button_1_uid<const> = -1
 
----Gets the number of UID slots reserved by a NumberBox.
----@return integer
-ugui.numberbox_uids = function()
-    return 1
-end
-
 local function initialize_numberbox_data(control, data)
     data.caret_index = 1
 end

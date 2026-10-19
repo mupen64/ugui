@@ -91,12 +91,12 @@ ugui.internal.add_debug_overlay_controls = function()
 
     if not ugui.internal.debug_overlay_control_uids then
         ugui.internal.debug_overlay_control_uids = debug_uid_provider.allocate_once('DebugOverlay', function(enum_next)
-            local panel = enum_next(ugui.panel_uids())
-            local title = enum_next(ugui.label_uids())
-            local frame = enum_next(ugui.label_uids())
-            local scale = enum_next(ugui.label_uids())
-            local grouping_button = enum_next(ugui.button_uids())
-            local button = enum_next(ugui.button_uids())
+            local panel = enum_next()
+            local title = enum_next()
+            local frame = enum_next()
+            local scale = enum_next()
+            local grouping_button = enum_next()
+            local button = enum_next()
             return {
                 panel = panel,
                 title = title,

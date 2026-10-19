@@ -19,12 +19,6 @@
 ---@field public items MenuItem[] The items contained in the menu.
 ---A menu, which allows the user to choose from a list of items.
 
----Gets the number of UID slots reserved by a Menu.
----@return integer
-ugui.menu_uids = function()
-    return 1
-end
-
 local function menu_init(_, data)
     data.dismissed = 0
     data.hovered_path = {}

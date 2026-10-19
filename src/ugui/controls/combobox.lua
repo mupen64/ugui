@@ -16,12 +16,6 @@ local combobox_listbox_uid<const> = -3
 local combobox_label_text_uid<const> = -4
 local combobox_label_icon_uid<const> = -5
 
----Gets the number of UID slots reserved by a ComboBox.
----@return integer
-ugui.combobox_uids = function()
-    return 1
-end
-
 local function initialize_combobox_data(control, data)
     data.open = false
     data.was_open = false

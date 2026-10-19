@@ -16,12 +16,6 @@ local spinner_textbox_uid<const> = -1
 local spinner_button_1_uid<const> = -2
 local spinner_button_2_uid<const> = -3
 
----Gets the number of UID slots reserved by a Spinner.
----@return integer
-ugui.spinner_uids = function()
-    return 1
-end
-
 local function initialize_spinner_data(control, data)
     data.value = control.value or 0
 end

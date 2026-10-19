@@ -15,12 +15,6 @@
 
 local tabcontrol_content_panel_uid<const> = -1
 
----Gets the number of UID slots reserved by a TabControl.
----@return integer
-ugui.tabcontrol_uids = function()
-    return 1
-end
-
 local function initialize_tabcontrol_data(control, data)
     data.scroll_x = 0
     data.scroll_y = 0

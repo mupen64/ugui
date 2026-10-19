@@ -7,13 +7,6 @@
 ---@class Panel : UguiControl
 ---A non-interactive surface.
 
----Gets the number of UID slots reserved by a Panel.
----@return integer
-ugui.panel_uids = function()
-    return 1
-end
-
-
 ---Places a Panel.
 ---@param control Panel The control table.
 ---@param fn fun()? A callback whose placed controls become children of the panel.

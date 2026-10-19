@@ -67,12 +67,6 @@ local function window_draw_resize_handle(control)
         'diagonal_grip_bottom_right')
 end
 
----Gets the number of UID slots reserved by a Window.
----@return integer
-ugui.window_uids = function()
-    return 1
-end
-
 ---Places a Window.
 ---@param control UguiWindow The control table.
 ---@param fn fun()? A callback whose placed controls become children of the window's content slot.

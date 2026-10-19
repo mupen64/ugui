@@ -8,12 +8,6 @@
 ---@field public value number The current value in the range 0-1.
 ---A trackbar which can have its value adjusted.
 
----Gets the number of UID slots reserved by a Trackbar.
----@return integer
-ugui.trackbar_uids = function()
-    return 1
-end
-
 ---@param control Trackbar
 ---@param data any
 ---@return ControlReturnValue

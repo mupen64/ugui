@@ -11,12 +11,6 @@
 ---@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
 ---A joystick which can be interacted with.
 
----Gets the number of UID slots reserved by a Joystick.
----@return integer
-ugui.joystick_uids = function()
-    return 1
-end
-
 ---@param control Joystick
 ---@param data any
 ---@return ControlReturnValue

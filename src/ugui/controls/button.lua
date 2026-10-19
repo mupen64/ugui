@@ -10,12 +10,6 @@
 
 local button_label_uid<const> = -1
 
----Gets the number of UID slots reserved by a Button.
----@return integer
-ugui.button_uids = function()
-    return 1
-end
-
 ---@param control Button
 ---@param data any
 ---@return ControlReturnValue
