@@ -152,8 +152,8 @@ end
 ---@class UguiTransition
 ---@field public duration number The duration of the transition in seconds.
 ---@field public delay number The delay before the transition starts in seconds.
----@field public easing UguiEasingFunc The easing function, applied exactly once by tick; callers must not pre-ease progress.
----@field public tick fun(control: UguiControl, t: number) Receives raw normalized progress: 0 is invisible/start, 1 is visible/end. Writes only _t_opacity (and _t_tx/_t_ty for fly). For exit, the lifecycle caller runs progress from 1 to 0; tick does not manage timing, delay, or lifecycle state.
+---@field public easing UguiEasingFunc The easing function, applied exactly once by tick. Callers must not pre-ease progress.
+---@field public tick fun(control: UguiControl, t: number) Receives raw normalized progress: 0 uses the transition parameter values, 1 uses the control's current values.
 
 ugui.transition = {}
 
@@ -173,21 +173,21 @@ end
 ---@field public duration number? The duration of the transition in seconds. Defaults to `0.25`.
 ---@field public delay number? The delay before the transition starts in seconds. Defaults to `0`.
 ---@field public easing UguiEasingFunc? The easing function for the transition. Defaults to `ugui.easing.in_out_cubic`.
----@field public opacity number? The target opacity value. Defaults to `1`.
+---@field public opacity number? The starting opacity for enter and ending opacity for exit. The other endpoint is `control.opacity`. Defaults to `0`.
 ---@param params UguiFadeParams? Optional transition parameters.
 ---@return UguiTransition transition
 function ugui.transition.fade(params)
     params = default(params, {})
     local duration, delay, easing = transition_params(params)
-    local opacity = default(params.opacity, 1)
+    local opacity = default(params.opacity, 0)
     return {
         duration = duration,
         delay = delay,
         easing = easing,
         tick = function(control, t)
             local progress = easing(t)
-            local from_opacity = default(control.opacity, 0)
-            control._t_opacity = from_opacity + (opacity - from_opacity) * progress
+            local to_opacity = default(control.opacity, 1)
+            control._t_opacity = opacity + (to_opacity - opacity) * progress
         end,
     }
 end
@@ -196,15 +196,15 @@ end
 ---@field public duration number? The duration of the transition in seconds. Defaults to `0.25`.
 ---@field public delay number? The delay before the transition starts in seconds. Defaults to `0`.
 ---@field public easing UguiEasingFunc? The easing function for the transition. Defaults to `ugui.easing.in_out_cubic`.
----@field public opacity number? The target opacity value. Defaults to `1`.
----@field public x number? Horizontal offset from the control's resting `tx`. Enter animates from `tx + x` to `tx`; exit reverses. Defaults to `0`.
----@field public y number? Vertical offset from the control's resting `ty`. Enter animates from `ty + y` to `ty`; exit reverses. Defaults to `20`.
+---@field public opacity number? The starting opacity for enter and ending opacity for exit. The other endpoint is `control.opacity`. Defaults to `0`.
+---@field public x number? The starting horizontal translation for enter and ending translation for exit. The other endpoint is `control.tx. Defaults to `0`.
+---@field public y number? The starting vertical translation for enter and ending translation for exit. The other endpoint is `control.ty`. Defaults to `20`.
 ---@param params UguiFlyParams? Optional transition parameters.
 ---@return UguiTransition transition
 function ugui.transition.fly(params)
     params = default(params, {})
     local duration, delay, easing = transition_params(params)
-    local opacity = default(params.opacity, 1)
+    local opacity = default(params.opacity, 0)
     local x = default(params.x, 0)
     local y = default(params.y, 20)
     return {
@@ -213,12 +213,12 @@ function ugui.transition.fly(params)
         easing = easing,
         tick = function(control, t)
             local progress = easing(t)
-            local from_opacity = default(control.opacity, 0)
-            local from_x = default(control.tx, 0)
-            local from_y = default(control.ty, 0)
-            control._t_opacity = from_opacity + (opacity - from_opacity) * progress
-            control._t_tx = from_x + x * (1 - progress)
-            control._t_ty = from_y + y * (1 - progress)
+            local to_opacity = default(control.opacity, 1)
+            local to_x = default(control.tx, 0)
+            local to_y = default(control.ty, 0)
+            control._t_opacity = opacity + (to_opacity - opacity) * progress
+            control._t_tx = x + (to_x - x) * progress
+            control._t_ty = y + (to_y - y) * progress
         end,
     }
 end

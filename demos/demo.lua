@@ -307,16 +307,16 @@ local easing_items = {
 local transition_fields = {
     {key = 'duration', label = 'Duration (s)', min = 0, max = 2, decimals = 2},
     {key = 'delay', label = 'Delay (s)', min = 0, max = 1, decimals = 2},
-    {key = 'opacity', label = 'Target opacity', min = 0, max = 1, decimals = 2},
-    {key = 'x', label = 'X offset (fly)', min = -120, max = 120, decimals = 0},
-    {key = 'y', label = 'Y offset (fly)', min = -120, max = 120, decimals = 0},
+    {key = 'opacity', label = 'Endpoint opacity', min = 0, max = 1, decimals = 2},
+    {key = 'x', label = 'X translation (fly)', min = -120, max = 120, decimals = 0},
+    {key = 'y', label = 'Y translation (fly)', min = -120, max = 120, decimals = 0},
 }
 
 local state = {
     transition = {
         visible = false,
-        enter = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 1, x = 0, y = 20},
-        exit = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 1, x = 0, y = 20},
+        enter = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 0, x = 0, y = 20},
+        exit = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 0, x = 0, y = 20},
     },
     transform = {tx = 0, ty = 0, cx = 90, cy = 45, sx = 1, sy = 1, r = 90, g = 165, b = 235, a = 210},
     transform_clicks = 0,
