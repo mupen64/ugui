@@ -150,10 +150,10 @@ end
 
 
 ---@class UguiTransition
----@field public duration number The duration of the transition in seconds.
+---@field public duration number The duration of the transition in seconds. Interrupted transitions restart with the new transition's full duration and blend from the displayed opacity and translation.
 ---@field public delay number The delay before the transition starts in seconds.
 ---@field public easing UguiEasingFunc The easing function, applied exactly once by tick. Callers must not pre-ease progress.
----@field public tick fun(control: UguiControl, t: number) Receives raw normalized progress: 0 uses the transition parameter values, 1 uses the control's current values.
+---@field public tick fun(control: UguiControl, t: number): number? Receives raw normalized progress: 0 uses the transition parameter values, 1 uses the control's current values. May return eased progress so interruption blending follows the same easing. Otherwise blending uses raw progress.
 
 ugui.transition = {}
 
@@ -188,6 +188,7 @@ function ugui.transition.fade(params)
             local progress = easing(t)
             local to_opacity = default(control.opacity, 1)
             control._t_opacity = opacity + (to_opacity - opacity) * progress
+            return progress
         end,
     }
 end
@@ -219,6 +220,7 @@ function ugui.transition.fly(params)
             control._t_opacity = opacity + (to_opacity - opacity) * progress
             control._t_tx = x + (to_x - x) * progress
             control._t_ty = y + (to_y - y) * progress
+            return progress
         end,
     }
 end
@@ -241,10 +243,51 @@ local function advance_transition(state, now)
 end
 
 local function start_transition(state, transition, direction, now)
+    local interrupted = state.values and (direction == 1 and state.direction == -1
+        or direction == -1 and state.direction == 1 and state.progress < 1)
+    if interrupted and transition then
+        state.rebase = state.values
+        state.offsets = nil
+        state.progress = direction == 1 and 0 or 1
+    else
+        state.rebase, state.offsets = nil, nil
+    end
     state.transition = transition
     state.direction = direction
     state.started = now
     state.from = state.progress
+end
+
+local transition_fields = {
+    {override = '_t_opacity', field = 'opacity', default = 1},
+    {override = '_t_tx', field = 'tx', default = 0},
+    {override = '_t_ty', field = 'ty', default = 0},
+}
+
+local function tick_transition(state, control)
+    local progress = default(state.transition.tick(control, state.progress), state.progress)
+    local weight = state.direction == 1 and 1 - progress or progress
+    local values = {}
+    if state.rebase and not state.offsets then
+        state.offsets = {}
+        for _, field in ipairs(transition_fields) do
+            local value = default(control[field.override], default(control[field.field], field.default))
+            state.offsets[field.override] = state.rebase[field.override] - value
+        end
+    end
+    for _, field in ipairs(transition_fields) do
+        local value = default(control[field.override], default(control[field.field], field.default))
+        if state.offsets then
+            -- Fade the interruption correction away over the new transition's full duration.
+            value = value + state.offsets[field.override] * weight
+            control[field.override] = value
+        end
+        values[field.override] = value
+    end
+    state.values = values
+    if state.progress == (state.direction == 1 and 1 or 0) then
+        state.rebase, state.offsets = nil, nil
+    end
 end
 
 local function remove_transitions(control)
@@ -279,7 +322,7 @@ ugui.internal.prepare_transition = function(control)
     end
     state.seen = ugui.internal.frame_index
     advance_transition(state, now)
-    if intro then intro.tick(control, state.progress) end
+    if intro then tick_transition(state, control) end
 end
 
 ugui.internal.finish_transitions = function()
@@ -340,7 +383,7 @@ ugui.internal.finish_transitions = function()
         end
         if outro then
             clear_transition_values(control)
-            outro.tick(control, state.progress)
+            tick_transition(state, control)
         end
         if state then state.kept = frame end
         ugui.internal.update_render_rect(control)
