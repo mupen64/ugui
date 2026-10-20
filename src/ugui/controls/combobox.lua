@@ -147,6 +147,11 @@ ugui.combobox = function(control, fn)
             },
             is_enabled = ugui.internal.is_control_enabled(control),
             opacity = control.opacity,
+            in_transition = control.in_transition,
+            out_transition = control.out_transition,
+            transition = control.transition,
+            tx = control.tx,
+            ty = control.ty,
             text = current_text,
         })
 
@@ -160,6 +165,11 @@ ugui.combobox = function(control, fn)
                 },
                 is_enabled = ugui.internal.is_control_enabled(control),
                 opacity = control.opacity,
+                in_transition = control.in_transition,
+                out_transition = control.out_transition,
+                transition = control.transition,
+                tx = control.tx,
+                ty = control.ty,
                 text = data.open and '[icon:arrow_up]' or '[icon:arrow_down]',
             }) then
             data.open = not data.open

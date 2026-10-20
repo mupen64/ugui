@@ -39,6 +39,8 @@
 
 ---@alias UguiBackgroundSize "auto" | "cover" | "contain" | UguiVector2
 
+
+
 ---@class UguiControl
 ---@field public uid UID|ResolvedUID The control's local numeric identifier, unique among siblings and stable across frames. Ancestors scope its persistent state. Negative local IDs are reserved for built-in children (-1 and -2 for horizontal and vertical overflow scrollbars), leaving non-negative sibling IDs available to callers. Resolved string IDs are reserved for library-owned controls.
 ---@field public draw (fun(control: UguiControl))? Draws the control. Use `control._render_rect` instead of `control.rectangle`.
@@ -62,6 +64,9 @@
 ---@field public cy number? The control's vertical transform origin in pixels relative to the control's origin. Used by `sx`/`sy`. Defaults to `rectangle.height / 2`.
 ---@field public sx number? The control's horizontal scale factor. Affects hittesting and rendering, but not layout. Defaults to `1`.
 ---@field public sy number? The control's vertical scale factor. Affects hittesting and rendering, but not layout. Defaults to `1`.
+---@field public in_transition UguiTransition? Runs when this UID starts being placed, with progress from 0 to 1. Does not affect layout.
+---@field public out_transition UguiTransition? Runs when this UID stops being placed, with progress from 1 to 0. The previous visual is retained without accepting input or running placement callbacks until the exit completes.
+---@field public transition UguiTransition? Fallback for both `in_transition` and `out_transition`. Explicit per-direction transitions take precedence. Reappearing during an exit reverses from the current progress.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
 ---@field public stroke UguiColorSource? The control's stroke color. The stroke is drawn after the control graphics. If nil, no stroke will be drawn.
 ---@field public stroke_style PainterStrokeStyle? The control's stroke style. Requires `stroke`. If nil, the default stroke style will be used.
@@ -74,6 +79,9 @@
 ---@field public background_nineslice_center PainterRect? Center rectangle for nine-slice rendering. Requires `background_image` and `background_nineslice_source`.
 ---@field public _uid ResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
 ---@field public _render_rect UguiRect? **Internal, only use when authoring controls.** The control's effective rectangle.
+---@field public _t_opacity number? **Internal, only use when authoring transitions.** Opacity override, clamped for rendering without mutating `opacity`.
+---@field public _t_tx number? **Internal, only use when authoring transitions.** Horizontal translation override.
+---@field public _t_ty number? **Internal, only use when authoring transitions.** Vertical translation override.
 ---@field private _overflow_scrollbar boolean? Whether this is a fixed overflow scrollbar child.
 
 ---The base class for all controls.

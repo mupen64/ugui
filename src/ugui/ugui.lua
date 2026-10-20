@@ -10,4 +10,5 @@ local ugui = {
     _DESCRIPTION = 'Flexible immediate-mode GUI library for Mupen Lua',
     _LICENSE = 'GPL-3',
     DEBUG = false,
+    PREFERS_REDUCED_MOTION = false,
 }

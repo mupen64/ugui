@@ -12,6 +12,8 @@
 ---@field public sorted_children SceneNode[]?
 ---@field public order integer
 ---@field public is_enabled boolean The control's effective enabled state, including its ancestors.
+---@field public exiting boolean? Whether this is a non-interactive retained exit visual.
+---@field public transition_shell boolean? Whether only this node's geometry and clipping remain for descendant exits.
 ---@field public scroll_x number? Horizontal content offset in pixels.
 ---@field public scroll_y number? Vertical content offset in pixels.
 ---@field public overflow_range_x number? Horizontal scroll range in pixels.
@@ -619,6 +621,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     local return_value
     local render_rect = ugui.internal.compute_render_rect(control)
     control._render_rect = render_rect
+    ugui.internal.prepare_transition(control)
     local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
 
     local is_new_control = ugui.internal.control_data[control._uid] == nil

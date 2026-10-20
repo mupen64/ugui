@@ -19,6 +19,7 @@
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
 ---@field public mouse_events MouseEventArgs[] The mouse events that happened since the last frame.
 ---@field public scale number? The global GUI scale. Defaults to 1.
+---@field public time number? Monotonic elapsed time in seconds for transitions. Defaults to `os.clock()`.
 ---@field public window_size { x: number, y: number }? The rendering bounds in device pixels. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
 ---@field public shift boolean? Whether the shift key is being held down during this frame.
 
@@ -137,10 +138,17 @@ ugui.begin_frame = function(environment)
         error('The GUI scale must be a finite number greater than zero.')
     end
 
+    local frame_start_time = os.clock()
+    local transition_time = environment.time or frame_start_time
+    if type(transition_time) ~= 'number' or transition_time ~= transition_time or math.abs(transition_time) == math.huge then
+        error('The transition time must be a finite number.')
+    end
+
     ugui.internal.frame_in_progress = true
     ugui.internal.frame_index = ugui.internal.frame_index + 1
     ugui.internal.context_menu_owner_seen = false
-    ugui.internal.frame_start_time = os.clock()
+    ugui.internal.frame_start_time = frame_start_time
+    ugui.internal.transition_time = transition_time
     if ugui.DEBUG then
         ugui.internal.control_execution_times = {}
         ugui.internal.control_draw_times = {}
@@ -235,6 +243,8 @@ ugui.end_frame = function()
     if ugui.DEBUG then
         ugui.internal.add_debug_overlay_controls()
     end
+
+    ugui.internal.finish_transitions()
 
     -- 1. Input processing pass
     local section_start = ugui.DEBUG and os.clock()
@@ -406,7 +416,8 @@ ugui.end_frame = function()
     end
 
     ---@param node SceneNode
-    local function draw_scene_node(node)
+    local function draw_scene_node(node, transition_opacity)
+        transition_opacity = transition_opacity or 1
         local control = node.control
         local sx, sy = control.sx or 1, control.sy or 1
         if sx == 0 or sy == 0 then
@@ -419,20 +430,23 @@ ugui.end_frame = function()
         local draw_start = ugui.DEBUG and os.clock()
 
         current_painter:save()
-        local rect = control._render_rect
+        local rect = assert(control._render_rect)
         local cx = rect.x + (control.cx or rect.width / 2)
         local cy = rect.y + (control.cy or rect.height / 2)
-        current_painter:translate((control.tx or 0) + cx, (control.ty or 0) + cy)
+        current_painter:translate((control._t_tx or control.tx or 0) + cx, (control._t_ty or control.ty or 0) + cy)
         current_painter:scale(sx, sy)
         current_painter:translate(-cx, -cy)
 
         current_painter:save()
-        current_painter:set_alpha(control.opacity or 1)
-        draw_control_background(control)
-        if control.draw then
-            control.draw(control)
+        local opacity = ugui.internal.clamp(control._t_opacity or control.opacity or 1, 0, 1)
+        current_painter:set_alpha(opacity * transition_opacity)
+        if not node.transition_shell then
+            draw_control_background(control)
+            if control.draw then
+                control.draw(control)
+            end
+            draw_control_stroke(control)
         end
-        draw_control_stroke(control)
         current_painter:restore()
 
         if draw_start then
@@ -448,7 +462,8 @@ ugui.end_frame = function()
                 current_painter:save()
                 current_painter:clip(ugui.internal.rect_to_painter_rect(clip))
             end
-            draw_scene_node(child)
+            local inherited = control._t_opacity and ugui.internal.clamp(control._t_opacity, 0, 1) or 1
+            draw_scene_node(child, transition_opacity * inherited)
             if clip then
                 current_painter:restore()
             end
@@ -481,6 +496,7 @@ ugui.end_frame = function()
     current_painter:restore()
 
 
+    ugui.internal.save_transition_scene()
     ugui.internal.scene_root.children = {}
     ugui.internal.scene_root.sorted_children = nil
     ugui.internal.scene_nodes_by_uid = {}

@@ -1,0 +1,390 @@
+--
+-- Copyright (c) 2026, Mupen64 Organization (https://github.com/mupen64)
+--
+-- SPDX-License-Identifier: GPL-3.0-or-later
+--
+--
+
+---@alias UguiEasingFunc fun(t: number): number
+
+ugui.easing = {}
+
+ugui.easing.linear = function(t)
+    return t
+end
+ugui.easing.in_sine = function(t)
+    if t == 0 or t == 1 then return t end
+    return 1 - math.cos((t * math.pi) / 2)
+end
+ugui.easing.out_sine = function(t)
+    if t == 0 or t == 1 then return t end
+    return math.sin((t * math.pi) / 2)
+end
+ugui.easing.in_out_sine = function(t)
+    return -(math.cos(math.pi * t) - 1) / 2
+end
+ugui.easing.in_quad = function(t)
+    return t * t
+end
+ugui.easing.out_quad = function(t)
+    return 1 - (1 - t) * (1 - t)
+end
+ugui.easing.in_out_quad = function(t)
+    if t < 0.5 then return 2 * t * t end
+    return 1 - (-2 * t + 2) ^ 2 / 2
+end
+ugui.easing.in_cubic = function(t)
+    return t * t * t
+end
+ugui.easing.out_cubic = function(t)
+    return 1 - (1 - t) ^ 3
+end
+ugui.easing.in_out_cubic = function(t)
+    if t < 0.5 then return 4 * t * t * t end
+    return 1 - (-2 * t + 2) ^ 3 / 2
+end
+ugui.easing.in_quart = function(t)
+    return t * t * t * t
+end
+ugui.easing.out_quart = function(t)
+    return 1 - (1 - t) ^ 4
+end
+ugui.easing.in_out_quart = function(t)
+    if t < 0.5 then return 8 * t * t * t * t end
+    return 1 - (-2 * t + 2) ^ 4 / 2
+end
+ugui.easing.in_quint = function(t)
+    return t * t * t * t * t
+end
+ugui.easing.out_quint = function(t)
+    return 1 - (1 - t) ^ 5
+end
+ugui.easing.in_out_quint = function(t)
+    if t < 0.5 then return 16 * t * t * t * t * t end
+    return 1 - (-2 * t + 2) ^ 5 / 2
+end
+ugui.easing.in_expo = function(t)
+    if t == 0 or t == 1 then return t end
+    return 2 ^ (10 * t - 10)
+end
+ugui.easing.out_expo = function(t)
+    if t == 0 or t == 1 then return t end
+    return 1 - 2 ^ (-10 * t)
+end
+ugui.easing.in_out_expo = function(t)
+    if t == 0 or t == 1 then return t end
+    if t < 0.5 then return 2 ^ (20 * t - 10) / 2 end
+    return (2 - 2 ^ (-20 * t + 10)) / 2
+end
+ugui.easing.in_circ = function(t)
+    return 1 - math.sqrt(1 - t ^ 2)
+end
+ugui.easing.out_circ = function(t)
+    return math.sqrt(1 - (t - 1) ^ 2)
+end
+ugui.easing.in_out_circ = function(t)
+    if t < 0.5 then return (1 - math.sqrt(1 - (2 * t) ^ 2)) / 2 end
+    return (math.sqrt(1 - (-2 * t + 2) ^ 2) + 1) / 2
+end
+ugui.easing.in_back = function(t)
+    if t == 0 or t == 1 then return t end
+    local c1 = 1.70158
+    local c3 = c1 + 1
+    return c3 * t * t * t - c1 * t * t
+end
+ugui.easing.out_back = function(t)
+    if t == 0 or t == 1 then return t end
+    local c1 = 1.70158
+    local c3 = c1 + 1
+    return 1 + c3 * (t - 1) ^ 3 + c1 * (t - 1) ^ 2
+end
+ugui.easing.in_out_back = function(t)
+    if t == 0 or t == 1 then return t end
+    local c2 = 1.70158 * 1.525
+    if t < 0.5 then return ((2 * t) ^ 2 * ((c2 + 1) * 2 * t - c2)) / 2 end
+    return ((2 * t - 2) ^ 2 * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2
+end
+ugui.easing.in_elastic = function(t)
+    if t == 0 or t == 1 then return t end
+    local c4 = (2 * math.pi) / 3
+    return -2 ^ (10 * t - 10) * math.sin((t * 10 - 10.75) * c4)
+end
+ugui.easing.out_elastic = function(t)
+    if t == 0 or t == 1 then return t end
+    local c4 = (2 * math.pi) / 3
+    return 2 ^ (-10 * t) * math.sin((t * 10 - 0.75) * c4) + 1
+end
+ugui.easing.in_out_elastic = function(t)
+    if t == 0 or t == 1 then return t end
+    local c5 = (2 * math.pi) / 4.5
+    if t < 0.5 then
+        return -(2 ^ (20 * t - 10) * math.sin((20 * t - 11.125) * c5)) / 2
+    end
+    return (2 ^ (-20 * t + 10) * math.sin((20 * t - 11.125) * c5)) / 2 + 1
+end
+
+local function out_bounce(t)
+    local n1 = 7.5625
+    local d1 = 2.75
+    if t < 1 / d1 then
+        return n1 * t * t
+    elseif t < 2 / d1 then
+        t = t - 1.5 / d1
+        return n1 * t * t + 0.75
+    elseif t < 2.5 / d1 then
+        t = t - 2.25 / d1
+        return n1 * t * t + 0.9375
+    end
+    t = t - 2.625 / d1
+    return n1 * t * t + 0.984375
+end
+
+ugui.easing.in_bounce = function(t)
+    return 1 - out_bounce(1 - t)
+end
+ugui.easing.out_bounce = out_bounce
+ugui.easing.in_out_bounce = function(t)
+    if t < 0.5 then return (1 - out_bounce(1 - 2 * t)) / 2 end
+    return (1 + out_bounce(2 * t - 1)) / 2
+end
+
+
+---@class UguiTransition
+---@field public duration number The duration of the transition in seconds.
+---@field public delay number The delay before the transition starts in seconds.
+---@field public easing UguiEasingFunc The easing function, applied exactly once by tick; callers must not pre-ease progress.
+---@field public tick fun(control: UguiControl, t: number) Receives raw normalized progress: 0 is invisible/start, 1 is visible/end. Writes only _t_opacity (and _t_tx/_t_ty for fly). For exit, the lifecycle caller runs progress from 1 to 0; tick does not manage timing, delay, or lifecycle state.
+
+ugui.transition = {}
+
+local function default(value, fallback)
+    if value == nil then return fallback end
+    return value
+end
+
+local function transition_params(params)
+    local duration = default(params.duration, 0.25)
+    local delay = default(params.delay, 0)
+    local easing = default(params.easing, ugui.easing.in_out_cubic)
+    return duration, delay, easing
+end
+
+---@class UguiFadeParams
+---@field public duration number? The duration of the transition in seconds. Defaults to `0.25`.
+---@field public delay number? The delay before the transition starts in seconds. Defaults to `0`.
+---@field public easing UguiEasingFunc? The easing function for the transition. Defaults to `ugui.easing.in_out_cubic`.
+---@field public opacity number? The target opacity value. Defaults to `1`.
+---@param params UguiFadeParams? Optional transition parameters.
+---@return UguiTransition transition
+function ugui.transition.fade(params)
+    params = default(params, {})
+    local duration, delay, easing = transition_params(params)
+    local opacity = default(params.opacity, 1)
+    return {
+        duration = duration,
+        delay = delay,
+        easing = easing,
+        tick = function(control, t)
+            local progress = easing(t)
+            local from_opacity = default(control.opacity, 0)
+            control._t_opacity = from_opacity + (opacity - from_opacity) * progress
+        end,
+    }
+end
+
+---@class UguiFlyParams
+---@field public duration number? The duration of the transition in seconds. Defaults to `0.25`.
+---@field public delay number? The delay before the transition starts in seconds. Defaults to `0`.
+---@field public easing UguiEasingFunc? The easing function for the transition. Defaults to `ugui.easing.in_out_cubic`.
+---@field public opacity number? The target opacity value. Defaults to `1`.
+---@field public x number? Horizontal offset from the control's resting `tx`. Enter animates from `tx + x` to `tx`; exit reverses. Defaults to `0`.
+---@field public y number? Vertical offset from the control's resting `ty`. Enter animates from `ty + y` to `ty`; exit reverses. Defaults to `20`.
+---@param params UguiFlyParams? Optional transition parameters.
+---@return UguiTransition transition
+function ugui.transition.fly(params)
+    params = default(params, {})
+    local duration, delay, easing = transition_params(params)
+    local opacity = default(params.opacity, 1)
+    local x = default(params.x, 0)
+    local y = default(params.y, 20)
+    return {
+        duration = duration,
+        delay = delay,
+        easing = easing,
+        tick = function(control, t)
+            local progress = easing(t)
+            local from_opacity = default(control.opacity, 0)
+            local from_x = default(control.tx, 0)
+            local from_y = default(control.ty, 0)
+            control._t_opacity = from_opacity + (opacity - from_opacity) * progress
+            control._t_tx = from_x + x * (1 - progress)
+            control._t_ty = from_y + y * (1 - progress)
+        end,
+    }
+end
+
+local transition_states = {}
+local previous_transition_scene = {}
+
+local function clear_transition_values(control)
+    control._t_opacity, control._t_tx, control._t_ty = nil, nil, nil
+end
+
+local function advance_transition(state, now)
+    local transition = state.transition
+    if not transition then return end
+    local elapsed = now - state.started - (transition.delay or 0)
+    if elapsed < 0 then return end
+    local duration = transition.duration or 0.25
+    local distance = duration == 0 and 1 or elapsed / duration
+    state.progress = ugui.internal.clamp(state.from + state.direction * distance, 0, 1)
+end
+
+local function start_transition(state, transition, direction, now)
+    state.transition = transition
+    state.direction = direction
+    state.started = now
+    state.from = state.progress
+end
+
+local function remove_transitions(control)
+    control.in_transition, control.out_transition, control.transition = nil, nil, nil
+    clear_transition_values(control)
+end
+
+ugui.internal.prepare_transition = function(control)
+    clear_transition_values(control)
+    if ugui.PREFERS_REDUCED_MOTION then
+        remove_transitions(control)
+    end
+    local uid = control._uid
+    local intro = control.in_transition or control.transition
+    local outro = control.out_transition or control.transition
+    if not intro and not outro then
+        transition_states[uid] = nil
+        return
+    end
+    local now = ugui.internal.transition_time
+    local state = transition_states[uid]
+    if not state then
+        state = {progress = intro and 0 or 1}
+        transition_states[uid] = state
+        start_transition(state, intro, 1, now)
+    elseif state.direction == -1 then
+        advance_transition(state, now)
+        start_transition(state, intro, 1, now)
+        if not intro then state.progress = 1 end
+    else
+        state.transition = intro
+    end
+    state.seen = ugui.internal.frame_index
+    advance_transition(state, now)
+    if intro then intro.tick(control, state.progress) end
+end
+
+ugui.internal.finish_transitions = function()
+    if ugui.PREFERS_REDUCED_MOTION then
+        transition_states, previous_transition_scene = {}, {}
+        for _, node in pairs(ugui.internal.scene_nodes_by_uid) do
+            remove_transitions(node.control)
+        end
+        return
+    end
+    local now = ugui.internal.transition_time
+    local frame = ugui.internal.frame_index
+    local nodes = ugui.internal.scene_nodes_by_uid
+    local function restore(previous, parent, inherited_exit)
+        local control = previous.control
+        local uid = control._uid
+        local current = nodes[uid]
+        if current then
+            for _, child in ipairs(previous.children) do
+                restore(child, current, false)
+            end
+            return
+        end
+        local outro = control.out_transition or control.transition
+        local shell = not outro and not inherited_exit
+        local state = transition_states[uid]
+        if outro then
+            if not state then
+                state = {progress = 1}
+                transition_states[uid] = state
+            end
+            if state.direction ~= -1 then
+                advance_transition(state, now)
+                start_transition(state, outro, -1, now)
+            end
+            advance_transition(state, now)
+            if state.progress <= 0 and now >= state.started + (outro.delay or 0) then
+                shell = true
+            end
+        end
+        previous.parent = parent
+        previous.transition_shell = shell
+        previous.children, previous.sorted_children = previous.children or {}, nil
+        previous.exiting, previous.is_enabled = true, false
+        control.hittestable = false
+        parent.children[#parent.children + 1] = previous
+        parent.sorted_children = nil
+        nodes[uid] = previous
+        local old_children = previous.children
+        previous.children = {}
+        for _, child in ipairs(old_children) do
+            restore(child, previous, not shell)
+        end
+        if shell and #previous.children == 0 then
+            nodes[uid] = nil
+            table.remove(parent.children)
+            return
+        end
+        if outro then
+            clear_transition_values(control)
+            outro.tick(control, state.progress)
+        end
+        if state then state.kept = frame end
+        ugui.internal.update_render_rect(control)
+    end
+    for _, previous in ipairs(previous_transition_scene) do
+        restore(previous, ugui.internal.scene_root, false)
+    end
+    for uid, state in pairs(transition_states) do
+        if state.seen ~= frame and state.kept ~= frame then
+            transition_states[uid] = nil
+        end
+    end
+end
+
+local function shallow_copy(value)
+    local result = {}
+    for key, item in pairs(value) do result[key] = item end
+    return result
+end
+
+ugui.internal.save_transition_scene = function()
+    if ugui.PREFERS_REDUCED_MOTION then
+        previous_transition_scene = {}
+        return
+    end
+    local function snapshot(node, inherited)
+        local control = node.control
+        local animated = inherited or control.in_transition or control.out_transition or control.transition
+        local children = {}
+        for _, child in ipairs(node.children) do
+            local saved = snapshot(child, animated)
+            if saved then children[#children + 1] = saved end
+        end
+        if not animated and #children == 0 then return nil end
+        local saved = shallow_copy(node)
+        saved.children, saved.sorted_children, saved.parent = children, nil, nil
+        saved.control = shallow_copy(control)
+        saved.control.rectangle = shallow_copy(control.rectangle)
+        saved.control._render_rect = shallow_copy(control._render_rect)
+        return saved
+    end
+    previous_transition_scene = {}
+    for _, node in ipairs(ugui.internal.scene_root.children) do
+        local saved = snapshot(node, false)
+        if saved then previous_transition_scene[#previous_transition_scene + 1] = saved end
+    end
+end

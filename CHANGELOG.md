@@ -3,6 +3,8 @@
 ### ✨ Features
 
 - Added scroll overflow.
+- Added transitions.
+- Added `ugui.PREFERS_REDUCED_MOTION`.
 
 ### ⛔ Breaking changes
 

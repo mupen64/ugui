@@ -750,8 +750,8 @@ ugui.internal.get_control_transform = function(control, parent_only)
         local cx = rect.x + (control.cx or rect.width / 2)
         local cy = rect.y + (control.cy or rect.height / 2)
         local local_sx, local_sy = control.sx or 1, control.sy or 1
-        tx = tx + sx * ((control.tx or 0) + cx * (1 - local_sx))
-        ty = ty + sy * ((control.ty or 0) + cy * (1 - local_sy))
+        tx = tx + sx * ((control._t_tx or control.tx or 0) + cx * (1 - local_sx))
+        ty = ty + sy * ((control._t_ty or control.ty or 0) + cy * (1 - local_sy))
         sx, sy = sx * local_sx, sy * local_sy
     end
     return sx, sy, tx, ty
@@ -796,6 +796,13 @@ end
 ---@param node SceneNode
 ---@return boolean
 ugui.internal.hittest_node = function(point, node)
+    local ancestor = node
+    while ancestor and ancestor ~= ugui.internal.scene_root do
+        if ancestor.exiting or (ancestor.control._t_opacity and ancestor.control._t_opacity <= 0) then
+            return false
+        end
+        ancestor = ancestor.parent
+    end
     local local_point = ugui.internal.untransform_point(node.control, point)
     return local_point ~= nil and ugui.internal.hittest(local_point, node.control)
         and ugui.internal.is_point_inside_clip_ancestors(point, node)

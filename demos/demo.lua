@@ -37,7 +37,7 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV26', function(enum_next)
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV27', function(enum_next)
     local card_uid_count = 3
     return {
         TabCore = enum_next(),
@@ -271,6 +271,9 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV26', function
         ControlCoreTransformSettings = enum_next(),
         ControlCoreTransformPreview = enum_next(),
         ControlCoreTransformLegend = enum_next(),
+        CardCoreTransitions = enum_next(card_uid_count),
+        ControlCoreTransitionSettings = enum_next(),
+        ControlCoreTransitionPreview = enum_next(),
     }
 end)
 
@@ -287,7 +290,34 @@ local transform_fields = {
     {key = 'a', min = 0, max = 255, default = 210, decimals = 0},
 }
 
+local transition_items = {'fade', 'fly'}
+local easing_items = {
+    'linear',
+    'in_sine', 'out_sine', 'in_out_sine',
+    'in_quad', 'out_quad', 'in_out_quad',
+    'in_cubic', 'out_cubic', 'in_out_cubic',
+    'in_quart', 'out_quart', 'in_out_quart',
+    'in_quint', 'out_quint', 'in_out_quint',
+    'in_expo', 'out_expo', 'in_out_expo',
+    'in_circ', 'out_circ', 'in_out_circ',
+    'in_back', 'out_back', 'in_out_back',
+    'in_elastic', 'out_elastic', 'in_out_elastic',
+    'in_bounce', 'out_bounce', 'in_out_bounce',
+}
+local transition_fields = {
+    {key = 'duration', label = 'Duration (s)', min = 0, max = 2, decimals = 2},
+    {key = 'delay', label = 'Delay (s)', min = 0, max = 1, decimals = 2},
+    {key = 'opacity', label = 'Target opacity', min = 0, max = 1, decimals = 2},
+    {key = 'x', label = 'X offset (fly)', min = -120, max = 120, decimals = 0},
+    {key = 'y', label = 'Y offset (fly)', min = -120, max = 120, decimals = 0},
+}
+
 local state = {
+    transition = {
+        visible = false,
+        enter = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 1, x = 0, y = 20},
+        exit = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 1, x = 0, y = 20},
+    },
     transform = {tx = 0, ty = 0, cx = 90, cy = 45, sx = 1, sy = 1, r = 90, g = 165, b = 235, a = 210},
     transform_clicks = 0,
     selected_tab = 1,
@@ -657,6 +687,122 @@ local function make_cards(view_width)
                     hittestable = false,
                     wrap = true,
                 })
+            end)
+        add('CoreTransitions', 'Transitions',
+            'Configure enter and exit independently, then show or hide the preview to trigger them.', 594,
+            function(width)
+                local values = state.transition
+                ugui.panel({
+                    uid = UID.ControlCoreTransitionSettings,
+                    rectangle = {x = 18, y = 72, width = width - 36, height = 370},
+                }, function()
+                    local column_width = (width - 52) / 2
+                    local function draw_settings(uid, x, title, settings)
+                        ugui.panel({
+                            uid = uid,
+                            rectangle = {x = x, y = 0, width = column_width, height = 320},
+                        }, function()
+                            ugui.label({
+                                uid = 1,
+                                rectangle = {x = 0, y = 0, width = column_width, height = 22},
+                                text = title,
+                                color = black,
+                                font_size = 14,
+                            })
+                            settings.kind = ugui.carrousel_button({
+                                uid = 2,
+                                rectangle = {x = 0, y = 28, width = column_width, height = 28},
+                                items = transition_items,
+                                selected_index = settings.kind,
+                            })
+                            settings.easing = ugui.combobox({
+                                uid = 3,
+                                rectangle = {x = 0, y = 62, width = column_width, height = 28},
+                                items = easing_items,
+                                selected_index = settings.easing,
+                            })
+                            for i, field in ipairs(transition_fields) do
+                                if i <= 3 or settings.kind == 2 then
+                                    local y = 100 + (i - 1) * 44
+                                    local normalized = ugui.trackbar({
+                                        uid = i * 2 + 2,
+                                        rectangle = {x = 0, y = y + 22, width = column_width, height = 18},
+                                        value = (settings[field.key] - field.min) / (field.max - field.min),
+                                    })
+                                    local precision = 10 ^ field.decimals
+                                    settings[field.key] = math.floor((field.min + normalized * (field.max - field.min))
+                                        * precision + 0.5) / precision
+                                    ugui.label({
+                                        uid = i * 2 + 3,
+                                        rectangle = {x = 0, y = y, width = column_width, height = 20},
+                                        text = string.format('%s = %.' .. field.decimals .. 'f', field.label, settings[field.key]),
+                                        color = black,
+                                        hittestable = false,
+                                    })
+                                end
+                            end
+                        end)
+                    end
+                    draw_settings(1, 0, 'Enter transition', values.enter)
+                    draw_settings(2, column_width + 16, 'Exit transition', values.exit)
+                    if ugui.button({
+                            uid = 3,
+                            rectangle = {x = 0, y = 334, width = column_width, height = 30},
+                            text = values.visible and 'Hide preview' or 'Show preview',
+                        }) then
+                        values.visible = not values.visible
+                    end
+                    ugui.PREFERS_REDUCED_MOTION = ugui.toggle_button({
+                        uid = 4,
+                        rectangle = {x = column_width + 16, y = 334, width = column_width, height = 30},
+                        text = 'Reduced motion',
+                        is_checked = ugui.PREFERS_REDUCED_MOTION,
+                    })
+                end)
+                ugui.panel({
+                    uid = UID.ControlCoreTransitionPreview,
+                    rectangle = {x = 18, y = 458, width = width - 36, height = 120},
+                    fill = {r = 245, g = 247, b = 250},
+                    stroke = {r = 190, g = 200, b = 215},
+                    x_overflow = ugui.overflow.clip,
+                    y_overflow = ugui.overflow.clip,
+                }, function()
+                    if values.visible then
+                        local function make_transition(settings)
+                            return ugui.transition[transition_items[settings.kind]]({
+                                duration = settings.duration,
+                                delay = settings.delay,
+                                easing = ugui.easing[easing_items[settings.easing]],
+                                opacity = settings.opacity,
+                                x = settings.x,
+                                y = settings.y,
+                            })
+                        end
+                        local column_width = (width - 52) / 2
+                        local button_width = math.min(160, column_width - 24)
+                        ugui.button({
+                            uid = 1,
+                            rectangle = {x = (column_width - button_width) / 2, y = 40, width = button_width, height = 40},
+                            text = 'Transition preview',
+                            in_transition = make_transition(values.enter),
+                            out_transition = make_transition(values.exit),
+                        })
+                        ugui.panel({
+                            uid = 2,
+                            rectangle = {x = column_width + 16, y = 16, width = column_width, height = 88},
+                            fill = {r = 225, g = 239, b = 255},
+                            stroke = {r = 45, g = 100, b = 175},
+                        }, function()
+                            ugui.button({
+                                uid = 1,
+                                rectangle = {x = (column_width - button_width) / 2, y = 24, width = button_width, height = 40},
+                                text = 'Child transition',
+                                in_transition = make_transition(values.enter),
+                                out_transition = make_transition(values.exit),
+                            })
+                        end)
+                    end
+                end)
             end)
         add('CoreClipChildren', 'Child overflow',
             'Content overflows both axes. Choose visible, clip, or scroll independently for X and Y.', 360,
