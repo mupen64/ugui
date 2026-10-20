@@ -37,6 +37,9 @@ local icon_gallery_labels = {
     diagonal_grip_bottom_right = 'Diagonal arrow bottom-right',
 }
 
+local stress_instance_count = 100
+local stress_panel_depth = 10
+
 local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV27', function(enum_next)
     local card_uid_count = 3
     return {
@@ -173,7 +176,7 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV27', function
         ControlLabelHitTest = enum_next(),
         ControlLabelWingdings = enum_next(),
         ControlLabelConsolas = enum_next(),
-        ControlLabelIcons = enum_next(),
+        ControlLabelIcons = enum_next(#icon_gallery),
         ControlLabelIconsIconSizeLabel = enum_next(),
         ControlLabelIconsIconSizeSpinner = enum_next(),
 
@@ -191,22 +194,22 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV27', function
         ControlPanelPainterImageLabel = enum_next(),
 
         ControlStressViewport = enum_next(),
-        ControlStressNestedPanels = enum_next(),
-        ControlStressButtons = enum_next(),
-        ControlStressCarrouselButtons = enum_next(),
-        ControlStressComboboxes = enum_next(),
-        ControlStressJoysticks = enum_next(),
-        ControlStressLabels = enum_next(),
-        ControlStressListboxes = enum_next(),
-        ControlStressMenus = enum_next(),
-        ControlStressNumberboxes = enum_next(),
-        ControlStressPanels = enum_next(),
-        ControlStressScrollbars = enum_next(),
-        ControlStressSpinners = enum_next(),
-        ControlStressTabcontrols = enum_next(),
-        ControlStressTextboxes = enum_next(),
-        ControlStressToggleButtons = enum_next(),
-        ControlStressTrackbars = enum_next(),
+        ControlStressNestedPanels = enum_next(stress_panel_depth),
+        ControlStressButtons = enum_next(stress_instance_count),
+        ControlStressCarrouselButtons = enum_next(stress_instance_count),
+        ControlStressComboboxes = enum_next(stress_instance_count),
+        ControlStressJoysticks = enum_next(stress_instance_count),
+        ControlStressLabels = enum_next(stress_instance_count),
+        ControlStressListboxes = enum_next(stress_instance_count),
+        ControlStressMenus = enum_next(stress_instance_count),
+        ControlStressNumberboxes = enum_next(stress_instance_count),
+        ControlStressPanels = enum_next(stress_instance_count),
+        ControlStressScrollbars = enum_next(stress_instance_count),
+        ControlStressSpinners = enum_next(stress_instance_count),
+        ControlStressTabcontrols = enum_next(stress_instance_count),
+        ControlStressTextboxes = enum_next(stress_instance_count),
+        ControlStressToggleButtons = enum_next(stress_instance_count),
+        ControlStressTrackbars = enum_next(stress_instance_count),
         ControlSpinnerDefault = enum_next(),
         ControlSpinnerBounded = enum_next(),
         ControlSpinnerHorizontal = enum_next(),
@@ -379,8 +382,6 @@ local richtext_items = {
     'ok[icon:arrow_right][icon:arrow_right]',
 }
 
-local stress_instance_count = 100
-local stress_panel_depth = 10
 local stress_menu_items = {
     {text = 'menu item 1'},
     {text = 'menu item 2'},
