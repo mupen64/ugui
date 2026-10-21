@@ -25,6 +25,7 @@ end
 ---@param type_name string The type name. Trailing `?` means nullable.
 ---@param o any
 function ugui.internal.validate(type_name, o)
+    if not ugui.VALIDATION then return end
     assert(type(type_name) == 'string', 'expected validator type name to be string')
     local validator = validators[type_name]
     if not validator then
@@ -36,6 +37,7 @@ end
 ---Validates type/value pairs in order, stopping at the first failure.
 ---@param checks { [1]: string, [2]: any }[]
 function ugui.internal.validate_many(checks)
+    if not ugui.VALIDATION then return end
     for _, check in ipairs(checks) do
         ugui.internal.validate(check[1], check[2])
     end

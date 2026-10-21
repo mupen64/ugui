@@ -12,4 +12,5 @@ local ugui = {
     DEBUG = false,
     DEBUG_PROFILE = false,
     PREFERS_REDUCED_MOTION = false,
+    VALIDATION = true,
 }

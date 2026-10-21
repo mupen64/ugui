@@ -356,7 +356,7 @@ function ugui.internal.add_debug_overlay_controls()
         for _, name in ipairs({'title', 'frame', 'scale', 'chart_title', 'total', 'profile_title', 'status'}) do
             result[name] = enum_next()
         end
-        for _, name in ipairs({'collapse', 'profile', 'back', 'group'}) do
+        for _, name in ipairs({'collapse', 'profile', 'validation', 'back', 'group'}) do
             result[name] = enum_next()
         end
         result.rows = {}
@@ -425,6 +425,16 @@ function ugui.internal.add_debug_overlay_controls()
                     tooltip = 'Toggle debug-hook profiling (adds overhead)'}) then
                 ugui.DEBUG_PROFILE = not ugui.DEBUG_PROFILE
             end
+            ugui.VALIDATION = ugui.checkbox({
+                uid = uids.validation,
+                w = ugui.pct(1),
+                h = 24,
+                layout = ugui.flex():shrink(0),
+                checked = ugui.VALIDATION,
+                text = 'Validation',
+                tooltip = 'Toggle runtime validation',
+                plaintext = false,
+            })
             ugui.panel({
                 uid = uids.chart_header,
                 w = ugui.pct(1),
