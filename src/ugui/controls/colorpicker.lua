@@ -86,7 +86,7 @@ end
 ---@param point UguiVector2
 ---@return boolean
 local function colorpicker_hittest(control, point)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local rectangle = data.render_rect
 
     if (control.shape or 'square') ~= 'circle' then
@@ -99,12 +99,6 @@ local function colorpicker_hittest(control, point)
 end
 
 
----Gets the number of UID slots reserved by a ColorPicker.
----@return integer
-function ugui.colorpicker_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
-
 ---@param control ColorPicker
 ---@param data UguiControlData
 function ugui.colorpicker_logic(control, data)
@@ -114,7 +108,7 @@ function ugui.colorpicker_logic(control, data)
         data.primary = ugui.internal.copy_color(control.color)
     end
 
-    if not data.ugui_enabled or ugui.internal.mouse_captured_control ~= control.uid then
+    if not data.ugui_enabled or ugui.internal.mouse_captured_control ~= control._uid then
         data.drag_mode = nil
     end
     if not data.ugui_enabled then
@@ -205,7 +199,7 @@ end
 function ugui.colorpicker_mousemove(e)
     local data = e.current_data
     data.hover_mode = colorpicker_event_mode(e.current, data, e.position)
-    if ugui.internal.mouse_captured_control == e.current.uid then
+    if ugui.internal.mouse_captured_control == e.current._uid then
         colorpicker_drag(e)
     else
         data.drag_mode = nil
@@ -237,7 +231,7 @@ function ugui.colorpicker_mouseleave(e)
 end
 
 local function colorpicker_active_mode(control, data)
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == control._uid then
         return data.drag_mode
     end
     return data.hover_mode
@@ -288,7 +282,7 @@ function ugui.colorpicker_wheel(e)
     local control = e.current
     ---@cast control ColorPicker
     local data = e.current_data
-    local mode = ugui.internal.mouse_captured_control == control.uid and data.drag_mode or
+    local mode = ugui.internal.mouse_captured_control == control._uid and data.drag_mode or
         colorpicker_event_mode(control, data, e.position)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(data.primary or control.color)
     local nudge = e.delta.y * 0.01

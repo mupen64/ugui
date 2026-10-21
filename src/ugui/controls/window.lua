@@ -59,73 +59,38 @@ end)
 ---@field public maximized boolean? Whether the maximize button was pressed.
 ---@field public closed boolean? Whether the close button was pressed.
 
-local function window_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
-
-    local titlebar_panel<const> = n
-    n = n + ugui.panel_uids()
-
-    local content_panel<const> = n
-    n = n + ugui.panel_uids()
-
-    local title<const> = n
-    n = n + ugui.label_uids()
-
-    local minimize_button<const> = n
-    n = n + ugui.button_uids()
-
-    local maximize_button<const> = n
-    n = n + ugui.button_uids()
-
-    local close_button<const> = n
-    n = n + ugui.button_uids()
-
-    local resize_handle<const> = n
-    n = n + ugui.panel_uids()
-
-    local drag_grip<const> = n
-    n = n + ugui.label_uids()
-
-    return {
-        total = n,
-        titlebar_panel = titlebar_panel,
-        content_panel = content_panel,
-        title = title,
-        minimize_button = minimize_button,
-        maximize_button = maximize_button,
-        close_button = close_button,
-        resize_handle = resize_handle,
-        drag_grip = drag_grip,
-    }
-end
-local window_uids<const> = window_get_uids()
+local window_uids<const> = {
+    titlebar_panel = -3,
+    content_panel = -4,
+    title = -5,
+    minimize_button = -6,
+    maximize_button = -7,
+    close_button = -8,
+    resize_handle = -9,
+    drag_grip = -10,
+}
 
 
 local function window_draw_resize_handle(control)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     ugui.draw_icon(
         data.render_rect,
         ugui.internal.resolve_prop(control, 'window_border_color'),
         'diagonal_grip_bottom_right')
 end
 
----Gets the number of UID slots reserved by a Window.
----@return integer
-function ugui.window_uids()
-    return window_uids.total
-end
 
 ---Provides custom drawing for Window.
 ---@param control UguiWindow
 ---@param data UguiControlData
 function ugui.window_draw(control, data)
-    local titlebar = assert(ugui.internal.find_node(control.uid + window_uids.titlebar_panel))
-    local title = assert(ugui.internal.find_node(control.uid + window_uids.title))
+    local titlebar = assert(ugui.internal.find_node(ugui.internal.child_uid(control, window_uids.titlebar_panel)))
+    local title = assert(ugui.internal.find_node(ugui.internal.child_uid(titlebar.control, window_uids.title)))
     titlebar.control.fill = control.window_back_color
     titlebar.control.stroke = control.window_border_color
     title.control.text_color = control.window_text_color
     if control.draggable ~= false then
-        local grip = assert(ugui.internal.find_node(control.uid + window_uids.drag_grip))
+        local grip = assert(ugui.internal.find_node(ugui.internal.child_uid(titlebar.control, window_uids.drag_grip)))
         grip.control.text_color = control.window_border_color
     end
 end
@@ -198,7 +163,7 @@ local function window_interaction_handlers(control, data, resize)
 
     return {
         onmousedown = function(e)
-            if e.button ~= 0 or e.target.uid ~= e.current.uid or not data.ugui_enabled then
+            if e.button ~= 0 or e.target._uid ~= e.current._uid or not data.ugui_enabled then
                 return
             end
             data.window_interaction = {
@@ -221,7 +186,7 @@ local function window_interaction_handlers(control, data, resize)
             end
         end,
         onfocuslost = function(e)
-            if e.target.uid == e.current.uid and data.window_interaction
+            if e.target._uid == e.current._uid and data.window_interaction
                 and data.window_interaction.resize == resize then
                 data.window_interaction = nil
             end
@@ -335,10 +300,10 @@ function ugui.window(control, fn)
     local buttons_height = vertical_titlebar and button_size * button_count or titlebar_size
 
     local result = ugui.internal.control(control, 'window', function()
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local is_enabled = data.ugui_enabled
         ugui.panel(ugui.internal.deep_merge(window_interaction_handlers(control, data, false), {
-            uid = control.uid + window_uids.titlebar_panel,
+            uid = window_uids.titlebar_panel,
             x = titlebar_rectangle.x,
             y = titlebar_rectangle.y,
             w = titlebar_rectangle.width,
@@ -352,7 +317,7 @@ function ugui.window(control, fn)
                     and {x = 0, y = 6, width = titlebar_size, height = 12}
                     or {x = 6, y = 0, width = 12, height = titlebar_size}
                 ugui.label({
-                    uid = control.uid + window_uids.drag_grip,
+                    uid = window_uids.drag_grip,
                     x = grip_rectangle.x,
                     y = grip_rectangle.y,
                     w = grip_rectangle.width,
@@ -374,7 +339,7 @@ function ugui.window(control, fn)
             }
 
             ugui.label({
-                uid = control.uid + window_uids.title,
+                uid = window_uids.title,
                 rotate_z = vertical_titlebar
                     and (titlebar_position == 'left' and -math.pi / 2 or math.pi / 2) or nil,
                 x = title_rectangle.x,
@@ -399,7 +364,7 @@ function ugui.window(control, fn)
                     height = titlebar_size,
                 }
                 local pressed = ugui.button(ugui.internal.deep_merge(control.window_button_base, {
-                    uid = control.uid + button.uid,
+                    uid = button.uid,
                     x = button_rectangle.x,
                     y = button_rectangle.y,
                     w = button_rectangle.width,
@@ -418,7 +383,7 @@ function ugui.window(control, fn)
         end)
 
         ugui.panel({
-            uid = control.uid + window_uids.content_panel,
+            uid = window_uids.content_panel,
             x = content_rectangle.x,
             y = content_rectangle.y,
             w = content_rectangle.width,
@@ -427,7 +392,7 @@ function ugui.window(control, fn)
 
         if control.resizable ~= false then
             ugui.panel(ugui.internal.deep_merge(window_interaction_handlers(control, data, true), {
-                uid = control.uid + window_uids.resize_handle,
+                uid = window_uids.resize_handle,
                 x = rectangle.width - resize_handle_size,
                 y = rectangle.height - resize_handle_size,
                 w = resize_handle_size,
@@ -438,7 +403,7 @@ function ugui.window(control, fn)
         end
     end)
 
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     closed = closed or data.close_requested or false
     data.close_requested = nil
 

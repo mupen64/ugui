@@ -71,6 +71,18 @@ case('empty items stay unselected after mouse, keyboard and wheel input', functi
     t:equal(f:wheel(0, 1), nil)
 end)
 
+case('clearing all items drops selection and repopulating does not invent one', function(t)
+    local items = {'One', 'Two'}
+    local f = fixture(t, {items = items, selected_index = 2})
+    t:equal(f.selected_index, 2)
+    items[1], items[2] = nil, nil
+    t:equal(f:frame(), nil, 'removed rows cannot remain selected')
+    t:equal(f:click(30, 30), nil)
+    items[1] = 'Restored'
+    t:equal(f:frame(), nil, 'repopulation preserves no selection')
+    t:equal(f:key('home'), 1, 'the restored row can be selected explicitly')
+end)
+
 case('nil selection ignores relative keys and Home or End initializes it', function(t)
     local f = fixture(t)
     t:equal(f.selected_index, nil)

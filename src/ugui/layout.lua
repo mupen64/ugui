@@ -134,7 +134,8 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
     local line_count = 0
     for _, child_node in ipairs(node.children) do
         local child = child_node.control
-        local data = ugui.internal.control_data[child.uid]
+        if child._ugui_scrollbar_owner_uid == node.control._uid then goto continue end
+        local data = ugui.internal.control_data[child._uid]
         local child_layout = child.layout or {}
         local horizontal_padding = data.ugui_padding_left + data.ugui_padding_right
         local vertical_padding = data.ugui_padding_top + data.ugui_padding_bottom
@@ -203,6 +204,7 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
         end
         line.main = line.main + main_margin + main
         line.cross = math.max(line.cross, cross_margin + cross)
+        ::continue::
     end
     local natural_main, natural_cross = 0, cross_gap * math.max(0, #lines - 1)
     for _, current in ipairs(lines) do
@@ -219,7 +221,7 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
         for _, item in ipairs(current.items) do
             current.main = current.main + item.main_margin + item.main
             local child = item.node.control
-            local child_data = ugui.internal.control_data[child.uid]
+            local child_data = ugui.internal.control_data[child._uid]
             if child.layout and is_auto_unit(child[cross_axis]) and not child.measure then
                 local child_main_padding = row
                     and (child_data.ugui_padding_left + child_data.ugui_padding_right)
@@ -332,14 +334,14 @@ end
 local function layout_include_scroll_descendants(node)
     layout_sort_scene_children(node)
     local control = node.control
-    local rectangle = ugui.internal.control_data[control.uid].render_rect
+    local rectangle = ugui.internal.control_data[control._uid].render_rect
     local subtree_right = rectangle.x + rectangle.width
     local subtree_bottom = rectangle.y + rectangle.height
     local content_right, content_bottom = -math.huge, -math.huge
     for i = 1, #node.children do
         local child = node.children[i]
         local right, bottom = layout_include_scroll_descendants(child)
-        if child.control._ugui_scrollbar_owner_uid ~= control.uid then
+        if child.control._ugui_scrollbar_owner_uid ~= control._uid then
             content_right = math.max(content_right, right)
             content_bottom = math.max(content_bottom, bottom)
         end
@@ -348,31 +350,43 @@ local function layout_include_scroll_descendants(node)
     end
     node.scroll_content_right = content_right
     node.scroll_content_bottom = content_bottom
+    if control.x_overflow == 'clip' or control.x_overflow == 'scroll' then
+        subtree_right = rectangle.x + rectangle.width
+    end
+    if control.y_overflow == 'clip' or control.y_overflow == 'scroll' then
+        subtree_bottom = rectangle.y + rectangle.height
+    end
     return subtree_right, subtree_bottom
 end
 
 local function layout_update_scroll_metrics(node, offset_x, offset_y)
     offset_x, offset_y = offset_x or 0, offset_y or 0
     local control = node.control
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local rectangle = data.render_rect
     local desired = data.desired_size
-    local content_width = math.max(rectangle.width, node.scroll_content_right - rectangle.x,
+    local content_width = math.max(0, node.scroll_content_right - rectangle.x,
         desired and desired.x or -math.huge)
-    local content_height = math.max(rectangle.height, node.scroll_content_bottom - rectangle.y,
+    local content_height = math.max(0, node.scroll_content_bottom - rectangle.y,
         desired and desired.y or -math.huge)
     local scroll_x_enabled = control.x_overflow == 'scroll'
     local scroll_y_enabled = control.y_overflow == 'scroll'
     local thickness = ugui.scrollbar_base.scrollbar_thickness
-    local has_x_overflow = scroll_x_enabled and content_width > rectangle.width
-    local has_y_overflow = scroll_y_enabled and content_height > rectangle.height
-    local scrollbar_corner_padding = has_x_overflow and has_y_overflow and thickness or 0
-    local scrollable_width = content_width + scrollbar_corner_padding
-    local scrollable_height = content_height + scrollbar_corner_padding
+    local has_x_overflow, has_y_overflow = false, false
+    local viewport_width, viewport_height = rectangle.width, rectangle.height
+    for _ = 1, 3 do
+        has_x_overflow = scroll_x_enabled and content_width > viewport_width
+        has_y_overflow = scroll_y_enabled and content_height > viewport_height
+        viewport_width = math.max(0, rectangle.width - (has_y_overflow and thickness or 0))
+        viewport_height = math.max(0, rectangle.height - (has_x_overflow and thickness or 0))
+    end
+    node.overflow_viewport = {width = viewport_width, height = viewport_height}
+    local scrollable_width = content_width
+    local scrollable_height = content_height
     data.ugui_scroll_content_width = scrollable_width
     data.ugui_scroll_content_height = scrollable_height
-    data.ugui_scroll_range_x = scroll_x_enabled and (scrollable_width - rectangle.width) or 0
-    data.ugui_scroll_range_y = scroll_y_enabled and (scrollable_height - rectangle.height) or 0
+    data.ugui_scroll_range_x = scroll_x_enabled and math.max(0, scrollable_width - viewport_width) or 0
+    data.ugui_scroll_range_y = scroll_y_enabled and math.max(0, scrollable_height - viewport_height) or 0
     data.ugui_scroll_has_x = has_x_overflow
     data.ugui_scroll_has_y = has_y_overflow
     data.ugui_scroll_x = data.ugui_scroll_has_x
@@ -383,7 +397,7 @@ local function layout_update_scroll_metrics(node, offset_x, offset_y)
     for i = 1, #node.children do
         local child = node.children[i]
         local child_control = child.control
-        if child_control._ugui_scrollbar_owner_uid ~= control.uid then
+        if child_control._ugui_scrollbar_owner_uid ~= control._uid then
             goto continue
         end
 
@@ -397,7 +411,7 @@ local function layout_update_scroll_metrics(node, offset_x, offset_y)
             has_overflow = data.ugui_scroll_has_y
             perpendicular_overflow = data.ugui_scroll_has_x
         end
-        local child_data = ugui.internal.control_data[child_control.uid]
+        local child_data = ugui.internal.control_data[child_control._uid]
         local corner_inset = horizontal and perpendicular_overflow and thickness or 0
         local bar_length = has_overflow and math.max(0,
             (horizontal and rectangle.width or rectangle.height) - corner_inset) or 0
@@ -418,8 +432,15 @@ local function layout_update_scroll_metrics(node, offset_x, offset_y)
         child_data.render_rect.y = rectangle.y + child_control.y
         child_data.render_rect.width = child_control.w
         child_data.render_rect.height = child_control.h
+        local lines = math.max(1, math.ceil(content_size))
+        local page_count = math.max(1, math.floor(bar_length))
+        local max_line = math.max(0, lines - page_count)
+        child_control.lines = lines
+        child_control.line_size = 1
+        child_control.line = math.floor(value * max_line + 0.5)
+        child_data.line = child_control.line
         child_data.value = value
-        child_data.primary = value
+        child_data.primary = child_data.line
         ::continue::
     end
 
@@ -427,11 +448,12 @@ local function layout_update_scroll_metrics(node, offset_x, offset_y)
     if offset_y ~= 0 then rectangle.y = rectangle.y - offset_y end
     local own_offset_x = data.ugui_scroll_range_x * data.ugui_scroll_x
     local own_offset_y = data.ugui_scroll_range_y * data.ugui_scroll_y
+    node.scroll_x, node.scroll_y = own_offset_x, own_offset_y
     local child_offset_x = offset_x + own_offset_x
     local child_offset_y = offset_y + own_offset_y
     for i = 1, #node.children do
         local child = node.children[i]
-        if child.control._ugui_scrollbar_owner_uid == control.uid then
+        if child.control._ugui_scrollbar_owner_uid == control._uid then
             layout_update_scroll_metrics(child, offset_x, offset_y)
             goto continue
         end
@@ -455,7 +477,7 @@ layout_scene = function()
     ugui.internal.foreach_scene_node(function(node)
         local measure_start = ugui.DEBUG and os.clock()
         local control = node.control
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local rect = data.render_rect
 
         local width_expression = control._w_expression
@@ -514,9 +536,11 @@ layout_scene = function()
             else
                 for i = 1, #node.children do
                     local child = node.children[i].control
-                    local child_rect = ugui.internal.control_data[child.uid].render_rect
-                    if auto_width then content_width = math.max(content_width, child.x + child_rect.width) end
-                    if auto_height then content_height = math.max(content_height, child.y + child_rect.height) end
+                    if child._ugui_scrollbar_owner_uid ~= control._uid then
+                        local child_rect = ugui.internal.control_data[child._uid].render_rect
+                        if auto_width then content_width = math.max(content_width, child.x + child_rect.width) end
+                        if auto_height then content_height = math.max(content_height, child.y + child_rect.height) end
+                    end
                 end
             end
         end
@@ -551,7 +575,7 @@ layout_scene = function()
         rect.height = clamp_dimension(control, 'h', rect.height, parent_height)
             + data.ugui_padding_top + data.ugui_padding_bottom
         if measure_start then
-            ugui.internal.record_control_measure_time(control.uid, measure_start)
+            ugui.internal.record_control_measure_time(control._uid, measure_start)
         end
     end, true)
     if section_start then
@@ -567,13 +591,13 @@ layout_scene = function()
     }
     ugui.internal.foreach_scene_node(function(node)
         local control = node.control
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local rect = data.render_rect
         local parent_control = node.parent and node.parent.control
         local pl, pr, pt, pb = 0, 0, 0, 0
         local parent_render_rect = window_rect
         if parent_control then
-            local parent_data = ugui.internal.control_data[parent_control.uid]
+            local parent_data = ugui.internal.control_data[parent_control._uid]
             parent_render_rect = parent_data.render_rect
             pl, pr = parent_data.ugui_padding_left, parent_data.ugui_padding_right
             pt, pb = parent_data.ugui_padding_top, parent_data.ugui_padding_bottom
@@ -632,7 +656,30 @@ layout_scene = function()
         layout_update_scroll_metrics(ugui.internal.scene_root.children[i])
     end
 
+    ugui.internal.foreach_scene_node(function(node)
+        local control = node.control
+        local rect = ugui.internal.control_data[control._uid].render_rect
+        -- Geometry mirrors are only for the retained-transition snapshot protocol.
+        control._render_rect = rect
+        local parent_control = node.parent and node.parent.control
+        local parent_rect = parent_control and ugui.internal.control_data[parent_control._uid].render_rect
+        local fixed = parent_control and control._ugui_scrollbar_owner_uid == parent_control._uid
+        -- Store unscrolled local geometry so retained exits follow later scroll changes.
+        local scroll_x = not fixed and (node.parent.scroll_x or 0) or 0
+        local scroll_y = not fixed and (node.parent.scroll_y or 0) or 0
+        control.rectangle = {
+            x = rect.x - (parent_rect and parent_rect.x or 0) + scroll_x,
+            y = rect.y - (parent_rect and parent_rect.y or 0) + scroll_y,
+            width = rect.width,
+            height = rect.height,
+        }
+    end)
     if section_start then
         ugui.internal.record_debug_end_frame_time('Scroll layout', os.clock() - section_start)
     end
+end
+
+sort_scene = function()
+    layout_sort_scene_children(ugui.internal.scene_root)
+    ugui.internal.foreach_scene_node(layout_sort_scene_children)
 end

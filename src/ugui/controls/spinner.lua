@@ -28,31 +28,16 @@ ugui.internal.register_validator('Spinner', function(control)
     })
 end)
 
-local function spinner_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
-
-    local textbox<const> = n
-    n = n + ugui.textbox_uids()
-
-    local button_1<const> = n
-    n = n + ugui.button_uids()
-
-    local button_2<const> = n
-    n = n + ugui.button_uids()
-
-    return {total = n, textbox = textbox, button_1 = button_1, button_2 = button_2}
-end
-local spinner_uids<const> = spinner_get_uids()
+local spinner_uids<const> = {
+    textbox = -3,
+    button_1 = -4,
+    button_2 = -5,
+}
 
 local function spinner_initialize_data(control, data)
     data.value = control.value or 0
 end
 
----Gets the number of UID slots reserved by a Spinner.
----@return integer
-function ugui.spinner_uids()
-    return spinner_uids.total
-end
 
 local function spinner_clamp_value(control, candidate)
     if control.minimum_value then
@@ -81,7 +66,7 @@ local function spinner_step(control, data, delta)
         return false
     end
 
-    local textbox_data = ugui.internal.control_data[control.uid + spinner_uids.textbox]
+    local textbox_data = ugui.internal.control_data[ugui.internal.child_uid(control, spinner_uids.textbox)]
     local text = textbox_data and textbox_data.primary
     local value = data.value
     if text ~= data.event_text then
@@ -106,14 +91,14 @@ local function spinner_keydown(control, e)
         return
     end
 
-    spinner_step(control, ugui.internal.control_data[control.uid], delta)
+    spinner_step(control, ugui.internal.control_data[control._uid], delta)
     e.handled = true
 end
 
 ---@param e UguiWheelEvent
 function ugui.spinner_wheel(e)
     local control = e.current
-    if e.target.uid ~= control.uid + spinner_uids.textbox or e.delta.y == 0 or e.cancelled then
+    if e.target._uid ~= ugui.internal.child_uid(control, spinner_uids.textbox) or e.delta.y == 0 or e.cancelled then
         return
     end
     if spinner_step(control, e.current_data, e.delta.y) then
@@ -137,9 +122,9 @@ function ugui.spinner(control, fn)
     control = ugui.internal.deep_merge(ugui.spinner_base, control)
     ugui.internal.validate('Spinner', control)
 
-    local textbox_uid<const> = control.uid + spinner_uids.textbox
-    local button_1_uid<const> = control.uid + spinner_uids.button_1
-    local button_2_uid<const> = control.uid + spinner_uids.button_2
+    local textbox_uid<const> = spinner_uids.textbox
+    local button_1_uid<const> = spinner_uids.button_1
+    local button_2_uid<const> = spinner_uids.button_2
 
     local function clamp_value(candidate)
         return spinner_clamp_value(control, candidate)
@@ -159,7 +144,7 @@ function ugui.spinner(control, fn)
                 handler(e)
             end
             if not e.cancelled and e.current_data.primary then
-                spinner_step(control, ugui.internal.control_data[control.uid], delta)
+                spinner_step(control, ugui.internal.control_data[control._uid], delta)
             end
         end
     end
@@ -168,7 +153,7 @@ function ugui.spinner(control, fn)
     local data
     local value
     local result = ugui.internal.control(control, 'spinner', function()
-        data = ugui.internal.control_data[control.uid]
+        data = ugui.internal.control_data[control._uid]
         value = data.value
 
         local new_text = ugui.textbox(ugui.internal.deep_merge(control.spinner_textbox_base, {

@@ -26,28 +26,9 @@ ugui.internal.register_validator('CheckBox', function(control)
     })
 end)
 
-local function checkbox_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
-
-    local panel_indicator<const> = n
-    n = n + ugui.panel_uids()
-
-    local label_checkmark<const> = n
-    n = n + ugui.label_uids()
-
-    local label_text<const> = n
-    n = n + ugui.label_uids()
-
-    return {total = n, panel_indicator = panel_indicator, label_checkmark = label_checkmark, label_text = label_text}
-end
-local checkbox_uids<const> = checkbox_get_uids()
-
-
----Gets the number of UID slots reserved by a CheckBox.
----@return integer
-function ugui.checkbox_uids()
-    return checkbox_uids.total
-end
+local checkbox_panel_indicator_uid<const> = -3
+local checkbox_label_checkmark_uid<const> = -4
+local checkbox_label_text_uid<const> = -5
 
 ---@param control CheckBox
 ---@param data UguiControlData
@@ -96,9 +77,9 @@ end
 ---@param control CheckBox
 ---@param data UguiControlData
 function ugui.checkbox_draw(control, data)
-    local indicator = ugui.internal.find_node(control.uid + checkbox_uids.panel_indicator)
-    local checkmark = ugui.internal.find_node(control.uid + checkbox_uids.label_checkmark)
-    local label = ugui.internal.find_node(control.uid + checkbox_uids.label_text)
+    local indicator = ugui.internal.find_node(ugui.internal.child_uid(control, checkbox_panel_indicator_uid))
+    local checkmark = ugui.internal.find_node(ugui.internal.child_uid(indicator.control, checkbox_label_checkmark_uid))
+    local label = ugui.internal.find_node(ugui.internal.child_uid(control, checkbox_label_text_uid))
     indicator.control.fill = control.checkbox_indicator_back_color
     indicator.control.stroke = control.checkbox_indicator_border_color
     checkmark.control.text_color = control.checkbox_indicator_color
@@ -146,13 +127,13 @@ function ugui.checkbox(control, fn)
     ugui.internal.validate('CheckBox', control)
 
     local result = ugui.internal.control(control, 'checkbox', function()
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local height = type(control.h) == 'number' and control.h
             or (data.render_rect.height > 0 and data.render_rect.height or control.checkbox_indicator_max_size)
         local indicator_size = math.min(control.checkbox_indicator_max_size, math.max(0, height))
 
         ugui.panel({
-            uid = control.uid + checkbox_uids.panel_indicator,
+            uid = checkbox_panel_indicator_uid,
             y = ugui.pct(0.5) - ugui.px(indicator_size / 2),
             w = indicator_size,
             h = indicator_size,
@@ -162,7 +143,7 @@ function ugui.checkbox(control, fn)
             hittestable = false,
         }, function()
             ugui.label({
-                uid = control.uid + checkbox_uids.label_checkmark,
+                uid = checkbox_label_checkmark_uid,
                 w = ugui.pct(1),
                 h = ugui.pct(1),
                 text = data.checked and '[icon:checkmark]' or '',
@@ -175,7 +156,7 @@ function ugui.checkbox(control, fn)
             fn()
         else
             ugui.label({
-                uid = control.uid + checkbox_uids.label_text,
+                uid = checkbox_label_text_uid,
                 layout = ugui.flex():grow(1),
                 h = ugui.pct(1),
                 text = control.text or '',

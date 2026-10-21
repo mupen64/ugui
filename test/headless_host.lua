@@ -143,6 +143,12 @@ function HeadlessHost.new(root, options)
 
     function graphics.scale(x, y) state.transform = multiply(state.transform, {x, 0, 0, y or x, 0, 0}) end
 
+    function graphics.transformPoint(x, y)
+        local matrix = state.transform
+        return matrix[1] * x + matrix[3] * y + matrix[5],
+            matrix[2] * x + matrix[4] * y + matrix[6]
+    end
+
     function graphics.getTransform()
         local matrix = copy(state.transform)
         return {getMatrix = function() return table.unpack(matrix) end}

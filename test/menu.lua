@@ -36,13 +36,16 @@ end
 case('arrow keys move between enabled items and Enter selects the highlight', function(t)
     local items = {{text = 'Locked', enabled = false}, {text = 'Open'}, {text = 'Save'}}
     local frame = fixture(t, items)
-    local function key(name) return t.host.key_event(name, true) end
+    local function key(name)
+        expect(t, frame({key_events = {t.host.key_event(name, true)}}), nil)
+        return frame()
+    end
 
     expect(t, frame({mouse_events = t:click(30, 30)}), nil)
     expect(t, frame(), nil)
-    expect(t, frame({key_events = {key('down')}}), nil)
-    expect(t, frame({key_events = {key('down')}}), nil)
-    expect(t, frame({key_events = {key('return')}}), items[3])
+    expect(t, key('down'), nil)
+    expect(t, key('down'), nil)
+    expect(t, key('return'), items[3])
     expect(t, frame(), nil)
 end)
 
@@ -109,8 +112,15 @@ case('hovering a branch renders its own child labels and row count', function(t)
     local frame = fixture(t, {{text = 'More', items = children}, {text = 'Exit'}})
     expect(t, frame({mouse_position = {x = 30, y = 30}}), nil)
     expect(t, frame(), nil)
-    for _, child in ipairs(children) do
-        assert(drawn_text(t, child.text), 'visible submenu must render ' .. child.text)
+    local counts = {}
+    for _, drawing in ipairs(t.host.drawings) do
+        if drawing.kind == 'printf' then
+            local text = drawing.args[1]
+            counts[text] = (counts[text] or 0) + 1
+        end
+    end
+    for _, text in ipairs({'More', 'Exit', 'First child', 'Second child', 'Third child'}) do
+        t:equal(counts[text], 1, 'each visible row must render exactly once: ' .. text)
     end
 end)
 

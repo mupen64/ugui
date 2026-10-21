@@ -167,9 +167,9 @@ local debug_uid_provider = (function()
     local uid_enumerator = math.mininteger
     local allocated = {}
 
-    local function enum_next(count)
+    local function enum_next()
         local current = uid_enumerator
-        uid_enumerator = uid_enumerator + (count or 1)
+        uid_enumerator = uid_enumerator + 1
         return current
     end
 
@@ -224,15 +224,26 @@ local function debug_chart_entries()
     local view = ugui.internal.debug_timing_view
     local metric = view == 'Logic' and 'execution_time'
         or view == 'Measure' and 'measure_time' or 'draw_time'
+    local debug_uids = ugui.internal.debug_overlay_control_uids
     ugui.internal.foreach_scene_node(function(node)
-        local timing = ugui.internal.average_debug_control_times[node.control.uid] or {}
+        local ancestor = node
+        while debug_uids and ancestor and ancestor ~= ugui.internal.scene_root do
+            local uid = ancestor.control._uid
+            if uid == debug_uids.panel or uid == debug_uids.keyboard_marker or uid == debug_uids.mouse_marker then
+                return
+            end
+            ancestor = ancestor.parent
+        end
+        local uid = node.control._uid
+        local timing = ugui.internal.average_debug_control_times[uid] or {}
         logic_total = logic_total + (timing.execution_time or 0)
         if not view then return end
-        local key = ugui.internal.debug_control_time_group_by_type and node.type or node.control.uid
+        local group_by_type = ugui.internal.debug_control_time_group_by_type
+        local key = group_by_type and node.type or uid
         local entry = grouped[key]
         if not entry then
             entry = {
-                uid = type(key) == 'number' and key or nil,
+                uid = not group_by_type and uid or nil,
                 type = node.type,
                 control_count = 0,
                 time = 0,
@@ -250,7 +261,7 @@ local function debug_chart_entries()
         entries[#entries + 1] = {type = 'Logic', time = logic_total}
     end
     table.sort(entries, function(a, b)
-        if a.type == b.type then return (a.uid or 0) < (b.uid or 0) end
+        if a.type == b.type then return tostring(a.uid or '') < tostring(b.uid or '') end
         return a.type < b.type
     end)
     local total = 0
@@ -288,10 +299,9 @@ local function debug_draw_chart(control, data)
     for _, entry in ipairs(control.debug_entries) do
         if entry.time > 0 then
             local finish = angle + entry.time / control.debug_total * 2 * math.pi
-            local hash = entry.uid or 0
-            if not entry.uid then
-                for i = 1, #entry.type do hash = hash + entry.type:byte(i) end
-            end
+            local hash = 0
+            local color_key = tostring(entry.uid or entry.type)
+            for i = 1, #color_key do hash = (hash * 31 + color_key:byte(i)) % #debug_palette end
             local color = ugui.color_source_to_rgbaf(debug_palette[hash % #debug_palette + 1])
             if data.debug_hovered == entry then
                 color.r = color.r + (1 - color.r) * 0.4
@@ -341,16 +351,16 @@ function ugui.internal.add_debug_overlay_controls()
     local uids = debug_uid_provider.allocate_once('DebugOverlay', function(enum_next)
         local result = {}
         for _, name in ipairs({'panel', 'header', 'chart_header', 'chart', 'keyboard_marker', 'mouse_marker'}) do
-            result[name] = enum_next(ugui.panel_uids())
+            result[name] = enum_next()
         end
         for _, name in ipairs({'title', 'frame', 'scale', 'chart_title', 'total', 'profile_title', 'status'}) do
-            result[name] = enum_next(ugui.label_uids())
+            result[name] = enum_next()
         end
         for _, name in ipairs({'collapse', 'profile', 'back', 'group'}) do
-            result[name] = enum_next(ugui.button_uids())
+            result[name] = enum_next()
         end
         result.rows = {}
-        for i = 1, 10 do result.rows[i] = enum_next(ugui.label_uids()) end
+        for i = 1, 10 do result.rows[i] = enum_next() end
         return result
     end)
     ugui.internal.debug_overlay_control_uids = uids
@@ -437,7 +447,8 @@ function ugui.internal.add_debug_overlay_controls()
                 end
             end)
             label(uids.total, total > 0 and string.format('%.2f ms', total * 1000) or 'No timing data')
-            local data = ugui.internal.control_data[uids.chart]
+            local chart_uid = ugui.internal.child_uid(ugui.internal.current_parent.control, uids.chart)
+            local data = ugui.internal.control_data[chart_uid]
             local rectangle = data and data.render_rect
             local mouse = ugui.internal.environment.mouse_position
             local hovered = rectangle and debug_chart_slice(entries, total, rectangle,
@@ -447,7 +458,7 @@ function ugui.internal.add_debug_overlay_controls()
             if hovered then
                 local name = hovered.type
                 if view then
-                    name = hovered.uid and string.format('%s (%d)', name, hovered.uid)
+                    name = hovered.uid and string.format('%s (%s)', name, tostring(hovered.uid))
                         or string.format('%s (%d controls)', name, hovered.control_count)
                 end
                 tooltip = string.format('%s: %.3f ms\n%.1f%% of total', name,
@@ -730,7 +741,7 @@ function ugui.internal.update_debug_frame_time(current_time)
 end
 
 ---Records time spent executing a control.
----@param uid UID The control's UID.
+---@param uid ResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before execution began.
 function ugui.internal.record_control_execution_time(uid, start_time)
     if not ugui.DEBUG then
@@ -742,7 +753,7 @@ function ugui.internal.record_control_execution_time(uid, start_time)
 end
 
 ---Records the full measure-pass work for a control, excluding traversal of its children.
----@param uid UID The control's UID.
+---@param uid ResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before measuring began.
 function ugui.internal.record_control_measure_time(uid, start_time)
     if not ugui.DEBUG then return end
@@ -751,7 +762,7 @@ function ugui.internal.record_control_measure_time(uid, start_time)
 end
 
 ---Records time spent drawing a control.
----@param uid UID The control's UID.
+---@param uid ResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before drawing began.
 function ugui.internal.record_control_draw_time(uid, start_time)
     if not ugui.DEBUG then

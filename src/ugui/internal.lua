@@ -43,7 +43,7 @@ ugui.internal = {
     ---@type UguiCoreProperties?
     core_properties = nil,
 
-    ---@type table<UID, SceneNode>
+    ---@type table<ResolvedUID, SceneNode>
     ---Current scene nodes indexed by their control UID.
     scene_nodes_by_uid = {},
 
@@ -56,7 +56,7 @@ ugui.internal = {
     ---@type Painter
     painter = nil,
 
-    ---@type table<UID, ControlState>
+    ---@type table<ResolvedUID, ControlState>
     control_types = {},
 
     ---@type integer
@@ -66,7 +66,7 @@ ugui.internal = {
     ---Callbacks queued for the end of a future frame.
     next_frame_callbacks = {},
 
-    ---@type table<UID, any>
+    ---@type table<ResolvedUID, any>
     ---Map of control UIDs to their data.
     control_data = {},
 
@@ -83,15 +83,15 @@ ugui.internal = {
     tooltip_uid = -2,
     tooltip_label_uid = -3,
 
-    ---@type table<UID, number>
+    ---@type table<ResolvedUID, number>
     ---Execution time, in seconds, accumulated for each control during the current frame.
     control_execution_times = {},
 
-    ---@type table<UID, number>
+    ---@type table<ResolvedUID, number>
     ---Draw time, in seconds, accumulated for each control during the current frame.
     control_draw_times = {},
 
-    ---@type table<UID, number>
+    ---@type table<ResolvedUID, number>
     ---Measure-pass time, in seconds, accumulated for each control during the current frame.
     control_measure_times = {},
 
@@ -181,11 +181,11 @@ ugui.internal = {
     ---Smoothed one-second rolling averages of end_frame section durations, in seconds.
     average_debug_end_frame_times = {},
 
-    ---@type { t: number, controls: table<UID, { execution_time: number, draw_time: number, measure_time: number }> }[]
+    ---@type { t: number, controls: table<ResolvedUID, { execution_time: number, draw_time: number, measure_time: number }> }[]
     ---Recent control timing samples used by the debug overlay.
     debug_control_time_samples = {},
 
-    ---@type table<UID, { execution_time: number, draw_time: number, measure_time: number }>
+    ---@type table<ResolvedUID, { execution_time: number, draw_time: number, measure_time: number }>
     ---Smoothed one-second rolling averages of per-control timings, in seconds.
     average_debug_control_times = {},
 
@@ -213,7 +213,7 @@ ugui.internal = {
 
 
     base_uids_per_control = function()
-        return 2
+        return 0
     end,
 
     ---Queues a callback to run after the following frame has ended.
@@ -300,11 +300,11 @@ ugui.internal = {
     ---@param control UguiControl A control.
     ---@return boolean # Whether the point lies inside the control.
     is_point_inside_control = function(point, control)
-        local data<const> = ugui.internal.control_data[control.uid]
+        local data<const> = ugui.internal.control_data[control._uid]
         if not data or not data.ugui_enabled then
             return false
         end
-        local node = ugui.internal.find_node(control.uid)
+        local node = ugui.internal.find_node(control._uid)
         if not node or not ugui.internal.hittest_node(point, node) then
             return false
         end
@@ -418,14 +418,14 @@ ugui.internal = {
         ugui.internal.previous_keyboard_captured_node = keyboard_captured_control
             or ugui.internal.keyboard_captured_node
 
-        if mouse_captured_control and not ugui.internal.control_data[mouse_captured_control.control.uid].ugui_enabled then
+        if mouse_captured_control and not ugui.internal.control_data[mouse_captured_control.control._uid].ugui_enabled then
             mouse_captured_control = nil
         end
-        if keyboard_captured_control and not ugui.internal.control_data[keyboard_captured_control.control.uid].ugui_enabled then
+        if keyboard_captured_control and not ugui.internal.control_data[keyboard_captured_control.control._uid].ugui_enabled then
             keyboard_captured_control = nil
         end
 
-        local prev_hovered_control = ugui.internal.hovered_node and ugui.internal.hovered_node.control.uid or nil
+        local prev_hovered_control = ugui.internal.hovered_node and ugui.internal.hovered_node.control._uid or nil
         local hovered_control = nil
         ugui.internal.previous_hovered_control = prev_hovered_control
         ugui.internal.previous_hovered_node = ugui.internal.hovered_node
@@ -450,7 +450,7 @@ ugui.internal = {
                 if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
                     hovered_control = entry
 
-                    if control.uid ~= prev_hovered_control then
+                    if control._uid ~= prev_hovered_control then
                         ugui.internal.hover_start_time = os.clock()
                     end
                 end
@@ -474,10 +474,10 @@ ugui.internal = {
                 end, true)
 
                 local target = target_node and target_node.control
-                if target and ugui.internal.control_data[target.uid].ugui_enabled and type(target.context_menu) == 'table'
-                    and #target.context_menu > 0 and target.uid ~= ugui.internal.context_menu_uid then
+                if target and ugui.internal.control_data[target._uid].ugui_enabled and type(target.context_menu) == 'table'
+                    and #target.context_menu > 0 and target._uid ~= ugui.internal.context_menu_uid then
                     ugui.internal.context_menu_state = {
-                        owner_uid = target.uid,
+                        owner_uid = target._uid,
                         items = target.context_menu,
                         position = point,
                         opened_frame = ugui.internal.frame_index,
@@ -505,8 +505,8 @@ ugui.internal = {
 
         -- If the clicked control is disabled, we clear it now at the end of input processing, effectively "swallowing" the click.
         if clicked_control then
-            local clicked_node = ugui.internal.find_node(clicked_control.uid)
-            if clicked_node and not ugui.internal.control_data[clicked_control.uid].ugui_enabled then
+            local clicked_node = ugui.internal.find_node(clicked_control._uid)
+            if clicked_node and not ugui.internal.control_data[clicked_control._uid].ugui_enabled then
                 clicked_control = nil
             end
         end
@@ -519,22 +519,22 @@ ugui.internal = {
 
 
         -- Clear hovered control if it's disabled
-        if hovered_control and not ugui.internal.control_data[hovered_control.control.uid].ugui_enabled then
+        if hovered_control and not ugui.internal.control_data[hovered_control.control._uid].ugui_enabled then
             hovered_control = nil
         end
 
         -- Clear mouse captured control if it's disabled
-        if mouse_captured_control and not ugui.internal.control_data[mouse_captured_control.control.uid].ugui_enabled then
+        if mouse_captured_control and not ugui.internal.control_data[mouse_captured_control.control._uid].ugui_enabled then
             mouse_captured_control = nil
         end
 
         -- Clear keyboard captured control if it's disabled
-        if keyboard_captured_control and not ugui.internal.control_data[keyboard_captured_control.control.uid].ugui_enabled then
+        if keyboard_captured_control and not ugui.internal.control_data[keyboard_captured_control.control._uid].ugui_enabled then
             keyboard_captured_control = nil
         end
 
-        ugui.internal.mouse_captured_control = mouse_captured_control and mouse_captured_control.control.uid or nil
-        ugui.internal.focused_control = keyboard_captured_control and keyboard_captured_control.control.uid or nil
+        ugui.internal.mouse_captured_control = mouse_captured_control and mouse_captured_control.control._uid or nil
+        ugui.internal.focused_control = keyboard_captured_control and keyboard_captured_control.control._uid or nil
         ugui.internal.keyboard_captured_node = keyboard_captured_control
         ugui.internal.hovered_node = hovered_control
 
@@ -563,17 +563,17 @@ ugui.internal = {
         end
 
         event.target = target_node.control
-        event.target_data = ugui.internal.control_data[target_node.control.uid]
+        event.target_data = ugui.internal.control_data[target_node.control._uid]
         event.current = target_node.control
-        event.current_data = ugui.internal.control_data[target_node.control.uid]
+        event.current_data = ugui.internal.control_data[target_node.control._uid]
 
         local function invoke_handler(current_node, capture)
             local control = current_node.control
             event.current = control
-            event.current_data = ugui.internal.control_data[control.uid]
+            event.current_data = ugui.internal.control_data[control._uid]
             if screen_position then
                 local position = ugui.internal.normalize_point({x = screen_position.x, y = screen_position.y}, control)
-                local rectangle = ugui.internal.control_data[control.uid].render_rect
+                local rectangle = ugui.internal.control_data[control._uid].render_rect
                 ---@diagnostic disable-next-line: inject-field
                 event.position = {x = position.x - rectangle.x, y = position.y - rectangle.y}
             end
@@ -606,7 +606,7 @@ ugui.internal = {
         local function find_mouse_target(point)
             local target
             internal.foreach_scene_node(function(node)
-                if internal.control_data[node.control.uid].ugui_enabled and node.control.hittestable ~= false and internal.hittest_node(point, node) then
+                if internal.control_data[node.control._uid].ugui_enabled and node.control.hittestable ~= false and internal.hittest_node(point, node) then
                     target = node
                     return false
                 end
@@ -634,13 +634,13 @@ ugui.internal = {
                 while node and node ~= internal.scene_root do
                     local control = node.control
                     if rawget(control, '_ugui_scrollbar_owner_uid') == nil then
-                        local y_scrollbar = internal.find_node(control.uid + 2)
+                        local y_scrollbar = internal.find_node(internal.child_uid(control, -2))
                         local has_y_scrollbar = y_scrollbar
-                            and rawget(y_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
+                            and rawget(y_scrollbar.control, '_ugui_scrollbar_owner_uid') == control._uid
                             and y_scrollbar.control.hittestable == true
 
                         local function try_scrollbar(scrollbar_node)
-                            if scrollbar_node and scrollbar_node.control.uid ~= target.control.uid then
+                            if scrollbar_node and scrollbar_node.control._uid ~= target.control._uid then
                                 internal.dispatch_event(event, scrollbar_node, screen_position)
                             end
                             return event.handled
@@ -651,9 +651,9 @@ ugui.internal = {
                         end
 
                         if event.delta.x ~= 0 then
-                            local x_scrollbar = internal.find_node(control.uid + 1)
+                            local x_scrollbar = internal.find_node(internal.child_uid(control, -1))
                             local has_x_scrollbar = x_scrollbar
-                                and rawget(x_scrollbar.control, '_ugui_scrollbar_owner_uid') == control.uid
+                                and rawget(x_scrollbar.control, '_ugui_scrollbar_owner_uid') == control._uid
                                 and x_scrollbar.control.hittestable == true
                             if has_x_scrollbar and try_scrollbar(x_scrollbar) then
                                 return
@@ -692,21 +692,21 @@ ugui.internal = {
         if requested_focus and not had_primary_mouse_down then
             current_focus = requested_focus
         end
-        internal.focused_control = current_focus and current_focus.control.uid or nil
+        internal.focused_control = current_focus and current_focus.control._uid or nil
         internal.keyboard_captured_node = current_focus
 
         local transition_focus = previous_focus
-        if requested_focus and (not transition_focus or transition_focus.control.uid ~= requested_focus.control.uid) then
+        if requested_focus and (not transition_focus or transition_focus.control._uid ~= requested_focus.control._uid) then
             if transition_focus then
                 make_event('focuslost', transition_focus, {}, nil, false)
             end
             make_event('focus', requested_focus, {}, nil, false)
             transition_focus = requested_focus
         end
-        if transition_focus and (not current_focus or transition_focus.control.uid ~= current_focus.control.uid) then
+        if transition_focus and (not current_focus or transition_focus.control._uid ~= current_focus.control._uid) then
             make_event('focuslost', transition_focus, {}, nil, false)
         end
-        if current_focus and (not transition_focus or transition_focus.control.uid ~= current_focus.control.uid) then
+        if current_focus and (not transition_focus or transition_focus.control._uid ~= current_focus.control._uid) then
             make_event('focus', current_focus, {}, nil, false)
         end
 
@@ -723,7 +723,7 @@ ugui.internal = {
                 properties.click_count = click_count
                 make_event('mousedown', target, properties, point, true)
                 if target then
-                    internal.mouse_down_controls[button] = {uid = target.control.uid, click_count = click_count}
+                    internal.mouse_down_controls[button] = {uid = target.control._uid, click_count = click_count}
                 else
                     internal.mouse_down_controls[button] = nil
                 end
@@ -736,7 +736,7 @@ ugui.internal = {
                 properties.click_count = pressed and pressed.click_count or click_count
                 make_event('mouseup', release_target, properties, point, true)
 
-                if pressed_node and internal.control_data[pressed_node.control.uid].ugui_enabled and internal.hittest_node(point, pressed_node) then
+                if pressed_node and internal.control_data[pressed_node.control._uid].ugui_enabled and internal.hittest_node(point, pressed_node) then
                     make_event('click', pressed_node, properties, point, true)
                 end
                 internal.mouse_down_controls[button] = nil
@@ -780,7 +780,7 @@ ugui.internal = {
 
         local previous_hovered = internal.previous_hovered_node
         local current_hovered = internal.hovered_node
-        if previous_hovered and (not current_hovered or previous_hovered.control.uid ~= current_hovered.control.uid) then
+        if previous_hovered and (not current_hovered or previous_hovered.control._uid ~= current_hovered.control._uid) then
             make_event('mouseleave', previous_hovered, {
                 ctrl = false,
                 alt = false,
@@ -788,7 +788,7 @@ ugui.internal = {
                 meta = false,
             }, previous_mouse, false)
         end
-        if current_hovered and (not previous_hovered or previous_hovered.control.uid ~= current_hovered.control.uid) then
+        if current_hovered and (not previous_hovered or previous_hovered.control._uid ~= current_hovered.control._uid) then
             make_event('mouseenter', current_hovered, {
                 ctrl = false,
                 alt = false,
@@ -1127,7 +1127,7 @@ local reserved_control_uids = {
 ---@param control UguiControl
 ugui.internal.place_tooltip = function(control)
     if control.tooltip and ugui.internal.hovered_node
-        and control.uid == ugui.internal.hovered_node.control.uid
+        and control._uid == ugui.internal.hovered_node.control._uid
         and os.clock() - ugui.internal.hover_start_time >= ugui.tooltip_style.delay then
         local padding = ugui.tooltip_style.padding
         local font_name = ugui.internal.resolve_prop(control, 'font_name')
@@ -1184,7 +1184,7 @@ ugui.internal.place_tooltip = function(control)
                     plaintext = plaintext,
                     align_x = ugui.alignment.start,
                     draw = function(label)
-                        local render_rect = ugui.internal.control_data[label.uid].render_rect
+                        local render_rect = ugui.internal.control_data[label._uid].render_rect
                         local y = render_rect.y
                         for i = 1, #lines do
                             local line = lines[i]
@@ -1220,8 +1220,8 @@ end
 ---@param return_value ControlReturnValue
 ugui.internal.place_context_menu = function(control, control_data, return_value)
     local context_menu_state = ugui.internal.context_menu_state
-    if control.uid ~= ugui.internal.context_menu_uid and context_menu_state
-        and context_menu_state.owner_uid == control.uid then
+    if control._uid ~= ugui.internal.context_menu_uid and context_menu_state
+        and context_menu_state.owner_uid == control._uid then
         local items = control.context_menu
         if not control_data.ugui_enabled or type(items) ~= 'table' or #items == 0 then
             ugui.internal.context_menu_state = nil
@@ -1271,19 +1271,24 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             {'function?', fn},
             {'function?', initialize_data},
         })
+        local previous_node = ugui.internal.scene_nodes_by_uid[control._uid]
+        if previous_node and previous_node.control == control then
+            error('Attempted to show the same control table more than once in a frame; use a separate table for each placement.', 2)
+        end
+        control._uid = ugui.internal.resolve_uid(control.uid)
         ugui.internal.validate('boolean', ugui.internal.resolve_prop(control, 'text_antialiased'))
 
-        if reserved_control_uids[control.uid] and not ugui.internal.placing_reserved_uid then
+        if reserved_control_uids[control._uid] and not ugui.internal.placing_reserved_uid then
             error('UIDs -1, -2, and -3 are reserved for internal controls.', 2)
         end
-        local stored_control_type = ugui.internal.control_types[control.uid]
+        local stored_control_type = ugui.internal.control_types[control._uid]
         if stored_control_type then
             if stored_control_type.frame == ugui.internal.frame_index then
                 error(string.format(
-                    'Attempted to show a control with uid %d, which is already in use! Note that some controls reserve more than one uid slot after them.',
-                    control.uid))
+                    'Attempted to show a control with uid %s, which is already in use! Local identifiers must be unique among siblings.',
+                    control._uid))
             elseif stored_control_type.type ~= control_type then
-                error(string.format('Attempted to reuse UID %d of %s for %s.', control.uid,
+                error(string.format('Attempted to reuse UID %s of %s for %s.', control._uid,
                     stored_control_type.type, control_type))
             end
         end
@@ -1304,9 +1309,9 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     local execution_start = ugui.DEBUG and os.clock()
     local return_value
 
-    local is_new_control = ugui.internal.control_data[control.uid] == nil
+    local is_new_control = ugui.internal.control_data[control._uid] == nil
     if is_new_control then
-        ugui.internal.control_data[control.uid] = {
+        ugui.internal.control_data[control._uid] = {
             signal_change = ugui.signal_change_states.none,
             render_rect = {x = 0, y = 0, width = 0, height = 0},
             ugui_scroll_x = 0,
@@ -1314,11 +1319,13 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
         }
     end
 
-    local control_data = ugui.internal.control_data[control.uid]
+    local control_data = ugui.internal.control_data[control._uid]
     local parent_enabled<const> = not parent_node.control
-        or ugui.internal.control_data[parent_node.control.uid].ugui_enabled
+        or ugui.internal.control_data[parent_node.control._uid].ugui_enabled
     control_data.ugui_enabled = control.is_enabled ~= false and parent_enabled
     control_data.render_rect = control_data.render_rect or {x = 0, y = 0, width = 0, height = 0}
+    control._render_rect = control_data.render_rect
+    ugui.internal.prepare_transition(control)
     if is_new_control and initialize_data then
         initialize_data(control, control_data)
     end
@@ -1340,7 +1347,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
     }
 
     if execution_start then
-        ugui.internal.record_control_execution_time(control.uid, execution_start)
+        ugui.internal.record_control_execution_time(control._uid, execution_start)
     end
 
     ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
@@ -1353,8 +1360,8 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
 
     }
     parent_node.children[#parent_node.children + 1] = scene_node
-    ugui.internal.scene_nodes_by_uid[control.uid] = scene_node
-    ugui.internal.control_types[control.uid] = {
+    ugui.internal.scene_nodes_by_uid[control._uid] = scene_node
+    ugui.internal.control_types[control._uid] = {
         type = control_type,
         frame = ugui.internal.frame_index,
     }
@@ -1402,7 +1409,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             and math.floor(ugui.internal.clamp(control_data[value_key] or 0, 0, 1) * max_line + 0.5)
             or 0
         local bar_line = ugui.scrollbar({
-            uid = control.uid + uid_offset,
+            uid = ugui.internal.child_uid(control, -uid_offset),
             x = is_horizontal and 0 or math.max(0, rectangle.width - bar_thickness),
             y = is_horizontal and math.max(0, rectangle.height - bar_thickness) or 0,
             w = is_horizontal and bar_length or bar_thickness,
@@ -1412,7 +1419,7 @@ ugui.internal.control = function(control, control_type, fn, initialize_data)
             line_size = 1,
             hittestable = has_overflow == true,
             z_index = math.huge,
-            _ugui_scrollbar_owner_uid = control.uid,
+            _ugui_scrollbar_owner_uid = control._uid,
             _ugui_scrollbar_axis = axis,
         })
         control_data[value_key] = max_line > 0 and bar_line / max_line or 0

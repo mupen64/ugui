@@ -16,22 +16,10 @@ ugui.internal.register_validator('ToggleButton', function(control)
     })
 end)
 
-local function toggle_button_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
+local toggle_button_uids<const> = {
+    label = -3,
+}
 
-    local label<const> = n
-    n = n + ugui.label_uids()
-
-    return {total = n, label = label}
-end
-local toggle_button_uids<const> = toggle_button_get_uids()
-
-
----Gets the number of UID slots reserved by a ToggleButton.
----@return integer
-function ugui.toggle_button_uids()
-    return toggle_button_uids.total
-end
 
 ---@param control ToggleButton
 ---@param data UguiControlData
@@ -121,11 +109,11 @@ function ugui.toggle_button(control, fn)
     control = ugui.internal.deep_merge(ugui.toggle_button_base, control)
     ugui.internal.validate('ToggleButton', control)
     local result = ugui.internal.control(control, 'toggle_button', function()
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         data.toggle_button_style = control
 
         ugui.label({
-            uid = control.uid + toggle_button_uids.label,
+            uid = toggle_button_uids.label,
             text = control.text,
             w = control.w,
             h = control.h,

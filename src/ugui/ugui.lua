@@ -11,4 +11,5 @@ local ugui = {
     _LICENSE = 'GPL-3',
     DEBUG = false,
     DEBUG_PROFILE = false,
+    PREFERS_REDUCED_MOTION = false,
 }

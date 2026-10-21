@@ -32,15 +32,19 @@ case('activates with space when focused', function(t)
 end)
 
 case('shows active visual state while space is held', function(t)
-    local function draw(ugui)
-        button(ugui)
-        return ugui.get_visual_state({uid = 100})
+    local function visual(input)
+        local control
+        t:frame(input or {}, function(ugui)
+            button(ugui)
+            control = assert(ugui.internal.find_node(100)).control
+        end)
+        return t.ugui.get_visual_state(control)
     end
-    t:frame(draw)
-    t:frame({mouse_events = t:click(30, 30)}, draw)
-    t:equal(t:frame({key_events = {t.host.key_event('space', true)}}, draw), t.ugui.visual_states.active)
-    t:equal(t:frame(draw), t.ugui.visual_states.active)
-    t:equal(t:frame({key_events = {t.host.key_event('space', false)}}, draw), t.ugui.visual_states.hovered)
+    visual()
+    visual({mouse_events = t:click(30, 30)})
+    t:equal(visual({key_events = {t.host.key_event('space', true)}}), t.ugui.visual_states.active)
+    t:equal(visual(), t.ugui.visual_states.active)
+    t:equal(visual({key_events = {t.host.key_event('space', false)}}), t.ugui.visual_states.hovered)
 end)
 
 case('does not activate while held and activates on release', function(t)

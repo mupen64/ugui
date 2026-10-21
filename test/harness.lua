@@ -131,7 +131,7 @@ if arg and arg[0] and arg[0]:gsub('\\', '/') == source then
         'core', 'button', 'carrousel_button', 'checkbox', 'colorpicker',
         'combobox', 'joystick', 'label', 'listbox', 'menu', 'numberbox',
         'scrollbar', 'spinner', 'tabcontrol', 'textbox', 'toggle_button',
-        'trackbar', 'window', 'flex', 'scroll_bounds', 'benchmark_checks',
+        'trackbar', 'window', 'controls_uid', 'flex', 'scroll_bounds', 'benchmark_checks',
     }
     local passed, failed = 0, 0
     for _, name in ipairs(suites) do

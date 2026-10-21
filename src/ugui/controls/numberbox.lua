@@ -28,18 +28,10 @@ ugui.internal.register_validator('NumberBox', function(control)
     })
 end)
 
-local function numberbox_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
-
-    local button_1<const> = n
-    n = n + ugui.button_uids()
-
-    local numberbox<const> = n
-    n = n + ugui.internal.base_uids_per_control() + 1
-
-    return {total = n, button_1 = button_1, numberbox = numberbox}
-end
-local numberbox_uids<const> = numberbox_get_uids()
+local numberbox_uids<const> = {
+    button_1 = -3,
+    numberbox = -4,
+}
 
 ---@param control NumberBox
 ---@param data UguiControlData
@@ -64,12 +56,6 @@ local function numberbox_measure(control)
     }
 end
 
-
----Gets the number of UID slots reserved by a NumberBox.
----@return integer
-function ugui.numberbox_uids()
-    return numberbox_uids.total
-end
 
 ---@param control NumberBox
 ---@param data UguiControlData
@@ -216,7 +202,7 @@ function ugui.numberbox_draw(control, data)
     local text_color = ugui.internal.resolve_prop(control, 'text_color')
     ---@cast text_color UguiColorSource
 
-    if ugui.internal.focused_control == control.uid then
+    if ugui.internal.focused_control == control._uid then
         local base = data.numberbox_style or control
         local active_props = base.states and base.states[ugui.visual_states.active]
         local active_style = active_props and ugui.internal.deep_merge(base, active_props) or base
@@ -271,7 +257,7 @@ function ugui.numberbox_draw(control, data)
         height = rectangle.height,
     }
 
-    if ugui.internal.focused_control == control.uid then
+    if ugui.internal.focused_control == control._uid then
         p:begin_path()
         p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
         p:fill(ugui.internal.color_source_to_painter_color(control.numberbox_selection_color))
@@ -319,15 +305,14 @@ function ugui.numberbox(control, fn)
     local width_is_auto = control.w == nil or (type(control.w) == 'table' and control.w.auto == true)
     local height_is_auto = control.h == nil or (type(control.h) == 'table' and control.h.auto == true)
     local numberbox_control = ugui.internal.deep_merge(control, {
-        uid = control.uid + numberbox_uids.numberbox,
+        uid = numberbox_uids.numberbox,
         x = sign_width,
         y = 0,
         w = width_is_auto and ugui.auto() or ugui.pct(1) - ugui.px(sign_width),
         h = height_is_auto and ugui.auto() or ugui.pct(1),
     })
 
-    local result
-    ugui.panel({
+    local wrapper = {
         uid = control.uid,
         x = control.x,
         y = control.y,
@@ -336,11 +321,18 @@ function ugui.numberbox(control, fn)
         is_enabled = control.is_enabled,
         opacity = control.opacity,
         hittestable = false,
+    }
+    for _, key in ipairs({'tx', 'ty', 'sx', 'sy', 'cx', 'cy', 'rotate_z',
+        'in_transition', 'out_transition', 'transition'}) do
+        wrapper[key] = control[key]
+        numberbox_control[key] = nil
+    end
 
-    }, function()
+    local result
+    ugui.panel(wrapper, function()
         if has_sign_button then
             ugui.button(ugui.internal.deep_merge(control.numberbox_button_base, {
-                uid = control.uid + numberbox_uids.button_1,
+                uid = numberbox_uids.button_1,
                 is_enabled = control.is_enabled,
                 opacity = control.opacity,
                 x = 0,
@@ -351,7 +343,7 @@ function ugui.numberbox(control, fn)
                 onclick = function(e)
                     if e.button ~= 0 then return end
 
-                    local data = ugui.internal.control_data[numberbox_control.uid]
+                    local data = ugui.internal.control_data[numberbox_control._uid]
                     data.value = -data.value
                     data.numberbox_negative = data.value < 0
                     data.primary = data.value
@@ -364,7 +356,7 @@ function ugui.numberbox(control, fn)
         result = ugui.internal.control(numberbox_control, 'numberbox', fn, numberbox_initialize_data)
     end)
 
-    local data = ugui.internal.control_data[numberbox_control.uid]
+    local data = ugui.internal.control_data[numberbox_control._uid]
     data.primary = data.value
     return math.floor(data.primary), result.meta
 end

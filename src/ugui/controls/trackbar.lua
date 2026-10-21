@@ -26,11 +26,6 @@ ugui.internal.register_validator('TrackBar', function(control)
     })
 end)
 
----Gets the number of UID slots reserved by a Trackbar.
----@return integer
-function ugui.trackbar_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
 
 ---@param control Trackbar
 ---@param data UguiControlData

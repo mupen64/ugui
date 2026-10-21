@@ -87,12 +87,6 @@ local textbox_measure = function(control)
 end
 
 
----Gets the number of UID slots reserved by a TextBox.
----@return integer
-function ugui.textbox_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
-
 local function textbox_clamp_indices(data)
     local limit = #data.text + 1
     data.caret_index = ugui.internal.clamp(data.caret_index, 1, limit)
@@ -548,7 +542,7 @@ function ugui.textbox_draw(control, data)
     local text<const> = data.text
     local scroll_offset = data.scroll_offset
     local scrolled_text<const> = scroll_offset == 1 and text or text:sub(scroll_offset)
-    local keyboard_captured = ugui.internal.focused_control == control.uid
+    local keyboard_captured = ugui.internal.focused_control == control._uid
 
     p:save()
 

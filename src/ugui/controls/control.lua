@@ -179,8 +179,8 @@ ugui.tooltip_style = {
 ---@field public px number? Left/right padding. Equivalent to setting `pl` and `pr` to the same value. Defaults to `0`.
 ---@field public py number? Top/bottom padding. Equivalent to setting `pt` and `pb` to the same value. Defaults to `0`.
 ---@field public p number? Left/right/top/bottom padding. Equivalent to setting `pl`, `pr`, `pt`, and `pb` to the same value. Defaults to `0`.
----@field public x_overflow UguiOverflow? How child controls overflow this control horizontally. Defaults to "visible". "scroll" clips overflowing children and creates a horizontal scrollbar at `uid + 1` when needed.
----@field public y_overflow UguiOverflow? How child controls overflow this control vertically. Defaults to "visible". "scroll" clips overflowing children and creates a vertical scrollbar at `uid + 2` when needed.
+---@field public x_overflow UguiOverflow? How child controls overflow this control horizontally. Defaults to "visible". "scroll" clips overflowing children and creates a fixed horizontal scrollbar in private child slot `-1` when needed.
+---@field public y_overflow UguiOverflow? How child controls overflow this control vertically. Defaults to "visible". "scroll" clips overflowing children and creates a fixed vertical scrollbar in private child slot `-2` when needed.
 ---@field public layout UguiLayoutParams? Layout settings, built with `ugui.flex()`. `nil` means overlay layout.
 ---@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.
 ---@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
@@ -201,7 +201,7 @@ ugui.tooltip_style = {
 ---@class UguiControl : UguiControlProps
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables its controls too.
 ---@field public opacity number? The opacity in range [0, 1]. Limits child opacity. Defaults to 1.
----@field public uid UID The unique identifier of the control.
+---@field public uid UID|ResolvedUID Local numeric identifier, unique among siblings and stable across frames. Negative local IDs and resolved string IDs are reserved for library-owned controls.
 ---@field public onmousedown UguiMouseDownHandler? Handler for mouse button presses.
 ---@field public onmousedowncapture UguiMouseDownHandler? Capture handler for mouse button presses.
 ---@field public onmouseup UguiMouseUpHandler? Handler for mouse button releases.
@@ -230,4 +230,19 @@ ugui.tooltip_style = {
 ---@field public _y_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _w_expression UguiUnit? **Internal. Don't read or write.**
 ---@field public _h_expression UguiUnit? **Internal. Don't read or write.**
+---@field public tx number? The control's horizontal translate transform in pixels. Affects hittesting and rendering, but not layout. Defaults to `0`.
+---@field public ty number? The control's vertical translate transform in pixels. Affects hittesting and rendering, but not layout. Defaults to `0`.
+---@field public cx number? The control's horizontal transform origin in pixels relative to the control's origin. Used by `sx`/`sy`. Defaults to `rectangle.width / 2`.
+---@field public cy number? The control's vertical transform origin in pixels relative to the control's origin. Used by `sx`/`sy`. Defaults to `rectangle.height / 2`.
+---@field public sx number? The control's horizontal scale factor. Affects hittesting and rendering, but not layout. Defaults to `1`.
+---@field public sy number? The control's vertical scale factor. Affects hittesting and rendering, but not layout. Defaults to `1`.
+---@field public in_transition UguiTransition? Runs when this UID starts being placed, with progress from 0 to 1. Does not affect layout.
+---@field public out_transition UguiTransition? Runs when this UID stops being placed, with progress from 1 to 0. The previous visual is retained without accepting input or running placement callbacks until the exit completes.
+---@field public transition UguiTransition? Fallback for both `in_transition` and `out_transition`. Explicit per-direction transitions take precedence. Reappearing during an exit reverses from the current progress.
+---@field public _uid ResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
+---@field public _t_opacity number? **Internal, only use when authoring transitions.** Opacity override, clamped for rendering without mutating `opacity`.
+---@field public _t_tx number? **Internal, only use when authoring transitions.** Horizontal translation override.
+---@field public _t_ty number? **Internal, only use when authoring transitions.** Vertical translation override.
+---@field private _render_rect UguiRect? Retained-transition geometry mirror; control implementations use data.render_rect.
+---@field private rectangle UguiRect? Retained-transition snapshot geometry, not a layout input.
 ---The base class for all controls.

@@ -53,7 +53,7 @@ local builders = {
     {'trackbar', function(c) c.value = 0.5 end},
 }
 
--- Reserve public UID ranges, including room for composite controls' children.
+-- Explicit controls need one sibling-local slot each; built-in children use private IDs.
 local function uid_layout(u)
     local next_uid = 1
     local function allocate(count)
@@ -61,18 +61,11 @@ local function uid_layout(u)
         next_uid = uid + count
         return uid
     end
-    local ids = {viewport = allocate(u.panel_uids()), nested = {}, groups = {}}
-    for level = 1, depth do ids.nested[level] = allocate(u.panel_uids()) end
+    local ids = {viewport = allocate(1), nested = {}, groups = {}}
+    for level = 1, depth do ids.nested[level] = allocate(1) end
     for _, builder in ipairs(builders) do
         local name = builder[1]
-        local stride
-        if name == 'menu' then
-            stride = 256 -- Same reservation as the demo, including menu descendants.
-        elseif name == 'tabcontrol' then
-            stride = u.tabcontrol_uids(#tab_items)
-        else
-            stride = u[name .. '_uids']()
-        end
+        local stride = 1
         ids.groups[name] = {first = allocate(stride * instance_count), stride = stride}
     end
     return ids
@@ -82,6 +75,13 @@ local cached_u, cached_ids
 local function ids_for(u)
     if cached_u ~= u then cached_u, cached_ids = u, uid_layout(u) end
     return cached_ids
+end
+
+local resolved_uids = {}
+
+local function place_control(u, name, control, children)
+    resolved_uids[control.uid] = u.internal.resolve_uid(control.uid)
+    return u[name](control, children)
 end
 
 local function place(u, frame_index)
@@ -101,7 +101,7 @@ local function place(u, frame_index)
                     h = 52,
                 }
                 builder[2](c, index)
-                u[name](c)
+                place_control(u, name, c)
             end
         end
     end
@@ -110,7 +110,7 @@ local function place(u, frame_index)
             controls(width, height); return
         end
         local w, h = math.max(1, width - 4), math.max(1, height - 4)
-        u.panel({
+        place_control(u, 'panel', {
             uid = ids.nested[level],
             x = 2,
             y = 2,
@@ -120,7 +120,7 @@ local function place(u, frame_index)
             y_overflow = 'clip',
         }, function() nested(level + 1, w, h) end)
     end
-    u.panel({
+    place_control(u, 'panel', {
         uid = ids.viewport,
         x = 8,
         y = 8,
@@ -135,7 +135,7 @@ local function place(u, frame_index)
 end
 
 local function bounds(u, uid)
-    local data = u.internal.control_data[uid]
+    local data = u.internal.control_data[resolved_uids[uid] or uid]
     local r = data and data.render_rect
     assert(r, 'stress1: missing arranged bounds for UID ' .. uid)
     for _, key in ipairs({'x', 'y', 'width', 'height'}) do

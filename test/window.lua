@@ -49,7 +49,7 @@ local titlebars = {
 case('drags each titlebar with geometry feedback through release', function(t)
     for i, bar in ipairs(titlebars) do
         local draw, props = window({
-            uid = 100 + (i - 1) * t.ugui.window_uids(), titlebar_position = bar.position,
+            uid = 100 + (i - 1), titlebar_position = bar.position,
         })
         idle(t, t:frame({mouse_events = {t:down(bar.x, bar.y)}}, draw))
         idle(t, t:frame(draw))
@@ -109,7 +109,7 @@ case('clamps shrinking to the titlebar thickness on its occupied axis', function
     for i, bar in ipairs(titlebars) do
         local vertical = bar.position == 'left' or bar.position == 'right'
         local draw, props = window({
-            uid = 100 + (i - 1) * t.ugui.window_uids(),
+            uid = 100 + (i - 1),
             titlebar_position = bar.position, titlebar_size = 32,
         })
         t:frame({mouse_events = {t:down(336, 256)}}, draw)
@@ -166,18 +166,20 @@ case('Ctrl+W requests close for closable windows', function(t)
     idle(t, t:frame(draw))
     idle(t, t:frame({mouse_events = t:click(100, 52)}, draw))
     idle(t, t:frame({key_events = {t.host.key_event('w', true)}}, draw))
-    t:equal(t:frame({key_events = {t.host.key_event('w', true, {ctrl = true})}}, draw).closed, true)
+    idle(t, t:frame({key_events = {t.host.key_event('w', true, {ctrl = true})}}, draw))
+    t:equal(t:frame(draw).closed, true)
     idle(t, t:frame(draw))
 
     local not_closable = window({closable = false})
     idle(t, t:frame({key_events = {t.host.key_event('w', true, {ctrl = true})}}, not_closable))
+    idle(t, t:frame(not_closable))
 end)
 
 case('close works on every titlebar side and lets the caller stop placing content', function(t)
     for i, bar in ipairs(titlebars) do
         local open, placements = true, 0
         local draw = window({
-            uid = 100 + (i - 1) * t.ugui.window_uids(), titlebar_position = bar.position,
+            uid = 100 + (i - 1), titlebar_position = bar.position,
         }, function(ugui)
             placements = placements + 1
             ugui.label({uid = 10000, x = 8, y = 8, w = 100, h = 20, text = 'Content'})

@@ -240,7 +240,7 @@ end
 ---@return UguiVector2 point
 function ugui.internal.normalize_point(point, control)
     local chain = {}
-    local node = ugui.internal.find_node(control.uid)
+    local node = ugui.internal.find_node(control._uid)
     if node and node.control == control then
         while node and node ~= ugui.internal.scene_root do
             chain[#chain + 1] = node.control
@@ -257,8 +257,22 @@ function ugui.internal.normalize_point(point, control)
 
     for i = #chain, 1, -1 do
         local transformed_control = chain[i]
+        local transform_data = ugui.internal.control_data[transformed_control._uid]
+        local transform_rect = transform_data and transform_data.render_rect
+        local sx, sy = transformed_control.sx or 1, transformed_control.sy or 1
+        if sx == 0 or sy == 0 then return {x = math.huge, y = math.huge} end
+        local tx = transformed_control._t_tx or transformed_control.tx or 0
+        local ty = transformed_control._t_ty or transformed_control.ty or 0
+        if transform_rect and (sx ~= 1 or sy ~= 1 or tx ~= 0 or ty ~= 0) then
+            local cx = transform_rect.x + (transformed_control.cx or transform_rect.width / 2)
+            local cy = transform_rect.y + (transformed_control.cy or transform_rect.height / 2)
+            point = {
+                x = cx + (point.x - tx - cx) / sx,
+                y = cy + (point.y - ty - cy) / sy,
+            }
+        end
         local angle = transformed_control.rotate_z or 0
-        local data = ugui.internal.control_data[transformed_control.uid]
+        local data = ugui.internal.control_data[transformed_control._uid]
         if angle ~= 0 and data and data.render_rect then
             local rect = data.render_rect
             local center_x = rect.x + rect.width / 2
@@ -462,6 +476,52 @@ function ugui.internal.foreach_scene_node(callback, reverse)
     return true
 end
 
+local function uid_segment(uid)
+    if type(uid) == 'string' then
+        return uid
+    end
+    local integer = math.tointeger(uid)
+    return integer and string.format('%d', integer) or string.format('%.17g', uid)
+end
+
+---Resolves a local UID against the current scene parent. Strings are private, already-resolved IDs.
+---@param uid UID|ResolvedUID
+---@return ResolvedUID
+ugui.internal.resolve_uid = function(uid)
+    if type(uid) == 'string' then
+        return uid
+    end
+    assert(type(uid) == 'number' and uid == uid and math.abs(uid) ~= math.huge,
+        'expected uid to be a finite number')
+    local parent = ugui.internal.current_parent
+    if not parent or parent == ugui.internal.scene_root then
+        return uid
+    end
+    return uid_segment(parent.control._uid) .. '/' .. uid_segment(uid)
+end
+
+---Resolves an owned local ID independently of the child's scene parent.
+---@param control UguiControl
+---@param slot integer
+---@return ResolvedUID
+ugui.internal.child_uid = function(control, slot)
+    local node = ugui.internal.scene_nodes_by_uid[control._uid or control.uid]
+    local uid = node and node.control == control and control._uid or ugui.internal.resolve_uid(control.uid)
+    return uid_segment(uid) .. '/' .. uid_segment(slot)
+end
+
+---Tests ownership even for private controls reparented to the scene root, such as popups.
+---@param control UguiControl
+---@param uid ResolvedUID?
+---@return boolean
+ugui.internal.is_owned_uid = function(control, uid)
+    if uid == nil then
+        return false
+    end
+    local prefix = uid_segment(control._uid) .. '/-'
+    return uid == control._uid or uid_segment(uid):sub(1, #prefix) == prefix
+end
+
 ---Finds a scene node by the UID of its control.
 ---@param uid UID?
 ---@return SceneNode?
@@ -474,8 +534,8 @@ end
 
 local function unresolved_prop_error(control, property)
     error(string.format(
-        'The control with UID %d couldn\'t have its \'%s\' property resolved. This can happen when the property isn\'t specified in the control, its ancestors, or the frame\'s core properties.',
-        control.uid, property))
+        'The control with UID %s couldn\'t have its \'%s\' property resolved. This can happen when the property isn\'t specified in the control, its ancestors, or the frame\'s core properties.',
+        tostring(control._uid or control.uid), property))
 end
 
 ---Resolves a control property's value.
@@ -488,7 +548,7 @@ function ugui.internal.resolve_prop(control, property)
         return value
     end
 
-    local node = ugui.internal.scene_nodes_by_uid[control.uid]
+    local node = ugui.internal.scene_nodes_by_uid[control._uid or control.uid]
     local parent = node and node.control == control and node.parent or ugui.internal.current_parent
     while parent and parent ~= ugui.internal.scene_root do
         value = parent.control[property]
@@ -525,7 +585,7 @@ function ugui.internal.resolve_props(control, properties)
     if missing == 0 then return resolved end
 
     local internal = ugui.internal
-    local node = internal.scene_nodes_by_uid[control.uid]
+    local node = internal.scene_nodes_by_uid[control._uid or control.uid]
     local parent = node and node.control == control and node.parent or internal.current_parent
     local root = internal.scene_root
     while parent and parent ~= root do
@@ -558,6 +618,24 @@ function ugui.internal.resolve_props(control, properties)
     return resolved
 end
 
+---Returns child clipping bounds in the parent's untransformed layout coordinates.
+function ugui.internal.get_child_clip_rect(node, child)
+    local control = node.control
+    local clip_x = control.x_overflow == 'clip' or control.x_overflow == 'scroll'
+    local clip_y = control.y_overflow == 'clip' or control.y_overflow == 'scroll'
+    if not clip_x and not clip_y then return nil end
+    local data = ugui.internal.control_data[control._uid]
+    local rect = data.render_rect
+    local fixed = child.control._ugui_scrollbar_owner_uid == control._uid
+    local viewport = not fixed and node.overflow_viewport or rect
+    return {
+        x = clip_x and rect.x or rect.x - 10000000,
+        y = clip_y and rect.y or rect.y - 10000000,
+        width = clip_x and viewport.width or 20000000,
+        height = clip_y and viewport.height or 20000000,
+    }
+end
+
 ---Checks whether a point is inside every clipping ancestor of a node.
 ---@param point UguiVector2
 ---@param node SceneNode
@@ -566,21 +644,12 @@ function ugui.internal.is_point_inside_clip_ancestors(point, node)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
         local control = ancestor.control
-        local clip_x = control.x_overflow == 'clip' or control.x_overflow == 'scroll'
-        local clip_y = control.y_overflow == 'clip' or control.y_overflow == 'scroll'
-        if clip_x or clip_y then
-            local data = ugui.internal.control_data[control.uid]
+        local clip = ugui.internal.get_child_clip_rect(ancestor, node)
+        if clip then
             local test_point = ugui.internal.normalize_point(point, control)
-            local rectangle = data.render_rect
-            if clip_x and
-                (test_point.x < rectangle.x or test_point.x > rectangle.x + rectangle.width) then
-                return false
-            end
-            if clip_y and
-                (test_point.y < rectangle.y or test_point.y > rectangle.y + rectangle.height) then
-                return false
-            end
+            if not ugui.internal.point_in_rect(test_point, clip) then return false end
         end
+        node = ancestor
         ancestor = ancestor.parent
     end
     return true
@@ -609,6 +678,12 @@ end
 ---@param node SceneNode
 ---@return boolean
 function ugui.internal.hittest_node(point, node)
+    local ancestor = node
+    while ancestor and ancestor ~= ugui.internal.scene_root do
+        if ancestor.exiting or (ancestor.control._t_opacity and ancestor.control._t_opacity <= 0)
+            or ancestor.control.sx == 0 or ancestor.control.sy == 0 then return false end
+        ancestor = ancestor.parent
+    end
     return ugui.internal.hittest(point, node.control)
         and ugui.internal.is_point_inside_clip_ancestors(point, node)
 end
@@ -622,7 +697,7 @@ function ugui.internal.hittest(point, control)
     if control.hittest then
         return control.hittest(control, unrotated_point)
     end
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     return ugui.internal.point_in_rect(unrotated_point, data.render_rect)
 end
 
@@ -633,4 +708,46 @@ end
 ---@return number # The new limited value.
 function ugui.internal.clamp(value, min, max)
     return math.max(math.min(value, max), min)
+end
+
+---Restores retained transition geometry without rerunning placement or layout.
+function ugui.internal.update_render_rect(control)
+    local node = ugui.internal.find_node(control._uid)
+    if not node or not node.exiting then return end
+    local function restore(current)
+        if not current.exiting then return end
+        local current_control = current.control
+        local data = ugui.internal.control_data[current_control._uid]
+        local local_rect = current_control.rectangle
+        local parent_control = current.parent and current.parent.control
+        local parent_rect = parent_control and ugui.internal.control_data[parent_control._uid].render_rect
+        if data and local_rect then
+            local fixed = parent_control and current_control._ugui_scrollbar_owner_uid == parent_control._uid
+            local scroll_x = not fixed and (current.parent.scroll_x or 0) or 0
+            local scroll_y = not fixed and (current.parent.scroll_y or 0) or 0
+            local rect = {
+                x = (parent_rect and parent_rect.x or 0) + local_rect.x - scroll_x,
+                y = (parent_rect and parent_rect.y or 0) + local_rect.y - scroll_y,
+                width = local_rect.width,
+                height = local_rect.height,
+            }
+            current_control._render_rect = rect
+            data.render_rect = rect
+            data.ugui_enabled = false
+        end
+        for _, child in ipairs(current.children) do restore(child) end
+    end
+    restore(node)
+end
+
+---Alias for callers needing coordinates before the control's own transform.
+function ugui.internal.untransform_point(control, point, parent_only)
+    if parent_only then
+        local node = ugui.internal.find_node(control._uid)
+        local parent = node and node.parent or ugui.internal.current_parent
+        if not parent or parent == ugui.internal.scene_root then return {x = point.x, y = point.y} end
+        control = parent.control
+    end
+    if (control.sx or 1) == 0 or (control.sy or 1) == 0 then return nil end
+    return ugui.internal.normalize_point(point, control)
 end

@@ -32,10 +32,6 @@ ugui.internal.register_validator('ListBox', function(o)
     })
 end)
 
-local function listbox_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
-
 
 ---@param control ListBox
 local listbox_measure = function(control)
@@ -55,12 +51,6 @@ local listbox_measure = function(control)
 end
 
 
----Gets the number of UID slots reserved by a ListBox.
----@return integer
-function ugui.listbox_uids()
-    return listbox_uids()
-end
-
 ---@param control ListBox
 ---@param data UguiControlData
 local function listbox_scroll_range(control, data)
@@ -68,7 +58,7 @@ local function listbox_scroll_range(control, data)
 end
 
 local function listbox_set_event_index(control, data, index)
-    data.selected_index = ugui.internal.clamp(index, 1, #control.items)
+    data.selected_index = #control.items > 0 and ugui.internal.clamp(index, 1, #control.items) or nil
     data.primary = data.selected_index
     data.event_selected_index_pending = true
 end
@@ -133,7 +123,9 @@ function ugui.listbox_logic(control, data)
     if data.desired_size.y <= data.render_rect.height then
         data.ugui_scroll_y = 0
     end
-    if data.selected_index ~= nil then
+    if #control.items == 0 then
+        data.selected_index = nil
+    elseif data.selected_index ~= nil then
         data.selected_index = ugui.internal.clamp(data.selected_index, 1, #control.items)
     end
 

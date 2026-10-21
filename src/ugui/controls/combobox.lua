@@ -25,34 +25,13 @@ ugui.internal.register_validator('ComboBox', function(o)
     })
 end)
 
-local function combobox_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
-
-    local textbox<const> = n
-    n = n + ugui.textbox_uids()
-
-    local button<const> = n
-    n = n + ugui.button_uids()
-
-    local listbox<const> = n
-    n = n + ugui.listbox_uids()
-
-    local label_text<const> = n
-    n = n + ugui.label_uids()
-
-    local label_icon<const> = n
-    n = n + ugui.label_uids()
-
-    return {
-        total = n,
-        textbox = textbox,
-        button = button,
-        listbox = listbox,
-        label_text = label_text,
-        label_icon = label_icon,
-    }
-end
-local combobox_uids<const> = combobox_get_uids()
+local combobox_uids<const> = {
+    textbox = -3,
+    button = -4,
+    listbox = -5,
+    label_text = -6,
+    label_icon = -7,
+}
 
 local function combobox_initialize_data(control, data)
     data.open = false
@@ -62,11 +41,6 @@ local function combobox_initialize_data(control, data)
     data.search_text = nil
 end
 
----Gets the number of UID slots reserved by a ComboBox.
----@return integer
-function ugui.combobox_uids()
-    return combobox_uids.total
-end
 
 local function combobox_selected_index(data)
     if data.filtered_to_original then
@@ -144,7 +118,7 @@ function ugui.combobox_keydown(e)
     for k, v in pairs(e) do forwarded[k] = v end
     forwarded.target = popup
     forwarded.current = popup
-    forwarded.target_data = ugui.internal.control_data[popup.uid]
+    forwarded.target_data = ugui.internal.control_data[popup._uid]
     forwarded.current_data = forwarded.target_data
     forwarded.handled = false
     if popup.onkeydowncapture then popup.onkeydowncapture(forwarded) end
@@ -157,7 +131,7 @@ end
 
 local function combobox_check_focus(control, data)
     local uid = ugui.internal.focused_control
-    if uid and uid >= control.uid and uid < control.uid + combobox_uids.total then
+    if ugui.internal.is_owned_uid(control, uid) then
         return
     end
     combobox_close(control, data, true)
@@ -255,15 +229,15 @@ function ugui.combobox(control, fn)
     control = ugui.internal.deep_merge(ugui.combobox_base, control)
     ugui.internal.validate('ComboBox', control)
 
-    local textbox_uid<const> = control.uid + combobox_uids.textbox
-    local button_uid<const> = control.uid + combobox_uids.button
-    local listbox_uid<const> = control.uid + combobox_uids.listbox
-    local label_text_uid<const> = control.uid + combobox_uids.label_text
-    local label_icon_uid<const> = control.uid + combobox_uids.label_icon
+    local textbox_uid<const> = combobox_uids.textbox
+    local button_uid<const> = combobox_uids.button
+    local listbox_uid<const> = combobox_uids.listbox
+    local label_text_uid<const> = combobox_uids.label_text
+    local label_icon_uid<const> = combobox_uids.label_icon
 
     local button_size<const> = 30
     ugui.internal.control(control, 'combobox', function()
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local selected_index = combobox_selected_index(data)
         local selected_text = selected_index == nil and '' or control.items[selected_index] or ''
         local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
@@ -327,7 +301,7 @@ function ugui.combobox(control, fn)
         end
     end, combobox_initialize_data)
 
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
     local render_rect = data.render_rect
 
@@ -368,7 +342,7 @@ function ugui.combobox(control, fn)
 
         -- Parent the listbox to the scene root to avoid drawing priority issues
         local listbox = ugui.internal.deep_merge(control.combobox_listbox_base, {
-            uid = listbox_uid,
+            uid = ugui.internal.child_uid(control, listbox_uid),
             x = render_rect.x,
             y = render_rect.y + render_rect.height,
             w = render_rect.width,
@@ -397,7 +371,7 @@ function ugui.combobox(control, fn)
         local mouseup = listbox.onmouseup
         listbox.onmouseup = function(e)
             if mouseup then mouseup(e) end
-            if not data.open or e.button ~= 0 or e.target.uid ~= listbox_uid then return end
+            if not data.open or e.button ~= 0 or e.target._uid ~= ugui.internal.child_uid(control, listbox_uid) then return end
             local rect = e.current_data.render_rect
             if e.position.x < 0 or e.position.y < 0
                 or e.position.x >= rect.width or e.position.y >= rect.height then
@@ -407,10 +381,10 @@ function ugui.combobox(control, fn)
             combobox_close(control, data, false)
             e.handled = true
         end
-        data.popup_control = listbox
         ugui.portal({}, function()
             data.selected_index = ugui.listbox(listbox)
         end)
+        data.popup_control = assert(ugui.internal.find_node(listbox.uid)).control
         data.primary = combobox_selected_index(data)
     else
         data.popup_control = nil

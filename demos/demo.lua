@@ -31,13 +31,21 @@ local icon_gallery_labels = {
 }
 
 local stress_instance_count = 50
+local stress_panel_depth = 10
 local stress2_depth = 10
-local stress2_column_uid_count = stress2_depth * (ugui.panel_uids() * 3 + ugui.label_uids() * 7)
+local stress2_column_uid_count = stress2_depth * 10
 
-local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV37', function(enum_next)
-    local card_uid_count = ugui.panel_uids() * 2 + ugui.label_uids() * 2
+local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV38', function(enum_next)
+    local card_uid_count = 1
     return {
-        MainTabcontrol = enum_next(ugui.tabcontrol_uids(#tab_names)),
+        CardCoreTransforms = enum_next(),
+        ControlCoreTransformSettings = enum_next(),
+        ControlCoreTransformPreview = enum_next(),
+        ControlCoreTransformLegend = enum_next(),
+        CardCoreTransitions = enum_next(),
+        ControlCoreTransitionSettings = enum_next(),
+        ControlCoreTransitionPreview = enum_next(),
+        MainTabcontrol = enum_next(1),
 
         CardCoreOverlap = enum_next(card_uid_count),
         CardCoreChildPosition = enum_next(card_uid_count),
@@ -87,296 +95,338 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV37', function
         CardSpinnerChildSlot = enum_next(card_uid_count),
         CardTabcontrolChildSlot = enum_next(card_uid_count),
 
-        ControlHeader = enum_next(ugui.label_uids()),
-        ControlHeaderLeftPanel = enum_next(ugui.panel_uids()),
-        ControlHeaderRightPanel = enum_next(ugui.panel_uids()),
-        ControlViewport = enum_next(ugui.panel_uids()),
-        ControlViewportEnabled = enum_next(ugui.toggle_button_uids()),
-        ControlCoreBackButton = enum_next(ugui.button_uids()),
-        ControlCoreFrontButton = enum_next(ugui.button_uids()),
-        ControlCoreOverlapSwap = enum_next(ugui.button_uids()),
-        ControlCoreClipButton = enum_next(ugui.button_uids()),
-        ControlCoreMovingButton = enum_next(ugui.button_uids()),
-        ControlCoreAlignmentOuterButton = enum_next(ugui.button_uids()),
-        ControlCoreAlignmentInnerButton = enum_next(ugui.button_uids()),
-        ControlCoreClipParentButton = enum_next(ugui.button_uids()),
-        ControlCoreFontParentButton = enum_next(ugui.button_uids()),
-        ControlCoreFontOverrideButton = enum_next(ugui.button_uids()),
-        ControlCoreFontInheritedLabel = enum_next(ugui.label_uids()),
-        ControlCoreEnabledButton = enum_next(ugui.button_uids()),
-        ControlCoreEnabledToggle = enum_next(ugui.button_uids()),
-        ControlCoreTooltipNormal = enum_next(ugui.button_uids()),
-        ControlCoreTooltipLong = enum_next(ugui.button_uids()),
-        ControlCoreTooltipTall = enum_next(ugui.button_uids()),
-        ControlCoreContextMenu = enum_next(ugui.button_uids()),
-        ControlCoreContextMenuResult = enum_next(ugui.label_uids()),
-        ControlButtonBasic = enum_next(ugui.button_uids()),
-        ControlButtonDisabled = enum_next(ugui.button_uids()),
-        ControlButtonCustom = enum_next(ugui.button_uids()),
-        ControlRichTextButton = enum_next(ugui.button_uids()),
-        ControlToggleChecked = enum_next(ugui.toggle_button_uids()),
-        ControlRichTextPlaintext = enum_next(ugui.toggle_button_uids()),
-        ControlTextStart = enum_next(ugui.textbox_uids()),
-        ControlTextCenter = enum_next(ugui.textbox_uids()),
-        ControlTextEnd = enum_next(ugui.textbox_uids()),
-        ControlTextAuto = enum_next(ugui.textbox_uids()),
-        ControlStickCenter = enum_next(ugui.joystick_uids()),
-        ControlStickUpper = enum_next(ugui.joystick_uids()),
-        ControlStickLower = enum_next(ugui.joystick_uids()),
-        ControlListLong = enum_next(ugui.listbox_uids()),
-        ControlListHorizontal = enum_next(ugui.listbox_uids()),
-        ControlListAuto = enum_next(ugui.listbox_uids()),
-        ControlListNoSelection = enum_next(ugui.listbox_uids()),
-        ControlListEmpty = enum_next(ugui.listbox_uids()),
-        ControlRichTextList = enum_next(ugui.listbox_uids()),
-        ControlScrollHorizontal = enum_next(ugui.scrollbar_uids()),
-        ControlScrollVertical = enum_next(ugui.scrollbar_uids()),
-        ControlComboBasic = enum_next(ugui.combobox_uids()),
-        ControlComboEditable = enum_next(ugui.combobox_uids()),
-        ControlComboFontSize = enum_next(ugui.combobox_uids()),
-        ControlRichTextHorizontalAlignment = enum_next(ugui.combobox_uids()),
-        ControlRichTextVerticalAlignment = enum_next(ugui.combobox_uids()),
-        ControlCarouselSelection = enum_next(ugui.carrousel_button_uids()),
-        ControlCoreMovingPanel = enum_next(ugui.panel_uids()),
-        ControlCoreClipPanel = enum_next(ugui.panel_uids()),
-        ControlCoreEnabledPanel = enum_next(ugui.panel_uids()),
-        ControlPanelBlue = enum_next(ugui.panel_uids()),
-        ControlPanelDashed = enum_next(ugui.panel_uids()),
-        ControlPanelImage = enum_next(ugui.panel_uids()),
-        ControlPanelBackground = enum_next(ugui.panel_uids()),
-        ControlPanelRepeatX = enum_next(ugui.panel_uids()),
-        ControlPanelRepeatY = enum_next(ugui.panel_uids()),
-        ControlPanelNoRepeat = enum_next(ugui.panel_uids()),
-        ControlPanelCover = enum_next(ugui.panel_uids()),
-        ControlPanelContain = enum_next(ugui.panel_uids()),
-        ControlPanelNineSlice = enum_next(ugui.panel_uids()),
-        ControlPanelPainterImage = enum_next(ugui.panel_uids()),
-        ControlNumberPositive = enum_next(ugui.numberbox_uids()),
-        ControlNumberNegative = enum_next(ugui.numberbox_uids()),
-        ControlCoreMovingX = enum_next(ugui.label_uids()),
-        ControlCoreEnabledCount = enum_next(ugui.label_uids()),
-        ControlTextCaptionStart = enum_next(ugui.label_uids()),
-        ControlTextCaptionCenter = enum_next(ugui.label_uids()),
-        ControlTextCaptionEnd = enum_next(ugui.label_uids()),
-        ControlLabelHitTest = enum_next(ugui.label_uids()),
-        ControlLabelWingdings = enum_next(ugui.label_uids()),
-        ControlLabelConsolas = enum_next(ugui.label_uids()),
-        ControlLabelIcons = enum_next(ugui.label_uids() * #icon_gallery),
-        ControlRichTextLabel = enum_next(ugui.label_uids()),
-        ControlRichTextFit = enum_next(ugui.label_uids()),
-        ControlPlaintextFit = enum_next(ugui.label_uids()),
-        ControlSimpleTextFit = enum_next(ugui.label_uids()),
-        ControlPanelRepeatLabel = enum_next(ugui.label_uids()),
-        ControlPanelRepeatXLabel = enum_next(ugui.label_uids()),
-        ControlPanelRepeatYLabel = enum_next(ugui.label_uids()),
-        ControlPanelNoRepeatLabel = enum_next(ugui.label_uids()),
-        ControlPanelCoverLabel = enum_next(ugui.label_uids()),
-        ControlPanelContainLabel = enum_next(ugui.label_uids()),
-        ControlPanelNineSliceLabel = enum_next(ugui.label_uids()),
-        ControlPanelPainterImageLabel = enum_next(ugui.label_uids()),
+        ControlHeader = enum_next(1),
+        ControlHeaderLeftPanel = enum_next(1),
+        ControlHeaderRightPanel = enum_next(1),
+        ControlViewport = enum_next(1),
+        ControlViewportEnabled = enum_next(1),
+        ControlCoreBackButton = enum_next(1),
+        ControlCoreFrontButton = enum_next(1),
+        ControlCoreOverlapSwap = enum_next(1),
+        ControlCoreClipButton = enum_next(1),
+        ControlCoreMovingButton = enum_next(1),
+        ControlCoreAlignmentOuterButton = enum_next(1),
+        ControlCoreAlignmentInnerButton = enum_next(1),
+        ControlCoreClipParentButton = enum_next(1),
+        ControlCoreFontParentButton = enum_next(1),
+        ControlCoreFontOverrideButton = enum_next(1),
+        ControlCoreFontInheritedLabel = enum_next(1),
+        ControlCoreEnabledButton = enum_next(1),
+        ControlCoreEnabledToggle = enum_next(1),
+        ControlCoreTooltipNormal = enum_next(1),
+        ControlCoreTooltipLong = enum_next(1),
+        ControlCoreTooltipTall = enum_next(1),
+        ControlCoreContextMenu = enum_next(1),
+        ControlCoreContextMenuResult = enum_next(1),
+        ControlButtonBasic = enum_next(1),
+        ControlButtonDisabled = enum_next(1),
+        ControlButtonCustom = enum_next(1),
+        ControlRichTextButton = enum_next(1),
+        ControlToggleChecked = enum_next(1),
+        ControlRichTextPlaintext = enum_next(1),
+        ControlTextStart = enum_next(1),
+        ControlTextCenter = enum_next(1),
+        ControlTextEnd = enum_next(1),
+        ControlTextAuto = enum_next(1),
+        ControlStickCenter = enum_next(1),
+        ControlStickUpper = enum_next(1),
+        ControlStickLower = enum_next(1),
+        ControlListLong = enum_next(1),
+        ControlListHorizontal = enum_next(1),
+        ControlListAuto = enum_next(1),
+        ControlListNoSelection = enum_next(1),
+        ControlListEmpty = enum_next(1),
+        ControlRichTextList = enum_next(1),
+        ControlScrollHorizontal = enum_next(1),
+        ControlScrollVertical = enum_next(1),
+        ControlComboBasic = enum_next(1),
+        ControlComboEditable = enum_next(1),
+        ControlComboFontSize = enum_next(1),
+        ControlRichTextHorizontalAlignment = enum_next(1),
+        ControlRichTextVerticalAlignment = enum_next(1),
+        ControlCarouselSelection = enum_next(1),
+        ControlCoreMovingPanel = enum_next(1),
+        ControlCoreClipPanel = enum_next(1),
+        ControlCoreEnabledPanel = enum_next(1),
+        ControlPanelBlue = enum_next(1),
+        ControlPanelDashed = enum_next(1),
+        ControlPanelImage = enum_next(1),
+        ControlPanelBackground = enum_next(1),
+        ControlPanelRepeatX = enum_next(1),
+        ControlPanelRepeatY = enum_next(1),
+        ControlPanelNoRepeat = enum_next(1),
+        ControlPanelCover = enum_next(1),
+        ControlPanelContain = enum_next(1),
+        ControlPanelNineSlice = enum_next(1),
+        ControlPanelPainterImage = enum_next(1),
+        ControlNumberPositive = enum_next(1),
+        ControlNumberNegative = enum_next(1),
+        ControlCoreMovingX = enum_next(1),
+        ControlCoreEnabledCount = enum_next(1),
+        ControlTextCaptionStart = enum_next(1),
+        ControlTextCaptionCenter = enum_next(1),
+        ControlTextCaptionEnd = enum_next(1),
+        ControlLabelHitTest = enum_next(1),
+        ControlLabelWingdings = enum_next(1),
+        ControlLabelConsolas = enum_next(1),
+        ControlLabelIcons = enum_next(#icon_gallery),
+        ControlRichTextLabel = enum_next(1),
+        ControlRichTextFit = enum_next(1),
+        ControlPlaintextFit = enum_next(1),
+        ControlSimpleTextFit = enum_next(1),
+        ControlPanelRepeatLabel = enum_next(1),
+        ControlPanelRepeatXLabel = enum_next(1),
+        ControlPanelRepeatYLabel = enum_next(1),
+        ControlPanelNoRepeatLabel = enum_next(1),
+        ControlPanelCoverLabel = enum_next(1),
+        ControlPanelContainLabel = enum_next(1),
+        ControlPanelNineSliceLabel = enum_next(1),
+        ControlPanelPainterImageLabel = enum_next(1),
 
-        ControlStressViewport = enum_next(ugui.panel_uids()),
-        ControlStressNestedPanels = enum_next(ugui.panel_uids() * 10),
-        ControlStressButtons = enum_next(ugui.button_uids() * stress_instance_count),
-        ControlStressCarrouselButtons = enum_next(ugui.carrousel_button_uids() * stress_instance_count),
-        ControlStressComboboxes = enum_next(ugui.combobox_uids() * stress_instance_count),
-        ControlStressJoysticks = enum_next(ugui.joystick_uids() * stress_instance_count),
-        ControlStressLabels = enum_next(ugui.label_uids() * stress_instance_count),
-        ControlStressListboxes = enum_next(ugui.listbox_uids() * stress_instance_count),
-        ControlStressMenus = enum_next(256 * stress_instance_count),
-        ControlStressNumberboxes = enum_next(ugui.numberbox_uids() * stress_instance_count),
-        ControlStressPanels = enum_next(ugui.panel_uids() * stress_instance_count),
-        ControlStressScrollbars = enum_next(ugui.scrollbar_uids() * stress_instance_count),
-        ControlStressSpinners = enum_next(ugui.spinner_uids() * stress_instance_count),
-        ControlStressTabcontrols = enum_next(ugui.tabcontrol_uids(2) * stress_instance_count),
-        ControlStressTextboxes = enum_next(ugui.textbox_uids() * stress_instance_count),
-        ControlStressToggleButtons = enum_next(ugui.toggle_button_uids() * stress_instance_count),
-        ControlStressTrackbars = enum_next(ugui.trackbar_uids() * stress_instance_count),
-        ControlStressCheckboxes = enum_next(ugui.checkbox_uids() * stress_instance_count),
-        ControlStressColorpickers = enum_next(ugui.colorpicker_uids() * stress_instance_count),
-        ControlStressWindows = enum_next(ugui.window_uids() * stress_instance_count),
-        ControlStress2Viewport = enum_next(ugui.panel_uids()),
-        ControlStress2Caption = enum_next(ugui.label_uids()),
+        ControlStressViewport = enum_next(1),
+        ControlStressNestedPanels = enum_next(10),
+        ControlStressButtons = enum_next(stress_instance_count),
+        ControlStressCarrouselButtons = enum_next(stress_instance_count),
+        ControlStressComboboxes = enum_next(stress_instance_count),
+        ControlStressJoysticks = enum_next(stress_instance_count),
+        ControlStressLabels = enum_next(stress_instance_count),
+        ControlStressListboxes = enum_next(stress_instance_count),
+        ControlStressMenus = enum_next(stress_instance_count),
+        ControlStressNumberboxes = enum_next(stress_instance_count),
+        ControlStressPanels = enum_next(stress_instance_count),
+        ControlStressScrollbars = enum_next(stress_instance_count),
+        ControlStressSpinners = enum_next(stress_instance_count),
+        ControlStressTabcontrols = enum_next(stress_instance_count),
+        ControlStressTextboxes = enum_next(stress_instance_count),
+        ControlStressToggleButtons = enum_next(stress_instance_count),
+        ControlStressTrackbars = enum_next(stress_instance_count),
+        ControlStressCheckboxes = enum_next(stress_instance_count),
+        ControlStressColorpickers = enum_next(stress_instance_count),
+        ControlStressWindows = enum_next(stress_instance_count),
+        ControlStress2Viewport = enum_next(1),
+        ControlStress2Caption = enum_next(1),
         ControlStress2Columns = enum_next(stress2_column_uid_count * stress_instance_count),
-        ControlSpinnerDefault = enum_next(ugui.spinner_uids()),
-        ControlSpinnerBounded = enum_next(ugui.spinner_uids()),
-        ControlSpinnerHorizontal = enum_next(ugui.spinner_uids()),
-        ControlTabcontrol = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
-        ControlWindow = enum_next(ugui.window_uids()),
-        ControlWindowContentPanel = enum_next(ugui.panel_uids()),
-        ControlWindowContentLabel = enum_next(ugui.label_uids()),
-        ControlWindowClickCountLabel = enum_next(ugui.label_uids()),
-        ControlWindowResultLabel = enum_next(ugui.label_uids()),
-        ControlWindowContentButton = enum_next(ugui.button_uids()),
-        ControlWindowReopen = enum_next(ugui.button_uids()),
-        ControlWindowEnabledToggle = enum_next(ugui.toggle_button_uids()),
-        ControlWindowDraggableToggle = enum_next(ugui.toggle_button_uids()),
-        ControlWindowResizableToggle = enum_next(ugui.toggle_button_uids()),
-        ControlWindowMinimizableToggle = enum_next(ugui.toggle_button_uids()),
-        ControlWindowMaximizableToggle = enum_next(ugui.toggle_button_uids()),
-        ControlWindowClosableToggle = enum_next(ugui.toggle_button_uids()),
-        ControlWindowTitlebarSizeLabel = enum_next(ugui.label_uids()),
-        ControlWindowTitlebarSizeSpinner = enum_next(ugui.spinner_uids()),
-        ControlWindowResizeGripSizeLabel = enum_next(ugui.label_uids()),
-        ControlWindowResizeGripSizeSpinner = enum_next(ugui.spinner_uids()),
-        ControlWindowTitlebarPositionLabel = enum_next(ugui.label_uids()),
-        ControlWindowTitlebarPosition = enum_next(ugui.carrousel_button_uids()),
-        ControlTabcontrolPanel = enum_next(ugui.panel_uids()),
-        ControlTabcontrolLabel = enum_next(ugui.label_uids()),
-        ControlSpinnerDefaultLabel = enum_next(ugui.label_uids()),
-        ControlSpinnerBoundedLabel = enum_next(ugui.label_uids()),
-        ControlSpinnerHorizontalLabel = enum_next(ugui.label_uids()),
+        ControlSpinnerDefault = enum_next(1),
+        ControlSpinnerBounded = enum_next(1),
+        ControlSpinnerHorizontal = enum_next(1),
+        ControlTabcontrol = enum_next(1),
+        ControlWindow = enum_next(1),
+        ControlWindowContentPanel = enum_next(1),
+        ControlWindowContentLabel = enum_next(1),
+        ControlWindowClickCountLabel = enum_next(1),
+        ControlWindowResultLabel = enum_next(1),
+        ControlWindowContentButton = enum_next(1),
+        ControlWindowReopen = enum_next(1),
+        ControlWindowEnabledToggle = enum_next(1),
+        ControlWindowDraggableToggle = enum_next(1),
+        ControlWindowResizableToggle = enum_next(1),
+        ControlWindowMinimizableToggle = enum_next(1),
+        ControlWindowMaximizableToggle = enum_next(1),
+        ControlWindowClosableToggle = enum_next(1),
+        ControlWindowTitlebarSizeLabel = enum_next(1),
+        ControlWindowTitlebarSizeSpinner = enum_next(1),
+        ControlWindowResizeGripSizeLabel = enum_next(1),
+        ControlWindowResizeGripSizeSpinner = enum_next(1),
+        ControlWindowTitlebarPositionLabel = enum_next(1),
+        ControlWindowTitlebarPosition = enum_next(1),
+        ControlTabcontrolPanel = enum_next(1),
+        ControlTabcontrolLabel = enum_next(1),
+        ControlSpinnerDefaultLabel = enum_next(1),
+        ControlSpinnerBoundedLabel = enum_next(1),
+        ControlSpinnerHorizontalLabel = enum_next(1),
 
-        ControlButtonChildSlot = enum_next(ugui.button_uids()),
-        ControlButtonChildLabel = enum_next(ugui.label_uids()),
-        ControlToggleChildSlot = enum_next(ugui.toggle_button_uids()),
-        ControlToggleChildLabel = enum_next(ugui.label_uids()),
-        ControlTextboxChildSlot = enum_next(ugui.textbox_uids()),
-        ControlTextboxChildLabel = enum_next(ugui.label_uids()),
-        ControlJoystickChildSlot = enum_next(ugui.joystick_uids()),
-        ControlJoystickChildLabel = enum_next(ugui.label_uids()),
-        ControlListboxChildSlot = enum_next(ugui.listbox_uids()),
-        ControlListboxChildLabel = enum_next(ugui.label_uids()),
-        ControlScrollbarChildSlot = enum_next(ugui.scrollbar_uids()),
-        ControlScrollbarChildLabel = enum_next(ugui.label_uids()),
-        ControlComboboxChildSlot = enum_next(ugui.combobox_uids()),
-        ControlComboboxChildLabel = enum_next(ugui.label_uids()),
-        ControlCarouselChildSlot = enum_next(ugui.carrousel_button_uids()),
-        ControlCarouselChildLabel = enum_next(ugui.label_uids()),
-        ControlPanelChildSlot = enum_next(ugui.panel_uids()),
-        ControlPanelChildLabel = enum_next(ugui.label_uids()),
-        ControlNumberboxChildSlot = enum_next(ugui.numberbox_uids()),
-        ControlNumberboxChildLabel = enum_next(ugui.label_uids()),
-        ControlLabelChildSlot = enum_next(ugui.label_uids()),
-        ControlLabelChildLabel = enum_next(ugui.label_uids()),
-        ControlSpinnerChildSlot = enum_next(ugui.spinner_uids()),
-        ControlSpinnerChildLabel = enum_next(ugui.label_uids()),
-        ControlTabcontrolChildSlot = enum_next(ugui.tabcontrol_uids(#tabcontrol_items)),
-        ControlTabcontrolChildLabel = enum_next(ugui.label_uids()),
+        ControlButtonChildSlot = enum_next(1),
+        ControlButtonChildLabel = enum_next(1),
+        ControlToggleChildSlot = enum_next(1),
+        ControlToggleChildLabel = enum_next(1),
+        ControlTextboxChildSlot = enum_next(1),
+        ControlTextboxChildLabel = enum_next(1),
+        ControlJoystickChildSlot = enum_next(1),
+        ControlJoystickChildLabel = enum_next(1),
+        ControlListboxChildSlot = enum_next(1),
+        ControlListboxChildLabel = enum_next(1),
+        ControlScrollbarChildSlot = enum_next(1),
+        ControlScrollbarChildLabel = enum_next(1),
+        ControlComboboxChildSlot = enum_next(1),
+        ControlComboboxChildLabel = enum_next(1),
+        ControlCarouselChildSlot = enum_next(1),
+        ControlCarouselChildLabel = enum_next(1),
+        ControlPanelChildSlot = enum_next(1),
+        ControlPanelChildLabel = enum_next(1),
+        ControlNumberboxChildSlot = enum_next(1),
+        ControlNumberboxChildLabel = enum_next(1),
+        ControlLabelChildSlot = enum_next(1),
+        ControlLabelChildLabel = enum_next(1),
+        ControlSpinnerChildSlot = enum_next(1),
+        ControlSpinnerChildLabel = enum_next(1),
+        ControlTabcontrolChildSlot = enum_next(1),
+        ControlTabcontrolChildLabel = enum_next(1),
         CardCoreTextColorInheritance = enum_next(card_uid_count),
-        ControlCoreTextColorPanel = enum_next(ugui.panel_uids()),
-        ControlCoreTextColorLabel = enum_next(ugui.label_uids()),
-        ControlCoreFontSizePanel = enum_next(ugui.panel_uids()),
-        ControlCoreFontSizeLabel = enum_next(ugui.label_uids()),
-        ControlCoreFontNamePanel = enum_next(ugui.panel_uids()),
-        ControlCoreFontNameLabel = enum_next(ugui.label_uids()),
-        ControlCoreTextAntialiasPanel = enum_next(ugui.panel_uids()),
-        ControlCoreTextAntialiasLabel = enum_next(ugui.label_uids()),
+        ControlCoreTextColorPanel = enum_next(1),
+        ControlCoreTextColorLabel = enum_next(1),
+        ControlCoreFontSizePanel = enum_next(1),
+        ControlCoreFontSizeLabel = enum_next(1),
+        ControlCoreFontNamePanel = enum_next(1),
+        ControlCoreFontNameLabel = enum_next(1),
+        ControlCoreTextAntialiasPanel = enum_next(1),
+        ControlCoreTextAntialiasLabel = enum_next(1),
         CardCoreComboboxOpacity = enum_next(card_uid_count),
-        ControlCoreOpacityCombobox = enum_next(ugui.combobox_uids()),
-        ControlCoreOpacityTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCoreOpacityLabel = enum_next(ugui.label_uids()),
+        ControlCoreOpacityCombobox = enum_next(1),
+        ControlCoreOpacityTrackbar = enum_next(1),
+        ControlCoreOpacityLabel = enum_next(1),
         CardCorePadding = enum_next(card_uid_count),
-        ControlCorePaddingButton = enum_next(ugui.button_uids()),
-        ControlCorePaddingPlTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCorePaddingPtTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCorePaddingPrTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCorePaddingPbTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCorePaddingPlLabel = enum_next(ugui.label_uids()),
-        ControlCorePaddingPtLabel = enum_next(ugui.label_uids()),
-        ControlCorePaddingPrLabel = enum_next(ugui.label_uids()),
-        ControlCorePaddingPbLabel = enum_next(ugui.label_uids()),
+        ControlCorePaddingButton = enum_next(1),
+        ControlCorePaddingPlTrackbar = enum_next(1),
+        ControlCorePaddingPtTrackbar = enum_next(1),
+        ControlCorePaddingPrTrackbar = enum_next(1),
+        ControlCorePaddingPbTrackbar = enum_next(1),
+        ControlCorePaddingPlLabel = enum_next(1),
+        ControlCorePaddingPtLabel = enum_next(1),
+        ControlCorePaddingPrLabel = enum_next(1),
+        ControlCorePaddingPbLabel = enum_next(1),
         CardCheckboxChecked = enum_next(card_uid_count),
         CardCheckboxChildSlot = enum_next(card_uid_count),
-        ControlCheckboxChecked = enum_next(ugui.checkbox_uids()),
-        ControlCheckboxChildSlot = enum_next(ugui.checkbox_uids()),
-        ControlCheckboxChildLabel = enum_next(ugui.label_uids()),
-        ControlCheckboxWidthTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCheckboxHeightTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCheckboxWidthLabel = enum_next(ugui.label_uids()),
-        ControlCheckboxHeightLabel = enum_next(ugui.label_uids()),
-        ControlCheckboxEnabledToggle = enum_next(ugui.toggle_button_uids()),
+        ControlCheckboxChecked = enum_next(1),
+        ControlCheckboxChildSlot = enum_next(1),
+        ControlCheckboxChildLabel = enum_next(1),
+        ControlCheckboxWidthTrackbar = enum_next(1),
+        ControlCheckboxHeightTrackbar = enum_next(1),
+        ControlCheckboxWidthLabel = enum_next(1),
+        ControlCheckboxHeightLabel = enum_next(1),
+        ControlCheckboxEnabledToggle = enum_next(1),
         CardCoreStyleMerge = enum_next(card_uid_count),
-        ControlCoreStyleDefaultButton = enum_next(ugui.button_uids()),
-        ControlCoreStyleOverrideButton = enum_next(ugui.button_uids()),
-        ControlCoreIconSizePanel = enum_next(ugui.panel_uids()),
-        ControlCoreIconSizeLabel = enum_next(ugui.label_uids()),
-        ControlCoreTextWrapCheckbox = enum_next(ugui.checkbox_uids()),
-        ControlCoreTextClipCheckbox = enum_next(ugui.checkbox_uids()),
-        ControlCoreTextFitCheckbox = enum_next(ugui.checkbox_uids()),
-        ControlCoreTextAlignXCarrousel = enum_next(ugui.carrousel_button_uids()),
-        ControlCoreTextAlignYCarrousel = enum_next(ugui.carrousel_button_uids()),
+        ControlCoreStyleDefaultButton = enum_next(1),
+        ControlCoreStyleOverrideButton = enum_next(1),
+        ControlCoreIconSizePanel = enum_next(1),
+        ControlCoreIconSizeLabel = enum_next(1),
+        ControlCoreTextWrapCheckbox = enum_next(1),
+        ControlCoreTextClipCheckbox = enum_next(1),
+        ControlCoreTextFitCheckbox = enum_next(1),
+        ControlCoreTextAlignXCarrousel = enum_next(1),
+        ControlCoreTextAlignYCarrousel = enum_next(1),
         CardColorpicker = enum_next(card_uid_count),
-        ControlColorpicker = enum_next(ugui.colorpicker_uids()),
-        ControlColorpickerShape = enum_next(ugui.carrousel_button_uids()),
-        ControlColorpickerBand = enum_next(ugui.carrousel_button_uids()),
-        ControlColorpickerEnabled = enum_next(ugui.toggle_button_uids()),
-        ControlColorpickerSwatch = enum_next(ugui.panel_uids()),
-        ControlColorpickerValue = enum_next(ugui.label_uids()),
+        ControlColorpicker = enum_next(1),
+        ControlColorpickerShape = enum_next(1),
+        ControlColorpickerBand = enum_next(1),
+        ControlColorpickerEnabled = enum_next(1),
+        ControlColorpickerSwatch = enum_next(1),
+        ControlColorpickerValue = enum_next(1),
         CardTrackbar = enum_next(card_uid_count),
-        ControlTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlTrackbarOrientation = enum_next(ugui.carrousel_button_uids()),
-        ControlTrackbarPalette = enum_next(ugui.carrousel_button_uids()),
-        ControlTrackbarThickness = enum_next(ugui.trackbar_uids()),
-        ControlTrackbarBarWidth = enum_next(ugui.trackbar_uids()),
-        ControlTrackbarBarHeight = enum_next(ugui.trackbar_uids()),
-        ControlTrackbarValueLabel = enum_next(ugui.label_uids()),
-        ControlTrackbarThicknessLabel = enum_next(ugui.label_uids()),
-        ControlTrackbarBarWidthLabel = enum_next(ugui.label_uids()),
-        ControlTrackbarBarHeightLabel = enum_next(ugui.label_uids()),
+        ControlTrackbar = enum_next(1),
+        ControlTrackbarOrientation = enum_next(1),
+        ControlTrackbarPalette = enum_next(1),
+        ControlTrackbarThickness = enum_next(1),
+        ControlTrackbarBarWidth = enum_next(1),
+        ControlTrackbarBarHeight = enum_next(1),
+        ControlTrackbarValueLabel = enum_next(1),
+        ControlTrackbarThicknessLabel = enum_next(1),
+        ControlTrackbarBarWidthLabel = enum_next(1),
+        ControlTrackbarBarHeightLabel = enum_next(1),
         CardCoreRotation = enum_next(card_uid_count),
-        ControlCoreRotationPanel = enum_next(ugui.panel_uids()),
-        ControlCoreRotationLabel = enum_next(ugui.label_uids()),
-        ControlCoreRotationButton = enum_next(ugui.button_uids()),
-        ControlCoreRotationCheckbox = enum_next(ugui.checkbox_uids()),
-        ControlCoreRotationAngleLabel = enum_next(ugui.label_uids()),
-        ControlCoreRotationTrackbar = enum_next(ugui.trackbar_uids()),
+        ControlCoreRotationPanel = enum_next(1),
+        ControlCoreRotationLabel = enum_next(1),
+        ControlCoreRotationButton = enum_next(1),
+        ControlCoreRotationCheckbox = enum_next(1),
+        ControlCoreRotationAngleLabel = enum_next(1),
+        ControlCoreRotationTrackbar = enum_next(1),
         CardCoreLengthArithmetic = enum_next(card_uid_count),
-        ControlCoreLengthPanel = enum_next(ugui.panel_uids()),
-        ControlCoreLengthButton = enum_next(ugui.button_uids()),
-        ControlCoreLengthPercentTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCoreLengthOffsetTrackbar = enum_next(ugui.trackbar_uids()),
-        ControlCoreLengthPercentLabel = enum_next(ugui.label_uids()),
-        ControlCoreLengthOffsetLabel = enum_next(ugui.label_uids()),
+        ControlCoreLengthPanel = enum_next(1),
+        ControlCoreLengthButton = enum_next(1),
+        ControlCoreLengthPercentTrackbar = enum_next(1),
+        ControlCoreLengthOffsetTrackbar = enum_next(1),
+        ControlCoreLengthPercentLabel = enum_next(1),
+        ControlCoreLengthOffsetLabel = enum_next(1),
         CardCoreOverflow = enum_next(card_uid_count),
-        ControlCoreOverflowPanel = enum_next(ugui.panel_uids()),
-        ControlCoreOverflowButton = enum_next(ugui.button_uids()),
-        ControlCoreOverflowXCarrousel = enum_next(ugui.carrousel_button_uids()),
-        ControlCoreOverflowYCarrousel = enum_next(ugui.carrousel_button_uids()),
-        ControlCoreOverflowXLabel = enum_next(ugui.label_uids()),
-        ControlCoreOverflowYLabel = enum_next(ugui.label_uids()),
+        ControlCoreOverflowPanel = enum_next(1),
+        ControlCoreOverflowButton = enum_next(1),
+        ControlCoreOverflowXCarrousel = enum_next(1),
+        ControlCoreOverflowYCarrousel = enum_next(1),
+        ControlCoreOverflowXLabel = enum_next(1),
+        ControlCoreOverflowYLabel = enum_next(1),
         CardCoreStacks = enum_next(card_uid_count),
-        ControlCoreStackPanels = enum_next(ugui.panel_uids() * 2),
-        ControlCoreStackLabels = enum_next(ugui.label_uids() * 2),
-        ControlCoreStackButtons = enum_next(ugui.button_uids() * 4),
-        Fixme = enum_next(ugui.panel_uids()),
-        PageLayout = enum_next(ugui.panel_uids()),
-        CardViewportLayout = enum_next(ugui.panel_uids()),
-        HeaderLayout = enum_next(ugui.panel_uids()),
-        ToolbarLayout = enum_next(ugui.panel_uids()),
-        TabcontrolLayout = enum_next(ugui.panel_uids()),
-        ControlCoreRotationActionsRow = enum_next(ugui.panel_uids()),
-        ControlCoreFontChildrenRow = enum_next(ugui.panel_uids()),
-        ControlCoreTextOptionsRow = enum_next(ugui.panel_uids()),
-        ControlCoreTextAlignmentsRow = enum_next(ugui.panel_uids()),
-        ControlCoreTextPropertiesRow = enum_next(ugui.panel_uids()),
-        ControlCoreStylesRow = enum_next(ugui.panel_uids()),
-        ControlCoreTooltipsRow = enum_next(ugui.panel_uids()),
-        ControlButtonStatesRow = enum_next(ugui.panel_uids()),
-        ControlTextAlignmentRow = enum_next(ugui.panel_uids()),
-        ControlTextAlignmentColumns = enum_next(ugui.panel_uids() * 3),
-        ControlStickPositionsRow = enum_next(ugui.panel_uids()),
-        ControlScrollAxesRow = enum_next(ugui.panel_uids()),
-        ControlPanelStylesLayout = enum_next(ugui.panel_uids()),
-        ControlPanelImagesLayout = enum_next(ugui.panel_uids()),
-        ControlPanelImageCells = enum_next(ugui.panel_uids() * 8),
-        ControlNumberValuesLayout = enum_next(ugui.panel_uids()),
-        ControlLabelStylesLayout = enum_next(ugui.panel_uids()),
-        ControlLabelIconsLayout = enum_next(ugui.panel_uids()),
-        ControlRichTextLayout = enum_next(ugui.panel_uids()),
-        ControlRichTextOptionsLayout = enum_next(ugui.panel_uids()),
-        ControlLabelFitLayout = enum_next(ugui.panel_uids()),
-        ControlWindowLayout = enum_next(ugui.panel_uids()),
-        ControlWindowOptionsLayout = enum_next(ugui.panel_uids()),
-        ControlWindowStage = enum_next(ugui.panel_uids()),
-        ControlColorpickerLayout = enum_next(ugui.panel_uids()),
-        ControlColorpickerOptionsLayout = enum_next(ugui.panel_uids()),
-        ControlStressCells = enum_next(ugui.panel_uids() * stress_instance_count),
-        ControlStress2Root = enum_next(ugui.panel_uids()),
+        ControlCoreStackPanels = enum_next(2),
+        ControlCoreStackLabels = enum_next(2),
+        ControlCoreStackButtons = enum_next(4),
+        Fixme = enum_next(1),
+        PageLayout = enum_next(1),
+        CardViewportLayout = enum_next(1),
+        HeaderLayout = enum_next(1),
+        ToolbarLayout = enum_next(1),
+        TabcontrolLayout = enum_next(1),
+        ControlCoreRotationActionsRow = enum_next(1),
+        ControlCoreFontChildrenRow = enum_next(1),
+        ControlCoreTextOptionsRow = enum_next(1),
+        ControlCoreTextAlignmentsRow = enum_next(1),
+        ControlCoreTextPropertiesRow = enum_next(1),
+        ControlCoreStylesRow = enum_next(1),
+        ControlCoreTooltipsRow = enum_next(1),
+        ControlButtonStatesRow = enum_next(1),
+        ControlTextAlignmentRow = enum_next(1),
+        ControlTextAlignmentColumns = enum_next(3),
+        ControlStickPositionsRow = enum_next(1),
+        ControlScrollAxesRow = enum_next(1),
+        ControlPanelStylesLayout = enum_next(1),
+        ControlPanelImagesLayout = enum_next(1),
+        ControlPanelImageCells = enum_next(8),
+        ControlNumberValuesLayout = enum_next(1),
+        ControlLabelStylesLayout = enum_next(1),
+        ControlLabelIconsLayout = enum_next(1),
+        ControlRichTextLayout = enum_next(1),
+        ControlRichTextOptionsLayout = enum_next(1),
+        ControlLabelFitLayout = enum_next(1),
+        ControlWindowLayout = enum_next(1),
+        ControlWindowOptionsLayout = enum_next(1),
+        ControlWindowStage = enum_next(1),
+        ControlColorpickerLayout = enum_next(1),
+        ControlColorpickerOptionsLayout = enum_next(1),
+        ControlStressCells = enum_next(stress_instance_count),
+        ControlStress2Root = enum_next(1),
     }
 end)
 
+local transform_fields = {
+    {key = 'tx', min = -180, max = 180, default = 0, decimals = 1},
+    {key = 'ty', min = -120, max = 120, default = 0, decimals = 1},
+    {key = 'cx', min = -90, max = 270, default = 90, decimals = 1},
+    {key = 'cy', min = -45, max = 135, default = 45, decimals = 1},
+    {key = 'sx', min = -2, max = 2, default = 1, decimals = 2},
+    {key = 'sy', min = -2, max = 2, default = 1, decimals = 2},
+    {key = 'r', min = 0, max = 255, default = 90, decimals = 0},
+    {key = 'g', min = 0, max = 255, default = 165, decimals = 0},
+    {key = 'b', min = 0, max = 255, default = 235, decimals = 0},
+    {key = 'a', min = 0, max = 255, default = 210, decimals = 0},
+}
+
+local transition_items = {'fade', 'fly'}
+local easing_items = {
+    'linear',
+    'in_sine', 'out_sine', 'in_out_sine',
+    'in_quad', 'out_quad', 'in_out_quad',
+    'in_cubic', 'out_cubic', 'in_out_cubic',
+    'in_quart', 'out_quart', 'in_out_quart',
+    'in_quint', 'out_quint', 'in_out_quint',
+    'in_expo', 'out_expo', 'in_out_expo',
+    'in_circ', 'out_circ', 'in_out_circ',
+    'in_back', 'out_back', 'in_out_back',
+    'in_elastic', 'out_elastic', 'in_out_elastic',
+    'in_bounce', 'out_bounce', 'in_out_bounce',
+}
+local transition_fields = {
+    {key = 'duration', label = 'Duration (s)', min = 0, max = 2, decimals = 2},
+    {key = 'delay', label = 'Delay (s)', min = 0, max = 1, decimals = 2},
+    {key = 'opacity', label = 'Endpoint opacity', min = 0, max = 1, decimals = 2},
+    {key = 'x', label = 'X translation (fly)', min = -120, max = 120, decimals = 0},
+    {key = 'y', label = 'Y translation (fly)', min = -120, max = 120, decimals = 0},
+}
+
 local state = {
+    transition = {
+        visible = false,
+        enter = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 0, x = 0, y = 20},
+        exit = {kind = 1, easing = 1, duration = 0.25, delay = 0, opacity = 0, x = 0, y = 20},
+    },
+    transform = {tx = 0, ty = 0, cx = 90, cy = 45, sx = 1, sy = 1, r = 90, g = 165, b = 235, a = 210},
+    transform_clicks = 0,
     selected_tab = 1,
     viewport_enabled = true,
     plaintext = false,
@@ -546,7 +596,6 @@ local broadband_image = assert(painter.load_image(path_root .. '../assets/breitb
 local nineslice_image = assert(painter.load_image(path_root .. 'res/ninesliced.png'))
 
 local function make_card(uid, title, subtitle, draw_contents)
-    local card_panel_uid_count = ugui.panel_uids()
     ugui.panel({
         uid = uid,
         layout = ugui.flex():direction('column'):gap(8):align_items('start'):shrink(0),
@@ -561,7 +610,7 @@ local function make_card(uid, title, subtitle, draw_contents)
         y_overflow = 'clip',
     }, function()
         ugui.label({
-            uid = uid + card_panel_uid_count,
+            uid = 1,
             w = ugui.pct(1),
             text = title,
             text_color = {r = 30, g = 36, b = 48},
@@ -569,7 +618,7 @@ local function make_card(uid, title, subtitle, draw_contents)
             hittestable = false,
         })
         ugui.label({
-            uid = uid + card_panel_uid_count + ugui.label_uids(),
+            uid = 2,
             w = ugui.pct(1),
             text = subtitle,
             text_color = {r = 90, g = 96, b = 108},
@@ -578,7 +627,7 @@ local function make_card(uid, title, subtitle, draw_contents)
             wrap = true,
         })
         ugui.panel({
-            uid = uid + card_panel_uid_count + ugui.label_uids() * 2,
+            uid = 3,
             layout = ugui.flex():direction('column'):gap(12):align_items('start'):shrink(0),
             w = ugui.pct(1),
         }, function()
@@ -651,7 +700,7 @@ local function make_cards()
         add('CoreChildPosition', 'Child positioning',
             'The child button is positioned relative to its moving parent panel.',
             function()
-                local moving_x = (math.sin(os.clock()) + 1) * 65
+                local moving_x = (math.sin((type(love) == 'table' and love.timer.getTime() or os.clock())) + 1) * 65
                 ugui.panel({
                     uid = UID.ControlCoreMovingPanel,
                     x = moving_x,
@@ -681,11 +730,237 @@ local function make_cards()
                     })
                 end)
             end)
+        add('CoreTransforms', 'Transforms and fill',
+            'Translate, choose a local origin, scale (including zero and reflection), and edit the panel fill.',
+            function(width)
+                local values = state.transform
+                ugui.panel({
+                    uid = UID.ControlCoreTransformSettings,
+                    w = width, h = 266,
+                }, function()
+                    local column_width = (width - 52) / 2
+                    for i, field in ipairs(transform_fields) do
+                        local x = ((i - 1) % 2) * (column_width + 16)
+                        local y = math.floor((i - 1) / 2) * 44
+                        local normalized = ugui.trackbar({
+                            uid = i * 2,
+                            x = x, y = y + 22, w = column_width, h = 18,
+                            value = (values[field.key] - field.min) / (field.max - field.min),
+                        })
+                        -- Quantization makes zero scale reachable and keeps RGBA integral.
+                        local precision = 10 ^ field.decimals
+                        local quantized = math.floor((field.min + normalized * (field.max - field.min))
+                            * precision + 0.5)
+                        values[field.key] = field.decimals == 0 and quantized or quantized / precision
+                        ugui.label({
+                            uid = i * 2 + 1,
+                            x = x, y = y, w = column_width, h = 20,
+                            text = string.format('%s = %.' .. field.decimals .. 'f  [%g .. %g]',
+                                i > 6 and 'fill.' .. field.key or field.key, values[field.key], field.min, field.max),
+                            text_color = black,
+                            hittestable = false,
+                        })
+                    end
+                    if ugui.button({
+                            uid = 1,
+                            x = 0, y = 230, w = 120, h = 30,
+                            text = 'Reset',
+                        }) then
+                        for _, field in ipairs(transform_fields) do
+                            values[field.key] = field.default
+                        end
+                        state.transform_clicks = 0
+                    end
+                    ugui.label({
+                        uid = 22,
+                        x = 136, y = 230, w = width - 172, h = 30,
+                        text = 'Child clicks: ' .. state.transform_clicks,
+                        text_color = black,
+                        hittestable = false,
+                    })
+                end)
+                ugui.panel({
+                    uid = UID.ControlCoreTransformPreview,
+                    w = width, h = 250,
+                    fill = {r = 245, g = 247, b = 250},
+                    stroke = {r = 190, g = 200, b = 215},
+                    x_overflow = ugui.overflow.clip,
+                    y_overflow = ugui.overflow.clip,
+                }, function()
+                    local x = (width - 36 - 180) / 2
+                    local y = 80
+                    ugui.panel({
+                        uid = 1,
+                        x = x, y = y, w = 180, h = 90,
+                        fill = {r = 0, g = 0, b = 0, a = 0},
+                        stroke = {r = 110, g = 120, b = 135},
+                        stroke_style = {width = 1},
+                        hittestable = false,
+                    })
+                    ugui.panel({
+                        uid = 2,
+                        x = x, y = y, w = 180, h = 90,
+                        tx = values.tx,
+                        ty = values.ty,
+                        cx = values.cx,
+                        cy = values.cy,
+                        sx = values.sx,
+                        sy = values.sy,
+                        fill = {r = values.r, g = values.g, b = values.b, a = values.a},
+                        stroke = {r = 35, g = 80, b = 140},
+                        stroke_style = {width = 2},
+                    }, function()
+                        if ugui.button({
+                                uid = 1,
+                                x = 20, y = 25, w = 140, h = 40,
+                                text = 'Click transformed child',
+                            }) then
+                            state.transform_clicks = state.transform_clicks + 1
+                        end
+                    end)
+                    for i = 1, 2 do
+                        ugui.panel({
+                            uid = 2 + i,
+                            x = x + values.cx - (i == 1 and 6 or 1),
+                            y = y + values.cy - (i == 1 and 1 or 6),
+                            w = i == 1 and 12 or 2,
+                            h = i == 1 and 2 or 12,
+                            fill = {r = 210, g = 45, b = 60},
+                            hittestable = false,
+                        })
+                    end
+                end)
+                ugui.label({
+                    uid = UID.ControlCoreTransformLegend,
+                    w = width, h = 38,
+                    text = 'Preview: 180 x 90 panel. Outline: original layout. Red cross: local origin before translation.\nThe child inherits transforms and hit testing; zero scale collapses that axis.',
+                    text_color = black,
+                    font_size = 12,
+                    hittestable = false,
+                    wrap = true,
+                })
+            end)
+        add('CoreTransitions', 'Transitions',
+            'Configure enter and exit independently, then show or hide the preview to trigger them.',
+            function(width)
+                local values = state.transition
+                ugui.panel({
+                    uid = UID.ControlCoreTransitionSettings,
+                    w = width, h = 370,
+                }, function()
+                    local column_width = (width - 52) / 2
+                    local function draw_settings(uid, x, title, settings)
+                        ugui.panel({
+                            uid = uid,
+                            x = x, y = 0, w = column_width, h = 320,
+                        }, function()
+                            ugui.label({
+                                uid = 1,
+                                x = 0, y = 0, w = ugui.pct(1), h = 22,
+                                text = title,
+                                text_color = black,
+                                font_size = 14,
+                            })
+                            settings.kind = ugui.carrousel_button({
+                                uid = 2,
+                                x = 0, y = 28, w = ugui.pct(1), h = 28,
+                                items = transition_items,
+                                selected_index = settings.kind,
+                            })
+                            settings.easing = ugui.combobox({
+                                uid = 3,
+                                x = 0, y = 62, w = ugui.pct(1), h = 28,
+                                items = easing_items,
+                                selected_index = settings.easing,
+                            })
+                            for i, field in ipairs(transition_fields) do
+                                if i <= 3 or settings.kind == 2 then
+                                    local y = 100 + (i - 1) * 44
+                                    local normalized = ugui.trackbar({
+                                        uid = i * 2 + 2,
+                                        x = 0, y = y + 22, w = ugui.pct(1), h = 18,
+                                        value = (settings[field.key] - field.min) / (field.max - field.min),
+                                    })
+                                    local precision = 10 ^ field.decimals
+                                    settings[field.key] = math.floor((field.min + normalized * (field.max - field.min))
+                                        * precision + 0.5) / precision
+                                    ugui.label({
+                                        uid = i * 2 + 3,
+                                        x = 0, y = y, w = ugui.pct(1), h = 20,
+                                        text = string.format('%s = %.' .. field.decimals .. 'f', field.label, settings[field.key]),
+                                        text_color = black,
+                                        hittestable = false,
+                                    })
+                                end
+                            end
+                        end)
+                    end
+                    draw_settings(1, 0, 'Enter transition', values.enter)
+                    draw_settings(2, column_width + 16, 'Exit transition', values.exit)
+                    if ugui.button({
+                            uid = 3,
+                            x = 0, y = 334, w = column_width, h = 30,
+                            text = values.visible and 'Hide preview' or 'Show preview',
+                        }) then
+                        values.visible = not values.visible
+                    end
+                    ugui.PREFERS_REDUCED_MOTION = ugui.toggle_button({
+                        uid = 4,
+                        x = column_width + 16, y = 334, w = column_width, h = 30,
+                        text = 'Reduced motion',
+                        is_checked = ugui.PREFERS_REDUCED_MOTION,
+                    })
+                end)
+                ugui.panel({
+                    uid = UID.ControlCoreTransitionPreview,
+                    w = width, h = 120,
+                    fill = {r = 245, g = 247, b = 250},
+                    stroke = {r = 190, g = 200, b = 215},
+                    x_overflow = ugui.overflow.clip,
+                    y_overflow = ugui.overflow.clip,
+                }, function()
+                    if values.visible then
+                        local function make_transition(settings)
+                            return ugui.transition[transition_items[settings.kind]]({
+                                duration = settings.duration,
+                                delay = settings.delay,
+                                easing = ugui.easing[easing_items[settings.easing]],
+                                opacity = settings.opacity,
+                                x = settings.x,
+                                y = settings.y,
+                            })
+                        end
+                        local column_width = (width - 52) / 2
+                        local button_width = 160
+                        ugui.button({
+                            uid = 1,
+                            x = (column_width - button_width) / 2, y = 40, w = button_width, h = 40,
+                            text = 'Transition preview',
+                            in_transition = make_transition(values.enter),
+                            out_transition = make_transition(values.exit),
+                        })
+                        ugui.panel({
+                            uid = 2,
+                            x = column_width + 16, y = 16, w = column_width, h = 88,
+                            fill = {r = 225, g = 239, b = 255},
+                            stroke = {r = 45, g = 100, b = 175},
+                        }, function()
+                            ugui.button({
+                                uid = 1,
+                                x = ugui.align(0.5), y = 24, w = button_width, h = 40,
+                                text = 'Child transition',
+                                in_transition = make_transition(values.enter),
+                                out_transition = make_transition(values.exit),
+                            })
+                        end)
+                    end
+                end)
+            end)
         add('CoreAlignment', 'Aligned child positions',
             'ugui.align() centers a control within the remaining parent space on each axis.',
             function()
-                local alignment_x = (math.sin(os.clock()) + 1) / 2
-                local alignment_y = (math.cos(os.clock()) + 1) / 2
+                local alignment_x = (math.sin((type(love) == 'table' and love.timer.getTime() or os.clock())) + 1) / 2
+                local alignment_y = (math.cos((type(love) == 'table' and love.timer.getTime() or os.clock())) + 1) / 2
                 ugui.button({
                     uid = UID.ControlCoreAlignmentOuterButton,
                     w = ugui.pct(1),
@@ -709,7 +984,7 @@ local function make_cards()
                 local gaps = {8, 12}
                 for index, direction in ipairs(directions) do
                     ugui.panel({
-                        uid = UID.ControlCoreStackPanels + (index - 1) * ugui.panel_uids(),
+                        uid = UID.ControlCoreStackPanels + (index - 1),
                         w = ugui.auto(),
                         h = ugui.auto(),
                         p = 10,
@@ -719,10 +994,10 @@ local function make_cards()
                         stroke_style = {width = 1},
                     }, function()
                         ugui.label({
-                            uid = UID.ControlCoreStackLabels + (index - 1) * ugui.label_uids(),
+                            uid = UID.ControlCoreStackLabels + (index - 1),
                             layout = ugui.flex():shrink(0),
-                            x = math.sin(os.clock() * 5) * 20,
-                            y = math.sin(os.clock() * 5) * 20,
+                            x = math.sin((type(love) == 'table' and love.timer.getTime() or os.clock()) * 5) * 20,
+                            y = math.sin((type(love) == 'table' and love.timer.getTime() or os.clock()) * 5) * 20,
                             w = ugui.auto(),
                             h = ugui.auto(),
                             text = string.format('%s flex: %d px gap', direction, gaps[index]),
@@ -732,7 +1007,7 @@ local function make_cards()
                         for button_index, text in ipairs({'Short', 'Longer button'}) do
                             ugui.button({
                                 uid = UID.ControlCoreStackButtons
-                                    + ((index - 1) * 2 + button_index - 1) * ugui.button_uids(),
+                                    + ((index - 1) * 2 + button_index - 1),
                                 layout = ugui.flex():shrink(0),
                                 w = ugui.auto(),
                                 h = ugui.auto(),
@@ -1351,7 +1626,7 @@ local function make_cards()
                     text = 'Custom-drawn button',
                     draw = function(control)
                         local p = painter.current()
-                        local data = ugui.internal.control_data[control.uid]
+                        local data = ugui.internal.control_data[control._uid]
                         local rect = data.render_rect
                         local visual_state = ugui.get_visual_state(control)
                         local scale = visual_state == ugui.visual_states.active and 0.96
@@ -1420,7 +1695,7 @@ local function make_cards()
                 }, function()
                     for i = 1, 3 do
                         ugui.panel({
-                            uid = UID.ControlTextAlignmentColumns + (i - 1) * ugui.panel_uids(),
+                            uid = UID.ControlTextAlignmentColumns + (i - 1),
                             w = ugui.auto(),
                             layout = ugui.flex():direction('column'):gap(4):align_items('start'):shrink(0),
                         }, function()
@@ -1458,8 +1733,8 @@ local function make_cards()
                     layout = ugui.flex():wrap(true):gap(20):align_items('start'),
                 }, function()
                     state.joystick = ugui.joystick({uid = UID.ControlStickCenter, layout = ugui.flex():shrink(0), w = 120, h = 80, position = state.joystick})
-                    ugui.joystick({uid = UID.ControlStickUpper, layout = ugui.flex():shrink(0), w = 90, h = 80, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
-                    ugui.joystick({uid = UID.ControlStickLower, layout = ugui.flex():shrink(0), w = 90, h = 140, position = {x = math.sin(os.clock()) * 80, y = math.cos(os.clock()) * 80}})
+                    ugui.joystick({uid = UID.ControlStickUpper, layout = ugui.flex():shrink(0), w = 90, h = 80, position = {x = math.sin((type(love) == 'table' and love.timer.getTime() or os.clock())) * 80, y = math.cos((type(love) == 'table' and love.timer.getTime() or os.clock())) * 80}})
+                    ugui.joystick({uid = UID.ControlStickLower, layout = ugui.flex():shrink(0), w = 90, h = 140, position = {x = math.sin((type(love) == 'table' and love.timer.getTime() or os.clock())) * 80, y = math.cos((type(love) == 'table' and love.timer.getTime() or os.clock())) * 80}})
                 end)
             end)
         add('JoystickChildSlot', 'Slot', 'A label is placed inside the joystick through its child callback.',
@@ -1718,7 +1993,7 @@ local function make_cards()
                     for i = 1, #examples do
                         local example = examples[i]
                         ugui.panel({
-                            uid = UID.ControlPanelImageCells + (i - 1) * ugui.panel_uids(),
+                            uid = UID.ControlPanelImageCells + (i - 1),
                             w = ugui.pct(1 / 3) - ugui.px(8),
                             layout = ugui.flex():direction('column'):gap(2):align_items('start'),
                         }, function()
@@ -1806,7 +2081,7 @@ local function make_cards()
                 }, function()
                     for i = 1, #icon_gallery do
                         ugui.label({
-                            uid = UID.ControlLabelIcons + (i - 1) * ugui.label_uids(),
+                            uid = UID.ControlLabelIcons + (i - 1),
                             w = ugui.pct(1 / 3) - ugui.px(8),
                             h = 32,
                             text = '[icon:' .. icon_gallery[i] .. ']',
@@ -1883,7 +2158,7 @@ local function make_cards()
                     maxw = 360,
                     layout = ugui.flex():direction('column'):gap(12):align_items('start'),
                 }, function()
-                    local time = os.clock()
+                    local time = (type(love) == 'table' and love.timer.getTime() or os.clock())
                     local max_fit_width = ugui.pct(1)
                     local fit_width = ugui.px(80) + (max_fit_width - ugui.px(80)) * (0.5 + 0.5 * math.sin(time * 1.7 + math.sin(time * 0.31)))
                     local fit_height = 28 + 38 * (0.5 + 0.5 * math.sin(time * 2.3 + math.sin(time * 0.47 + 1.2)))
@@ -2458,82 +2733,69 @@ local function make_cards()
     return cards
 end
 
-local stress_tabcontrol_uid_count = ugui.tabcontrol_uids(#stress_tab_items)
-
 local stress_control_builders = {
     {
         first_uid = UID.ControlStressCheckboxes,
-        uid_count = ugui.checkbox_uids,
         place = function(uid, index)
             ugui.checkbox({uid = uid, w = ugui.pct(1), h = ugui.pct(1), text = string.format('Check %02d', index), is_checked = index % 2 == 0})
         end,
     },
     {
         first_uid = UID.ControlStressColorpickers,
-        uid_count = ugui.colorpicker_uids,
         place = function(uid, index)
-            ugui.colorpicker({uid = uid, w = ugui.pct(1), h = ugui.pct(1), color = {r = index / stress_instance_count * 255, g = 128, b = 200}})
+            ugui.colorpicker({uid = uid, w = ugui.pct(1), h = ugui.pct(1), color = {r = math.floor(index / stress_instance_count * 255), g = 128, b = 200}})
         end,
     },
     {
         first_uid = UID.ControlStressWindows,
-        uid_count = ugui.window_uids,
         place = function(uid, index)
             ugui.window({uid = uid, w = ugui.pct(1), h = ugui.pct(1), title = string.format('Window %02d', index)})
         end,
     },
     {
         first_uid = UID.ControlStressButtons,
-        uid_count = ugui.button_uids,
         place = function(uid, index)
             ugui.button({uid = uid, w = ugui.pct(1), h = ugui.pct(1), text = string.format('B%02d', index)})
         end,
     },
     {
         first_uid = UID.ControlStressCarrouselButtons,
-        uid_count = ugui.carrousel_button_uids,
         place = function(uid, index)
             ugui.carrousel_button({uid = uid, w = ugui.pct(1), h = ugui.pct(1), items = {'left', 'right'}, selected_index = index % 2 + 1})
         end,
     },
     {
         first_uid = UID.ControlStressComboboxes,
-        uid_count = ugui.combobox_uids,
         place = function(uid, index)
             ugui.combobox({uid = uid, w = ugui.pct(1), h = ugui.pct(1), items = stress_list_items, selected_index = index % #stress_list_items + 1})
         end,
     },
     {
         first_uid = UID.ControlStressJoysticks,
-        uid_count = ugui.joystick_uids,
         place = function(uid, index)
             ugui.joystick({uid = uid, w = ugui.pct(1), h = ugui.pct(1), position = {x = 0, y = 0}, mag = 0})
         end,
     },
     {
         first_uid = UID.ControlStressLabels,
-        uid_count = ugui.label_uids,
         place = function(uid, index)
             ugui.label({uid = uid, w = ugui.pct(1), h = ugui.pct(1), text = string.format('label_%02d', index), text_color = black})
         end,
     },
     {
         first_uid = UID.ControlStressListboxes,
-        uid_count = ugui.listbox_uids,
         place = function(uid, index)
             ugui.listbox({uid = uid, w = ugui.pct(1), h = ugui.pct(1), items = stress_list_items, selected_index = index % #stress_list_items + 1})
         end,
     },
     {
         first_uid = UID.ControlStressMenus,
-        uid_count = 256,
         place = function(uid, index)
             ugui.menu({uid = uid, w = ugui.pct(1), h = ugui.pct(1), items = stress_menu_items})
         end,
     },
     {
         first_uid = UID.ControlStressNumberboxes,
-        uid_count = ugui.numberbox_uids,
         place = function(uid, index)
             -- Numberbox's internal unit merge currently requires numeric dimensions.
             ugui.numberbox({uid = uid, w = 120, h = 52, value = index, places = 2, show_negative = true})
@@ -2541,49 +2803,42 @@ local stress_control_builders = {
     },
     {
         first_uid = UID.ControlStressPanels,
-        uid_count = ugui.panel_uids,
         place = function(uid, index)
             ugui.panel({uid = uid, w = ugui.pct(1), h = ugui.pct(1)})
         end,
     },
     {
         first_uid = UID.ControlStressScrollbars,
-        uid_count = ugui.scrollbar_uids,
         place = function(uid, index)
             ugui.scrollbar({uid = uid, w = ugui.pct(1), h = ugui.pct(1), value = 0.5, ratio = 0.35})
         end,
     },
     {
         first_uid = UID.ControlStressSpinners,
-        uid_count = ugui.spinner_uids,
         place = function(uid, index)
             ugui.spinner({uid = uid, w = ugui.pct(1), h = ugui.pct(1), value = index, increment = 1, minimum_value = 0, maximum_value = 99})
         end,
     },
     {
         first_uid = UID.ControlStressTabcontrols,
-        uid_count = stress_tabcontrol_uid_count,
         place = function(uid, index)
             ugui.tabcontrol({uid = uid, w = ugui.pct(1), h = ugui.pct(1), items = stress_tab_items, selected_index = 1})
         end,
     },
     {
         first_uid = UID.ControlStressTextboxes,
-        uid_count = ugui.textbox_uids,
         place = function(uid, index)
             ugui.textbox({uid = uid, w = ugui.pct(1), h = ugui.pct(1), text = string.format('text_%02d', index)})
         end,
     },
     {
         first_uid = UID.ControlStressToggleButtons,
-        uid_count = ugui.toggle_button_uids,
         place = function(uid, index)
             ugui.toggle_button({uid = uid, w = ugui.pct(1), h = ugui.pct(1), text = string.format('T%02d', index), is_checked = index % 2 == 0})
         end,
     },
     {
         first_uid = UID.ControlStressTrackbars,
-        uid_count = ugui.trackbar_uids,
         place = function(uid, index)
             ugui.trackbar({uid = uid, w = ugui.pct(1), h = ugui.pct(1), value = 0.5})
         end,
@@ -2594,18 +2849,14 @@ local function place_stress_controls()
     for index = 1, stress_instance_count do
         -- Keep each cell non-flex so all widget kinds deliberately overlap.
         ugui.panel({
-            uid = UID.ControlStressCells + (index - 1) * ugui.panel_uids(),
+            uid = UID.ControlStressCells + (index - 1),
             w = ugui.pct(0.1),
             maxw = 120,
             h = 52,
         }, function()
             for builder_index = 1, #stress_control_builders do
                 local builder = stress_control_builders[builder_index]
-                local uid_count = builder.uid_count
-                if type(uid_count) == 'function' then
-                    uid_count = uid_count()
-                end
-                builder.place(builder.first_uid + (index - 1) * uid_count, index)
+                builder.place(builder.first_uid, index)
             end
         end)
     end
@@ -2619,7 +2870,7 @@ local function place_stress_nested_panels(level)
 
     local inset = 2
     ugui.panel({
-        uid = UID.ControlStressNestedPanels + (level - 1) * ugui.panel_uids(),
+        uid = UID.ControlStressNestedPanels + (level - 1),
         x = inset,
         y = inset,
         w = ugui.pct(1) - ugui.px(inset * 2),
@@ -2672,7 +2923,7 @@ local function draw_stress2_column(first_uid, column, time)
         local margin_x = animated and 4 + 4 * math.sin(phase) or 2
         local margin_y = animated and 3 + 3 * math.cos(phase * 0.8) or 2
         ugui.panel({
-            uid = allocate(ugui.panel_uids()),
+            uid = allocate(1),
             layout = ugui.flex():direction('column'):gap(3):shrink(0),
             w = level == 1 and 580 or ugui.pct(1),
             h = ugui.auto(),
@@ -2683,7 +2934,7 @@ local function draw_stress2_column(first_uid, column, time)
             stroke = {r = 130 + level * 6, g = 155, b = 190},
         }, function()
             ugui.panel({
-                uid = allocate(ugui.panel_uids()),
+                uid = allocate(1),
                 layout = ugui.flex():direction(level % 2 == 0 and 'row-reverse' or 'row')
                     :gap(ugui.pct(0.01) + ugui.px(2)):align_items('center'),
                 w = ugui.pct(1),
@@ -2691,7 +2942,7 @@ local function draw_stress2_column(first_uid, column, time)
                 p = 2,
             }, function()
                 ugui.label({
-                    uid = allocate(ugui.label_uids()),
+                    uid = allocate(1),
                     layout = ugui.flex():basis(ugui.pct(0.6)):grow(1):shrink(1),
                     minw = 60,
                     maxw = 360,
@@ -2700,7 +2951,7 @@ local function draw_stress2_column(first_uid, column, time)
                     wrap = true,
                 })
                 ugui.label({
-                    uid = allocate(ugui.label_uids()),
+                    uid = allocate(1),
                     layout = ugui.flex():basis(80):grow(1):shrink(2):align_self('end'),
                     minw = 40,
                     maxw = 160,
@@ -2712,7 +2963,7 @@ local function draw_stress2_column(first_uid, column, time)
             end)
 
             ugui.panel({
-                uid = allocate(ugui.panel_uids()),
+                uid = allocate(1),
                 layout = ugui.flex():direction(directions[(level - 1) % #directions + 1])
                     :wrap(level % 2 == 0 and 'wrap-reverse' or 'wrap')
                     :gap(4, 3):justify_content(distributions[(level - 1) % #distributions + 1])
@@ -2723,7 +2974,7 @@ local function draw_stress2_column(first_uid, column, time)
             }, function()
                 for item = 1, 4 do
                     ugui.label({
-                        uid = allocate(ugui.label_uids()),
+                        uid = allocate(1),
                         layout = ugui.flex():basis(ugui.pct(0.3) + ugui.px(item * 2))
                             :grow(item % 2):shrink(item):align_self(item == 4 and 'center' or 'auto'),
                         w = ugui.auto(),
@@ -2746,7 +2997,7 @@ local function draw_stress2_column(first_uid, column, time)
                 place_level(level + 1)
             else
                 ugui.label({
-                    uid = allocate(ugui.label_uids()),
+                    uid = allocate(1),
                     layout = ugui.flex():align_self('center'):shrink(0),
                     w = ugui.pct(0.75) + ugui.px(8),
                     h = ugui.auto(),
@@ -2763,7 +3014,7 @@ local function draw_stress2_column(first_uid, column, time)
 end
 
 local function draw_stress2_content()
-    local time = os.clock()
+    local time = (type(love) == 'table' and love.timer.getTime() or os.clock())
     ugui.panel({
         uid = UID.ControlStress2Root,
         w = ugui.pct(1) - ugui.px(16),

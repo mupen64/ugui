@@ -48,11 +48,6 @@ local label_measure = function(control, constraint)
     )
 end
 
----Gets the number of UID slots reserved by a Label.
----@return integer
-function ugui.label_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
 
 ---Provides custom drawing for Label.
 ---@param control Label

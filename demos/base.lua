@@ -48,6 +48,7 @@ function begin_frame(core_properties)
     local mouse_y = mup_input.ymouse
 
     ugui.begin_frame({
+        time = type(love) == 'table' and love.timer.getTime() or os.clock(),
         mouse_position = {
             x = mouse_x,
             y = mouse_y,

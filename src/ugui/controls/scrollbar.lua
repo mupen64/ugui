@@ -14,6 +14,7 @@
 ---@field public scrollbar_thickness number? The scrollbar thickness. Defaults to 17.
 ---@field public scrollbar_back_color UguiColorSource? The track color.
 ---@field public scrollbar_thumb_color UguiColorSource? The thumb color.
+---@field private _ugui_scrollbar_axis "x"|"y"? Fixed orientation for an automatic overflow scrollbar.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
 ugui.internal.register_validator('ScrollBar', function(control)
@@ -39,11 +40,6 @@ ugui.internal.register_validator('ScrollBar', function(control)
     end
 end)
 
----Gets the number of UID slots reserved by a ScrollBar.
----@return integer
-function ugui.scrollbar_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
 
 ---@param control ScrollBar
 ---@param data UguiControlData
@@ -53,7 +49,8 @@ end
 ---@return number max_line
 ---@return number thumb_size
 local function scrollbar_metrics(control, data)
-    local is_horizontal = data.render_rect.width > data.render_rect.height
+    local is_horizontal = control._ugui_scrollbar_axis == 'x'
+        or (control._ugui_scrollbar_axis == nil and data.render_rect.width > data.render_rect.height)
     local length = is_horizontal and data.render_rect.width or data.render_rect.height
     local page_count = math.max(math.floor(length / control.line_size), 1)
     local max_line = math.max(control.lines - page_count, 0)
@@ -192,7 +189,7 @@ end
 function ugui.scrollbar_wheel(e)
     local control = e.current
     ---@cast control ScrollBar
-    local is_horizontal = e.current_data.render_rect.width > e.current_data.render_rect.height
+    local is_horizontal = scrollbar_metrics(control, e.current_data)
     local delta = is_horizontal and e.delta.x or e.delta.y
     if is_horizontal and delta == 0 then
         delta = e.delta.y

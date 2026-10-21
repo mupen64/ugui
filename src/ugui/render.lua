@@ -8,7 +8,7 @@
 local function render_begin_control_rectangle_path(current_painter, control)
     current_painter:begin_path()
 
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local render_rectangle = data.render_rect
     local rectangle = {
         x = render_rectangle.x,
@@ -26,7 +26,7 @@ end
 
 ---@param control UguiControl
 local function render_draw_control_background(current_painter, control)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local rectangle = data.render_rect
     local fill_color = control.fill
 
@@ -152,20 +152,39 @@ local function render_draw_control_stroke(current_painter, control)
 end
 
 ---@param node SceneNode
----@param parent_opacity number
-local function render_draw_scene_node(current_painter, node, parent_opacity)
+---@param parent_opacity number Ordinary inherited opacity limit, excluding transitions.
+---@param transition_opacity number Inherited multiplicative transition alpha.
+local function render_draw_scene_node(current_painter, node, parent_opacity, transition_opacity)
     local base_control = node.control
+    if base_control.sx == 0 or base_control.sy == 0 then return end
     local control = ugui.internal.resolve_control_visual_props(base_control)
     node.control = control
 
     local draw_start = ugui.DEBUG and os.clock()
 
-    local opacity = math.min(parent_opacity, control.opacity or 1)
+    local ordinary_opacity = math.min(parent_opacity, ugui.internal.clamp(control.opacity or 1, 0, 1))
+    local opacity = ordinary_opacity * transition_opacity
+    local child_transition_opacity = transition_opacity
+    if control._t_opacity ~= nil then
+        local transition_alpha = ugui.internal.clamp(control._t_opacity, 0, 1)
+        opacity = math.min(parent_opacity, transition_alpha) * transition_opacity
+        child_transition_opacity = transition_opacity * transition_alpha
+    end
 
     current_painter:save()
+    local sx, sy = control.sx or 1, control.sy or 1
+    local tx, ty = control._t_tx or control.tx or 0, control._t_ty or control.ty or 0
+    if sx ~= 1 or sy ~= 1 or tx ~= 0 or ty ~= 0 then
+        local transform_rect = ugui.internal.control_data[control._uid].render_rect
+        local cx = transform_rect.x + (control.cx or transform_rect.width / 2)
+        local cy = transform_rect.y + (control.cy or transform_rect.height / 2)
+        current_painter:translate(tx + cx, ty + cy)
+        current_painter:scale(sx, sy)
+        current_painter:translate(-cx, -cy)
+    end
     local rotate_angle = control.rotate_z or 0
     if rotate_angle ~= 0 then
-        local rotate_data = ugui.internal.control_data[control.uid]
+        local rotate_data = ugui.internal.control_data[control._uid]
         local rotate_rect = rotate_data.render_rect
         local center_x = rotate_rect.x + rotate_rect.width / 2
         local center_y = rotate_rect.y + rotate_rect.height / 2
@@ -175,46 +194,30 @@ local function render_draw_scene_node(current_painter, node, parent_opacity)
     end
     current_painter:save()
     current_painter:set_alpha(opacity)
-    render_draw_control_background(current_painter, control)
-    if control.draw then
-        local data = ugui.internal.control_data[control.uid]
-        control.draw(control, data)
+    if not node.transition_shell then
+        render_draw_control_background(current_painter, control)
+        if control.draw then
+            local data = ugui.internal.control_data[control._uid]
+            control.draw(control, data)
+        end
+        render_draw_control_stroke(current_painter, control)
     end
-    render_draw_control_stroke(current_painter, control)
     current_painter:restore()
 
     if draw_start then
-        ugui.internal.record_control_draw_time(control.uid, draw_start)
-    end
-
-    local clip_x = control.x_overflow == 'clip' or control.x_overflow == 'scroll'
-    local clip_y = control.y_overflow == 'clip' or control.y_overflow == 'scroll'
-    if clip_x or clip_y then
-        current_painter:save()
-        local data = ugui.internal.control_data[control.uid]
-        local rectangle = assert(data.render_rect)
-        local window_size = ugui.internal.environment.window_size or {x = 1000000, y = 1000000}
-        local unbounded_extent = math.max(window_size.x, window_size.y)
-        if unbounded_extent == math.maxinteger then
-            unbounded_extent = 1000000
-        else
-            unbounded_extent = math.min(unbounded_extent, 10000000)
-        end
-        current_painter:clip(ugui.internal.rect_to_painter_rect({
-            x = clip_x and rectangle.x or rectangle.x + rectangle.width / 2 - unbounded_extent,
-            y = clip_y and rectangle.y or rectangle.y + rectangle.height / 2 - unbounded_extent,
-            width = clip_x and rectangle.width or unbounded_extent * 2,
-            height = clip_y and rectangle.height or unbounded_extent * 2,
-        }))
+        ugui.internal.record_control_draw_time(control._uid, draw_start)
     end
 
     local children = node.children
     for i = 1, #children do
-        render_draw_scene_node(current_painter, children[i], opacity)
-    end
-
-    if clip_x or clip_y then
-        current_painter:restore()
+        local child = children[i]
+        local clip = ugui.internal.get_child_clip_rect(node, child)
+        if clip then
+            current_painter:save()
+            current_painter:clip(ugui.internal.rect_to_painter_rect(clip))
+        end
+        render_draw_scene_node(current_painter, child, ordinary_opacity, child_transition_opacity)
+        if clip then current_painter:restore() end
     end
     current_painter:restore()
     node.control = base_control
@@ -231,17 +234,17 @@ local function render_scene()
     local debug_uids = ugui.DEBUG and ugui.internal.debug_overlay_control_uids
     for i = 1, #scene_nodes do
         local node = scene_nodes[i]
-        local uid = node.control.uid
+        local uid = node.control._uid
         local is_debug = debug_uids and (uid == debug_uids.panel
             or uid == debug_uids.keyboard_marker or uid == debug_uids.mouse_marker)
         if is_debug then
             local start = os.clock()
             ugui.internal.pause_debug_profile(true)
-            render_draw_scene_node(current_painter, node, 1)
+            render_draw_scene_node(current_painter, node, 1, 1)
             ugui.internal.pause_debug_profile(false)
             debug_draw_time = debug_draw_time + os.clock() - start
         else
-            render_draw_scene_node(current_painter, node, 1)
+            render_draw_scene_node(current_painter, node, 1, 1)
         end
     end
     if section_start then

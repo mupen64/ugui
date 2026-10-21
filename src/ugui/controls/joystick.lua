@@ -36,11 +36,6 @@ ugui.internal.register_validator('Joystick', function(control)
     })
 end)
 
----Gets the number of UID slots reserved by a Joystick.
----@return integer
-function ugui.joystick_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
 
 ---@param control Joystick
 ---@param data UguiControlData
@@ -86,7 +81,7 @@ function ugui.joystick_mousedown(e)
         return
     end
 
-    ugui.internal.mouse_captured_control = e.current.uid
+    ugui.internal.mouse_captured_control = e.current._uid
     e.current_data.is_dragging = true
     joystick_set_event_position(e)
     e.handled = true
@@ -98,7 +93,7 @@ function ugui.joystick_mousemove(e)
     if not data.is_dragging then
         return
     end
-    if ugui.internal.mouse_captured_control ~= e.current.uid then
+    if ugui.internal.mouse_captured_control ~= e.current._uid then
         data.is_dragging = nil
         return
     end
@@ -115,7 +110,7 @@ function ugui.joystick_mouseup(e)
 
     joystick_set_event_position(e)
     e.current_data.is_dragging = nil
-    if ugui.internal.mouse_captured_control == e.current.uid then
+    if ugui.internal.mouse_captured_control == e.current._uid then
         ugui.internal.mouse_captured_control = nil
     end
     e.handled = true

@@ -174,13 +174,25 @@ ugui.internal.register_validator('VisualState', function(o)
         or o == ugui.visual_states.hovered or o == ugui.visual_states.active, 'expected VisualState')
 end)
 
+ugui.internal.register_validator('UguiTransition', function(o)
+    ugui.internal.validate('table', o)
+    ugui.internal.validate('function', o.tick)
+    for _, name in ipairs({'duration', 'delay'}) do
+        local value = o[name]
+        assert(value == nil or (type(value) == 'number' and value >= 0 and value < math.huge),
+            'expected transition ' .. name .. ' to be a finite non-negative number')
+    end
+    ugui.internal.validate('function?', o.easing)
+end)
+
 local control_prop_schema = {
     boolean = {'plaintext', 'text_antialiased', 'hittestable'},
     number = {'font_size', 'icon_size', 'pl', 'pr', 'pt', 'pb', 'px', 'py', 'p',
-        'z_index', 'rotate_z'},
+        'z_index', 'rotate_z', 'tx', 'ty', 'cx', 'cy', 'sx', 'sy'},
     string = {'font_name', 'tooltip'},
     ['function'] = {'draw', 'hittest', 'measure', 'logic'},
     table = {'states', 'context_menu', 'stroke_style'},
+    UguiTransition = {'transition', 'in_transition', 'out_transition'},
     ['number or UguiUnit'] = {'x', 'y', 'w', 'h', 'minw', 'maxw', 'minh', 'maxh'},
     UguiOverflow = {'x_overflow', 'y_overflow'},
     UguiLayoutParams = {'layout'},
@@ -215,6 +227,7 @@ ugui.internal.register_validator('Environment', function(o)
         {'table', o.key_events},
         {'table', o.mouse_events},
         {'number?', o.scale},
+        {'number?', o.time},
         {'UguiVector2?', o.window_size},
         {'boolean?', o.shift},
     })
@@ -249,7 +262,8 @@ end)
 
 ugui.internal.register_validator('UguiControl', function(o)
     ugui.internal.validate('table', o)
-    assert(type(o.uid) == 'number' and o.uid == o.uid, 'expected uid to be number')
+    assert(type(o.uid) == 'string' or (type(o.uid) == 'number' and o.uid == o.uid
+        and math.abs(o.uid) ~= math.huge), 'expected uid to be a finite number or private resolved string')
     ugui.internal.validate('UguiControlProps', o)
     ugui.internal.validate('boolean?', o.is_enabled)
     ugui.internal.validate('number?', o.opacity)

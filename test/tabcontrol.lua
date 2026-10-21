@@ -157,7 +157,7 @@ local function rect(t, uid, x, y, w, h)
     local actual = assert(t.ugui.internal.control_data[uid].render_rect)
     for key, expected in pairs({x = x, y = y, width = w, height = h}) do
         assert(math.abs(actual[key] - expected) < 1e-6,
-            ('uid %d %s: expected %g, got %g'):format(uid, key, expected, actual[key]))
+            ('uid %s %s: expected %g, got %g'):format(uid, key, expected, actual[key]))
     end
 end
 
@@ -173,18 +173,21 @@ local function layout_tabs(u, overrides, fn)
     return tabs(u, 1, props, fn)
 end
 
-local function layout_uids(u, count)
-    local first = 100 + u.internal.base_uids_per_control() + 1
-    return first, first + count * u.toggle_button_uids()
+local function layout_uids(u, count, owner)
+    owner = tostring(owner or 100)
+    return owner .. '/-4/-5/-7', owner .. '/-4/-6/-3'
+end
+
+local function header_uid(first, index)
+    return first:gsub('/%-7$', '/' .. tostring(-6 - index))
 end
 
 case('wraps on the first frame with exact header gaps and remaining content height', function(t)
     t:frame(function(u) layout_tabs(u) end)
     local first, content = layout_uids(t.ugui, 3)
-    local stride = t.ugui.toggle_button_uids()
     rect(t, first, 20, 20, 22, 20)
-    rect(t, first + stride, 46, 20, 22, 20)
-    rect(t, first + 2 * stride, 20, 46, 28, 20)
+    rect(t, header_uid(first, 2), 46, 20, 22, 20)
+    rect(t, header_uid(first, 3), 20, 46, 28, 20)
     rect(t, content, 20, 66, 48, 114)
 end)
 
@@ -195,7 +198,7 @@ case('updates wrapping immediately when width shrinks and grows', function(t)
         rect(t, first, 20, 20, 22, 20)
         rect(t, content, 20, spec[2], spec[1], spec[3])
         local wrapped = spec[1] < 100
-        rect(t, first + 2 * t.ugui.toggle_button_uids(),
+        rect(t, header_uid(first, 3),
             wrapped and 20 or 72, wrapped and spec[2] - 20 or 20, 28, 20)
     end
 end)
@@ -203,7 +206,7 @@ end)
 for _, sizing in ipairs({'percentage', 'flex assigned'}) do
     case('wraps using the current ' .. sizing .. ' width on first frame and resize', function(t)
         local u = t.ugui
-        local first, content = layout_uids(u, 3)
+        local first, content = layout_uids(u, 3, '2000/100')
         for _, width in ipairs({48, 100, 30, 100}) do
             t:frame(function()
                 u.panel({
@@ -232,9 +235,9 @@ for _, sizing in ipairs({'percentage', 'flex assigned'}) do
             end)
             local x = sizing == 'percentage' and 10 or 10 + width
             local rail = width == 100 and 20 or width == 48 and 46 or 72
-            rect(t, 100, x, 12, width, 160)
+            rect(t, '2000/100', x, 12, width, 160)
             rect(t, first, x, 12, 22, 20)
-            rect(t, first + 2 * u.toggle_button_uids(),
+            rect(t, header_uid(first, 3),
                 width == 100 and x + 52 or x, 12 + rail - 20, 28, 20)
             rect(t, content, x, 12 + rail, width, 160 - rail)
         end
@@ -257,8 +260,8 @@ case('keeps callback children in non-flex absolute content coordinates', functio
         end)
     end)
     t:equal(calls, 1)
-    rect(t, 1000, 27, 75, 12, 13)
-    rect(t, 2000, 23, 70, 45, 110)
+    rect(t, '100/-4/-6/-3/1000', 27, 75, 12, 13)
+    rect(t, '100/-4/-6/-3/2000', 23, 70, 45, 110)
 end)
 
 case('retains rich text width plus ten and never shrinks an oversized header', function(t)
@@ -273,7 +276,7 @@ case('retains rich text width plus ten and never shrinks an oversized header', f
     end)
     local first, content = layout_uids(t.ugui, 2)
     rect(t, first, 20, 20, 42, 24)
-    rect(t, first + t.ugui.toggle_button_uids(), 20, 50, 16, 24)
+    rect(t, header_uid(first, 2), 20, 50, 16, 24)
     rect(t, content, 20, 74, 30, 106)
 end)
 
@@ -286,7 +289,7 @@ case('auto height includes callback content below the wrapped headers', function
     local _, content = layout_uids(t.ugui, 3)
     rect(t, 100, 20, 20, 48, 106)
     rect(t, content, 20, 66, 48, 60)
-    rect(t, 1000, 20, 66, 30, 60)
+    rect(t, '100/-4/-6/-3/1000', 20, 66, 30, 60)
 end)
 
 case('preserves one rail height with no headers', function(t)
@@ -298,24 +301,22 @@ case('preserves one rail height with no headers', function(t)
 end)
 
 for _, count in ipairs({0, 1, 3}) do
-    case('preserves UIDs and appends three panel reservations with ' .. count .. ' headers', function(t)
+    case('uses stable private child IDs with ' .. count .. ' headers', function(t)
         local u = t.ugui
         local items = {}
         for i = 1, count do items[i] = 'Tab ' .. i end
         t:frame(function() layout_tabs(u, {items = items}) end)
         local first, content = layout_uids(u, count)
         for i = 1, count do
-            local uid = first + (i - 1) * u.toggle_button_uids()
+            local uid = header_uid(first, i)
             t:equal(u.internal.control_types[uid].type, 'toggle_button')
             t:equal(u.internal.control_data[uid].primary, i == 1)
         end
-        t:equal(u.internal.control_types[content].type, 'panel', 'content UID must follow the headers')
-        local appended = content + u.panel_uids()
-        for i = 0, 2 do
-            t:equal(u.internal.control_types[appended + i * u.panel_uids()].type, 'panel',
-                'missing appended panel')
+        t:equal(u.internal.control_types[content].type, 'panel')
+        for _, uid in ipairs({'100/-4', '100/-4/-5', '100/-4/-6'}) do
+            t:equal(u.internal.control_types[uid].type, 'panel', 'missing layout panel')
         end
-        t:equal(u.tabcontrol_uids(count), appended - 100 + 3 * u.panel_uids())
+        t:equal(u.tabcontrol_uids, nil, 'sibling-local IDs need no reservation API')
     end)
 end
 

@@ -28,6 +28,11 @@ ugui.internal.register_validator('TabControl', function(o)
     })
 end)
 
+local tabcontrol_content_panel_uid<const> = -3
+local tabcontrol_layout_uid<const> = -4
+local tabcontrol_headers_uid<const> = -5
+local tabcontrol_body_uid<const> = -6
+
 local function tabcontrol_initialize_data(control, data)
     data.scroll_x = 0
     data.scroll_y = 0
@@ -38,13 +43,6 @@ end
 ---@class TabControlResult
 ---@field public selected_index integer The index of the selected tab.
 
----Gets the number of UID slots reserved by a TabControl.
----@param item_count integer The amount of items passed in to the TabControl.
----@return integer
-function ugui.tabcontrol_uids(item_count)
-    return ugui.internal.base_uids_per_control() + 1 + item_count * ugui.toggle_button_uids()
-        + ugui.panel_uids() * 4
-end
 
 ---@param control TabControl
 ---@param data UguiControlData
@@ -57,9 +55,7 @@ end
 ---@param control TabControl
 ---@param data UguiControlData
 function ugui.tabcontrol_draw(control, data)
-    local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
-        + #control.items * ugui.toggle_button_uids()
-    local content = assert(ugui.internal.find_node(content_uid))
+    local content = assert(ugui.internal.find_node(data.content_uid))
     -- Forward resolved parent styling before the panel resolves and paints its own properties.
     content.control.stroke = control.tabcontrol_draw_frame and control.tabcontrol_content_stroke_color or nil
 end
@@ -83,16 +79,15 @@ function ugui.tabcontrol(control, fn)
     control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
     ugui.internal.validate('TabControl', control)
     local selected_index = control.selected_index
-    local content_uid = control.uid + ugui.internal.base_uids_per_control() + 1
-        + #control.items * ugui.toggle_button_uids()
-    local current_uid = control.uid + ugui.internal.base_uids_per_control() + 1
+    local content_uid = tabcontrol_content_panel_uid
+    local current_uid = -7
 
-    local layout_uid = content_uid + ugui.panel_uids()
-    local headers_uid = layout_uid + ugui.panel_uids()
-    local body_uid = headers_uid + ugui.panel_uids()
+    local layout_uid = tabcontrol_layout_uid
+    local headers_uid = tabcontrol_headers_uid
+    local body_uid = tabcontrol_body_uid
 
     ugui.internal.control(control, 'tabcontrol', function()
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
         local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
         local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
         local font_name = ugui.internal.resolve_prop(control, 'font_name')
@@ -133,7 +128,7 @@ function ugui.tabcontrol(control, fn)
                     if meta.signal_change == ugui.signal_change_states.started then
                         selected_index = i
                     end
-                    current_uid = current_uid + ugui.toggle_button_uids()
+                    current_uid = current_uid - 1
                 end
             end)
             ugui.panel({
@@ -141,6 +136,7 @@ function ugui.tabcontrol(control, fn)
                 layout = ugui.flex():grow(1),
                 w = ugui.pct(1),
             }, function()
+                data.content_uid = ugui.internal.resolve_uid(content_uid)
                 ugui.panel({
                     uid = content_uid,
                     w = ugui.pct(1),
@@ -150,7 +146,7 @@ function ugui.tabcontrol(control, fn)
             end)
         end)
     end, tabcontrol_initialize_data)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
 
     data.selected_index = selected_index
     data.signal_change = ugui.internal.process_signal_changes(

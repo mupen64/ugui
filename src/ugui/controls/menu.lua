@@ -91,7 +91,7 @@ end
 ---@return {items: MenuItem[], rectangle: UguiRect, depth: integer}[]
 local function menu_get_visible(control, hovered_path)
     local visible = {}
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
     local rectangle = ugui.internal.deep_clone(data.render_rect)
     menu_fit(rectangle, nil, control)
     visible[1] = {items = control.items, rectangle = rectangle, depth = 1}
@@ -127,7 +127,7 @@ end
 ---@param point UguiVector2
 ---@return boolean
 local function menu_hittest(control, point)
-    local data = ugui.internal.control_data[control.uid]
+    local data = ugui.internal.control_data[control._uid]
 
     local hovered_path = data and data.hovered_path or {}
     local visible_menus = menu_get_visible(control, hovered_path)
@@ -139,12 +139,6 @@ local function menu_hittest(control, point)
     return false
 end
 
-
----Gets the number of UID slots reserved by a Menu.
----@return integer
-function ugui.menu_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
 
 ---@param e UguiMouseEvent
 ---@return UguiVector2
@@ -304,13 +298,13 @@ function ugui.menu_draw(control, data)
         p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
         p:fill(ugui.internal.color_source_to_painter_color(control.menu_back_color))
         if hovered_index == nil then
-            hovered_index = ugui.internal.control_data[control.uid].hovered_index
+            hovered_index = ugui.internal.control_data[control._uid].hovered_index
         end
 
         local y = rectangle.y
 
-        for item_index = 1, #control.items do
-            local item = control.items[item_index]
+        for item_index = 1, #menu.items do
+            local item = menu.items[item_index]
             local item_rectangle = ugui.internal.inflate_rect({
                 x = rectangle.x,
                 y = y,
@@ -427,6 +421,6 @@ function ugui.menu(control)
     control.h = size.height
 
     local result = ugui.internal.control(control, 'menu', nil, menu_init)
-    ugui.internal.control_data[control.uid].menu_style_control = control
+    ugui.internal.control_data[control._uid].menu_style_control = control
     return result.primary, result.meta
 end

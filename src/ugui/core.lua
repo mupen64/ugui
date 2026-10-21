@@ -6,13 +6,17 @@
 
 
 ---@alias UID number
----Unique identifier for a control. Must be unique within a frame.
---- Reserved: `-1`, `-2, `-3`.
+---Local numeric identifier, unique among siblings and stable across frames.
+---Negative local IDs are reserved for library-owned controls.
+
+---@alias ResolvedUID number|string
+---Internal hierarchical identity. Root numeric IDs remain numeric; descendants use scoped strings.
 
 ---@class Environment
 ---@field public mouse_position { x: number, y: number } The mouse position.
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
 ---@field public mouse_events MouseEventArgs[] The mouse events that happened since the last frame.
+---@field public time number? Monotonic elapsed time in seconds for transitions; defaults to os.clock().
 ---@field public scale number? The global GUI scale. Defaults to 1.
 ---@field public window_size { x: number, y: number }? The rendering bounds in device pixels. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
 ---@field public shift boolean? Whether the shift key is being held down during this frame.
@@ -333,12 +337,13 @@ end
 ---@param control UguiControl The control.
 ---@return VisualState # The control's visual state.
 function ugui.get_visual_state(control)
-    local data<const> = ugui.internal.control_data[control.uid]
+    local uid = control._uid or ugui.internal.resolve_uid(control.uid)
+    local data<const> = ugui.internal.control_data[uid]
     if not data or not data.ugui_enabled then
         return ugui.visual_states.disabled
     end
 
-    if ugui.internal.mouse_captured_control == control.uid then
+    if ugui.internal.mouse_captured_control == uid then
         return ugui.visual_states.active
     end
 
@@ -346,12 +351,14 @@ function ugui.get_visual_state(control)
         return data.ugui_secondary_visual_state
     end
 
-    if ugui.internal.hovered_node and ugui.internal.hovered_node.control.uid == control.uid then
+    if ugui.internal.hovered_node and ugui.internal.hovered_node.control._uid == uid then
         return ugui.visual_states.hovered
     end
 
     return ugui.visual_states.normal
 end
+
+ugui.overflow = {visible = 'visible', clip = 'clip', scroll = 'scroll'}
 
 ---Draws an icon with the specified parameters.
 ---@param rectangle UguiRect The icon's bounds.
@@ -526,6 +533,12 @@ function ugui.begin_frame(environment, core_properties)
         error('The GUI scale must be a finite number greater than zero.')
     end
 
+    local transition_time = environment.time or os.clock()
+    if type(transition_time) ~= 'number' or transition_time ~= transition_time or math.abs(transition_time) == math.huge then
+        error('The transition time must be a finite number.')
+    end
+    ugui.internal.transition_time = transition_time
+
     ugui.internal.frame_in_progress = true
     ugui.internal.frame_index = ugui.internal.frame_index + 1
     ugui.internal.context_menu_owner_seen = false
@@ -606,6 +619,7 @@ function ugui.begin_frame(environment, core_properties)
 end
 
 local layout_scene
+local sort_scene
 
 --- Ends the current frame.
 function ugui.end_frame()
@@ -619,6 +633,8 @@ function ugui.end_frame()
     end
 
     layout_scene()
+    ugui.internal.finish_transitions()
+    sort_scene()
 
     local section_start = ugui.DEBUG and os.clock()
     ugui.internal.do_input_processing()
@@ -628,6 +644,7 @@ function ugui.end_frame()
     end
 
     render_scene()
+    ugui.internal.save_transition_scene()
 
     ugui.internal.scene_root.children = {}
     ugui.internal.scene_nodes_by_uid = {}

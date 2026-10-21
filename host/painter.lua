@@ -42,6 +42,16 @@ local function normalized_rect(rect)
     }
 end
 
+local function clip_transformed_rect(rect)
+    local x1, y1 = love.graphics.transformPoint(rect.x, rect.y)
+    local x2, y2 = love.graphics.transformPoint(rect.x + rect.w, rect.y)
+    local x3, y3 = love.graphics.transformPoint(rect.x, rect.y + rect.h)
+    local x4, y4 = love.graphics.transformPoint(rect.x + rect.w, rect.y + rect.h)
+    local left, top = math.min(x1, x2, x3, x4), math.min(y1, y2, y3, y4)
+    local right, bottom = math.max(x1, x2, x3, x4), math.max(y1, y2, y3, y4)
+    love.graphics.intersectScissor(left, top, right - left, bottom - top)
+end
+
 local function points_on_circle(cx, cy, rx, ry, start_angle, end_angle, steps)
     local points = {}
     for i = 0, steps do
@@ -107,8 +117,7 @@ local function draw_shape(shape, mode)
         end
         if style.clip or style.overflow == 'clip' then
             love.graphics.push('all')
-            local clip_rect = normalized_rect(rect)
-            love.graphics.intersectScissor(clip_rect.x, clip_rect.y, clip_rect.w, clip_rect.h)
+            clip_transformed_rect(rect)
         end
         love.graphics.setColor(rgba(shape.color, shape.alpha))
         for i = 1, #lines do
@@ -394,7 +403,10 @@ end
 
 local methods = {}
 function methods:get_transform()
-    local m11, m12, m21, m22, dx, dy = love.graphics.getTransform():getMatrix()
+    local dx, dy = love.graphics.transformPoint(0, 0)
+    local xx, xy = love.graphics.transformPoint(1, 0)
+    local yx, yy = love.graphics.transformPoint(0, 1)
+    local m11, m12, m21, m22 = xx - dx, xy - dy, yx - dx, yy - dy
     return {
         m11 = m11,
         m12 = m12,
@@ -410,8 +422,14 @@ function methods:get_transform()
 end
 
 function methods:set_transform(transform)
+    local matrix = love.math.newTransform()
+    matrix:setMatrix('row',
+        transform.m11 or 1, transform.m21 or 0, 0, transform.m31 or 0,
+        transform.m12 or 0, transform.m22 or 1, 0, transform.m32 or 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1)
     love.graphics.origin()
-    love.graphics.applyTransform(love.math.newTransform(transform.m31 or 0, transform.m32 or 0, 0, transform.sx and transform:sx() or 1, transform.sy and transform:sy() or 1))
+    love.graphics.applyTransform(matrix)
 end
 
 function methods:clear(color)
@@ -488,8 +506,7 @@ function methods:restore()
 end
 
 function methods:clip(rect)
-    local clip_rect = normalized_rect(rect)
-    love.graphics.intersectScissor(clip_rect.x, clip_rect.y, clip_rect.w, clip_rect.h)
+    clip_transformed_rect(rect)
 end
 
 function methods:translate(x, y) love.graphics.translate(x, y) end

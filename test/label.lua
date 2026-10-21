@@ -153,7 +153,7 @@ case('label measurement skips drawing layout and retains core and inherited prop
                 text = 'A[icon:checkmark]B', draw = function() end})
         end)
     end)
-    local size = internal.control_data[100].desired_size
+    local size = internal.control_data['1000/100'].desired_size
     values({size.x, size.y}, {56, 30}, 'inherited font and icon measurement')
     assert(inherited_runs >= 2, 'each text run must use the inherited font')
     internal.compute_rich_text, internal.parse_rich_text, painter.measure_text = compute, parse, measure
@@ -391,7 +391,7 @@ case('renders its own text and custom child text while allowing an interactive c
     end
     t:frame({mouse_events = t:click(30, 40)}, draw)
     assert(t:frame(draw), 'a non-hittestable label must not disable its interactive children')
-    bounds(t, 2000, 26, 36, 50, 12)
+    bounds(t, '100/1000/2000', 26, 36, 50, 12)
     local found = {}
     for _, text in ipairs(drawings(t, 'printf')) do found[text.args[1]] = text end
     assert(found.Parent, 'label must still render its own text with children')

@@ -196,6 +196,65 @@ You can no longer look up styler params in rich text. There is no alternative to
 
 TBD
 
+# 6.1.0
+
+### ✨ Features
+
+- Added scroll overflow.
+- Added transitions.
+- Added `ugui.PREFERS_REDUCED_MOTION`.
+
+### ⛔ Breaking changes
+
+#### `UguiControl.clip_children` removed
+
+`UguiControl.clip_children` has been replaced by `x_overflow` and `y_overflow`. Use those, they're better in every way.
+
+# 6.0.0
+
+### ✨ Features
+
+- Made UIDs sibling-scoped
+
+### 🐞 Bugfixes
+
+- Fixed type checking for `UguiControl`
+
+### ⛔ Breaking changes
+
+#### `ugui.<type>_uids()` functions removed
+
+These functions have been removed.
+
+All controls now consume only one (1) UID slot, which greatly simplifies UID accounting.
+
+#### Negative UIDs disallowed
+
+Negative UIDs are now forbidden.
+
+If you were using negative UIDs, change them to positive values.
+
+This doesn't affect cases where you're authoring and control and using the internal API.
+
+### 💡 Tips
+
+#### Use sibling-scoped UIDs
+
+UIDs are no longer scene-global, but scoped to their siblings, thereby making the following pattern legal:
+
+```lua
+ugui.panel({ uid = 1 }, function()
+    ugui.button({ uid = 1 }) -- ✅ allowed and unique! :D
+    ugui.button({ uid = 2 }) -- ✅ allowed and unique! :D
+end))
+
+ugui.panel({ uid = 2 }, function()
+    ugui.button({ uid = 1 }) -- ✅ allowed and unique! :D
+    ugui.button({ uid = 2 }) -- ✅ allowed and unique! :D
+end))
+```
+
+
 # 5.1.0
 
 ### ✨ Features

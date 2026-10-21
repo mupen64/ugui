@@ -11,11 +11,6 @@ ugui.internal.register_validator('Panel', function(control)
     ugui.internal.validate('UguiControl', control)
 end)
 
----Gets the number of UID slots reserved by a Panel.
----@return integer
-function ugui.panel_uids()
-    return ugui.internal.base_uids_per_control() + 1
-end
 
 ---Places a Panel.
 ---@param control Panel The control table.

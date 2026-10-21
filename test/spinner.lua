@@ -121,7 +121,8 @@ case('arrow keys nudge the focused textbox by the increment and clamp to bounds'
     local f = spinner(t, {value = 1, increment = 0.5, minimum_value = 0, maximum_value = 2})
     f:click(30, 30)
     local function key(name)
-        return f:frame({key_events = {t.host.key_event(name, true)}})
+        f:frame({key_events = {t.host.key_event(name, true)}})
+        return f:frame()
     end
     t:equal(key('up'), 1.5)
     t:equal(key('up'), 2)

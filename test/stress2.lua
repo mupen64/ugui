@@ -13,16 +13,23 @@ local alignments = {'start', 'center', 'end', 'stretch'}
 local chip_text = {'Auto size', '30% + px', 'Min / max', 'Grow / shrink'}
 
 local function uid_layout(u)
-    local p, l = u.panel_uids(), u.label_uids()
+    local p, l = 1, 1
     return {
         viewport = 1,
         caption = 1 + p,
         columns = 1 + p + l,
         panel = p,
         label = l,
-        column_stride = depth * (p * 3 + l * 7), -- Same reservation as the demo.
+        column_stride = depth * (p * 3 + l * 7),
         level_stride = p * 3 + l * 6,
     }
+end
+
+local resolved_uids = {}
+
+local function place_control(u, name, control, children)
+    resolved_uids[control.uid] = u.internal.resolve_uid(control.uid)
+    return u[name](control, children)
 end
 
 local function place_column(u, first_uid, column, time)
@@ -38,8 +45,8 @@ local function place_column(u, first_uid, column, time)
         -- Wrapper padding provides the demo's animated margin-like spacing.
         local margin_x = animated and 4 + 4 * math.sin(phase) or 2
         local margin_y = animated and 3 + 3 * math.cos(phase * 0.8) or 2
-        u.panel({
-            uid = allocate(u.panel_uids()),
+        place_control(u, 'panel', {
+            uid = allocate(1),
             layout = u.flex():direction('column'):gap(3):shrink(0),
             w = level == 1 and 580 or u.pct(1),
             h = u.auto(),
@@ -49,16 +56,16 @@ local function place_column(u, first_uid, column, time)
             fill = {r = 225 + level * 2, g = 232 + level, b = 250 - level},
             stroke = {r = 130 + level * 6, g = 155, b = 190},
         }, function()
-            u.panel({
-                uid = allocate(u.panel_uids()),
+            place_control(u, 'panel', {
+                uid = allocate(1),
                 layout = u.flex():direction(level % 2 == 0 and 'row-reverse' or 'row')
                     :gap(u.pct(0.01) + u.px(2)):align_items('center'),
                 w = u.pct(1),
                 h = u.auto(),
                 p = 2,
             }, function()
-                u.label({
-                    uid = allocate(u.label_uids()),
+                place_control(u, 'label', {
+                    uid = allocate(1),
                     layout = u.flex():basis(u.pct(0.6)):grow(1):shrink(1),
                     minw = 60,
                     maxw = 360,
@@ -66,8 +73,8 @@ local function place_column(u, first_uid, column, time)
                     text = string.format('Column %02d / level %02d', column, level),
                     wrap = true,
                 })
-                u.label({
-                    uid = allocate(u.label_uids()),
+                place_control(u, 'label', {
+                    uid = allocate(1),
                     layout = u.flex():basis(80):grow(1):shrink(2):align_self('end'),
                     minw = 40,
                     maxw = 160,
@@ -77,8 +84,8 @@ local function place_column(u, first_uid, column, time)
                     text_color = {r = 65, g = 90, b = 130},
                 })
             end)
-            u.panel({
-                uid = allocate(u.panel_uids()),
+            place_control(u, 'panel', {
+                uid = allocate(1),
                 layout = u.flex():direction(directions[(level - 1) % #directions + 1])
                     :wrap(level % 2 == 0 and 'wrap-reverse' or 'wrap')
                     :gap(4, 3):justify_content(distributions[(level - 1) % #distributions + 1])
@@ -88,8 +95,8 @@ local function place_column(u, first_uid, column, time)
                 p = 2,
             }, function()
                 for item = 1, 4 do
-                    u.label({
-                        uid = allocate(u.label_uids()),
+                    place_control(u, 'label', {
+                        uid = allocate(1),
                         layout = u.flex():basis(u.pct(0.3) + u.px(item * 2))
                             :grow(item % 2):shrink(item):align_self(item == 4 and 'center' or 'auto'),
                         w = u.auto(),
@@ -110,8 +117,8 @@ local function place_column(u, first_uid, column, time)
             if level < depth then
                 place_level(level + 1)
             else
-                u.label({
-                    uid = allocate(u.label_uids()),
+                place_control(u, 'label', {
+                    uid = allocate(1),
                     layout = u.flex():align_self('center'):shrink(0),
                     w = u.pct(0.75) + u.px(8),
                     h = u.auto(),
@@ -129,7 +136,7 @@ end
 local function place(u, frame_index)
     local ids = uid_layout(u)
     local time = frame_index / 60
-    u.label({
+    place_control(u, 'label', {
         uid = ids.caption,
         x = 8,
         y = 4,
@@ -139,7 +146,7 @@ local function place(u, frame_index)
         wrap = true,
         hittestable = false,
     })
-    u.panel({
+    place_control(u, 'panel', {
         uid = ids.viewport,
         x = 8,
         y = 40,
@@ -158,7 +165,7 @@ local function place(u, frame_index)
 end
 
 local function bounds(u, uid)
-    local data = u.internal.control_data[uid]
+    local data = u.internal.control_data[resolved_uids[uid] or uid]
     local r = data and data.render_rect
     assert(r, 'stress2: missing arranged bounds for UID ' .. uid)
     for _, key in ipairs({'x', 'y', 'width', 'height'}) do
@@ -172,7 +179,7 @@ end
 
 -- Arranged rectangles include padding; the demo's widths and min/max constrain content.
 local function content_size(u, uid, r)
-    local data = u.internal.control_data[uid]
+    local data = u.internal.control_data[resolved_uids[uid] or uid]
     return r.width - data.ugui_padding_left - data.ugui_padding_right,
         r.height - data.ugui_padding_top - data.ugui_padding_bottom
 end

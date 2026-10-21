@@ -44,7 +44,9 @@ local function measured(w, h, properties)
 end
 
 local function mount(u, node)
-    (node.place or u.panel)(node.control, function()
+    node._uid = u.internal.resolve_uid(node.control.uid)
+    local place = node.place or u.panel
+    place(node.control, function()
             for _, child in ipairs(node.children) do mount(u, child) end
         end)
 end
@@ -69,7 +71,7 @@ local function frame(u, tree, width, height)
 end
 
 local function data(u, node)
-    return assert(u.internal.control_data[node.control.uid], 'missing control data')
+    return assert(u.internal.control_data[node._uid or node.control._uid], 'missing control data')
 end
 
 local function rect(u, node, x, y, w, h)

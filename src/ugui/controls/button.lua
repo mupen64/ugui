@@ -12,22 +12,10 @@ ugui.internal.register_validator('Button', function(control)
     ugui.internal.validate('string', control.text)
 end)
 
-local function button_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
+local button_uids<const> = {
+    label = -3,
+}
 
-    local label<const> = n
-    n = n + ugui.label_uids()
-
-    return {total = n, label = label}
-end
-local button_uids<const> = button_get_uids()
-
-
----Gets the number of UID slots reserved by a Button.
----@return integer
-function ugui.button_uids()
-    return button_uids.total
-end
 
 ---@param control Button
 ---@param data UguiControlData
@@ -110,7 +98,7 @@ function ugui.button(control, fn)
 
     local result = ugui.internal.control(control, 'button', function()
         ugui.label({
-            uid = control.uid + button_uids.label,
+            uid = button_uids.label,
             text = control.text,
             w = ugui.pct(1),
             h = ugui.pct(1),

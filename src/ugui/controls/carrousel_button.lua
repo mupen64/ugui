@@ -18,28 +18,12 @@ local function CarrouselButton(control)
 end
 ugui.internal.register_validator('CarrouselButton', CarrouselButton)
 
-local function carrousel_button_get_uids()
-    local n = ugui.internal.base_uids_per_control() + 1
+local carrousel_button_uids<const> = {
+    label_left = -3,
+    label_text = -4,
+    label_right = -5,
+}
 
-    local label_left<const> = n
-    n = n + ugui.label_uids()
-
-    local label_text<const> = n
-    n = n + ugui.label_uids()
-
-    local label_right<const> = n
-    n = n + ugui.label_uids()
-
-    return {total = n, label_left = label_left, label_text = label_text, label_right = label_right}
-end
-local carrousel_button_uids<const> = carrousel_button_get_uids()
-
-
----Gets the number of UID slots reserved by a CarrouselButton.
----@return integer
-function ugui.carrousel_button_uids()
-    return carrousel_button_uids.total
-end
 
 ---@param control CarrouselButton
 ---@param data UguiControlData
@@ -131,14 +115,14 @@ function ugui.carrousel_button(control, fn)
     control = ugui.internal.deep_merge(ugui.carrousel_button_base, control)
     ugui.internal.validate('CarrouselButton', control)
 
-    local label_left_uid<const> = control.uid + carrousel_button_uids.label_left
-    local label_text_uid<const> = control.uid + carrousel_button_uids.label_text
-    local label_right_uid<const> = control.uid + carrousel_button_uids.label_right
+    local label_left_uid<const> = carrousel_button_uids.label_left
+    local label_text_uid<const> = carrousel_button_uids.label_text
+    local label_right_uid<const> = carrousel_button_uids.label_right
 
     local result = ugui.internal.control(control, 'carrousel_button', function()
         local icon_size = ugui.internal.resolve_prop(control, 'icon_size')
         local plaintext = ugui.internal.resolve_prop(control, 'plaintext')
-        local data = ugui.internal.control_data[control.uid]
+        local data = ugui.internal.control_data[control._uid]
 
         ugui.label({
             uid = label_left_uid,
