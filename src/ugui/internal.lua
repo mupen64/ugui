@@ -13,6 +13,7 @@
 ---@field public order integer
 ---@field public is_enabled boolean The control's effective enabled state, including its ancestors.
 ---@field public exiting boolean? Whether this is a non-interactive retained exit visual.
+---@field public visual_state VisualState? The last live visual state, preserved for retained exit visuals.
 ---@field public transition_shell boolean? Whether only this node's geometry and clipping remain for descendant exits.
 ---@field public scroll_x number? Horizontal content offset in pixels.
 ---@field public scroll_y number? Vertical content offset in pixels.

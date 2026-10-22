@@ -781,10 +781,11 @@ local function make_cards(view_width)
                         end
                         local column_width = (width - 52) / 2
                         local button_width = math.min(160, column_width - 24)
-                        ugui.button({
+                        ugui.toggle_button({
                             uid = 1,
                             rectangle = {x = (column_width - button_width) / 2, y = 40, width = button_width, height = 40},
                             text = 'Transition preview',
+                            is_checked = true,
                             in_transition = make_transition(values.enter),
                             out_transition = make_transition(values.exit),
                         })

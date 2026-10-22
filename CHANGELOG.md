@@ -1,3 +1,9 @@
+# [Unreleased]
+
+### 🐞 Bugfixes
+
+- Fixed visual states being lost during transitions.
+
 # 6.1.0
 
 ### ✨ Features

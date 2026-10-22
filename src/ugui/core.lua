@@ -103,6 +103,11 @@ ugui.overflow = {
 ---@param control UguiControl The control.
 ---@return VisualState # The control's visual state.
 ugui.get_visual_state = function(control)
+    local node = ugui.internal.find_node(control._uid)
+    if node and node.exiting and node.visual_state then
+        return node.visual_state
+    end
+
     if not ugui.internal.is_control_enabled(control) then
         return ugui.visual_states.disabled
     end

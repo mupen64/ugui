@@ -419,6 +419,7 @@ ugui.internal.save_transition_scene = function()
         end
         if not animated and #children == 0 then return nil end
         local saved = shallow_copy(node)
+        saved.visual_state = ugui.get_visual_state(control)
         saved.children, saved.sorted_children, saved.parent = children, nil, nil
         saved.control = shallow_copy(control)
         saved.control.rectangle = shallow_copy(control.rectangle)
