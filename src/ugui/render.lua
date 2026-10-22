@@ -155,10 +155,16 @@ end
 ---@param parent_opacity number Ordinary inherited opacity limit, excluding transitions.
 ---@param transition_opacity number Inherited multiplicative transition alpha.
 local function render_draw_scene_node(current_painter, node, parent_opacity, transition_opacity)
-    local base_control = node.control
-    if base_control.sx == 0 or base_control.sy == 0 then return end
-    local control = ugui.internal.resolve_control_visual_props(base_control)
-    node.control = control
+    local control = node.control
+    if control.sx == 0 or control.sy == 0 then return end
+
+    local states = control.states
+    if states then
+        local props = states[ugui.get_visual_state(control)]
+        if props then
+            ugui.internal.deep_merge_direct(props, control)
+        end
+    end
 
     local draw_start = ugui.DEBUG and os.clock()
 
@@ -220,7 +226,7 @@ local function render_draw_scene_node(current_painter, node, parent_opacity, tra
         if clip then current_painter:restore() end
     end
     current_painter:restore()
-    node.control = base_control
+    node.control = control
 end
 
 local function render_scene()

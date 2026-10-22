@@ -1106,17 +1106,6 @@ ugui.internal = {
     end,
 }
 
----@param control UguiControl
----@return UguiControl
-function ugui.internal.resolve_control_visual_props(control)
-    local states = control.states
-    local props = states and states[ugui.get_visual_state(control)]
-    if not props then
-        return control
-    end
-
-    return ugui.internal.deep_merge(control, props)
-end
 
 local reserved_control_uids = {
     [ugui.internal.context_menu_uid] = true,
