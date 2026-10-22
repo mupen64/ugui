@@ -47,6 +47,10 @@ local amalgamation_sources = {
 local hot_reload_poll_interval = 0.5
 local hot_reload_stable_polls = 3
 local PainterHost = dofile(source_dir .. '/painter.lua')
+local profiler = dofile(source_dir .. '/profiler.lua').new()
+local pending_profile_report
+local profile_key_down = false
+local host_title = 'ugui standalone host'
 local callbacks = {paint = {}, key = {}, mouse = {}}
 local callback_error = false
 local reload_files
@@ -55,7 +59,56 @@ local mouse_x, mouse_y = 0, 0
 local current_window = {width = 960, height = 720}
 
 local function set_host_title(title)
-    love.window.setTitle(title .. ' (hot reload on)')
+    host_title = title
+    love.window.setTitle(title .. ' (hot reload on)' .. (profiler.active and ' [PROFILING - Ctrl+P to stop]' or ''))
+end
+
+local function save_profile_report()
+    if not pending_profile_report then return true end
+    local stem = source_dir .. '/host-' .. os.date('%Y%m%d-%H%M%S')
+    local path, suffix = stem .. '.md', 1
+    while true do
+        local existing = io.open(path, 'rb')
+        if not existing then break end
+        existing:close()
+        path = stem .. '-' .. suffix .. '.md'
+        suffix = suffix + 1
+    end
+    local file, err = io.open(path, 'wb')
+    if file then
+        local ok, write_err = file:write(pending_profile_report)
+        local close_ok, close_err = file:close()
+        if ok and close_ok then
+            pending_profile_report = nil
+            print('Profile report saved: ' .. path)
+            return true
+        end
+        err = write_err or close_err or 'write failed'
+    end
+    print('Could not save profile report: ' .. tostring(err) .. '. Press Ctrl+P to retry.')
+    return false
+end
+
+local function stop_profiling()
+    pending_profile_report = profiler:stop()
+    set_host_title(host_title)
+    save_profile_report()
+end
+
+local function toggle_profiling()
+    if profiler.active then
+        stop_profiling()
+    elseif pending_profile_report then
+        save_profile_report()
+    else
+        local ok, err = profiler:start()
+        if ok then
+            set_host_title(host_title)
+            print('Profiling started. Press Ctrl+P to stop and save a Markdown report.')
+        else
+            print('Could not start profiling: ' .. tostring(err))
+        end
+    end
 end
 
 local function read_file_contents(path)
@@ -495,6 +548,15 @@ function love.update(dt)
         hot_reload_poll_elapsed = 0
         poll_hot_reload()
     end
+    profiler:sample_memory()
+end
+
+function love.quit()
+    if profiler.active then
+        stop_profiling()
+    elseif pending_profile_report then
+        save_profile_report()
+    end
 end
 
 function love.focus(focused)
@@ -518,12 +580,21 @@ function love.draw()
 end
 
 function love.keypressed(key, scancode, isrepeat)
+    if key == 'p' and (profile_key_down or love.keyboard.isDown('lctrl', 'rctrl')) then
+        profile_key_down = true
+        if not isrepeat then toggle_profiling() end
+        return
+    end
     keys_down[key] = true
     local event = key_args(key, true, isrepeat)
     invoke(callbacks.key, event)
 end
 
 function love.keyreleased(key)
+    if key == 'p' and profile_key_down then
+        profile_key_down = false
+        return
+    end
     keys_down[key] = nil
     local event = key_args(key, false, false)
     invoke(callbacks.key, event)

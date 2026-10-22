@@ -12,7 +12,8 @@ local test_root = assert(source_path:match('^(.*)/[^/]+$')) .. '/'
 ---@module "ugui"
 ugui = dofile(path_root .. 'build/ugui-amalgamated.lua')
 
-ugui.DEBUG = true
+-- ugui.DEBUG = true
+ugui.VALIDATION = false
 
 local key_events = {}
 local mouse_events = {}
