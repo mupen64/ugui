@@ -51,7 +51,7 @@ function ugui.toggle_button_keydown(e)
     if e.keycode ~= Mupen.keycode.SDLK_SPACE or e.is_repeat then return end
 
     local data = e.current_data
-    data.ugui_secondary_visual_state = ugui.visual_states.active
+    data.keyboard_active = true
     data.is_checked = not data.is_checked
     data.primary = data.is_checked
     data.event_is_checked_pending = true
@@ -60,7 +60,13 @@ end
 
 function ugui.toggle_button_keyup(e)
     if e.keycode == Mupen.keycode.SDLK_SPACE then
-        e.current_data.ugui_secondary_visual_state = nil
+        e.current_data.keyboard_active = false
+    end
+end
+
+function ugui.toggle_button_override_visual_state(params)
+    if params.data.is_checked or params.data.keyboard_active then
+        params.visual_state = ugui.visual_states.active
     end
 end
 
@@ -70,7 +76,7 @@ ugui.toggle_button_base = {
     onclick = ugui.toggle_button_click,
     onkeydown = ugui.toggle_button_keydown,
     onkeyup = ugui.toggle_button_keyup,
-    -- FIXME: Reimplement checked VS override!
+    override_visual_state = ugui.toggle_button_override_visual_state,
 }
 
 ---Places a ToggleButton.

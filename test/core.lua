@@ -28,6 +28,58 @@ local function tree(ugui, handlers)
     end)
 end
 
+case('visual state hook supplies the base state without bypassing core overrides', function(t)
+    local ugui = t.ugui
+    local internal, states = ugui.internal, ugui.visual_states
+    local control = {uid = 100, _uid = '100'}
+    local data = {ugui_enabled = true}
+    internal.control_data[control._uid] = data
+    t:equal(ugui.get_visual_state(control), states.normal)
+
+    control.override_visual_state = function(params)
+        t:equal(params.control, control)
+        t:equal(params.data, data)
+        t:equal(params.visual_state, states.normal)
+        params.visual_state = states.active
+    end
+    t:equal(ugui.get_visual_state(control), states.active)
+    internal.hovered_node = {control = control}
+    t:equal(ugui.get_visual_state(control), states.hovered)
+
+    internal.mouse_captured_control = control._uid
+    t:equal(ugui.get_visual_state(control), states.active)
+    data.ugui_enabled = false
+    t:equal(ugui.get_visual_state(control), states.disabled)
+
+    internal.control_data[control._uid] = nil
+    control.override_visual_state = function() error('missing data must not invoke the hook') end
+    t:equal(ugui.get_visual_state(control), states.disabled)
+end)
+
+case('keyboard-active controls provide their visual state through hooks', function(t)
+    local ugui = t.ugui
+    for _, name in ipairs({'button', 'carrousel_button', 'checkbox', 'combobox', 'toggle_button', 'trackbar'}) do
+        local base = ugui[name .. '_base']
+        local params = {control = {}, data = {}, visual_state = ugui.visual_states.normal}
+        base.override_visual_state(params)
+        t:equal(params.visual_state, ugui.visual_states.normal, name)
+        params.data.keyboard_active = true
+        base.override_visual_state(params)
+        t:equal(params.visual_state, ugui.visual_states.active, name)
+        params.data.keyboard_active = false
+        params.visual_state = ugui.visual_states.normal
+        base.override_visual_state(params)
+        t:equal(params.visual_state, ugui.visual_states.normal, name)
+    end
+end)
+
+case('visual state hook can leave the default base state unchanged', function(t)
+    local ugui = t.ugui
+    local control = {uid = 100, _uid = '100', override_visual_state = function() end}
+    ugui.internal.control_data[control._uid] = {ugui_enabled = true}
+    t:equal(ugui.get_visual_state(control), ugui.visual_states.normal)
+end)
+
 case('deep_merge_direct matches deep_merge and preserves destination tables', function(t)
     local internal = t.ugui.internal
     local base = {

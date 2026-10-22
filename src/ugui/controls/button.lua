@@ -45,7 +45,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.button_keydown(e)
     if e.keycode ~= Mupen.keycode.SDLK_SPACE or e.is_repeat then return end
-    e.target_data.ugui_secondary_visual_state = ugui.visual_states.active
+    e.target_data.keyboard_active = true
     button_activate(e.target_data)
     e.handled = true
 end
@@ -53,8 +53,14 @@ end
 ---@param e UguiKeyUpEvent
 function ugui.button_keyup(e)
     if e.keycode ~= Mupen.keycode.SDLK_SPACE then return end
-    e.target_data.ugui_secondary_visual_state = nil
+    e.target_data.keyboard_active = false
     e.handled = true
+end
+
+function ugui.button_override_visual_state(params)
+    if params.data.keyboard_active then
+        params.visual_state = ugui.visual_states.active
+    end
 end
 
 ---Provides additional styling format for Button in an unstructured format.
@@ -86,6 +92,7 @@ ugui.button_base = {
     onclick = ugui.button_click,
     onkeydown = ugui.button_keydown,
     onkeyup = ugui.button_keyup,
+    override_visual_state = ugui.button_override_visual_state,
 }
 
 ---Places a Button.

@@ -42,8 +42,10 @@ case('shows active visual state while space is held', function(t)
     end
     visual()
     visual({mouse_events = t:click(30, 30)})
-    t:equal(visual({key_events = {t.host.key_event('space', true)}}), t.ugui.visual_states.active)
+    t:equal(visual({mouse_position = {x = 200, y = 200},
+        key_events = {t.host.key_event('space', true)}}), t.ugui.visual_states.active)
     t:equal(visual(), t.ugui.visual_states.active)
+    t:equal(visual({mouse_position = {x = 30, y = 30}}), t.ugui.visual_states.hovered)
     t:equal(visual({key_events = {t.host.key_event('space', false)}}), t.ugui.visual_states.hovered)
 end)
 

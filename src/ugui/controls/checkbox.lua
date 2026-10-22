@@ -63,13 +63,13 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.checkbox_keydown(e)
     if e.keycode ~= Mupen.keycode.SDLK_SPACE or e.is_repeat then return end
-    e.current_data.ugui_secondary_visual_state = ugui.visual_states.active
+    e.current_data.keyboard_active = true
     checkbox_toggle(e)
 end
 
 function ugui.checkbox_keyup(e)
     if e.keycode == Mupen.keycode.SDLK_SPACE then
-        e.current_data.ugui_secondary_visual_state = nil
+        e.current_data.keyboard_active = false
     end
 end
 
@@ -85,6 +85,12 @@ function ugui.checkbox_draw(control, data)
     checkmark.control.text_color = control.checkbox_indicator_color
     if label then
         label.control.text_color = control.checkbox_text_color
+    end
+end
+
+function ugui.checkbox_override_visual_state(params)
+    if params.data.keyboard_active then
+        params.visual_state = ugui.visual_states.active
     end
 end
 
@@ -116,6 +122,7 @@ ugui.checkbox_base = {
     onclick = ugui.checkbox_click,
     onkeydown = ugui.checkbox_keydown,
     onkeyup = ugui.checkbox_keyup,
+    override_visual_state = ugui.checkbox_override_visual_state,
 }
 
 ---Places a CheckBox.

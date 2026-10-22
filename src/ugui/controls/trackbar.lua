@@ -109,7 +109,7 @@ function ugui.trackbar_keydown(e)
 
     local increasing = key == keys.SDLK_RIGHT or (not is_horizontal and key == keys.SDLK_DOWN)
     local data = e.current_data
-    data.ugui_secondary_visual_state = ugui.visual_states.active
+    data.keyboard_active = true
     data.value = ugui.internal.clamp(data.value + (increasing and 0.01 or -0.01), 0, 1)
     data.primary = data.value
     data.event_value_pending = true
@@ -183,7 +183,13 @@ function ugui.trackbar_keyup(e)
     local keys = Mupen.keycode
     if e.keycode == keys.SDLK_LEFT or e.keycode == keys.SDLK_RIGHT
         or e.keycode == keys.SDLK_UP or e.keycode == keys.SDLK_DOWN then
-        e.current_data.ugui_secondary_visual_state = nil
+        e.current_data.keyboard_active = false
+    end
+end
+
+function ugui.trackbar_override_visual_state(params)
+    if params.data.keyboard_active then
+        params.visual_state = ugui.visual_states.active
     end
 end
 
@@ -213,6 +219,7 @@ ugui.trackbar_base = {
     onclick = ugui.trackbar_click,
     onkeydown = ugui.trackbar_keydown,
     onkeyup = ugui.trackbar_keyup,
+    override_visual_state = ugui.trackbar_override_visual_state,
 }
 
 ---Places a Trackbar.

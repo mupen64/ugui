@@ -339,7 +339,18 @@ end
 function ugui.get_visual_state(control)
     local uid = control._uid or ugui.internal.resolve_uid(control.uid)
     local data<const> = ugui.internal.control_data[uid]
-    if not data or not data.ugui_enabled then
+    if not data then
+        return ugui.visual_states.disabled
+    end
+
+    local visual_state = ugui.visual_states.normal
+    if control.override_visual_state then
+        local params = {control = control, data = data, visual_state = visual_state}
+        control.override_visual_state(params)
+        visual_state = params.visual_state
+    end
+
+    if not data.ugui_enabled then
         return ugui.visual_states.disabled
     end
 
@@ -347,15 +358,12 @@ function ugui.get_visual_state(control)
         return ugui.visual_states.active
     end
 
-    if data.ugui_secondary_visual_state then
-        return data.ugui_secondary_visual_state
-    end
 
     if ugui.internal.hovered_node and ugui.internal.hovered_node.control._uid == uid then
         return ugui.visual_states.hovered
     end
 
-    return ugui.visual_states.normal
+    return visual_state
 end
 
 ugui.overflow = {visible = 'visible', clip = 'clip', scroll = 'scroll'}

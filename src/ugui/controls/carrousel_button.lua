@@ -82,7 +82,7 @@ function ugui.carrousel_button_keydown(e)
     end
 
     local data = e.current_data
-    data.ugui_secondary_visual_state = ugui.visual_states.active
+    data.keyboard_active = true
     data.selected_index = ((data.selected_index - 1 + delta) % #control.items) + 1
     data.primary = data.selected_index
     data.event_selected_index_pending = true
@@ -92,7 +92,13 @@ end
 function ugui.carrousel_button_keyup(e)
     local keys = Mupen.keycode
     if e.keycode == keys.SDLK_LEFT or e.keycode == keys.SDLK_RIGHT then
-        e.current_data.ugui_secondary_visual_state = nil
+        e.current_data.keyboard_active = false
+    end
+end
+
+function ugui.carrousel_button_override_visual_state(params)
+    if params.data.keyboard_active then
+        params.visual_state = ugui.visual_states.active
     end
 end
 
@@ -105,6 +111,7 @@ ugui.carrousel_button_base = {
     onclick = ugui.carrousel_button_click,
     onkeydown = ugui.carrousel_button_keydown,
     onkeyup = ugui.carrousel_button_keyup,
+    override_visual_state = ugui.carrousel_button_override_visual_state,
 }
 
 ---Places a CarrouselButton.
