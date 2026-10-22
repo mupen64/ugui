@@ -44,8 +44,6 @@ ugui.internal.register_validator('UguiWindow', function(control)
         {'UguiControlProps', control.window_button_base},
     })
 
-    control.w = ugui._prepare_dimension(control, 'w')
-    control.h = ugui._prepare_dimension(control, 'h')
     ugui.internal.validate_many({
         {'number', control.w},
         {'number', control.h},
@@ -236,6 +234,8 @@ ugui.window_base = {
 ---@return UguiWindowResult, Meta # The window result.
 function ugui.window(control, fn)
     ugui.internal.deep_merge_direct(ugui.window_base, control)
+    control.w = ugui._prepare_dimension(control, 'w')
+    control.h = ugui._prepare_dimension(control, 'h')
     control._window_callback = fn
     ugui.internal.validate('UguiWindow', control)
     control._window_callback = nil

@@ -46,6 +46,21 @@ local titlebars = {
     {position = 'bottom', x = 100, y = 248, close_x = 320, close_y = 248},
 }
 
+case('resolves percentage dimensions with validation enabled or disabled', function(t)
+    local ugui = t.ugui
+    for _, validation in ipairs({true, false}) do
+        ugui.VALIDATION = validation
+        local control = {uid = 100, w = ugui.pct(1), h = ugui.pct(1), title = 'Percentage window'}
+        t:frame(function()
+            ugui.panel({uid = 200, w = 400, h = 300}, function()
+                ugui.window(control)
+            end)
+        end)
+        t:equal(control.w, 400)
+        t:equal(control.h, 300)
+    end
+end)
+
 case('drags each titlebar with geometry feedback through release', function(t)
     for i, bar in ipairs(titlebars) do
         local draw, props = window({
