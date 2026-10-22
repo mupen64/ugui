@@ -302,8 +302,8 @@ function ugui.numberbox(control, fn)
     -- FIXME: we should use flex here when we have that... this is a bad hack
     local has_sign_button = control.show_negative == true
     local sign_width = has_sign_button and control.numberbox_sign_button_size or 0
-    local width_is_auto = control.w == nil or (type(control.w) == 'table' and control.w.auto == true)
-    local height_is_auto = control.h == nil or (type(control.h) == 'table' and control.h.auto == true)
+    local width_is_auto = control.w == nil or is_auto_unit(control.w) -- FIXME: No. No, nothing like this
+    local height_is_auto = control.h == nil or is_auto_unit(control.h)
     local numberbox_control = {
         uid = numberbox_uids.numberbox,
         x = sign_width,

@@ -84,22 +84,21 @@ ugui.alignment = {
 }
 
 ---@class UguiUnit
----@field public pixels number? Pixel component of a numeric unit.
----@field public percent number? Parent-size fraction of a numeric unit.
----@field public align number? Alignment fraction of the remaining parent space on a position axis.
----@field public auto boolean? True for the auto-size unit returned by `ugui.auto()`.
+---@field package [1] number Pixel component.
+---@field package [2] number Parent-size fraction.
+---@field package [3] number? Alignment fraction of the remaining parent space.
+---@field package [4] boolean? Auto-size flag.
 ---Public API: don't construct this manually.
 ---Start with `ugui.px`, `ugui.pct`, `ugui.align`, or `ugui.auto` and use arithmetic operators to combine them.
 
 local unit_mt = {}
-unit_mt.__index = unit_mt
 
-local auto_size = setmetatable({auto = true}, unit_mt)
+local auto_size = setmetatable({0, 0, nil, true}, unit_mt)
 
 ---@param value any
 ---@return boolean
 local function is_auto_unit(value)
-    return type(value) == 'table' and getmetatable(value) == unit_mt and value.auto == true
+    return type(value) == 'table' and getmetatable(value) == unit_mt and value[4] == true
 end
 
 ---Returns a unit that automatically sizes a control from its contents.
@@ -113,7 +112,7 @@ end
 ---@return UguiUnit
 function ugui.px(value)
     assert(type(value) == 'number', 'expected pixel unit to be a number')
-    return setmetatable({pixels = value, percent = 0}, unit_mt)
+    return setmetatable({value, 0}, unit_mt)
 end
 
 ---Creates a fractional unit relative to the parent size.
@@ -121,7 +120,7 @@ end
 ---@return UguiUnit
 function ugui.pct(value)
     assert(type(value) == 'number', 'expected percentage unit to be a number')
-    return setmetatable({pixels = 0, percent = value}, unit_mt)
+    return setmetatable({0, value}, unit_mt)
 end
 
 ---Creates a position unit aligned within the remaining space of the parent.
@@ -129,7 +128,7 @@ end
 ---@return UguiUnit
 function ugui.align(value)
     assert(type(value) == 'number', 'expected alignment unit to be a number')
-    return setmetatable({pixels = 0, percent = 0, align = value}, unit_mt)
+    return setmetatable({0, 0, value}, unit_mt)
 end
 
 ---@param value number|UguiUnit
@@ -157,10 +156,10 @@ unit_mt.__add = function(left, right)
     local right_auto = is_auto_unit(right)
     assert(not (left_auto and right_auto), 'cannot add two auto units')
     return setmetatable({
-        pixels = (left.pixels or 0) + (right.pixels or 0),
-        percent = (left.percent or 0) + (right.percent or 0),
-        align = (left.align or 0) + (right.align or 0),
-        auto = left_auto or right_auto or nil,
+        left[1] + right[1],
+        left[2] + right[2],
+        (left[3] or 0) + (right[3] or 0),
+        left_auto or right_auto or nil,
     }, unit_mt)
 end
 
@@ -170,10 +169,10 @@ unit_mt.__sub = function(left, right)
     local left_auto = is_auto_unit(left)
     assert(not is_auto_unit(right), 'cannot subtract an auto unit')
     return setmetatable({
-        pixels = (left.pixels or 0) - (right.pixels or 0),
-        percent = (left.percent or 0) - (right.percent or 0),
-        align = (left.align or 0) - (right.align or 0),
-        auto = left_auto or nil,
+        left[1] - right[1],
+        left[2] - right[2],
+        (left[3] or 0) - (right[3] or 0),
+        left_auto or nil,
     }, unit_mt)
 end
 
@@ -181,13 +180,13 @@ unit_mt.__mul = function(left, right)
     if type(left) ~= 'number' and type(right) ~= 'number' then
         left = core_as_unit(left)
         right = core_as_unit(right)
-        assert(left.align == nil and right.align == nil,
+        assert(left[3] == nil and right[3] == nil,
             'alignment units can only be multiplied by a number')
-        if left.percent ~= 0 and left.pixels == 0 and right.pixels ~= 0 and right.percent == 0 then
-            return ugui.px(left.percent * right.pixels)
+        if left[2] ~= 0 and left[1] == 0 and right[1] ~= 0 and right[2] == 0 then
+            return ugui.px(left[2] * right[1])
         end
-        if right.percent ~= 0 and right.pixels == 0 and left.pixels ~= 0 and left.percent == 0 then
-            return ugui.px(right.percent * left.pixels)
+        if right[2] ~= 0 and right[1] == 0 and left[1] ~= 0 and left[2] == 0 then
+            return ugui.px(right[2] * left[1])
         end
         error('unit multiplication requires a numeric scalar or percentage times pixels')
     end
@@ -200,9 +199,9 @@ unit_mt.__mul = function(left, right)
     end
     assert(type(scalar) == 'number', 'unit multiplication requires a numeric scalar')
     return setmetatable({
-        pixels = value.pixels * scalar,
-        percent = value.percent * scalar,
-        align = (value.align or 0) * scalar,
+        value[1] * scalar,
+        value[2] * scalar,
+        (value[3] or 0) * scalar,
     }, unit_mt)
 end
 
@@ -212,9 +211,9 @@ unit_mt.__div = function(left, right)
     assert(right ~= 0, 'unit divisor must not be zero')
     left = core_as_unit(left)
     return setmetatable({
-        pixels = left.pixels / right,
-        percent = left.percent / right,
-        align = (left.align or 0) / right,
+        left[1] / right,
+        left[2] / right,
+        (left[3] or 0) / right,
     }, unit_mt)
 end
 
@@ -228,8 +227,8 @@ local function resolve_unit(value, extent, control_extent)
     end
     assert(getmetatable(value) == unit_mt and not is_auto_unit(value),
         'expected a number or resolvable UguiUnit')
-    return value.percent * extent + value.pixels
-        + (control_extent and (value.align or 0) * (extent - control_extent) or 0)
+    return value[2] * extent + value[1]
+        + (control_extent and (value[3] or 0) * (extent - control_extent) or 0)
 end
 
 local function dimension_bounds(control, axis, extent)
@@ -283,7 +282,7 @@ local function parent_content_extent(parent_node, axis)
     local size = expression and resolve_unit(expression, extent) or parent_control[dimension]
     assert(type(size) == 'number', 'expected parent dimension to be a number')
     local result = clamp_dimension(parent_control, dimension, size, extent)
-    local result_definite = not expression or (expression.percent or 0) == 0 or definite
+    local result_definite = not expression or expression[2] == 0 or definite
     if content_extent_cache then
         cached = cached or {}
         content_extent_cache[parent_node] = cached
@@ -304,7 +303,7 @@ function ugui._prepare_position(control, axis)
     end
 
     control[expression_key] = expression
-    local extent = expression.percent == 0 and 0 or parent_content_extent(ugui.internal.current_parent, axis)
+    local extent = expression[2] == 0 and 0 or parent_content_extent(ugui.internal.current_parent, axis)
     return resolve_unit(expression, extent)
 end
 
@@ -328,7 +327,7 @@ function ugui._prepare_dimension(control, axis)
 
     control[expression_key] = expression
     local position_axis = axis == 'w' and 'x' or 'y'
-    local extent = expression.percent == 0 and 0
+    local extent = expression[2] == 0 and 0
         or parent_content_extent(ugui.internal.current_parent, position_axis)
     return resolve_unit(expression, extent)
 end

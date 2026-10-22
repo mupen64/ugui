@@ -28,6 +28,63 @@ local function tree(ugui, handlers)
     end)
 end
 
+case('unit arithmetic preserves numeric components and operands', function(t)
+    local u = t.ugui
+    local pixels, percent = u.px(12), u.pct(0.25)
+    local cases = {
+        {pixels, 12}, {percent, 160},
+        {pixels + percent, 172}, {percent - pixels, 148},
+        {pixels + 3, 15}, {3 + pixels, 15}, {20 - pixels, 8},
+        {percent * 2, 320}, {2 * percent, 320}, {pixels / 2, 6},
+        {percent * pixels, 3}, {pixels * percent, 3},
+    }
+    t:frame(function()
+        for _, spec in ipairs(cases) do
+            t:equal(u._prepare_dimension({w = spec[1]}, 'w'), spec[2])
+        end
+        t:equal(u._prepare_dimension({w = pixels}, 'w'), 12)
+        t:equal(u._prepare_dimension({w = percent}, 'w'), 160)
+    end)
+end)
+
+case('unit alignment and auto offsets resolve without public fields', function(t)
+    local u = t.ugui
+    t:equal(u.auto(), u.auto(), 'auto remains a singleton')
+    for _, unit in ipairs({u.px(1), u.pct(0.5), u.align(0.5), u.auto()}) do
+        t:equal(unit.pixels, nil)
+        t:equal(unit.percent, nil)
+        t:equal(unit.align, nil)
+        t:equal(unit.auto, nil)
+    end
+    local control = {
+        uid = 100, x = u.align(0.5) * 2 / 2 + u.pct(0.1) - u.px(3), y = 0,
+        w = u.auto() + u.px(10), h = u.auto() - 2,
+        measure = function() return {x = 40, y = 20} end,
+    }
+    t:frame(function() u.panel(control) end)
+    local rect = u.internal.control_data[control._uid].render_rect
+    t:equal(rect.width, 50)
+    t:equal(rect.height, 18)
+    t:equal(rect.x, 356)
+end)
+
+case('unit arithmetic rejects invalid auto and alignment operations', function(t)
+    local u = t.ugui
+    for _, operation in ipairs({
+        function() return u.auto() + u.auto() end,
+        function() return u.px(1) - u.auto() end,
+        function() return u.auto() * 2 end,
+        function() return u.auto() / 2 end,
+        function() return u.align(0) * u.px(10) end,
+        function() return u.px(10) * u.px(20) end,
+        function() return u.px(10) / 0 end,
+        function() return 2 / u.px(10) end,
+    }) do
+        local ok = pcall(operation)
+        t:equal(ok, false)
+    end
+end)
+
 case('visual state hook supplies the base state without bypassing core overrides', function(t)
     local ugui = t.ugui
     local internal, states = ugui.internal, ugui.visual_states

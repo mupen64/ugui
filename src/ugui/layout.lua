@@ -16,8 +16,7 @@ local layout_unconstrained_measure_constraint = {x = math.huge, y = math.huge}
 local function layout_arrange_dimension(control, axis, extent, padding, intrinsic, unconstrained)
     local expression = control[axis == 'w' and '_w_expression' or '_h_expression']
     if is_auto_unit(control[axis]) then
-        local adjustment = expression and (expression.pixels or 0)
-            + (expression.percent or 0) * extent or 0
+        local adjustment = expression and expression[1] + expression[2] * extent or 0
         local size = intrinsic + adjustment
         return (unconstrained and math.max(0, size) or clamp_dimension(control, axis, size, extent)) + padding
     end
@@ -157,19 +156,19 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
         local h = layout_arrange_dimension(child, 'h', height or 0, vertical_padding, data.intrinsic_size.y, not row)
         if intrinsic then
             local we, he = child._w_expression, child._h_expression
-            if width == nil and we and (we.percent or 0) ~= 0 then
-                w = clamp_dimension(child, 'w', data.intrinsic_size.x + (we.pixels or 0), 0)
+            if width == nil and we and we[2] ~= 0 then
+                w = clamp_dimension(child, 'w', data.intrinsic_size.x + we[1], 0)
                     + horizontal_padding
             end
-            if height == nil and he and (he.percent or 0) ~= 0 then
-                h = clamp_dimension(child, 'h', data.intrinsic_size.y + (he.pixels or 0), 0)
+            if height == nil and he and he[2] ~= 0 then
+                h = clamp_dimension(child, 'h', data.intrinsic_size.y + he[1], 0)
                     + vertical_padding
             end
         end
         local base = row and w or h
         local basis = child_layout._basis
         if basis and not is_auto_unit(basis) then
-            if main_extent or type(basis) == 'number' or (basis.percent or 0) == 0 then
+            if main_extent or type(basis) == 'number' or basis[2] == 0 then
                 base = math.max(0, resolve_unit(basis, main_extent or 0)) + main_padding
             end
         end
@@ -464,7 +463,7 @@ local function layout_update_scroll_metrics(node, offset_x, offset_y)
 end
 
 local function layout_dimension_depends_on_parent(expression, minimum, maximum)
-    return (expression and (expression.percent or 0) ~= 0)
+    return (expression and expression[2] ~= 0)
         or type(minimum) == 'table' or type(maximum) == 'table'
 end
 
@@ -484,17 +483,17 @@ layout_scene = function()
         local height_expression = control._h_expression
         local x_expression = control._x_expression
         local y_expression = control._y_expression
-        local width_percent = width_expression and (width_expression.percent or 0) or 0
-        local height_percent = height_expression and (height_expression.percent or 0) or 0
+        local width_percent = width_expression and width_expression[2] or 0
+        local height_percent = height_expression and height_expression[2] or 0
 
         local parent_width, definite_width = 0, false
         local parent_height, definite_height = 0, false
         if layout_dimension_depends_on_parent(width_expression, control.minw, control.maxw)
-            or (x_expression and (x_expression.percent or 0) ~= 0) then
+            or (x_expression and x_expression[2] ~= 0) then
             parent_width, definite_width = parent_content_extent(node.parent, 'x')
         end
         if layout_dimension_depends_on_parent(height_expression, control.minh, control.maxh)
-            or (y_expression and (y_expression.percent or 0) ~= 0) then
+            or (y_expression and y_expression[2] ~= 0) then
             parent_height, definite_height = parent_content_extent(node.parent, 'y')
         end
         if width_expression and not is_auto_unit(width_expression) then
@@ -550,7 +549,7 @@ layout_scene = function()
         if auto_width then
             local adjustment = 0
             if width_expression and (is_auto_unit(width_expression) or intrinsic_width) then
-                local pixels = width_expression.pixels or 0
+                local pixels = width_expression[1]
                 local extent = width_percent == 0 and 0 or parent_width
                 adjustment = pixels + width_percent * extent
             end
@@ -561,7 +560,7 @@ layout_scene = function()
         if auto_height then
             local adjustment = 0
             if height_expression and (is_auto_unit(height_expression) or intrinsic_height) then
-                local pixels = height_expression.pixels or 0
+                local pixels = height_expression[1]
                 local extent = height_percent == 0 and 0 or parent_height
                 adjustment = pixels + height_percent * extent
             end
