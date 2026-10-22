@@ -279,7 +279,7 @@ ugui.numberbox_base = {
     numberbox_sign_button_size = 30,
     states = ugui.textbox_base.states,
     stroke_style = {width = 1},
-    numberbox_button_base = ugui.button_base,
+    numberbox_button_base = {},
     measure = numberbox_measure,
     draw = ugui.numberbox_draw,
     logic = ugui.numberbox_logic,

@@ -224,7 +224,7 @@ ugui.window_base = {
             window_text_color = '#A0A0A0',
         },
     },
-    window_button_base = ugui.button_base,
+    window_button_base = {},
     draw = ugui.window_draw,
     logic = ugui.window_logic,
     onkeydowncapture = ugui.window_keydown,

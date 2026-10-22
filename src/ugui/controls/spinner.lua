@@ -108,8 +108,8 @@ end
 
 ugui.spinner_base = {
     spinner_button_size = 15,
-    spinner_textbox_base = ugui.textbox_base,
-    spinner_button_base = ugui.button_base,
+    spinner_textbox_base = {},
+    spinner_button_base = {},
     logic = ugui.spinner_logic,
     onwheel = ugui.spinner_wheel,
 }

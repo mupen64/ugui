@@ -208,9 +208,9 @@ ugui.combobox_base = {
             text_color = ugui.color_source_to_rgba8('#A0A0A0'),
         },
     },
-    combobox_button_base = ugui.button_base,
-    combobox_textbox_base = ugui.textbox_base,
-    combobox_listbox_base = ugui.listbox_base,
+    combobox_button_base = {},
+    combobox_textbox_base = {},
+    combobox_listbox_base = {},
     draw = ugui.combobox_draw,
     logic = ugui.combobox_logic,
     onclick = ugui.combobox_click,
@@ -344,6 +344,8 @@ function ugui.combobox(control, fn)
 
         -- FIXME: Reimplement out-of-bounds avoidance for tall/wide listboxes that'd escape window_size
 
+        -- TODO: F this sh... we need a better mechanism for this
+
         -- Parent the listbox to the scene root to avoid drawing priority issues
         local listbox = {
             uid = ugui.internal.child_uid(control, listbox_uid),
@@ -358,7 +360,7 @@ function ugui.combobox(control, fn)
             z_index = math.maxinteger,
         }
         ugui.internal.deep_merge_direct(control.combobox_listbox_base, listbox)
-        local keydowncapture = listbox.onkeydowncapture
+        local keydowncapture = listbox.onkeydowncapture or ugui.listbox_base.onkeydowncapture
         listbox.onkeydowncapture = function(e)
             if data.open and e.keycode == Mupen.keycode.SDLK_RETURN then
                 data.selected_index = e.current_data.primary
@@ -368,12 +370,12 @@ function ugui.combobox(control, fn)
             end
             if keydowncapture then keydowncapture(e) end
         end
-        local focuslostcapture = listbox.onfocuslostcapture
+        local focuslostcapture = listbox.onfocuslostcapture or ugui.listbox_base.onfocuslostcapture
         listbox.onfocuslostcapture = function(e)
             combobox_check_focus(control, data)
             if focuslostcapture then focuslostcapture(e) end
         end
-        local mouseup = listbox.onmouseup
+        local mouseup = listbox.onmouseup or ugui.listbox_base.onmouseup
         listbox.onmouseup = function(e)
             if mouseup then mouseup(e) end
             if not data.open or e.button ~= 0 or e.target._uid ~= ugui.internal.child_uid(control, listbox_uid) then return end
