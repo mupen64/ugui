@@ -38,8 +38,8 @@ local function layout_flex_spacing(alignment, free, count)
     return 0, 0
 end
 
----@class UguiFlexItem
----@field package [1] UguiSceneNode
+---@class _UguiInternalFlexItem
+---@field package [1] _UguiInternalSceneNode
 ---@field package [2] number Base size including padding.
 ---@field package [3] number Content base size.
 ---@field package [4] number Main size.
@@ -54,8 +54,8 @@ end
 ---@field package [13] boolean Frozen state.
 ---@field package [14] number Constraint violation.
 
----@class UguiFlexLine
----@field package [1] UguiFlexItem[]
+---@class _UguiInternalFlexLine
+---@field package [1] _UguiInternalFlexItem[]
 ---@field package [2] number Main size.
 ---@field package [3] number Cross size.
 
@@ -69,7 +69,7 @@ local FI_CROSS_PADDING, FI_GROW, FI_SHRINK, FI_FROZEN, FI_VIOLATION = 10, 11, 12
 local FL_ITEMS, FL_MAIN, FL_CROSS = 1, 2, 3
 
 -- Resolve flexible lengths with freezing
----@param line UguiFlexLine
+---@param line _UguiInternalFlexLine
 local function layout_flex_lengths(line, available, gap)
     local used = line[FL_MAIN]
     if used == available then return end
@@ -159,9 +159,9 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
     end
     local gap = math.max(0, resolve_unit(layout._gap or 0, main_extent or 0))
     local cross_gap = math.max(0, resolve_unit(layout._cross_gap or layout._gap or 0, cross_extent or 0))
-    ---@type UguiFlexLine[]
+    ---@type _UguiInternalFlexLine[]
     local lines = {{{}, 0, 0}}
-    ---@type UguiFlexLine
+    ---@type _UguiInternalFlexLine
     local line = lines[1]
     local line_count = 0
     for _, child_node in ipairs(node.children) do
@@ -218,7 +218,7 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
         if line_count > 0 then line[FL_MAIN] = line[FL_MAIN] + gap end
         line_count = line_count + 1
         if reflow then
-            ---@type UguiFlexItem
+            ---@type _UguiInternalFlexItem
             local item = {
                 child_node,
                 base,

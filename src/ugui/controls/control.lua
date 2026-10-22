@@ -204,7 +204,7 @@ ugui.tooltip_style = {
 ---@class UguiControl : UguiControlProps
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables its controls too.
 ---@field public opacity number? The opacity in range [0, 1]. Limits child opacity. Defaults to 1.
----@field public uid UguiUID|UguiResolvedUID Local numeric identifier, unique among siblings and stable across frames. Negative local IDs and resolved string IDs are reserved for library-owned controls.
+---@field public uid UguiUID|_UguiInternalResolvedUID Local numeric identifier, unique among siblings and stable across frames. Negative local IDs and resolved string IDs are reserved for library-owned controls.
 ---@field public onmousedown UguiMouseDownHandler? Handler for mouse button presses.
 ---@field public onmousedowncapture UguiMouseDownHandler? Capture handler for mouse button presses.
 ---@field public onmouseup UguiMouseUpHandler? Handler for mouse button releases.
@@ -242,7 +242,7 @@ ugui.tooltip_style = {
 ---@field public in_transition UguiTransition? Runs when this UID starts being placed, with progress from 0 to 1. Does not affect layout.
 ---@field public out_transition UguiTransition? Runs when this UID stops being placed, with progress from 1 to 0. The previous visual is retained without accepting input or running placement callbacks until the exit completes.
 ---@field public transition UguiTransition? Fallback for both `in_transition` and `out_transition`. Explicit per-direction transitions take precedence. Reappearing during an exit reverses from the current progress.
----@field public _uid UguiResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
+---@field public _uid _UguiInternalResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
 ---@field public _t_opacity number? **Internal, only use when authoring transitions.** Opacity override, clamped for rendering without mutating `opacity`.
 ---@field public _t_tx number? **Internal, only use when authoring transitions.** Horizontal translation override.
 ---@field public _t_ty number? **Internal, only use when authoring transitions.** Vertical translation override.

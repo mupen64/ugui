@@ -151,7 +151,7 @@ local function render_draw_control_stroke(current_painter, control)
     )
 end
 
----@param node UguiSceneNode
+---@param node _UguiInternalSceneNode
 ---@param parent_opacity number Ordinary inherited opacity limit, excluding transitions.
 ---@param transition_opacity number Inherited multiplicative transition alpha.
 local function render_draw_scene_node(current_painter, node, parent_opacity, transition_opacity)

@@ -751,7 +751,7 @@ function ugui.internal.update_debug_frame_time(current_time)
 end
 
 ---Records time spent executing a control.
----@param uid UguiResolvedUID The control's resolved UID.
+---@param uid _UguiInternalResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before execution began.
 function ugui.internal.record_control_execution_time(uid, start_time)
     if not ugui.DEBUG then
@@ -763,7 +763,7 @@ function ugui.internal.record_control_execution_time(uid, start_time)
 end
 
 ---Records the full measure-pass work for a control, excluding traversal of its children.
----@param uid UguiResolvedUID The control's resolved UID.
+---@param uid _UguiInternalResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before measuring began.
 function ugui.internal.record_control_measure_time(uid, start_time)
     if not ugui.DEBUG then return end
@@ -772,7 +772,7 @@ function ugui.internal.record_control_measure_time(uid, start_time)
 end
 
 ---Records time spent drawing a control.
----@param uid UguiResolvedUID The control's resolved UID.
+---@param uid _UguiInternalResolvedUID The control's resolved UID.
 ---@param start_time number The os.clock time before drawing began.
 function ugui.internal.record_control_draw_time(uid, start_time)
     if not ugui.DEBUG then

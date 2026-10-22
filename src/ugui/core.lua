@@ -9,7 +9,7 @@
 ---Local numeric identifier, unique among siblings and stable across frames.
 ---Negative local IDs are reserved for library-owned controls.
 
----@alias UguiResolvedUID number|string
+---@alias _UguiInternalResolvedUID number|string
 ---Internal hierarchical identity. Root numeric IDs remain numeric; descendants use scoped strings.
 
 ---@class UguiEnvironment
@@ -32,7 +32,7 @@
 ---    [icon:arrow_right:#2D6CDF] Go Forward
 ---    Hello World!
 
----@alias UguiRichTextSegment { type: ["text"|"icon"], value: string, color: string? }
+---@alias _UguiInternalRichTextSegment { type: ["text"|"icon"], value: string, color: string? }
 ---Represents a computed segment from a rich text string.
 
 
@@ -41,7 +41,7 @@
 ---@field public context_menu_result UguiMenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
 ---Additional information about a placed control.
 
----@alias UguiControlReturnValue { primary: any, meta: UguiMeta }
+---@alias _UguiInternalControlReturnValue { primary: any, meta: UguiMeta }
 
 
 ---@enum UguiVisualState
@@ -252,7 +252,7 @@ end
 
 local content_extent_cache
 
----@param parent_node (UguiSceneNode|UguiSceneRoot)?
+---@param parent_node (_UguiInternalSceneNode|_UguiInternalSceneRoot)?
 ---@param axis 'x'|'y'
 ---@return number extent
 ---@return boolean definite Whether the extent is independent of intrinsic measurement.

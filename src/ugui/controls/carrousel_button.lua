@@ -161,7 +161,7 @@ function ugui.carrousel_button(control, fn)
             text = '[icon:arrow_right]',
         })
     end)
-    ---@cast result UguiControlReturnValue
+    ---@cast result _UguiInternalControlReturnValue
 
     return result.primary, result.meta
 end

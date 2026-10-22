@@ -456,8 +456,8 @@ function ugui.internal.remap(value, from1, to1, from2, to2)
 end
 
 ---Traverses a scene tree depth-first.
----@param node UguiSceneNode
----@param callback fun(node: UguiSceneNode): boolean? Return false to stop traversal early.
+---@param node _UguiInternalSceneNode
+---@param callback fun(node: _UguiInternalSceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 function ugui.internal.foreach_node(node, callback, reverse)
@@ -483,7 +483,7 @@ function ugui.internal.foreach_node(node, callback, reverse)
 end
 
 ---Traverses all nodes in the current scene, excluding the virtual root.
----@param callback fun(node: UguiSceneNode): boolean? Return false to stop traversal early.
+---@param callback fun(node: _UguiInternalSceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 function ugui.internal.foreach_scene_node(callback, reverse)
@@ -513,8 +513,8 @@ local function uid_segment(uid)
 end
 
 ---Resolves a local UID against the current scene parent. Strings are private, already-resolved IDs.
----@param uid UguiUID|UguiResolvedUID
----@return UguiResolvedUID
+---@param uid UguiUID|_UguiInternalResolvedUID
+---@return _UguiInternalResolvedUID
 ugui.internal.resolve_uid = function(uid)
     if type(uid) == 'string' then
         return uid
@@ -531,7 +531,7 @@ end
 ---Resolves an owned local ID independently of the child's scene parent.
 ---@param control UguiControl
 ---@param slot integer
----@return UguiResolvedUID
+---@return _UguiInternalResolvedUID
 ugui.internal.child_uid = function(control, slot)
     local node = ugui.internal.scene_nodes_by_uid[control._uid or control.uid]
     local uid = node and node.control == control and control._uid or ugui.internal.resolve_uid(control.uid)
@@ -540,7 +540,7 @@ end
 
 ---Tests ownership even for private controls reparented to the scene root, such as popups.
 ---@param control UguiControl
----@param uid UguiResolvedUID?
+---@param uid _UguiInternalResolvedUID?
 ---@return boolean
 ugui.internal.is_owned_uid = function(control, uid)
     if uid == nil then
@@ -552,7 +552,7 @@ end
 
 ---Finds a scene node by the UID of its control.
 ---@param uid UguiUID?
----@return UguiSceneNode?
+---@return _UguiInternalSceneNode?
 function ugui.internal.find_node(uid)
     if uid == nil then
         return nil
@@ -666,7 +666,7 @@ end
 
 ---Checks whether a point is inside every clipping ancestor of a node.
 ---@param point UguiVector2
----@param node UguiSceneNode
+---@param node _UguiInternalSceneNode
 ---@return boolean
 function ugui.internal.is_point_inside_clip_ancestors(point, node)
     local ancestor = node.parent
@@ -684,8 +684,8 @@ function ugui.internal.is_point_inside_clip_ancestors(point, node)
 end
 
 ---Walks up the tree from a node to the root.
----@param node UguiSceneNode
----@param callback fun(node: UguiSceneNode, depth: number): boolean?
+---@param node _UguiInternalSceneNode
+---@param callback fun(node: _UguiInternalSceneNode, depth: number): boolean?
 ---@return boolean cancelled Whether the walk was cancelled by the callback.
 function ugui.internal.walk_up(node, callback)
     local current = node
@@ -703,7 +703,7 @@ end
 
 ---Checks a scene node's own bounds and all clipping ancestor bounds.
 ---@param point UguiVector2
----@param node UguiSceneNode
+---@param node _UguiInternalSceneNode
 ---@return boolean
 function ugui.internal.hittest_node(point, node)
     local ancestor = node
