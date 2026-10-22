@@ -8,4 +8,11 @@
       "--watch"
     ]
   },
+  {
+    "label": "run host",
+    "reveal": "no_focus",
+    "save": "all",
+    "command": "love host",
+  },
+
 ]
