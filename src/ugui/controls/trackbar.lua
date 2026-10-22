@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Trackbar : UguiControl
+---@class UguiTrackBar : UguiControl
 ---@field public value number The current value in the range 0-1.
 ---@field public trackbar_track_thickness number? The track thickness.
 ---@field public trackbar_bar_width number? The thumb width.
@@ -14,7 +14,7 @@
 ---@field public trackbar_thumb_color UguiColorSource? The thumb color.
 ---A trackbar which can have its value adjusted.
 
-ugui.internal.register_validator('TrackBar', function(control)
+ugui.internal.register_validator('UguiTrackBar', function(control)
     ugui.internal.validate_many({
         {'number', control.value},
         {'number', control.trackbar_track_thickness},
@@ -27,7 +27,7 @@ ugui.internal.register_validator('TrackBar', function(control)
 end)
 
 
----@param control Trackbar
+---@param control UguiTrackBar
 ---@param data UguiControlData
 function ugui.trackbar_logic(control, data)
     if data.event_value_pending then
@@ -123,8 +123,8 @@ function ugui.trackbar_click(e)
     end
 end
 
----Provides custom drawing for Trackbar.
----@param control Trackbar
+---Provides custom drawing for UguiTrackBar.
+---@param control UguiTrackBar
 ---@param data UguiControlData
 function ugui.trackbar_draw(control, data)
     local rectangle = data.render_rect
@@ -222,13 +222,13 @@ ugui.trackbar_base = {
     override_visual_state = ugui.trackbar_override_visual_state,
 }
 
----Places a Trackbar.
----@param control Trackbar The control table.
+---Places a UguiTrackBar.
+---@param control UguiTrackBar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
----@return number, Meta # The trackbar's new value.
+---@return number, UguiMeta # The trackbar's new value.
 function ugui.trackbar(control, fn)
     ugui.internal.deep_merge_direct(ugui.trackbar_base, control)
-    ugui.internal.validate('TrackBar', control)
+    ugui.internal.validate('UguiTrackBar', control)
     local result = ugui.internal.control(control, 'trackbar', fn)
     return result.primary, result.meta
 end

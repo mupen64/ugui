@@ -39,7 +39,7 @@ local function layout_flex_spacing(alignment, free, count)
 end
 
 ---@class UguiFlexItem
----@field package [1] SceneNode
+---@field package [1] UguiSceneNode
 ---@field package [2] number Base size including padding.
 ---@field package [3] number Content base size.
 ---@field package [4] number Main size.

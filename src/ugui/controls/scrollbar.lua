@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ScrollBar : UguiControl
+---@class UguiScrollBar : UguiControl
 ---@field public line integer? The zero-based line index. Defaults to 0 and is clamped to max(lines - page_count, 0).
 ---@field public lines integer? The positive total number of lines. Required when any of line, lines, or line_size is supplied.
 ---@field public line_size integer? The positive height or width of each line, in pixels. Required with the line API. The page count is max(floor(scroll axis length / line_size), 1).
@@ -17,7 +17,7 @@
 ---@field private _ugui_scrollbar_axis "x"|"y"? Fixed orientation for an automatic overflow scrollbar.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
-ugui.internal.register_validator('ScrollBar', function(control)
+ugui.internal.register_validator('UguiScrollBar', function(control)
     ugui.internal.validate_many({
         {'number', control.scrollbar_thickness},
         {'positive integer', control.wheel_lines},
@@ -41,7 +41,7 @@ ugui.internal.register_validator('ScrollBar', function(control)
 end)
 
 
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param data UguiControlData
 ---@return boolean is_horizontal
 ---@return number length
@@ -58,7 +58,7 @@ local function scrollbar_metrics(control, data)
     return is_horizontal, length, page_count, max_line, thumb_size
 end
 
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param data UguiControlData
 ---@return number
 local function scrollbar_normalized_value(control, data)
@@ -66,7 +66,7 @@ local function scrollbar_normalized_value(control, data)
     return max_line > 0 and data.line / max_line or 0
 end
 
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param data UguiControlData
 function ugui.scrollbar_logic(control, data)
     if data.event_line_pending then
@@ -82,7 +82,7 @@ function ugui.scrollbar_logic(control, data)
     data.primary = rawget(control, '_legacy_scrollbar') and data.value or data.line
 end
 
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param data UguiControlData
 ---@param position UguiVector2
 ---@return boolean is_horizontal
@@ -97,7 +97,7 @@ local function scrollbar_axis(control, data, position)
     return is_horizontal, coordinate, length, page_count, max_line, thumb_size
 end
 
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param data UguiControlData
 ---@param position UguiVector2
 ---@param offset number
@@ -112,7 +112,7 @@ local function scrollbar_line_from_position(control, data, position, offset)
 end
 
 ---@param data UguiControlData
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param line number
 local function scrollbar_set_event_line(data, control, line)
     local _, _, _, max_line = scrollbar_metrics(control, data)
@@ -129,7 +129,7 @@ function ugui.scrollbar_mousedown(e)
     end
 
     local control = e.current
-    ---@cast control ScrollBar
+    ---@cast control UguiScrollBar
     local data = e.current_data
     local is_horizontal, _, length, _, max_line, thumb_size = scrollbar_axis(control, data, e.position)
     local track_length = length - thumb_size
@@ -155,7 +155,7 @@ function ugui.scrollbar_mousemove(e)
     end
 
     local control = e.current
-    ---@cast control ScrollBar
+    ---@cast control UguiScrollBar
     scrollbar_set_event_line(data, control,
         scrollbar_line_from_position(control, data, e.position, data.drag_offset))
     e.handled = true
@@ -170,7 +170,7 @@ function ugui.scrollbar_mouseup(e)
     local data = e.current_data
     if data.drag_offset ~= nil then
         local control = e.current
-        ---@cast control ScrollBar
+        ---@cast control UguiScrollBar
         scrollbar_set_event_line(data, control,
             scrollbar_line_from_position(control, data, e.position, data.drag_offset))
         data.drag_offset = nil
@@ -188,7 +188,7 @@ end
 ---@param e UguiWheelEvent
 function ugui.scrollbar_wheel(e)
     local control = e.current
-    ---@cast control ScrollBar
+    ---@cast control UguiScrollBar
     local is_horizontal = scrollbar_metrics(control, e.current_data)
     local delta = is_horizontal and e.delta.x or e.delta.y
     if is_horizontal and delta == 0 then
@@ -207,8 +207,8 @@ function ugui.scrollbar_wheel(e)
     end
 end
 
----Provides custom drawing for ScrollBar.
----@param control ScrollBar
+---Provides custom drawing for UguiScrollBar.
+---@param control UguiScrollBar
 ---@param data UguiControlData
 function ugui.scrollbar_draw(control, data)
     local rectangle = data.render_rect
@@ -273,14 +273,14 @@ ugui.scrollbar_base = {
     onwheel = ugui.scrollbar_wheel,
 }
 
----Places a ScrollBar.
----@param control ScrollBar The control table.
+---Places a UguiScrollBar.
+---@param control UguiScrollBar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
 ---@return number line_or_value The new integer line, or the legacy normalized value when using `value` and `ratio`.
----@return Meta meta The change metadata.
+---@return UguiMeta meta The change metadata.
 function ugui.scrollbar(control, fn)
     ugui.internal.deep_merge_direct(ugui.scrollbar_base, control)
-    ugui.internal.validate('ScrollBar', control)
+    ugui.internal.validate('UguiScrollBar', control)
 
     local uses_line_api = control.line ~= nil or control.lines ~= nil or control.line_size ~= nil
     if uses_line_api then

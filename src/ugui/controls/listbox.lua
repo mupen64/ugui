@@ -4,8 +4,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ListBox : UguiControl
----@field public items RichText[] The items contained in the control.
+---@class UguiListBox : UguiControl
+---@field public items UguiRichText[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If `nil`, no item is selected.
 ---@field public horizontal_scroll boolean? Whether items' horizontal sizes contribute to control layout. Slow for large lists.
 ---@field public listbox_back_color UguiColorSource? The background color.
@@ -17,7 +17,7 @@
 ---@field public listbox_item_selected_text_color UguiColorSource? The selected item text color.
 ---A listbox which allows the user to choose from a list of items.
 
-ugui.internal.register_validator('ListBox', function(o)
+ugui.internal.register_validator('UguiListBox', function(o)
     ugui.internal.validate_many({
         {'table', o.items},
         {'number?', o.selected_index},
@@ -33,7 +33,7 @@ ugui.internal.register_validator('ListBox', function(o)
 end)
 
 
----@param control ListBox
+---@param control UguiListBox
 local listbox_measure = function(control)
     local font_name = ugui.internal.resolve_prop(control, 'font_name')
     local font_size = ugui.internal.resolve_prop(control, 'font_size')
@@ -51,7 +51,7 @@ local listbox_measure = function(control)
 end
 
 
----@param control ListBox
+---@param control UguiListBox
 ---@param data UguiControlData
 local function listbox_scroll_range(control, data)
     return data.ugui_scroll_range_y or math.max(0, data.desired_size.y - data.render_rect.height)
@@ -87,7 +87,7 @@ local function listbox_scroll_selected_into_view(control, data)
     data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1)
 end
 
----@param control ListBox
+---@param control UguiListBox
 ---@param data UguiControlData
 function ugui.listbox_logic(control, data)
     if data.event_selected_index_pending then
@@ -178,7 +178,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.listbox_keydown(e)
     local control = e.current
-    ---@cast control ListBox
+    ---@cast control UguiListBox
     local data = e.current_data
     if not data.desired_size or not data.render_rect then
         return
@@ -214,8 +214,8 @@ function ugui.listbox_keydown(e)
     e.handled = true
 end
 
----Provides custom drawing for ListBox.
----@param control ListBox
+---Provides custom drawing for UguiListBox.
+---@param control UguiListBox
 ---@param data UguiControlData
 function ugui.listbox_draw(control, data)
     local rectangle = data.render_rect
@@ -322,13 +322,13 @@ ugui.listbox_base = {
     onkeydown = ugui.listbox_keydown,
 }
 
----Places a ListBox.
----@param control ListBox The control table.
+---Places a UguiListBox.
+---@param control UguiListBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
----@return integer, Meta # The new selected index.
+---@return integer, UguiMeta # The new selected index.
 function ugui.listbox(control, fn)
     ugui.internal.deep_merge_direct(ugui.listbox_base, control)
-    ugui.internal.validate('ListBox', control)
+    ugui.internal.validate('UguiListBox', control)
 
     local result = ugui.internal.control(control, 'listbox', function()
         if fn then

@@ -4,8 +4,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Label : UguiControl
----@field public text RichText The text.
+---@class UguiLabel : UguiControl
+---@field public text UguiRichText The text.
 ---@field public wrap boolean? Whether text wraps at control bounds.
 ---@field public clip boolean? Whether text is clipped to control bounds.
 ---@field public fit boolean? Whether text is scaled to fit control bounds.
@@ -13,7 +13,7 @@
 ---@field public align_y UguiAlignment? Vertical text alignment.
 ---A label that contains text.
 
-ugui.internal.register_validator('Label', function(control)
+ugui.internal.register_validator('UguiLabel', function(control)
     local text_color<const> = ugui.internal.resolve_prop(control, 'text_color')
     local font_size<const> = ugui.internal.resolve_prop(control, 'font_size')
     local font_name<const> = ugui.internal.resolve_prop(control, 'font_name')
@@ -49,8 +49,8 @@ local label_measure = function(control, constraint)
 end
 
 
----Provides custom drawing for Label.
----@param control Label
+---Provides custom drawing for UguiLabel.
+---@param control UguiLabel
 ---@param data UguiControlData
 function ugui.label_draw(control, data)
     local text_color<const> = ugui.internal.resolve_prop(control, 'text_color')
@@ -82,13 +82,13 @@ ugui.label_base = {
     measure = label_measure,
 }
 
----Places a Label.
----@param control Label The control table.
+---Places a UguiLabel.
+---@param control UguiLabel The control table.
 ---@param fn fun()? A callback whose placed controls become children of the label.
----@return nil, Meta # Nothing.
+---@return nil, UguiMeta # Nothing.
 function ugui.label(control, fn)
     ugui.internal.deep_merge_direct(ugui.label_base, control)
-    ugui.internal.validate('Label', control)
+    ugui.internal.validate('UguiLabel', control)
 
     local result = ugui.internal.control(control, 'label', fn)
     return result.primary, result.meta

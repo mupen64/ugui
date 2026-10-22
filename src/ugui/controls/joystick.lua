@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Joystick : UguiControl
+---@class UguiJoystick : UguiControl
 ---@field public position UguiVector2 The joystick's position with the range `-128` to `128` on both axes.
 ---@field public mag number? The joystick's magnitude circle radius with the range `0-128`. If nil, no magnitude circle will be drawn.
 ---@field public x_snap number? The snap distance to 0 on the X axis. If nil, no snap will be applied.
@@ -19,7 +19,7 @@
 ---@field public joystick_mag_thickness number?
 ---A joystick which can be interacted with.
 
-ugui.internal.register_validator('Joystick', function(control)
+ugui.internal.register_validator('UguiJoystick', function(control)
     ugui.internal.validate_many({
         {'UguiVector2', control.position},
         {'number?', control.mag},
@@ -37,7 +37,7 @@ ugui.internal.register_validator('Joystick', function(control)
 end)
 
 
----@param control Joystick
+---@param control UguiJoystick
 ---@param data UguiControlData
 function ugui.joystick_logic(control, data)
     if data.event_position_pending then
@@ -55,7 +55,7 @@ end
 ---@param e UguiMouseEvent
 local function joystick_set_event_position(e)
     local control = e.current
-    ---@cast control Joystick
+    ---@cast control UguiJoystick
     local data = e.current_data
     local rectangle = data.render_rect
 
@@ -123,8 +123,8 @@ function ugui.joystick_click(e)
     end
 end
 
----Provides custom drawing for Joystick.
----@param control Joystick
+---Provides custom drawing for UguiJoystick.
+---@param control UguiJoystick
 ---@param data UguiControlData
 function ugui.joystick_draw(control, data)
     local back_color<const> = ugui.internal.color_source_to_painter_color(control.joystick_back_color)
@@ -232,14 +232,14 @@ ugui.joystick_base = {
     onclick = ugui.joystick_click,
 }
 
----Places a Joystick.
----@param control Joystick The control table.
+---Places a UguiJoystick.
+---@param control UguiJoystick The control table.
 ---@param fn fun()? A callback whose placed controls become children of the joystick.
----@return UguiVector2, Meta
+---@return UguiVector2, UguiMeta
 function ugui.joystick(control, fn)
     ugui.internal.deep_merge_direct(ugui.joystick_base, control)
 
-    ugui.internal.validate('Joystick', control)
+    ugui.internal.validate('UguiJoystick', control)
 
     local result = ugui.internal.control(control, 'joystick', function()
         if fn then fn() end

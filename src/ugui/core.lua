@@ -5,14 +5,14 @@
 --
 
 
----@alias UID number
+---@alias UguiUID number
 ---Local numeric identifier, unique among siblings and stable across frames.
 ---Negative local IDs are reserved for library-owned controls.
 
----@alias ResolvedUID number|string
+---@alias UguiResolvedUID number|string
 ---Internal hierarchical identity. Root numeric IDs remain numeric; descendants use scoped strings.
 
----@class Environment
+---@class UguiEnvironment
 ---@field public mouse_position { x: number, y: number } The mouse position.
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
 ---@field public mouse_events MouseEventArgs[] The mouse events that happened since the last frame.
@@ -21,7 +21,7 @@
 ---@field public window_size { x: number, y: number }? The rendering bounds in device pixels. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
 ---@field public shift boolean? Whether the shift key is being held down during this frame.
 
----@alias RichText string
+---@alias UguiRichText string
 ---Text which can contain other inline elements, such as icons.
 ---
 ---Examples:
@@ -32,19 +32,19 @@
 ---    [icon:arrow_right:#2D6CDF] Go Forward
 ---    Hello World!
 
----@alias RichTextSegment { type: ["text"|"icon"], value: string, color: string? }
+---@alias UguiRichTextSegment { type: ["text"|"icon"], value: string, color: string? }
 ---Represents a computed segment from a rich text string.
 
 
----@class Meta
----@field public signal_change SignalChangeState The change state of the control's primary signal.
----@field public context_menu_result MenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
+---@class UguiMeta
+---@field public signal_change UguiSignalChangeState The change state of the control's primary signal.
+---@field public context_menu_result UguiMenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
 ---Additional information about a placed control.
 
----@alias ControlReturnValue { primary: any, meta: Meta }
+---@alias UguiControlReturnValue { primary: any, meta: UguiMeta }
 
 
----@enum VisualState
+---@enum UguiVisualState
 ---The possible visual states of a control.
 ugui.visual_states = {
     --- The control doesn't accept user interactions.
@@ -57,7 +57,7 @@ ugui.visual_states = {
     active = 3,
 }
 
----@enum SignalChangeState
+---@enum UguiSignalChangeState
 --- The change in the primary signal ("return value") of a control.
 ugui.signal_change_states = {
     --- The signal isn't changing.
@@ -252,7 +252,7 @@ end
 
 local content_extent_cache
 
----@param parent_node (SceneNode|SceneRoot)?
+---@param parent_node (UguiSceneNode|UguiSceneRoot)?
 ---@param axis 'x'|'y'
 ---@return number extent
 ---@return boolean definite Whether the extent is independent of intrinsic measurement.
@@ -334,7 +334,7 @@ end
 
 ---Gets the basic visual state of a control.
 ---@param control UguiControl The control.
----@return VisualState # The control's visual state.
+---@return UguiVisualState # The control's visual state.
 function ugui.get_visual_state(control)
     local uid = control._uid or ugui.internal.resolve_uid(control.uid)
     local data<const> = ugui.internal.control_data[uid]
@@ -517,7 +517,7 @@ function ugui.draw_icon(rectangle, color, key)
 end
 
 ---Begins a new frame.
----@param environment Environment The environment for the current frame.
+---@param environment UguiEnvironment The environment for the current frame.
 ---@param core_properties UguiCoreProperties The frame's inherited property defaults. Must provide certain properties.
 function ugui.begin_frame(environment, core_properties)
     if ugui.internal.frame_in_progress then
@@ -528,7 +528,7 @@ function ugui.begin_frame(environment, core_properties)
         error('begin_frame() requires a core properties table as its second argument.', 2)
     end
 
-    ugui.internal.validate('Environment', environment)
+    ugui.internal.validate('UguiEnvironment', environment)
     ugui.internal.validate('UguiCoreProperties', core_properties)
 
     ugui.internal.core_properties = core_properties
@@ -670,7 +670,7 @@ function ugui.end_frame()
 end
 
 ---Allows placing controls under a specific parent control, or the scene root when uid is omitted.
----@param params { uid: UID? }
+---@param params { uid: UguiUID? }
 ---@param fn fun()
 function ugui.portal(params, fn)
     local parent = ugui.internal.scene_root

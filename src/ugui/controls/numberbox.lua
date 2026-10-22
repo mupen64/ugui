@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class NumberBox : UguiControl
+---@class UguiNumberBox : UguiControl
 ---@field public value integer The value.
 ---@field public places integer The amount of digits the value is padded to.
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
@@ -15,7 +15,7 @@
 ---@field public numberbox_button_base UguiControlProps? Base properties for the sign button.
 ---A numberbox, which allows modifying a number by typing or by adjusting its individual digits.
 
-ugui.internal.register_validator('NumberBox', function(control)
+ugui.internal.register_validator('UguiNumberBox', function(control)
     ugui.internal.validate_many({
         {'number', control.value},
         {'number', control.places},
@@ -33,13 +33,13 @@ local numberbox_uids<const> = {
     numberbox = -4,
 }
 
----@param control NumberBox
+---@param control UguiNumberBox
 ---@param data UguiControlData
 local function numberbox_initialize_data(control, data)
     data.caret_index = 1
 end
 
----@param control NumberBox
+---@param control UguiNumberBox
 ---@return Vector2
 local function numberbox_measure(control)
     local font_name = ugui.internal.resolve_prop(control, 'font_name')
@@ -57,7 +57,7 @@ local function numberbox_measure(control)
 end
 
 
----@param control NumberBox
+---@param control UguiNumberBox
 ---@param data UguiControlData
 function ugui.numberbox_logic(control, data)
     data.numberbox_style = control
@@ -85,7 +85,7 @@ function ugui.numberbox_click(e)
     if e.button ~= 0 then return end
 
     local control = e.current
-    ---@cast control NumberBox
+    ---@cast control UguiNumberBox
     local data = e.current_data
     local function get_caret_index_at_relative_x(x)
         local font_name = ugui.internal.resolve_prop(control, 'font_name')
@@ -121,7 +121,7 @@ function ugui.numberbox_click(e)
     e.handled = true
 end
 
----@param control NumberBox
+---@param control UguiNumberBox
 ---@param data UguiControlData
 ---@param delta integer
 local function numberbox_increment_digit(control, data, delta)
@@ -134,7 +134,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.numberbox_keydown(e)
     local control = e.current
-    ---@cast control NumberBox
+    ---@cast control UguiNumberBox
     local data = e.current_data
     if e.keycode == Mupen.keycode.SDLK_LEFT then
         data.caret_index = ugui.internal.clamp(data.caret_index - 1, 1, control.places)
@@ -159,7 +159,7 @@ function ugui.numberbox_text(e)
     if not digits then return end
 
     local control = e.current
-    ---@cast control NumberBox
+    ---@cast control UguiNumberBox
     local data = e.current_data
     data.caret_index = ugui.internal.clamp(data.caret_index, 1, control.places)
     digits = digits:sub(1, control.places - data.caret_index + 1)
@@ -184,13 +184,13 @@ function ugui.numberbox_wheel(e)
     if not e.current_data.numberbox_focused or e.delta.y == 0 then return end
 
     local control = e.current
-    ---@cast control NumberBox
+    ---@cast control UguiNumberBox
     numberbox_increment_digit(control, e.current_data, e.delta.y)
     e.handled = true
 end
 
----Provides custom drawing for NumberBox.
----@param control NumberBox
+---Provides custom drawing for UguiNumberBox.
+---@param control UguiNumberBox
 ---@param data UguiControlData
 function ugui.numberbox_draw(control, data)
     local rectangle = data.render_rect
@@ -291,13 +291,13 @@ ugui.numberbox_base = {
     onwheel = ugui.numberbox_wheel,
 }
 
----Places a NumberBox.
----@param control NumberBox The control table.
+---Places a UguiNumberBox.
+---@param control UguiNumberBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
----@return integer, Meta # The new value.
+---@return integer, UguiMeta # The new value.
 function ugui.numberbox(control, fn)
     ugui.internal.deep_merge_direct(ugui.numberbox_base, control)
-    ugui.internal.validate('NumberBox', control)
+    ugui.internal.validate('UguiNumberBox', control)
 
     -- FIXME: we should use flex here when we have that... this is a bad hack
     local has_sign_button = control.show_negative == true

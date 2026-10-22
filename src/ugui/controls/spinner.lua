@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Spinner : UguiControl
+---@class UguiSpinner : UguiControl
 ---@field public value number The spinner's numerical value.
 ---@field public increment number? The increment applied when the + or - buttons are clicked (negated when - is clicked). If nil, 1 is assumed.
 ---@field public minimum_value number? The minimum value.
@@ -15,7 +15,7 @@
 ---@field public spinner_button_base UguiControlProps? Base properties for the increment buttons.
 ---A spinner, consisting of a textbox and buttons for incrementing or decrementing a number.
 
-ugui.internal.register_validator('Spinner', function(control)
+ugui.internal.register_validator('UguiSpinner', function(control)
     ugui.internal.validate_many({
         {'number?', control.value},
         {'number?', control.increment},
@@ -49,7 +49,7 @@ local function spinner_clamp_value(control, candidate)
     return candidate
 end
 
----@param control Spinner
+---@param control UguiSpinner
 ---@param data UguiControlData
 function ugui.spinner_logic(control, data)
     if data.event_value_pending then
@@ -114,13 +114,13 @@ ugui.spinner_base = {
     onwheel = ugui.spinner_wheel,
 }
 
----Places a Spinner.
----@param control Spinner The control table.
+---Places a UguiSpinner.
+---@param control UguiSpinner The control table.
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
----@return number, Meta # The new value.
+---@return number, UguiMeta # The new value.
 function ugui.spinner(control, fn)
     ugui.internal.deep_merge_direct(ugui.spinner_base, control)
-    ugui.internal.validate('Spinner', control)
+    ugui.internal.validate('UguiSpinner', control)
 
     local textbox_uid<const> = spinner_uids.textbox
     local button_1_uid<const> = spinner_uids.button_1

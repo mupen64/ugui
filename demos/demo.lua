@@ -1617,7 +1617,7 @@ local function make_cards()
                     ugui.button({uid = UID.ControlButtonDisabled, layout = ugui.flex():shrink(0), text = 'Disabled button', is_enabled = false})
                 end)
             end)
-        add('ButtonCustom', 'Custom drawing', 'Users can provide a `Button.draw` callback to draw their own button graphics.',
+        add('ButtonCustom', 'Custom drawing', 'Users can provide a `UguiButton.draw` callback to draw their own button graphics.',
             function()
                 ugui.button({
                     uid = UID.ControlButtonCustom,
@@ -2149,7 +2149,7 @@ local function make_cards()
                 end)
             end)
         add('LabelRichTextFit', 'Text fitting',
-            '`Label.fit` makes text fit to the control rectangle.',
+            '`UguiLabel.fit` makes text fit to the control rectangle.',
             function()
                 ugui.panel({
                     uid = UID.ControlLabelFitLayout,

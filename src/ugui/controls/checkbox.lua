@@ -4,9 +4,9 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class CheckBox : UguiControl
+---@class UguiCheckBox : UguiControl
 ---@field public checked boolean? Whether the checkbox is checked. If nil, it is unchecked.
----@field public text RichText? The accompanying text, used when no child callback is provided.
+---@field public text UguiRichText? The accompanying text, used when no child callback is provided.
 ---@field public checkbox_indicator_back_color UguiColorSource? The indicator's background color.
 ---@field public checkbox_indicator_border_color UguiColorSource? The indicator's border color.
 ---@field public checkbox_text_color UguiColorSource? The accompanying text color.
@@ -14,7 +14,7 @@
 ---@field public checkbox_indicator_max_size number? The maximum width and height of the indicator.
 ---A checkbox which can be toggled on and off.
 
-ugui.internal.register_validator('CheckBox', function(control)
+ugui.internal.register_validator('UguiCheckBox', function(control)
     ugui.internal.validate_many({
         {'boolean?', control.checked},
         {'string?', control.text},
@@ -30,7 +30,7 @@ local checkbox_panel_indicator_uid<const> = -3
 local checkbox_label_checkmark_uid<const> = -4
 local checkbox_label_text_uid<const> = -5
 
----@param control CheckBox
+---@param control UguiCheckBox
 ---@param data UguiControlData
 function ugui.checkbox_logic(control, data)
     local clicked = data.event_checked_pending == true
@@ -73,8 +73,8 @@ function ugui.checkbox_keyup(e)
     end
 end
 
----Provides custom drawing for CheckBox.
----@param control CheckBox
+---Provides custom drawing for UguiCheckBox.
+---@param control UguiCheckBox
 ---@param data UguiControlData
 function ugui.checkbox_draw(control, data)
     local indicator = ugui.internal.find_node(ugui.internal.child_uid(control, checkbox_panel_indicator_uid))
@@ -125,13 +125,13 @@ ugui.checkbox_base = {
     override_visual_state = ugui.checkbox_override_visual_state,
 }
 
----Places a CheckBox.
----@param control CheckBox The control table.
+---Places a UguiCheckBox.
+---@param control UguiCheckBox The control table.
 ---@param fn fun()? A callback whose placed controls replace the accompanying text and become children of the checkbox.
----@return boolean checked, Meta meta The new checked state and metadata.
+---@return boolean checked, UguiMeta meta The new checked state and metadata.
 function ugui.checkbox(control, fn)
     ugui.internal.deep_merge_direct(ugui.checkbox_base, control)
-    ugui.internal.validate('CheckBox', control)
+    ugui.internal.validate('UguiCheckBox', control)
 
     local result = ugui.internal.control(control, 'checkbox', function()
         local data = ugui.internal.control_data[control._uid]

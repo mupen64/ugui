@@ -4,8 +4,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class CarrouselButton : UguiControl
----@field public items RichText[] The items contained in the carrousel button.
+---@class UguiCarrouselButton : UguiControl
+---@field public items UguiRichText[] The items contained in the carrousel button.
 ---@field public selected_index integer The index of the currently selected item into the items array.
 ---A button which cycles through a list of items.
 ---TODO: Make wraparound optional
@@ -16,7 +16,7 @@ local function CarrouselButton(control)
         {'number', control.selected_index},
     })
 end
-ugui.internal.register_validator('CarrouselButton', CarrouselButton)
+ugui.internal.register_validator('UguiCarrouselButton', CarrouselButton)
 
 local carrousel_button_uids<const> = {
     label_left = -3,
@@ -25,7 +25,7 @@ local carrousel_button_uids<const> = {
 }
 
 
----@param control CarrouselButton
+---@param control UguiCarrouselButton
 ---@param data UguiControlData
 function ugui.carrousel_button_logic(control, data)
     if data.event_selected_index_pending then
@@ -45,7 +45,7 @@ function ugui.carrousel_button_click(e)
     if e.button ~= 0 then return end
 
     local control = e.current
-    ---@cast control CarrouselButton
+    ---@cast control UguiCarrouselButton
     local data = e.current_data
     local selected_index = data.selected_index
     if e.position.x > data.render_rect.width / 2 then
@@ -62,8 +62,8 @@ function ugui.carrousel_button_click(e)
     e.handled = true
 end
 
----Provides custom drawing for CarrouselButton.
----@param control CarrouselButton
+---Provides custom drawing for UguiCarrouselButton.
+---@param control UguiCarrouselButton
 ---@param data UguiControlData
 function ugui.carrousel_button_draw(control, data)
 end
@@ -71,7 +71,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.carrousel_button_keydown(e)
     local control = e.current
-    ---@cast control CarrouselButton
+    ---@cast control UguiCarrouselButton
     local delta
     if e.keycode == Mupen.keycode.SDLK_LEFT then
         delta = -1
@@ -114,13 +114,13 @@ ugui.carrousel_button_base = {
     override_visual_state = ugui.carrousel_button_override_visual_state,
 }
 
----Places a CarrouselButton.
----@param control CarrouselButton The control table.
+---Places a UguiCarrouselButton.
+---@param control UguiCarrouselButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the control.
----@return integer, Meta # The new selected index.
+---@return integer, UguiMeta # The new selected index.
 function ugui.carrousel_button(control, fn)
     ugui.internal.deep_merge_direct(ugui.carrousel_button_base, control)
-    ugui.internal.validate('CarrouselButton', control)
+    ugui.internal.validate('UguiCarrouselButton', control)
 
     local label_left_uid<const> = carrousel_button_uids.label_left
     local label_text_uid<const> = carrousel_button_uids.label_text
@@ -161,7 +161,7 @@ function ugui.carrousel_button(control, fn)
             text = '[icon:arrow_right]',
         })
     end)
-    ---@cast result ControlReturnValue
+    ---@cast result UguiControlReturnValue
 
     return result.primary, result.meta
 end

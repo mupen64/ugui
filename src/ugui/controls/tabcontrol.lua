@@ -4,8 +4,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class TabControl : UguiControl
----@field public items RichText[] The tab headers.
+---@class UguiTabControl : UguiControl
+---@field public items UguiRichText[] The tab headers.
 ---@field public selected_index integer The index of the currently selected tab.
 ---@field public tabcontrol_rail_size? number The height of each tab header.
 ---@field public tabcontrol_draw_frame? boolean Whether to draw the frame around the content.
@@ -15,7 +15,7 @@
 ---@field public tabcontrol_content_stroke_color UguiColorSource? The content frame color.
 ---A tab control, which allows the user to choose from a list of tabs.
 
-ugui.internal.register_validator('TabControl', function(o)
+ugui.internal.register_validator('UguiTabControl', function(o)
     ugui.internal.validate_many({
         {'table', o.items},
         {'number', o.selected_index},
@@ -40,19 +40,19 @@ local function tabcontrol_initialize_data(control, data)
 end
 
 
----@class TabControlResult
+---@class UguiTabControlResult
 ---@field public selected_index integer The index of the selected tab.
 
 
----@param control TabControl
+---@param control UguiTabControl
 ---@param data UguiControlData
 function ugui.tabcontrol_logic(control, data)
     data.selected_index = control.selected_index
     data.primary = data.selected_index
 end
 
----Provides custom drawing for TabControl.
----@param control TabControl
+---Provides custom drawing for UguiTabControl.
+---@param control UguiTabControl
 ---@param data UguiControlData
 function ugui.tabcontrol_draw(control, data)
     local content = assert(ugui.internal.find_node(data.content_uid))
@@ -71,13 +71,13 @@ ugui.tabcontrol_base = {
     logic = ugui.tabcontrol_logic,
 }
 
----Places a TabControl.
----@param control TabControl The control table.
+---Places a UguiTabControl.
+---@param control UguiTabControl The control table.
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
----@return TabControlResult, Meta # The result.
+---@return UguiTabControlResult, UguiMeta # The result.
 function ugui.tabcontrol(control, fn)
     ugui.internal.deep_merge_direct(ugui.tabcontrol_base, control)
-    ugui.internal.validate('TabControl', control)
+    ugui.internal.validate('UguiTabControl', control)
     local selected_index = control.selected_index
     local content_uid = tabcontrol_content_panel_uid
     local current_uid = -7

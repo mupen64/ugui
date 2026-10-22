@@ -4,19 +4,19 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class MenuItem
----@field public items MenuItem[]? The item's child items. If nil or empty, the item has no child items and is clickable.
+---@class UguiMenuItem
+---@field public items UguiMenuItem[]? The item's child items. If nil or empty, the item has no child items and is clickable.
 ---@field public enabled boolean? Whether the item is enabled. If nil or true, the item is enabled.
 ---@field public checked boolean? Whether the item is checked. If true, the item is checked.
----@field public text RichText The item's text.
----Represents an item inside of a Menu.
+---@field public text UguiRichText The item's text.
+---Represents an item inside of a UguiMenu.
 
----@class MenuResult
----@field public item MenuItem? The item that was clicked, or nil if none was.
+---@class UguiMenuResult
+---@field public item UguiMenuItem? The item that was clicked, or nil if none was.
 ---@field public dismissed boolean Whether the menu was dismissed by clicking outside of it.
 
----@class Menu : UguiControl
----@field public items MenuItem[] The items contained in the menu.
+---@class UguiMenu : UguiControl
+---@field public items UguiMenuItem[] The items contained in the menu.
 ---@field public menu_overlap_size number? The overlap between adjacent menus.
 ---@field public menu_back_color UguiColorSource? The menu background color.
 ---@field public menu_border_color UguiColorSource? The menu border color.
@@ -28,7 +28,7 @@
 ---@field public menu_item_text_color UguiColorSource? The item text and icon color.
 ---A menu, which allows the user to choose from a list of items.
 
-ugui.internal.register_validator('Menu', function(control)
+ugui.internal.register_validator('UguiMenu', function(control)
     ugui.internal.validate_many({
         {'table', control.items},
         {'number', control.menu_overlap_size},
@@ -48,8 +48,8 @@ local function menu_init(_, data)
     data.hovered_path = {}
 end
 
----@param items MenuItem[]
----@param control Menu
+---@param items UguiMenuItem[]
+---@param control UguiMenu
 local function menu_size(items, control)
     local font_name = ugui.internal.resolve_prop(control, 'font_name')
     local font_size = ugui.internal.resolve_prop(control, 'font_size')
@@ -69,7 +69,7 @@ end
 
 ---@param rectangle UguiRect
 ---@param parent_rectangle UguiRect?
----@param control Menu
+---@param control UguiMenu
 local function menu_fit(rectangle, parent_rectangle, control)
     local window_size = ugui.internal.environment.window_size or {x = math.maxinteger, y = math.maxinteger}
     local overlap = control.menu_overlap_size
@@ -86,9 +86,9 @@ local function menu_fit(rectangle, parent_rectangle, control)
     return rectangle
 end
 
----@param control Menu
+---@param control UguiMenu
 ---@param hovered_path integer[]
----@return {items: MenuItem[], rectangle: UguiRect, depth: integer}[]
+---@return {items: UguiMenuItem[], rectangle: UguiRect, depth: integer}[]
 local function menu_get_visible(control, hovered_path)
     local visible = {}
     local data = ugui.internal.control_data[control._uid]
@@ -123,7 +123,7 @@ local function menu_get_visible(control, hovered_path)
     return visible
 end
 
----@param control Menu
+---@param control UguiMenu
 ---@param point UguiVector2
 ---@return boolean
 local function menu_hittest(control, point)
@@ -149,10 +149,10 @@ local function menu_event_point(e)
 end
 
 ---@param e UguiMouseEvent
----@return MenuItem?
+---@return UguiMenuItem?
 local function menu_update_hover(e)
     local control = e.current
-    ---@cast control Menu
+    ---@cast control UguiMenu
     local data = e.current_data
     local point = menu_event_point(e)
     local visible_menus = menu_get_visible(control, data.hovered_path or {})
@@ -184,7 +184,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.menu_keydown(e)
     local control = e.current
-    ---@cast control Menu
+    ---@cast control UguiMenu
     local data = e.current_data
     local path = data.hovered_path or {}
     local visible = menu_get_visible(control, path)
@@ -243,7 +243,7 @@ function ugui.menu_click(e)
     e.handled = true
 end
 
----@param control Menu
+---@param control UguiMenu
 ---@param data UguiControlData
 function ugui.menu_logic(control, data)
     data.hovered_path = data.hovered_path or {}
@@ -266,8 +266,8 @@ function ugui.menu_logic(control, data)
     data.primary = result
 end
 
----Provides custom drawing for Menu.
----@param control Menu
+---Provides custom drawing for UguiMenu.
+---@param control UguiMenu
 ---@param data UguiControlData
 function ugui.menu_draw(control, data)
     -- The scene renderer has already resolved the menu state, but items need independent states.
@@ -405,14 +405,14 @@ ugui.menu_base = {
     onclick = ugui.menu_click,
 }
 
----Places a Menu.
----@param control Menu The control table.
----@return MenuResult, Meta # The menu result.
+---Places a UguiMenu.
+---@param control UguiMenu The control table.
+---@return UguiMenuResult, UguiMeta # The menu result.
 function ugui.menu(control)
     local items = control.items
     ugui.internal.deep_merge_direct(ugui.menu_base, control)
     if items ~= nil then control.items = items end
-    ugui.internal.validate('Menu', control)
+    ugui.internal.validate('UguiMenu', control)
 
     control.z_index = control.z_index or 1000
 

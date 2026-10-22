@@ -171,9 +171,9 @@ ugui.internal.register_validator('UguiBackgroundSize', function(o)
     end
 end)
 
-ugui.internal.register_validator('VisualState', function(o)
+ugui.internal.register_validator('UguiVisualState', function(o)
     assert(o == ugui.visual_states.disabled or o == ugui.visual_states.normal
-        or o == ugui.visual_states.hovered or o == ugui.visual_states.active, 'expected VisualState')
+        or o == ugui.visual_states.hovered or o == ugui.visual_states.active, 'expected UguiVisualState')
 end)
 
 ugui.internal.register_validator('UguiTransition', function(o)
@@ -222,7 +222,7 @@ for expected, fields in pairs(control_prop_schema) do
     }
 end
 
-ugui.internal.register_validator('Environment', function(o)
+ugui.internal.register_validator('UguiEnvironment', function(o)
     ugui.internal.validate('table', o)
     ugui.internal.validate_many({
         {'UguiVector2', o.mouse_position},
@@ -272,7 +272,7 @@ ugui.internal.register_validator('UguiControl', function(o)
     if not o.states then return end
 
     for state, props in pairs(o.states) do
-        ugui.internal.validate('VisualState', state)
+        ugui.internal.validate('UguiVisualState', state)
         ugui.internal.validate('table', props)
 
         local resolved = setmetatable({}, {__index = o})

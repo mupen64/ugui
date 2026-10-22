@@ -4,11 +4,11 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Button : UguiControl
----@field public text RichText The text displayed on the button.
+---@class UguiButton : UguiControl
+---@field public text UguiRichText The text displayed on the button.
 ---A button which can be clicked.
 
-ugui.internal.register_validator('Button', function(control)
+ugui.internal.register_validator('UguiButton', function(control)
     ugui.internal.validate('string', control.text)
 end)
 
@@ -17,14 +17,14 @@ local button_uids<const> = {
 }
 
 
----@param control Button
+---@param control UguiButton
 ---@param data UguiControlData
 function ugui.button_logic(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, data.primary)
 end
 
----Provides custom drawing for Button.
----@param control Button
+---Provides custom drawing for UguiButton.
+---@param control UguiButton
 ---@param data UguiControlData
 function ugui.button_draw(control, data)
 end
@@ -63,7 +63,7 @@ function ugui.button_override_visual_state(params)
     end
 end
 
----Provides additional styling format for Button in an unstructured format.
+---Provides additional styling format for UguiButton in an unstructured format.
 ---@type UguiControlProps
 ugui.button_base = {
     states = {
@@ -95,13 +95,13 @@ ugui.button_base = {
     override_visual_state = ugui.button_override_visual_state,
 }
 
----Places a Button.
----@param control Button The control table.
+---Places a UguiButton.
+---@param control UguiButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the button.
----@return boolean, Meta # Whether the button has been pressed.
+---@return boolean, UguiMeta # Whether the button has been pressed.
 function ugui.button(control, fn)
     ugui.internal.deep_merge_direct(ugui.button_base, control)
-    ugui.internal.validate('Button', control)
+    ugui.internal.validate('UguiButton', control)
 
     local result = ugui.internal.control(control, 'button', function()
         ugui.label({

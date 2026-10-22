@@ -16,7 +16,7 @@ ugui.internal.register_validator('UguiColorPickerBandPosition', function(o)
     assert(type(o) == 'string' and colorpicker_band_positions[o], 'expected UguiColorPickerBandPosition')
 end)
 
----@class ColorPicker : UguiControl
+---@class UguiColorPicker : UguiControl
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape UguiColorPickerShape? The picker shape. Defaults to "square".
 ---@field public band_position UguiColorPickerBandPosition? Where the hue/value band is placed. Defaults to "right".
@@ -24,7 +24,7 @@ end)
 ---@field public colorpicker_marker_fill UguiColorSource? The marker's fill color.
 ---@field public colorpicker_outline UguiColorSource? The picker's outline color.
 
-ugui.internal.register_validator('ColorPicker', function(control)
+ugui.internal.register_validator('UguiColorPicker', function(control)
     ugui.internal.validate('table', control)
     ugui.internal.validate_many({
         {'UguiRGBAF', control.color},
@@ -82,7 +82,7 @@ local function colorpicker_get_geometry(rectangle, band_position)
     return picker, band
 end
 
----@param control ColorPicker
+---@param control UguiColorPicker
 ---@param point UguiVector2
 ---@return boolean
 local function colorpicker_hittest(control, point)
@@ -99,7 +99,7 @@ local function colorpicker_hittest(control, point)
 end
 
 
----@param control ColorPicker
+---@param control UguiColorPicker
 ---@param data UguiControlData
 function ugui.colorpicker_logic(control, data)
     if data.event_color_pending then
@@ -240,7 +240,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.colorpicker_keydown(e)
     local control = e.current
-    ---@cast control ColorPicker
+    ---@cast control UguiColorPicker
     local data = e.current_data
     local mode = colorpicker_active_mode(control, data)
     local key = e.keycode
@@ -280,7 +280,7 @@ end
 function ugui.colorpicker_wheel(e)
     if e.delta.y == 0 then return end
     local control = e.current
-    ---@cast control ColorPicker
+    ---@cast control UguiColorPicker
     local data = e.current_data
     local mode = ugui.internal.mouse_captured_control == control._uid and data.drag_mode or
         colorpicker_event_mode(control, data, e.position)
@@ -358,8 +358,8 @@ local function colorpicker_get_band_image(horizontal, value_band)
     return image
 end
 
----Provides custom drawing for ColorPicker.
----@param control ColorPicker
+---Provides custom drawing for UguiColorPicker.
+---@param control UguiColorPicker
 function ugui.colorpicker_draw(control, data)
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(control.color)
     local shape = control.shape or 'square'
@@ -603,13 +603,13 @@ ugui.colorpicker_base = {
     onwheel = ugui.colorpicker_wheel,
 }
 
----Places a ColorPicker.
----@param control ColorPicker The control table.
+---Places a UguiColorPicker.
+---@param control UguiColorPicker The control table.
 ---@param fn fun()? A callback whose placed controls become children of the color picker.
----@return UguiRGBAF, Meta The selected color and its change metadata.
+---@return UguiRGBAF, UguiMeta The selected color and its change metadata.
 function ugui.colorpicker(control, fn)
     ugui.internal.deep_merge_direct(ugui.colorpicker_base, control)
-    ugui.internal.validate('ColorPicker', control)
+    ugui.internal.validate('UguiColorPicker', control)
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta
 end

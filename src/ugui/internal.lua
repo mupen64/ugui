@@ -4,25 +4,25 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class SceneNode
+---@class UguiSceneNode
 ---@field public control UguiControl
 ---@field public type string
----@field public parent SceneNode|SceneRoot
----@field public children SceneNode[]
+---@field public parent UguiSceneNode|UguiSceneRoot
+---@field public children UguiSceneNode[]
 ---@field public order integer
 ---@field public flex_rect UguiRect? Parent-assigned flex bounds relative to its content origin.
 ---@field public scroll_content_right number? Descendant right bound excluding this owner's scrollbar subtrees.
 ---@field public scroll_content_bottom number? Descendant bottom bound excluding this owner's scrollbar subtrees.
 
 
----@class SceneRoot
----@field public children SceneNode[]
+---@class UguiSceneRoot
+---@field public children UguiSceneNode[]
 
----@class ControlState
+---@class UguiControlState
 ---@field public type string The type last used with this UID.
 ---@field public frame integer The most recent frame in which this UID was placed.
 
----@class ControlData
+---@class UguiInternalControlData
 ---@field public render_rect UguiRect
 ---@field public desired_size UguiVector2?
 ---@field public ugui_padding_left number
@@ -37,17 +37,17 @@ local function pack_values(...)
 end
 
 ugui.internal = {
-    ---@type SceneRoot
+    ---@type UguiSceneRoot
     scene_root = {children = {}},
 
     ---@type UguiCoreProperties?
     core_properties = nil,
 
-    ---@type table<ResolvedUID, SceneNode>
+    ---@type table<UguiResolvedUID, UguiSceneNode>
     ---Current scene nodes indexed by their control UID.
     scene_nodes_by_uid = {},
 
-    ---@type (SceneNode|SceneRoot)?
+    ---@type (UguiSceneNode|UguiSceneRoot)?
     current_parent = nil,
 
     ---@type integer
@@ -56,7 +56,7 @@ ugui.internal = {
     ---@type Painter
     painter = nil,
 
-    ---@type table<ResolvedUID, ControlState>
+    ---@type table<UguiResolvedUID, UguiControlState>
     control_types = {},
 
     ---@type integer
@@ -66,11 +66,11 @@ ugui.internal = {
     ---Callbacks queued for the end of a future frame.
     next_frame_callbacks = {},
 
-    ---@type table<ResolvedUID, any>
+    ---@type table<UguiResolvedUID, any>
     ---Map of control UIDs to their data.
     control_data = {},
 
-    ---@type { owner_uid: UID, items: MenuItem[], position: UguiVector2, opened_frame: integer, focus_requested: boolean? }?
+    ---@type { owner_uid: UguiUID, items: UguiMenuItem[], position: UguiVector2, opened_frame: integer, focus_requested: boolean? }?
     ---The single currently open control context menu.
     context_menu_state = nil,
 
@@ -83,24 +83,24 @@ ugui.internal = {
     tooltip_uid = -2,
     tooltip_label_uid = -3,
 
-    ---@type table<ResolvedUID, number>
+    ---@type table<UguiResolvedUID, number>
     ---Execution time, in seconds, accumulated for each control during the current frame.
     control_execution_times = {},
 
-    ---@type table<ResolvedUID, number>
+    ---@type table<UguiResolvedUID, number>
     ---Draw time, in seconds, accumulated for each control during the current frame.
     control_draw_times = {},
 
-    ---@type table<ResolvedUID, number>
+    ---@type table<UguiResolvedUID, number>
     ---Measure-pass time, in seconds, accumulated for each control during the current frame.
     control_measure_times = {},
 
 
-    ---@type Environment
+    ---@type UguiEnvironment
     ---The environment for the current frame.
     environment = nil,
 
-    ---@type Environment
+    ---@type UguiEnvironment
     ---The environment for the previous frame.
     previous_environment = nil,
 
@@ -108,40 +108,40 @@ ugui.internal = {
     -- The position of the mouse the last time the primary button was pressed.
     mouse_down_position = {x = 0, y = 0},
 
-    ---@type table<MouseButton, { uid: UID, click_count: integer }>
+    ---@type table<MouseButton, { uid: UguiUID, click_count: integer }>
     ---Controls pressed by each mouse button, retained until the corresponding release.
     mouse_down_controls = {},
 
-    ---@type SceneNode?
+    ---@type UguiSceneNode?
     ---The keyboard-focused node from before the most recent input-processing pass.
     previous_keyboard_captured_node = nil,
 
-    ---@type SceneNode?
+    ---@type UguiSceneNode?
     ---The most recently keyboard-focused node, retained across frame scene rebuilds.
     keyboard_captured_node = nil,
 
-    ---@type UID?
+    ---@type UguiUID?
     ---The control hovered before the most recent input-processing pass.
     previous_hovered_control = nil,
 
-    ---@type SceneNode?
+    ---@type UguiSceneNode?
     ---The most recently hovered node, retained across frame scene rebuilds.
     hovered_node = nil,
 
-    ---@type SceneNode?
+    ---@type UguiSceneNode?
     ---The hovered node from before the most recent input-processing pass.
     previous_hovered_node = nil,
 
 
-    ---@type UID?
+    ---@type UguiUID?
     ---The control that is currently capturing mouse inputs.
     mouse_captured_control = nil,
 
-    ---@type UID?
+    ---@type UguiUID?
     ---The control that currently has keyboard focus.
     focused_control = nil,
 
-    ---@type UID?
+    ---@type UguiUID?
     ---A control to focus during the next input-dispatch pass.
     pending_keyboard_focus_uid = nil,
 
@@ -181,11 +181,11 @@ ugui.internal = {
     ---Smoothed one-second rolling averages of end_frame section durations, in seconds.
     average_debug_end_frame_times = {},
 
-    ---@type { t: number, controls: table<ResolvedUID, { execution_time: number, draw_time: number, measure_time: number }> }[]
+    ---@type { t: number, controls: table<UguiResolvedUID, { execution_time: number, draw_time: number, measure_time: number }> }[]
     ---Recent control timing samples used by the debug overlay.
     debug_control_time_samples = {},
 
-    ---@type table<ResolvedUID, { execution_time: number, draw_time: number, measure_time: number }>
+    ---@type table<UguiResolvedUID, { execution_time: number, draw_time: number, measure_time: number }>
     ---Smoothed one-second rolling averages of per-control timings, in seconds.
     average_debug_control_times = {},
 
@@ -250,7 +250,7 @@ ugui.internal = {
     end,
 
     ---Runs a callback with a temporary scene parent, then restores the previous parent.
-    ---@param parent SceneNode|SceneRoot
+    ---@param parent UguiSceneNode|UguiSceneRoot
     ---@param fn fun(): ...
     ---@return ...
     with_parent = function(parent, fn)
@@ -347,7 +347,7 @@ ugui.internal = {
 
 
     ---Handles transitions between signal change state.
-    ---@param signal_change_state SignalChangeState The control's current signal change state.
+    ---@param signal_change_state UguiSignalChangeState The control's current signal change state.
     ---@param signal_changing boolean Whether the control's signal is changing.
     process_signal_changes = function(signal_change_state, signal_changing)
         if signal_change_state == ugui.signal_change_states.started then
@@ -380,8 +380,8 @@ ugui.internal = {
 
 
     ---Parses rich text into content segments.
-    ---@param text RichText The rich text to parse.
-    ---@return RichTextSegment[] # The content segments.
+    ---@param text UguiRichText The rich text to parse.
+    ---@return UguiRichTextSegment[] # The content segments.
     parse_rich_text = function(text)
         local segments = {}
         local text_length = #text
@@ -547,7 +547,7 @@ ugui.internal = {
 
     ---Dispatches an event through the capture and bubble phases for a target node.
     ---@param event any
-    ---@param target_node SceneNode
+    ---@param target_node UguiSceneNode
     ---@param screen_position UguiVector2?
     dispatch_event = function(event, target_node, screen_position)
         if not target_node then
@@ -822,7 +822,7 @@ ugui.internal = {
     end,
 
     ---Measures rich text.
-    ---@param text RichText? The rich text.
+    ---@param text UguiRichText? The rich text.
     ---@param plaintext boolean? Whether rich formatting is disabled.
     ---@param font_name string? The font name, or the painter's fallback.
     ---@param font_size number? The font size, or the painter's fallback.
@@ -858,12 +858,12 @@ ugui.internal = {
     end,
 
     ---Computes the segment data of rich text.
-    ---@param text RichText The rich text.
+    ---@param text UguiRichText The rich text.
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string The font name to use for the text.
     ---@param font_size number The font size to use for the text.
     ---@param icon_size number The icon size.
-    ---@return { segment_data: { segment: RichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
+    ---@return { segment_data: { segment: UguiRichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
     compute_rich_text = function(text, plaintext, font_name, font_size, icon_size)
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
@@ -950,7 +950,7 @@ ugui.internal = {
     ---@field rectangle UguiRect The rich text's bounds.
     ---@field align_x UguiAlignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
     ---@field align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
-    ---@field text RichText The rich text.
+    ---@field text UguiRichText The rich text.
     ---@field color UguiColorSource The rich text's color. If a rich text segment contains a color, it is used instead.
     ---@field plaintext boolean Whether the text is drawn without rich formatting.
     ---@field font_name string The font name to use for the text.
@@ -1206,7 +1206,7 @@ end
 
 ---@param control UguiControl
 ---@param control_data UguiControlData
----@param return_value ControlReturnValue
+---@param return_value UguiControlReturnValue
 ugui.internal.place_context_menu = function(control, control_data, return_value)
     local context_menu_state = ugui.internal.context_menu_state
     if control._uid ~= ugui.internal.context_menu_uid and context_menu_state
@@ -1251,7 +1251,7 @@ end
 ---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@param initialize_data fun(control: UguiControl, data: UguiControlData)? Initializes control-specific data on first placement.
----@return ControlReturnValue # The control's return value.
+---@return UguiControlReturnValue # The control's return value.
 ugui.internal.control = function(control, control_type, fn, initialize_data)
     do
         ugui.internal.validate_many({

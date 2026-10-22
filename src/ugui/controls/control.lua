@@ -61,7 +61,7 @@ ugui.tooltip_style = {
 ---@field public ugui_scroll_x number? Horizontal scroll position, normalized to [0, 1].
 ---@field public ugui_scroll_y number? Vertical scroll position, normalized to [0, 1].
 ---@field public primary any The primary return value.
----@field signal_change SignalChangeState The signal change state.
+---@field signal_change UguiSignalChangeState The signal change state.
 ---@field [string] any User data.
 ---Represents cross-frame persistent data for a control.
 
@@ -157,10 +157,10 @@ ugui.tooltip_style = {
 ---@alias UguiFocusHandler fun(e: UguiFocusEvent)
 ---@alias UguiUnfocusHandler fun(e: UguiUnfocusEvent)
 
----@alias UguiOverrideVisualStateParams { control: UguiControl, data: UguiControlData, visual_state: VisualState }
+---@alias UguiOverrideVisualStateParams { control: UguiControl, data: UguiControlData, visual_state: UguiVisualState }
 
 ---@class UguiControlProps : UguiCoreProperties
----@field public states table<VisualState, UguiControlProps>? The current visual state's props are deep-merged over base props during rendering only, after layout and input. Missing states keep base props. Inheritable props also affect descendants. Does not change layout or input behavior.
+---@field public states table<UguiVisualState, UguiControlProps>? The current visual state's props are deep-merged over base props during rendering only, after layout and input. Missing states keep base props. Inheritable props also affect descendants. Does not change layout or input behavior.
 ---@field public draw (fun(control: UguiControl, data: UguiControlData))? Draws the control.
 ---@field public hittest (fun(control: UguiControl, point: UguiVector2): boolean)? Provides hittesting for the control. By default, the check is whether the point is inside `data.render_rect`.
 ---@field public measure (fun(control: UguiControl, constraint: UguiVector2): UguiVector2?)? Computes the desired content size given the constraints. Returning nil means using child extents. Must not mutate `control`.
@@ -185,8 +185,8 @@ ugui.tooltip_style = {
 ---@field public x_overflow UguiOverflow? How child controls overflow this control horizontally. Defaults to "visible". "scroll" clips overflowing children and creates a fixed horizontal scrollbar in private child slot `-1` when needed.
 ---@field public y_overflow UguiOverflow? How child controls overflow this control vertically. Defaults to "visible". "scroll" clips overflowing children and creates a fixed vertical scrollbar in private child slot `-2` when needed.
 ---@field public layout UguiLayoutParams? Layout settings, built with `ugui.flex()`. `nil` means overlay layout.
----@field public tooltip RichText? The control's tooltip. If nil, no tooltip will be shown.
----@field public context_menu MenuItem[]? Items shown in a context menu when this control is right-clicked.
+---@field public tooltip UguiRichText? The control's tooltip. If nil, no tooltip will be shown.
+---@field public context_menu UguiMenuItem[]? Items shown in a context menu when this control is right-clicked.
 ---@field public z_index integer? The control's Z-index. If nil, `0` is assumed.
 ---@field public rotate_z number? Rotation around the Z axis in radians, applied around the control's center. Affects the control and its descendants during rendering and hittesting. Defaults to `0`.
 ---@field public fill UguiColorSource? The control's fill color. The fill is drawn before the control graphics. If nil, no fill will be drawn.
@@ -204,7 +204,7 @@ ugui.tooltip_style = {
 ---@class UguiControl : UguiControlProps
 ---@field public is_enabled boolean? Whether the control is enabled. If nil or true, the control is enabled. A disabled ancestor disables its controls too.
 ---@field public opacity number? The opacity in range [0, 1]. Limits child opacity. Defaults to 1.
----@field public uid UID|ResolvedUID Local numeric identifier, unique among siblings and stable across frames. Negative local IDs and resolved string IDs are reserved for library-owned controls.
+---@field public uid UguiUID|UguiResolvedUID Local numeric identifier, unique among siblings and stable across frames. Negative local IDs and resolved string IDs are reserved for library-owned controls.
 ---@field public onmousedown UguiMouseDownHandler? Handler for mouse button presses.
 ---@field public onmousedowncapture UguiMouseDownHandler? Capture handler for mouse button presses.
 ---@field public onmouseup UguiMouseUpHandler? Handler for mouse button releases.
@@ -242,7 +242,7 @@ ugui.tooltip_style = {
 ---@field public in_transition UguiTransition? Runs when this UID starts being placed, with progress from 0 to 1. Does not affect layout.
 ---@field public out_transition UguiTransition? Runs when this UID stops being placed, with progress from 1 to 0. The previous visual is retained without accepting input or running placement callbacks until the exit completes.
 ---@field public transition UguiTransition? Fallback for both `in_transition` and `out_transition`. Explicit per-direction transitions take precedence. Reappearing during an exit reverses from the current progress.
----@field public _uid ResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
+---@field public _uid UguiResolvedUID? **Internal, only use when authoring controls.** The resolved hierarchical identifier. Use this for state lookups and input identity comparisons, not `uid`.
 ---@field public _t_opacity number? **Internal, only use when authoring transitions.** Opacity override, clamped for rendering without mutating `opacity`.
 ---@field public _t_tx number? **Internal, only use when authoring transitions.** Horizontal translation override.
 ---@field public _t_ty number? **Internal, only use when authoring transitions.** Vertical translation override.

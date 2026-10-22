@@ -11,7 +11,7 @@ ugui.internal.register_validator('UguiWindowTitlebarPosition', function(o)
 end)
 
 ---@class UguiWindow : UguiControl
----@field public title RichText The window's title.
+---@field public title UguiRichText The window's title.
 ---@field public titlebar_size number? The titlebar height or width. Defaults to 24.
 ---@field public titlebar_position UguiWindowTitlebarPosition? The titlebar's position. Defaults to `top`.
 ---@field public resize_grip_size number? The resize grip's size. Defaults to 8.
@@ -231,7 +231,7 @@ ugui.window_base = {
 ---Places a Window.
 ---@param control UguiWindow The control table.
 ---@param fn fun()? A callback whose placed controls become children of the window's content slot.
----@return UguiWindowResult, Meta # The window result.
+---@return UguiWindowResult, UguiMeta # The window result.
 function ugui.window(control, fn)
     ugui.internal.deep_merge_direct(ugui.window_base, control)
     control.w = ugui._prepare_dimension(control, 'w')

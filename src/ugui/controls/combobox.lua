@@ -3,8 +3,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ComboBox : UguiControl
----@field public items RichText[] The items contained in the control.
+---@class UguiComboBox : UguiControl
+---@field public items UguiRichText[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If nil, no item is selected.
 ---@field public editable boolean? Whether the user can type in the combobox to filter the items.
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
@@ -13,7 +13,7 @@
 ---@field public combobox_listbox_base UguiControlProps? Base properties for the item list.
 ---A combobox which allows the user to choose from a list of items.
 
-ugui.internal.register_validator('ComboBox', function(o)
+ugui.internal.register_validator('UguiComboBox', function(o)
     ugui.internal.validate_many({
         {'table', o.items},
         {'number?', o.selected_index},
@@ -81,7 +81,7 @@ end
 ---@param e UguiClickEvent
 function ugui.combobox_click(e)
     local control = e.current
-    ---@cast control ComboBox
+    ---@cast control UguiComboBox
     if e.button ~= 0 or control.editable then return end
     combobox_toggle(control, e.current_data)
     e.handled = true
@@ -90,7 +90,7 @@ end
 ---@param e UguiKeyDownEvent
 function ugui.combobox_keydown(e)
     local control = e.current
-    ---@cast control ComboBox
+    ---@cast control UguiComboBox
     local data = e.current_data
     if e.keycode == Mupen.keycode.SDLK_SPACE then
         data.keyboard_active = true
@@ -142,7 +142,7 @@ function ugui.combobox_focuslost(e)
     combobox_check_focus(e.current, e.current_data)
 end
 
----@param control ComboBox
+---@param control UguiComboBox
 ---@param data UguiControlData
 function ugui.combobox_logic(control, data)
     if not data.ugui_enabled then
@@ -173,8 +173,8 @@ function ugui.combobox_logic(control, data)
     data.signal_change = signal_change
 end
 
----Provides custom drawing for ComboBox.
----@param control ComboBox
+---Provides custom drawing for UguiComboBox.
+---@param control UguiComboBox
 ---@param data UguiControlData
 function ugui.combobox_draw(control, data)
 end
@@ -226,15 +226,15 @@ ugui.combobox_base = {
     onfocuslostcapture = ugui.combobox_focuslost,
 }
 
----Places a ComboBox.
+---Places a UguiComboBox.
 ---
 ---When preview_change is set, `meta.signal_change == ugui.signal_change_states.ended` may be used to determine when the combobox was closed to confirm the new selection.
----@param control ComboBox The control table.
+---@param control UguiComboBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
----@return integer selected_index, Meta meta The new selected index and metadata.
+---@return integer selected_index, UguiMeta meta The new selected index and metadata.
 function ugui.combobox(control, fn)
     ugui.internal.deep_merge_direct(ugui.combobox_base, control)
-    ugui.internal.validate('ComboBox', control)
+    ugui.internal.validate('UguiComboBox', control)
 
     local textbox_uid<const> = combobox_uids.textbox
     local button_uid<const> = combobox_uids.button
@@ -323,7 +323,7 @@ function ugui.combobox(control, fn)
             if data.update_filter then
                 local original_index = combobox_selected_index(data)
                 data.update_filter = false
-                ---@type RichText[]
+                ---@type UguiRichText[]
                 data.filtered_items = {}
 
                 ---@type integer[]

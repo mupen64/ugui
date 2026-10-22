@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class TextBox : UguiControl
+---@class UguiTextBox : UguiControl
 ---@field public text string The text contained in the textbox.
 ---@field public text_x_align Alignment? The text's horizontal alignment. Defaults to `alignment.start`.
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
@@ -12,7 +12,7 @@
 ---@field public textbox_caret_color UguiColorSource? The caret color.
 ---A textbox which can be edited.
 
-ugui.internal.register_validator('TextBox', function(control)
+ugui.internal.register_validator('UguiTextBox', function(control)
     ugui.internal.validate_many({
         {'string', control.text},
         {'number?', control.text_x_align},
@@ -295,7 +295,7 @@ local function textbox_update_view(control, data, click_count, shift, pointer_ch
     end
 end
 
----@param control TextBox
+---@param control UguiTextBox
 ---@param data UguiControlData
 function ugui.textbox_logic(control, data)
     if data.event_text_pending then
@@ -424,7 +424,7 @@ end
 function ugui.textbox_keydown(e)
     if not textbox_event_enabled(e) then return end
     local control, data = e.current, e.current_data
-    ---@cast control TextBox
+    ---@cast control UguiTextBox
     local key = e.keycode
     local keys = Mupen.keycode
     if key == nil then return end
@@ -527,8 +527,8 @@ function ugui.textbox_text(e)
     textbox_finish_edit(e, before, true)
 end
 
----Provides custom drawing for TextBox.
----@param control TextBox
+---Provides custom drawing for UguiTextBox.
+---@param control UguiTextBox
 function ugui.textbox_draw(control, data)
     local rectangle = data.render_rect
 
@@ -693,13 +693,13 @@ ugui.textbox_base = {
     onfocuslost = ugui.textbox_focuslost,
 }
 
----Places a TextBox.
----@param control TextBox The control table.
+---Places a UguiTextBox.
+---@param control UguiTextBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
----@return string, Meta # The new text.
+---@return string, UguiMeta # The new text.
 function ugui.textbox(control, fn)
     ugui.internal.deep_merge_direct(ugui.textbox_base, control)
-    ugui.internal.validate('TextBox', control)
+    ugui.internal.validate('UguiTextBox', control)
     local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta
 end

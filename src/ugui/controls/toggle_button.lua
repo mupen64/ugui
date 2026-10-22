@@ -4,12 +4,12 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ToggleButton : Button
----@field public is_checked boolean? Whether the button is checked. If nil, the ToggleButton is considered unchecked.
+---@class UguiToggleButton : UguiButton
+---@field public is_checked boolean? Whether the button is checked. If nil, the UguiToggleButton is considered unchecked.
 
 ---A button which can be toggled on and off.
 
-ugui.internal.register_validator('ToggleButton', function(control)
+ugui.internal.register_validator('UguiToggleButton', function(control)
     ugui.internal.validate_many({
         {'string', control.text},
         {'boolean', control.is_checked},
@@ -20,7 +20,7 @@ local toggle_button_uids<const> = {
     label = -3,
 }
 
----@param control ToggleButton
+---@param control UguiToggleButton
 ---@param data UguiControlData
 function ugui.toggle_button_logic(control, data)
     if data.event_is_checked_pending then
@@ -79,13 +79,13 @@ ugui.toggle_button_base = {
     override_visual_state = ugui.toggle_button_override_visual_state,
 }
 
----Places a ToggleButton.
----@param control ToggleButton The control table.
+---Places a UguiToggleButton.
+---@param control UguiToggleButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
----@return boolean, Meta # The new check state.
+---@return boolean, UguiMeta # The new check state.
 function ugui.toggle_button(control, fn)
     ugui.internal.deep_merge_direct(ugui.toggle_button_base, control)
-    ugui.internal.validate('ToggleButton', control)
+    ugui.internal.validate('UguiToggleButton', control)
     local result = ugui.internal.control(control, 'toggle_button', function()
         local data = ugui.internal.control_data[control._uid]
         data.toggle_button_style = control
