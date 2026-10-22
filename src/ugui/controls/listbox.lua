@@ -327,7 +327,7 @@ ugui.listbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
 ---@return integer, Meta # The new selected index.
 function ugui.listbox(control, fn)
-    control = ugui.internal.deep_merge(ugui.listbox_base, control)
+    ugui.internal.deep_merge_direct(ugui.listbox_base, control)
     ugui.internal.validate('ListBox', control)
 
     local result = ugui.internal.control(control, 'listbox', function()

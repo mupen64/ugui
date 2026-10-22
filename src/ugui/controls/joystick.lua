@@ -237,7 +237,7 @@ ugui.joystick_base = {
 ---@param fn fun()? A callback whose placed controls become children of the joystick.
 ---@return UguiVector2, Meta
 function ugui.joystick(control, fn)
-    control = ugui.internal.deep_merge(ugui.joystick_base, control)
+    ugui.internal.deep_merge_direct(ugui.joystick_base, control)
 
     ugui.internal.validate('Joystick', control)
 

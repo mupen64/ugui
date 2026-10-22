@@ -608,7 +608,7 @@ ugui.colorpicker_base = {
 ---@param fn fun()? A callback whose placed controls become children of the color picker.
 ---@return UguiRGBAF, Meta The selected color and its change metadata.
 function ugui.colorpicker(control, fn)
-    control = ugui.internal.deep_merge(ugui.colorpicker_base, control)
+    ugui.internal.deep_merge_direct(ugui.colorpicker_base, control)
     ugui.internal.validate('ColorPicker', control)
     local result = ugui.internal.control(control, 'colorpicker', fn)
     return result.primary, result.meta

@@ -28,6 +28,66 @@ local function tree(ugui, handlers)
     end)
 end
 
+case('deep_merge_direct matches deep_merge and preserves destination tables', function(t)
+    local internal = t.ugui.internal
+    local base = {
+        default = 10, enabled = true, scalar = 12,
+        nested = {default = 20, enabled = true, deeper = {value = 30}},
+        missing = {deeper = {value = 40}},
+        layout = {direction = 'horizontal', gap = 5},
+    }
+    local extra = {value = 50}
+    local override = {
+        enabled = false, scalar = {value = 60},
+        nested = {enabled = false}, extra = extra,
+        layout = {direction = 'vertical'},
+    }
+    local nested, scalar, layout = override.nested, override.scalar, override.layout
+    local expected = internal.deep_merge(base, override)
+    t:equal(select('#', internal.deep_merge_direct(base, override)), 0)
+    local function equal_tables(actual, wanted)
+        for key, value in pairs(wanted) do
+            if type(value) == 'table' then
+                t:equal(type(actual[key]), 'table')
+                equal_tables(actual[key], value)
+            else
+                t:equal(actual[key], value)
+            end
+        end
+        for key in pairs(actual) do assert(wanted[key] ~= nil, 'unexpected merged key') end
+    end
+    equal_tables(override, expected)
+    t:equal(override.nested, nested)
+    t:equal(override.scalar, scalar)
+    t:equal(override.layout, layout)
+    t:equal(override.extra, extra)
+    assert(override.missing ~= base.missing)
+    assert(override.missing.deeper ~= base.missing.deeper)
+    assert(override.nested.deeper ~= base.nested.deeper)
+    override.missing.deeper.value = 99
+    t:equal(base.missing.deeper.value, 40)
+    t:equal(base.nested.enabled, true)
+    t:equal(base.nested.extra, nil)
+end)
+
+case('deep_merge_direct preserves layout replacement and scalar overrides', function(t)
+    local internal = t.ugui.internal
+    local layout = {gap = 5}
+    local base = {layout = layout, nested = {layout = layout}, value = {default = 10}}
+    for _, override in ipairs({{}, {layout = false}, {layout = 0}, {layout = 'custom'}}) do
+        local expected = internal.deep_merge(base, override)
+        internal.deep_merge_direct(base, override)
+        t:equal(override.layout, expected.layout)
+        t:equal(override.nested.layout, layout)
+    end
+    local override = {value = false}
+    internal.deep_merge_direct(base, override)
+    t:equal(override.value, false)
+    local empty = {}
+    internal.deep_merge_direct({}, empty)
+    t:equal(next(empty), nil)
+end)
+
 case('resolve_props supports arbitrary keys, duplicates and empty requests', function(t)
     local internal = t.ugui.internal
     local control = {uid = 100, custom_value = 0}

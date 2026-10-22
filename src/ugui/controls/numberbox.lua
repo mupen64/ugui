@@ -296,7 +296,7 @@ ugui.numberbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
 ---@return integer, Meta # The new value.
 function ugui.numberbox(control, fn)
-    control = ugui.internal.deep_merge(ugui.numberbox_base, control)
+    ugui.internal.deep_merge_direct(ugui.numberbox_base, control)
     ugui.internal.validate('NumberBox', control)
 
     -- FIXME: we should use flex here when we have that... this is a bad hack
@@ -304,13 +304,14 @@ function ugui.numberbox(control, fn)
     local sign_width = has_sign_button and control.numberbox_sign_button_size or 0
     local width_is_auto = control.w == nil or (type(control.w) == 'table' and control.w.auto == true)
     local height_is_auto = control.h == nil or (type(control.h) == 'table' and control.h.auto == true)
-    local numberbox_control = ugui.internal.deep_merge(control, {
+    local numberbox_control = {
         uid = numberbox_uids.numberbox,
         x = sign_width,
         y = 0,
         w = width_is_auto and ugui.auto() or ugui.pct(1) - ugui.px(sign_width),
         h = height_is_auto and ugui.auto() or ugui.pct(1),
-    })
+    }
+    ugui.internal.deep_merge_direct(control, numberbox_control)
 
     local wrapper = {
         uid = control.uid,
@@ -331,7 +332,7 @@ function ugui.numberbox(control, fn)
     local result
     ugui.panel(wrapper, function()
         if has_sign_button then
-            ugui.button(ugui.internal.deep_merge(control.numberbox_button_base, {
+            local button = {
                 uid = numberbox_uids.button_1,
                 is_enabled = control.is_enabled,
                 opacity = control.opacity,
@@ -350,7 +351,9 @@ function ugui.numberbox(control, fn)
                     data.event_value_pending = true
                     e.handled = true
                 end,
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.numberbox_button_base, button)
+            ugui.button(button)
         end
 
         result = ugui.internal.control(numberbox_control, 'numberbox', fn, numberbox_initialize_data)

@@ -76,7 +76,7 @@ ugui.tabcontrol_base = {
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
 ---@return TabControlResult, Meta # The result.
 function ugui.tabcontrol(control, fn)
-    control = ugui.internal.deep_merge(ugui.tabcontrol_base, control)
+    ugui.internal.deep_merge_direct(ugui.tabcontrol_base, control)
     ugui.internal.validate('TabControl', control)
     local selected_index = control.selected_index
     local content_uid = tabcontrol_content_panel_uid
@@ -113,7 +113,7 @@ function ugui.tabcontrol(control, fn)
                         font_size,
                         icon_size
                     ).size.x + 10
-                    local _, meta = ugui.toggle_button(ugui.internal.deep_merge(control.tabcontrol_toggle_button_base, {
+                    local toggle_button = {
                         uid = current_uid,
                         is_enabled = data.ugui_enabled,
                         opacity = control.opacity,
@@ -124,7 +124,9 @@ function ugui.tabcontrol(control, fn)
                         h = control.tabcontrol_rail_size,
                         text = item,
                         is_checked = selected_index == i,
-                    }))
+                    }
+                    ugui.internal.deep_merge_direct(control.tabcontrol_toggle_button_base, toggle_button)
+                    local _, meta = ugui.toggle_button(toggle_button)
                     if meta.signal_change == ugui.signal_change_states.started then
                         selected_index = i
                     end

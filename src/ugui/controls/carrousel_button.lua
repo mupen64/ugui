@@ -112,7 +112,7 @@ ugui.carrousel_button_base = {
 ---@param fn fun()? A callback whose placed controls become children of the control.
 ---@return integer, Meta # The new selected index.
 function ugui.carrousel_button(control, fn)
-    control = ugui.internal.deep_merge(ugui.carrousel_button_base, control)
+    ugui.internal.deep_merge_direct(ugui.carrousel_button_base, control)
     ugui.internal.validate('CarrouselButton', control)
 
     local label_left_uid<const> = carrousel_button_uids.label_left

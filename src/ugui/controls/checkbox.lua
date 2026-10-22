@@ -123,7 +123,7 @@ ugui.checkbox_base = {
 ---@param fn fun()? A callback whose placed controls replace the accompanying text and become children of the checkbox.
 ---@return boolean checked, Meta meta The new checked state and metadata.
 function ugui.checkbox(control, fn)
-    control = ugui.internal.deep_merge(ugui.checkbox_base, control)
+    ugui.internal.deep_merge_direct(ugui.checkbox_base, control)
     ugui.internal.validate('CheckBox', control)
 
     local result = ugui.internal.control(control, 'checkbox', function()

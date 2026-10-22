@@ -93,7 +93,7 @@ ugui.button_base = {
 ---@param fn fun()? A callback whose placed controls become children of the button.
 ---@return boolean, Meta # Whether the button has been pressed.
 function ugui.button(control, fn)
-    control = ugui.internal.deep_merge(ugui.button_base, control)
+    ugui.internal.deep_merge_direct(ugui.button_base, control)
     ugui.internal.validate('Button', control)
 
     local result = ugui.internal.control(control, 'button', function()

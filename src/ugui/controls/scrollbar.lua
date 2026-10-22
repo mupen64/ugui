@@ -279,7 +279,7 @@ ugui.scrollbar_base = {
 ---@return number line_or_value The new integer line, or the legacy normalized value when using `value` and `ratio`.
 ---@return Meta meta The change metadata.
 function ugui.scrollbar(control, fn)
-    control = ugui.internal.deep_merge(ugui.scrollbar_base, control)
+    ugui.internal.deep_merge_direct(ugui.scrollbar_base, control)
     ugui.internal.validate('ScrollBar', control)
 
     local uses_line_api = control.line ~= nil or control.lines ~= nil or control.line_size ~= nil

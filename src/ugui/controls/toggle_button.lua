@@ -106,7 +106,7 @@ ugui.toggle_button_base = {
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
 ---@return boolean, Meta # The new check state.
 function ugui.toggle_button(control, fn)
-    control = ugui.internal.deep_merge(ugui.toggle_button_base, control)
+    ugui.internal.deep_merge_direct(ugui.toggle_button_base, control)
     ugui.internal.validate('ToggleButton', control)
     local result = ugui.internal.control(control, 'toggle_button', function()
         local data = ugui.internal.control_data[control._uid]

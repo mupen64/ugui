@@ -698,7 +698,7 @@ ugui.textbox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
 ---@return string, Meta # The new text.
 function ugui.textbox(control, fn)
-    control = ugui.internal.deep_merge(ugui.textbox_base, control)
+    ugui.internal.deep_merge_direct(ugui.textbox_base, control)
     ugui.internal.validate('TextBox', control)
     local result<const> = ugui.internal.control(control, 'textbox', fn, textbox_initialize_data)
     return result.primary, result.meta

@@ -34,6 +34,34 @@ function ugui.internal.deep_merge(base, override)
     return result
 end
 
+do
+    local pairs, type = pairs, type
+
+    ---Same as `ugui.internal.deep_merge`, but modifies the override table in place.
+    ---@param base table The base table.
+    ---@param override table The destination table.
+    local function deep_merge_direct(base, override)
+        for key, value in pairs(base) do
+            local override_value = override[key]
+            if key == 'layout' then
+                if not override_value then override[key] = value end
+            elseif override_value == nil then
+                if type(value) == 'table' then
+                    local copy = {}
+                    deep_merge_direct(value, copy)
+                    override[key] = copy
+                else
+                    override[key] = value
+                end
+            elseif type(value) == 'table' and type(override_value) == 'table' then
+                deep_merge_direct(value, override_value)
+            end
+        end
+    end
+
+    ugui.internal.deep_merge_direct = deep_merge_direct
+end
+
 ---Converts a color source to an RGBA float color.
 ---@param source UguiColorSource The color source.
 ---@return UguiRGBAF # The converted color.

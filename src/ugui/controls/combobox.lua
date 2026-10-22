@@ -226,7 +226,7 @@ ugui.combobox_base = {
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
 ---@return integer selected_index, Meta meta The new selected index and metadata.
 function ugui.combobox(control, fn)
-    control = ugui.internal.deep_merge(ugui.combobox_base, control)
+    ugui.internal.deep_merge_direct(ugui.combobox_base, control)
     ugui.internal.validate('ComboBox', control)
 
     local textbox_uid<const> = combobox_uids.textbox
@@ -246,16 +246,18 @@ function ugui.combobox(control, fn)
         if control.editable then
             local selected_index = combobox_selected_index(data)
             local current_text = (data.search_text or control.items[selected_index]) or ''
-            local search_text = ugui.textbox(ugui.internal.deep_merge(control.combobox_textbox_base, {
+            local textbox = {
                 uid = textbox_uid,
                 w = ugui.pct(1) - ugui.px(button_size),
                 h = ugui.pct(1),
                 is_enabled = data.ugui_enabled,
                 opacity = control.opacity,
                 text = current_text,
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.combobox_textbox_base, textbox)
+            local search_text = ugui.textbox(textbox)
 
-            ugui.button(ugui.internal.deep_merge(control.combobox_button_base, {
+            local button = {
                 uid = button_uid,
                 x = ugui.pct(1) - ugui.px(button_size),
                 w = ugui.px(button_size),
@@ -268,7 +270,9 @@ function ugui.combobox(control, fn)
                     combobox_toggle(control, data)
                     e.handled = true
                 end,
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.combobox_button_base, button)
+            ugui.button(button)
 
             if not data.closed_this_frame and search_text ~= current_text then
                 data.update_filter = true
@@ -341,7 +345,7 @@ function ugui.combobox(control, fn)
         -- FIXME: Reimplement out-of-bounds avoidance for tall/wide listboxes that'd escape window_size
 
         -- Parent the listbox to the scene root to avoid drawing priority issues
-        local listbox = ugui.internal.deep_merge(control.combobox_listbox_base, {
+        local listbox = {
             uid = ugui.internal.child_uid(control, listbox_uid),
             x = render_rect.x,
             y = render_rect.y + render_rect.height,
@@ -352,7 +356,8 @@ function ugui.combobox(control, fn)
             opacity = control.opacity,
             is_enabled = data.ugui_enabled,
             z_index = math.maxinteger,
-        })
+        }
+        ugui.internal.deep_merge_direct(control.combobox_listbox_base, listbox)
         local keydowncapture = listbox.onkeydowncapture
         listbox.onkeydowncapture = function(e)
             if data.open and e.keycode == Mupen.keycode.SDLK_RETURN then

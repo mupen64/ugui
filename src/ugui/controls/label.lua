@@ -87,7 +87,7 @@ ugui.label_base = {
 ---@param fn fun()? A callback whose placed controls become children of the label.
 ---@return nil, Meta # Nothing.
 function ugui.label(control, fn)
-    control = ugui.internal.deep_merge(ugui.label_base, control)
+    ugui.internal.deep_merge_direct(ugui.label_base, control)
     ugui.internal.validate('Label', control)
 
     local result = ugui.internal.control(control, 'label', fn)

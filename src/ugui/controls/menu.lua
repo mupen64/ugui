@@ -410,7 +410,7 @@ ugui.menu_base = {
 ---@return MenuResult, Meta # The menu result.
 function ugui.menu(control)
     local items = control.items
-    control = ugui.internal.deep_merge(ugui.menu_base, control)
+    ugui.internal.deep_merge_direct(ugui.menu_base, control)
     if items ~= nil then control.items = items end
     ugui.internal.validate('Menu', control)
 

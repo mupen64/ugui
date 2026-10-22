@@ -119,7 +119,7 @@ ugui.spinner_base = {
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
 ---@return number, Meta # The new value.
 function ugui.spinner(control, fn)
-    control = ugui.internal.deep_merge(ugui.spinner_base, control)
+    ugui.internal.deep_merge_direct(ugui.spinner_base, control)
     ugui.internal.validate('Spinner', control)
 
     local textbox_uid<const> = spinner_uids.textbox
@@ -156,7 +156,7 @@ function ugui.spinner(control, fn)
         data = ugui.internal.control_data[control._uid]
         value = data.value
 
-        local new_text = ugui.textbox(ugui.internal.deep_merge(control.spinner_textbox_base, {
+        local textbox_control = {
             uid = textbox_uid,
             w = ugui.pct(1),
             h = ugui.pct(1),
@@ -168,7 +168,9 @@ function ugui.spinner(control, fn)
                 if handler then handler(e) end
                 if not e.handled then spinner_keydown(control, e) end
             end,
-        }))
+        }
+        ugui.internal.deep_merge_direct(control.spinner_textbox_base, textbox_control)
+        local new_text = ugui.textbox(textbox_control)
 
         local new_number = tonumber(new_text)
         if new_number and new_text ~= data.event_text and data.ugui_enabled then
@@ -177,7 +179,7 @@ function ugui.spinner(control, fn)
         data.event_text = nil
 
         if control.is_horizontal then
-            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+            local button_1_control = {
                 uid = button_1_uid,
                 is_enabled = data.ugui_enabled and value ~= control.minimum_value,
                 x = ugui.pct(1),
@@ -185,9 +187,11 @@ function ugui.spinner(control, fn)
                 h = control.h,
                 text = '-',
                 onclick = button_click(-1),
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.spinner_button_base, button_1_control)
+            ugui.button(button_1_control)
 
-            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+            local button_2_control = {
                 uid = button_2_uid,
                 is_enabled = data.ugui_enabled and value ~= control.maximum_value,
                 x = ugui.pct(1) + ugui.px(button_size),
@@ -195,9 +199,11 @@ function ugui.spinner(control, fn)
                 h = ugui.pct(1),
                 text = '+',
                 onclick = button_click(1),
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.spinner_button_base, button_2_control)
+            ugui.button(button_2_control)
         else
-            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+            local button_1_control = {
                 uid = button_1_uid,
                 is_enabled = data.ugui_enabled and value ~= control.maximum_value,
                 x = ugui.pct(1),
@@ -205,9 +211,11 @@ function ugui.spinner(control, fn)
                 h = ugui.pct(0.5),
                 text = '+',
                 onclick = button_click(1),
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.spinner_button_base, button_1_control)
+            ugui.button(button_1_control)
 
-            ugui.button(ugui.internal.deep_merge(control.spinner_button_base, {
+            local button_2_control = {
                 uid = button_2_uid,
                 is_enabled = data.ugui_enabled and value ~= control.minimum_value,
                 x = ugui.pct(1),
@@ -216,7 +224,9 @@ function ugui.spinner(control, fn)
                 h = ugui.pct(0.5),
                 text = '-',
                 onclick = button_click(-1),
-            }))
+            }
+            ugui.internal.deep_merge_direct(control.spinner_button_base, button_2_control)
+            ugui.button(button_2_control)
         end
 
         if fn then
