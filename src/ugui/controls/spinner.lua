@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Spinner : UguiControl
+---@class UguiSpinner : UguiControl
 ---@field public value number The spinner's numerical value.
 ---@field public increment number? The increment applied when the + or - buttons are clicked (negated when - is clicked). If nil, 1 is assumed.
 ---@field public minimum_value number? The minimum value.
@@ -20,9 +20,9 @@ local function initialize_spinner_data(control, data)
     data.value = control.value or 0
 end
 
----@param control Spinner
+---@param control UguiSpinner
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function spinner_get_return_value(control, data)
     data.value = control.value or 0
     return {
@@ -32,10 +32,10 @@ local function spinner_get_return_value(control, data)
 end
 
 
----Places a Spinner.
----@param control Spinner The control table.
+---Places a UguiSpinner.
+---@param control UguiSpinner The control table.
 ---@param fn fun()? A callback whose placed controls become children of the spinner.
----@return number, Meta # The new value.
+---@return number, UguiMeta # The new value.
 ugui.spinner = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number' or type(control.value) == 'nil',
         'expected value to be number or nil')

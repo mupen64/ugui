@@ -4,13 +4,13 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Trackbar : UguiControl
+---@class UguiTrackbar : UguiControl
 ---@field public value number The current value in the range 0-1.
 ---A trackbar which can have its value adjusted.
 
----@param control Trackbar
+---@param control UguiTrackbar
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function trackbar_get_return_value(control, data)
     data.value = control.value
     local rectangle = control._render_rect
@@ -40,10 +40,10 @@ local trackbar_draw = function(control)
     ugui.standard_styler.draw_trackbar(control)
 end
 
----Places a Trackbar.
----@param control Trackbar The control table.
+---Places a UguiTrackbar.
+---@param control UguiTrackbar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the trackbar.
----@return number, Meta # The trackbar's new value.
+---@return number, UguiMeta # The trackbar's new value.
 ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control.draw = control.draw or trackbar_draw

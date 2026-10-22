@@ -4,19 +4,19 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class MenuItem
----@field public items MenuItem[]? The item's child items. If nil or empty, the item has no child items and is clickable.
+---@class UguiMenuItem
+---@field public items UguiMenuItem[]? The item's child items. If nil or empty, the item has no child items and is clickable.
 ---@field public enabled boolean? Whether the item is enabled. If nil or true, the item is enabled.
 ---@field public checked boolean? Whether the item is checked. If true, the item is checked.
----@field public text RichText The item's text.
----Represents an item inside of a Menu.
+---@field public text UguiRichText The item's text.
+---Represents an item inside of a UguiMenu.
 
----@class MenuResult
----@field public item MenuItem? The item that was clicked, or nil if none was.
+---@class UguiMenuResult
+---@field public item UguiMenuItem? The item that was clicked, or nil if none was.
 ---@field public dismissed boolean Whether the menu was dismissed by clicking outside of it.
 
----@class Menu : UguiControl
----@field public items MenuItem[] The items contained in the menu.
+---@class UguiMenu : UguiControl
+---@field public items UguiMenuItem[] The items contained in the menu.
 ---A menu, which allows the user to choose from a list of items.
 
 local function menu_init(_, data)
@@ -56,9 +56,9 @@ local function menu_fit(rectangle, parent_rectangle)
     return rectangle
 end
 
----@param control Menu
+---@param control UguiMenu
 ---@param hovered_path integer[]
----@return {items: MenuItem[], rectangle: UguiRect, depth: integer}[]
+---@return {items: UguiMenuItem[], rectangle: UguiRect, depth: integer}[]
 local function menu_get_visible(control, hovered_path)
     local visible = {}
     local rectangle = ugui.internal.deep_clone(assert(control._render_rect))
@@ -91,7 +91,7 @@ local function menu_get_visible(control, hovered_path)
     return visible
 end
 
----@param control Menu
+---@param control UguiMenu
 ---@param point UguiVector2
 ---@return boolean
 local function menu_hittest(control, point)
@@ -106,9 +106,9 @@ local function menu_hittest(control, point)
     return false
 end
 
----@param control Menu
+---@param control UguiMenu
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function menu_get_return_value(control, data)
     data.hovered_path = data.hovered_path or {}
     local result = {item = nil, dismissed = false}
@@ -189,9 +189,9 @@ local menu_draw = function(control)
     end
 end
 
----Places a Menu.
----@param control Menu The control table.
----@return MenuResult, Meta # The menu result.
+---Places a UguiMenu.
+---@param control UguiMenu The control table.
+---@return UguiMenuResult, UguiMeta # The menu result.
 ugui.menu = function(control)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     control.z_index = control.z_index or 1000

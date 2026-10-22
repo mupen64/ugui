@@ -28,7 +28,7 @@ local debug_uid_provider = (function()
 end)()
 
 ---Updates debug overlay options in response to keyboard shortcuts.
----@param environment Environment The environment for the current frame.
+---@param environment UguiEnvironment The environment for the current frame.
 ---@return number scale The scale to use for the current frame.
 ugui.internal.update_debug_scale = function(environment)
     if not ugui.DEBUG then
@@ -166,7 +166,7 @@ ugui.internal.add_debug_overlay_controls = function()
                 if ugui.button({
                         uid = uids.grouping_button,
                         rectangle = {x = layout.panel_width - 72, y = 90, width = 58, height = 14},
-                        text = ugui.internal.debug_control_time_group_by_type and 'Type' or 'UID',
+                        text = ugui.internal.debug_control_time_group_by_type and 'Type' or 'UguiUID',
                         tooltip = 'Toggle grouping (Ctrl+G)',
                         z_index = 2,
                     }) then
@@ -394,7 +394,7 @@ ugui.internal.update_debug_frame_time = function(current_time)
 end
 
 ---Records time spent executing a control.
----@param uid ResolvedUID The control's resolved UID.
+---@param uid UguiResolvedUID The control's resolved UguiUID.
 ---@param start_time number The os.clock time before execution began.
 ugui.internal.record_control_execution_time = function(uid, start_time)
     if not ugui.DEBUG then
@@ -406,7 +406,7 @@ ugui.internal.record_control_execution_time = function(uid, start_time)
 end
 
 ---Records time spent drawing a control.
----@param uid ResolvedUID The control's resolved UID.
+---@param uid UguiResolvedUID The control's resolved UguiUID.
 ---@param start_time number The os.clock time before drawing began.
 ugui.internal.record_control_draw_time = function(uid, start_time)
     if not ugui.DEBUG then
@@ -469,7 +469,7 @@ ugui.internal.draw_debug_overlay = function()
     ugui.internal.foreach_scene_node(function(node)
         local uid = node.control._uid
         local is_debug_control = false
-        ---@type SceneNode|SceneRoot?
+        ---@type _UguiInternalSceneNode|_UguiInternalSceneRoot?
         local ancestor = node
         while debug_uids and ancestor and ancestor ~= ugui.internal.scene_root do
             if ancestor.control._uid == debug_uids.panel then

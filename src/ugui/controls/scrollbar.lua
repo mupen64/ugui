@@ -4,15 +4,15 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ScrollBar : UguiControl
+---@class UguiScrollBar : UguiControl
 ---@field public value number The scroll proportion in the range 0-1.
 ---@field public ratio number The overflow ratio, which is calculated by dividing the desired content dimensions by the relevant attached control's (e.g.: a listbox's) dimensions.
 ---@field private _overflow_axis "x"|"y"? Fixed orientation for an automatic overflow scrollbar.
 ---A scrollbar which allows scrolling horizontally or vertically, depending on the control's dimensions.
 
----@param control ScrollBar
+---@param control UguiScrollBar
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function scrollbar_get_return_value(control, data)
     data.value = control.value
     local rectangle = control._render_rect
@@ -98,16 +98,16 @@ local scrollbar_draw = function(control)
     ugui.standard_styler.draw_scrollbar(control, thumb_rectangle)
 end
 
----Places a ScrollBar.
----@param control ScrollBar The control table.
+---Places a UguiScrollBar.
+---@param control UguiScrollBar The control table.
 ---@param fn fun()? A callback whose placed controls become children of the scrollbar.
----@return number, Meta # The new value.
+---@return number, UguiMeta # The new value.
 ugui.scrollbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.ratio) == 'number', 'expected ratio to be number')
     control.draw = control.draw or scrollbar_draw
     control.get_return_value = control.get_return_value or scrollbar_get_return_value
     local result = ugui.internal.control(control, 'scrollbar', fn)
-    ---@cast result ControlReturnValue
+    ---@cast result UguiControlReturnValue
     return result.primary, result.meta
 end

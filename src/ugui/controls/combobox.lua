@@ -3,8 +3,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ComboBox : UguiControl
----@field public items RichText[] The items contained in the control.
+---@class UguiComboBox : UguiControl
+---@field public items UguiRichText[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If nil, no item is selected.
 ---@field public editable boolean? Whether the user can type in the combobox to filter the items.
 ---@field public preview_change boolean? Whether the returned selected index can change while the combobox is open.
@@ -24,9 +24,9 @@ local function initialize_combobox_data(control, data)
     data.search_text = nil
 end
 
----@param control ComboBox
+---@param control UguiComboBox
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function combobox_get_return_value(control, data)
     if not ugui.internal.is_control_enabled(control) then
         data.open = false
@@ -69,12 +69,12 @@ local combobox_draw = function(control)
 end
 
 
----Places a ComboBox.
+---Places a UguiComboBox.
 ---
 ---When preview_change is set, `meta.signal_change == ugui.signal_change_states.ended` may be used to determine when the combobox was closed to confirm the new selection.
----@param control ComboBox The control table.
+---@param control UguiComboBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the combobox.
----@return integer selected_index, Meta meta The new selected index and metadata.
+---@return integer selected_index, UguiMeta meta The new selected index and metadata.
 ugui.combobox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
@@ -190,7 +190,7 @@ ugui.combobox = function(control, fn)
         if control.editable then
             if data.update_filter then
                 data.update_filter = false
-                ---@type RichText[]
+                ---@type UguiRichText[]
                 data.filtered_items = {}
 
                 ---@type integer[]

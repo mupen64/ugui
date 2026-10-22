@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class NumberBox : UguiControl
+---@class UguiNumberBox : UguiControl
 ---@field public value integer The value.
 ---@field public places integer The amount of digits the value is padded to.
 ---@field public show_negative boolean? Whether a button for viewing and toggling the value's sign is shown. If nil, false is assumed.
@@ -16,9 +16,9 @@ local function initialize_numberbox_data(control, data)
     data.caret_index = 1
 end
 
----@param control NumberBox
+---@param control UguiNumberBox
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function numberbox_get_return_value(control, data)
     local rectangle = control._render_rect
     local prev_value_negative = control.value < 0
@@ -201,10 +201,10 @@ local numberbox_draw = function(control)
     end
 end
 
----Places a NumberBox.
----@param control NumberBox The control table.
+---Places a UguiNumberBox.
+---@param control UguiNumberBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the numberbox.
----@return integer, Meta # The new value.
+---@return integer, UguiMeta # The new value.
 ugui.numberbox = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected value to be number')
     ugui.internal.assert(type(control.places) == 'number', 'expected places to be number')

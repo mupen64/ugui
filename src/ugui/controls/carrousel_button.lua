@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class CarrouselButton : UguiControl
+---@class UguiCarrouselButton : UguiControl
 ---@field public items string[] The items contained in the carrousel button.
 ---@field public selected_index integer The index of the currently selected item into the items array.
 ---A button which can be toggled on and off.
@@ -14,9 +14,9 @@ local carrousel_button_label_left_uid<const> = -3
 local carrousel_button_label_text_uid<const> = -4
 local carrousel_button_label_right_uid<const> = -5
 
----@param control CarrouselButton
+---@param control UguiCarrouselButton
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function carrousel_button_get_return_value(control, data)
     data.selected_index = control.selected_index
     local rectangle = control._render_rect
@@ -58,10 +58,10 @@ local carrousel_button_draw = function(control)
     ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
----Places a CarrouselButton.
----@param control CarrouselButton The control table.
+---Places a UguiCarrouselButton.
+---@param control UguiCarrouselButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the control.
----@return integer, Meta # The new selected index.
+---@return integer, UguiMeta # The new selected index.
 ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be string[]')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
@@ -117,7 +117,7 @@ ugui.carrousel_button = function(control, fn)
             fn()
         end
     end)
-    ---@cast result ControlReturnValue
+    ---@cast result UguiControlReturnValue
 
     return result.primary, result.meta
 end

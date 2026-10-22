@@ -386,8 +386,8 @@ ugui.internal.remap = function(value, from1, to1, from2, to2)
 end
 
 ---Returns scene children in stable z-index order without reordering the placement array.
----@param node SceneNode|SceneRoot
----@return SceneNode[]
+---@param node _UguiInternalSceneNode|_UguiInternalSceneRoot
+---@return _UguiInternalSceneNode[]
 ugui.internal.get_sorted_scene_children = function(node)
     if not node.sorted_children then
         local children = node.children
@@ -426,8 +426,8 @@ ugui.internal.get_sorted_scene_children = function(node)
 end
 
 ---Traverses a scene tree depth-first.
----@param node SceneNode
----@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
+---@param node _UguiInternalSceneNode
+---@param callback fun(node: _UguiInternalSceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 ugui.internal.foreach_node = function(node, callback, reverse)
@@ -453,7 +453,7 @@ ugui.internal.foreach_node = function(node, callback, reverse)
 end
 
 ---Traverses all nodes in the current scene, excluding the virtual root.
----@param callback fun(node: SceneNode): boolean? Return false to stop traversal early.
+---@param callback fun(node: _UguiInternalSceneNode): boolean? Return false to stop traversal early.
 ---@param reverse boolean? Traverse in reverse draw order.
 ---@return boolean completed Whether the traversal completed without being stopped.
 ugui.internal.foreach_scene_node = function(callback, reverse)
@@ -482,9 +482,9 @@ local function uid_segment(uid)
     return integer and string.format('%d', integer) or string.format('%.17g', uid)
 end
 
----Resolves a local UID against the current scene parent. Strings are private, already-resolved IDs.
----@param uid UID|ResolvedUID
----@return ResolvedUID
+---Resolves a local UguiUID against the current scene parent. Strings are private, already-resolved IDs.
+---@param uid UguiUID|UguiResolvedUID
+---@return UguiResolvedUID
 ugui.internal.resolve_uid = function(uid)
     if type(uid) == 'string' then
         return uid
@@ -501,7 +501,7 @@ end
 ---Resolves an owned local ID independently of the child's scene parent.
 ---@param control UguiControl
 ---@param slot integer
----@return ResolvedUID
+---@return UguiResolvedUID
 ugui.internal.child_uid = function(control, slot)
     local node = ugui.internal.scene_nodes_by_uid[control._uid]
     local uid = node and node.control == control and control._uid or ugui.internal.resolve_uid(control.uid)
@@ -510,7 +510,7 @@ end
 
 ---Tests ownership even for private controls reparented to the scene root, such as popups.
 ---@param control UguiControl
----@param uid ResolvedUID?
+---@param uid UguiResolvedUID?
 ---@return boolean
 ugui.internal.is_owned_uid = function(control, uid)
     if uid == nil then
@@ -520,9 +520,9 @@ ugui.internal.is_owned_uid = function(control, uid)
     return uid == control._uid or uid_segment(uid):sub(1, #prefix) == prefix
 end
 
----Finds a scene node by the resolved UID of its control.
----@param uid ResolvedUID?
----@return SceneNode?
+---Finds a scene node by the resolved UguiUID of its control.
+---@param uid UguiResolvedUID?
+---@return _UguiInternalSceneNode?
 ugui.internal.find_node = function(uid)
     if uid == nil then
         return nil
@@ -539,7 +539,7 @@ ugui.internal.get_overflow_modes = function(control, control_type)
     return x_mode, y_mode
 end
 
----@param control ListBox
+---@param control UguiListBox
 ---@return UguiRect
 ugui.internal.get_listbox_viewport = function(control)
     local rect = control._render_rect
@@ -548,8 +548,8 @@ ugui.internal.get_listbox_viewport = function(control)
 end
 
 ---Returns the per-axis clipping bounds for a child, or nil when both axes are visible.
----@param node SceneNode
----@param child SceneNode
+---@param node _UguiInternalSceneNode
+---@param child _UguiInternalSceneNode
 ---@return UguiRect?
 ugui.internal.get_child_clip_rect = function(node, child)
     local control = node.control
@@ -634,7 +634,7 @@ ugui.internal.measure_overflow = function(control, control_type, node)
 end
 
 ---Finalizes a control's viewport and places its reserved scrollbar children.
----@param node SceneNode
+---@param node _UguiInternalSceneNode
 ugui.internal.layout_overflow = function(node)
     local control = node.control
     local x_mode, y_mode = ugui.internal.get_overflow_modes(control, node.type)
@@ -772,7 +772,7 @@ end
 
 ---Checks whether a point is inside every clipping ancestor of a node.
 ---@param point UguiVector2
----@param node SceneNode
+---@param node _UguiInternalSceneNode
 ---@return boolean
 ugui.internal.is_point_inside_clip_ancestors = function(point, node)
     local ancestor = node.parent
@@ -793,7 +793,7 @@ end
 
 ---Checks a scene node's own bounds and all clipping ancestor bounds.
 ---@param point UguiVector2
----@param node SceneNode
+---@param node _UguiInternalSceneNode
 ---@return boolean
 ugui.internal.hittest_node = function(point, node)
     local ancestor = node

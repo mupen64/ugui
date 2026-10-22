@@ -5,14 +5,14 @@
 --
 
 
----@alias UID number
+---@alias UguiUID number
 ---Local identifier for a control. Must be unique among siblings and stable across frames.
 ---Negative local IDs are reserved for controls owned by the library.
 
----@alias ResolvedUID number|string
+---@alias UguiResolvedUID number|string
 ---Internal identifier including the control's hierarchy.
 
----@class Environment
+---@class UguiEnvironment
 ---@field public mouse_position { x: number, y: number } The mouse position.
 ---@field public wheel number? **DEPRECATED**, use `mouse_events` instead. The mouse wheel delta.
 ---@field public is_primary_down boolean? Whether the primary mouse button is being pressed.
@@ -23,7 +23,7 @@
 ---@field public window_size { x: number, y: number }? The rendering bounds in device pixels. If nil, no rendering bounds are considered and certain controls, such as menus, might overflow off-screen.
 ---@field public shift boolean? Whether the shift key is being held down during this frame.
 
----@alias RichText string
+---@alias UguiRichText string
 ---Text which can contain other inline elements, such as icons.
 ---
 ---Examples:
@@ -34,22 +34,22 @@
 ---    [icon:arrow_right:textbox.selection] Go Forward
 ---    Hello World!
 
----@alias RichTextSegment { type: ["text"|"icon"], value: string, color: string? }
+---@alias UguiRichTextSegment { type: ["text"|"icon"], value: string, color: string? }
 ---Represents a computed segment from a rich text string.
 
----@class ToolTip
----@field public text RichText The tooltip's text.
+---@class UguiToolTip
+---@field public text UguiRichText The tooltip's text.
 ---A tooltip, which can be used to show additional information about a control.
 
----@class Meta
----@field public signal_change SignalChangeState The change state of the control's primary signal.
----@field public context_menu_result MenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
+---@class UguiMeta
+---@field public signal_change UguiSignalChangeState The change state of the control's primary signal.
+---@field public context_menu_result UguiMenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
 ---Additional information about a placed control.
 
----@alias ControlReturnValue { primary: any, meta: Meta }
+---@alias UguiControlReturnValue { primary: any, meta: UguiMeta }
 
 
----@enum VisualState
+---@enum UguiVisualState
 -- The possible states of a control, which are used by the styler for drawing.
 ugui.visual_states = {
     --- The control doesn't accept user interactions.
@@ -62,7 +62,7 @@ ugui.visual_states = {
     active = 3,
 }
 
----@enum SignalChangeState
+---@enum UguiSignalChangeState
 --- The change in the primary signal ("return value") of a control.
 ugui.signal_change_states = {
     --- The signal isn't changing.
@@ -101,7 +101,7 @@ ugui.overflow = {
 
 ---Gets the basic visual state of a control.
 ---@param control UguiControl The control.
----@return VisualState # The control's visual state.
+---@return UguiVisualState # The control's visual state.
 ugui.get_visual_state = function(control)
     local node = ugui.internal.find_node(control._uid)
     if node and node.exiting and node.visual_state then
@@ -129,7 +129,7 @@ ugui.get_visual_state = function(control)
 end
 
 ---Begins a new frame.
----@param environment Environment The environment for the current frame.
+---@param environment UguiEnvironment The environment for the current frame.
 ugui.begin_frame = function(environment)
     if ugui.internal.frame_in_progress then
         error(
@@ -420,7 +420,7 @@ ugui.end_frame = function()
         )
     end
 
-    ---@param node SceneNode
+    ---@param node _UguiInternalSceneNode
     local function draw_scene_node(node, transition_opacity)
         transition_opacity = transition_opacity or 1
         local control = node.control

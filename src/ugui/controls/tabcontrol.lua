@@ -4,12 +4,12 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class TabControl : UguiControl
----@field public items RichText[] The tab headers.
+---@class UguiTabControl : UguiControl
+---@field public items UguiRichText[] The tab headers.
 ---@field public selected_index integer The index of the currently selected tab.
 ---A tab control, which allows the user to choose from a list of tabs.
 
----@class TabControlResult
+---@class UguiTabControlResult
 ---@field public selected_index integer The index of the selected tab.
 ---@field public rectangle UguiRect The visual bounds the selected tab can place its contents in.
 
@@ -21,9 +21,9 @@ local function initialize_tabcontrol_data(control, data)
     data.selected_index = control.selected_index
 end
 
----@param control TabControl
+---@param control UguiTabControl
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function tabcontrol_get_return_value(control, data)
     data.selected_index = control.selected_index
     return {
@@ -33,10 +33,10 @@ local function tabcontrol_get_return_value(control, data)
 end
 
 
----Places a TabControl.
----@param control TabControl The control table.
+---Places a UguiTabControl.
+---@param control UguiTabControl The control table.
 ---@param fn fun()? A callback whose placed controls become children of the selected tab's content panel.
----@return TabControlResult, Meta # The result.
+---@return UguiTabControlResult, UguiMeta # The result.
 ugui.tabcontrol = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')

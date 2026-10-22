@@ -4,15 +4,15 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ToggleButton : Button
----@field public is_checked boolean? Whether the button is checked. If nil, the ToggleButton is considered unchecked.
+---@class UguiToggleButton : UguiButton
+---@field public is_checked boolean? Whether the button is checked. If nil, the UguiToggleButton is considered unchecked.
 ---A button which can be toggled on and off.
 
 local toggle_button_label_uid<const> = -3
 
----@param control ToggleButton
+---@param control UguiToggleButton
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function toggle_button_get_return_value(control, data)
     data.is_checked = control.is_checked
 
@@ -41,10 +41,10 @@ local toggle_button_draw = function(control)
     ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
----Places a ToggleButton.
----@param control ToggleButton The control table.
+---Places a UguiToggleButton.
+---@param control UguiToggleButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the toggle button.
----@return boolean, Meta # The new check state.
+---@return boolean, UguiMeta # The new check state.
 ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
@@ -68,7 +68,7 @@ ugui.toggle_button = function(control, fn)
             fn()
         end
     end)
-    ---@cast result ControlReturnValue
+    ---@cast result UguiControlReturnValue
 
     return result.primary, result.meta
 end

@@ -4,16 +4,16 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Joystick : UguiControl
+---@class UguiJoystick : UguiControl
 ---@field public position UguiVector2 The joystick's position with the range 0-128 on both axes.
 ---@field public mag number? The joystick's magnitude circle radius with the range `0-128`. If nil, no magnitude circle will be drawn.
 ---@field public x_snap integer? The snap distance to 0 on the X axis. If nil, no snap will be applied.
 ---@field public y_snap integer? The snap distance to 0 on the Y axis. If nil, no snap will be applied.
 ---A joystick which can be interacted with.
 
----@param control Joystick
+---@param control UguiJoystick
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function joystick_get_return_value(control, data)
     data.position = {x = control.position.x, y = control.position.y}
     local rectangle = control._render_rect
@@ -57,10 +57,10 @@ local joystick_draw = function(control)
     ugui.standard_styler.draw_joystick(control, visual_state)
 end
 
----Places a Joystick.
----@param control Joystick The control table.
+---Places a UguiJoystick.
+---@param control UguiJoystick The control table.
 ---@param fn fun()? A callback whose placed controls become children of the joystick.
----@return UguiVector2, Meta
+---@return UguiVector2, UguiMeta
 ugui.joystick = function(control, fn)
     ugui.internal.assert(type(control.position) == 'table', 'expected position to be table')
     ugui.internal.assert(type(control.position.x) == 'number', 'expected position.x to be number')

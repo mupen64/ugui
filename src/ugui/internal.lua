@@ -4,16 +4,16 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class SceneNode
+---@class _UguiInternalSceneNode
 ---@field public control UguiControl
 ---@field public type string
----@field public parent SceneNode|SceneRoot
----@field public children SceneNode[]
----@field public sorted_children SceneNode[]?
+---@field public parent _UguiInternalSceneNode|_UguiInternalSceneRoot
+---@field public children _UguiInternalSceneNode[]
+---@field public sorted_children _UguiInternalSceneNode[]?
 ---@field public order integer
 ---@field public is_enabled boolean The control's effective enabled state, including its ancestors.
 ---@field public exiting boolean? Whether this is a non-interactive retained exit visual.
----@field public visual_state VisualState? The last live visual state, preserved for retained exit visuals.
+---@field public visual_state UguiVisualState? The last live visual state, preserved for retained exit visuals.
 ---@field public transition_shell boolean? Whether only this node's geometry and clipping remain for descendant exits.
 ---@field public scroll_x number? Horizontal content offset in pixels.
 ---@field public scroll_y number? Vertical content offset in pixels.
@@ -21,13 +21,13 @@
 ---@field public overflow_range_y number? Vertical scroll range in pixels.
 ---@field public overflow_viewport {width: number, height: number}? Content viewport excluding scrollbars.
 
----@class SceneRoot
----@field public children SceneNode[]
----@field public sorted_children SceneNode[]?
+---@class _UguiInternalSceneRoot
+---@field public children _UguiInternalSceneNode[]
+---@field public sorted_children _UguiInternalSceneNode[]?
 
----@class ControlState
----@field public type string The type last used with this resolved UID.
----@field public frame integer The most recent frame in which this resolved UID was placed.
+---@class _UguiInternalControlState
+---@field public type string The type last used with this resolved UguiUID.
+---@field public frame integer The most recent frame in which this resolved UguiUID was placed.
 
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
@@ -35,14 +35,14 @@ local function pack_values(...)
 end
 
 ugui.internal = {
-    ---@type SceneRoot
+    ---@type _UguiInternalSceneRoot
     scene_root = {children = {}},
 
-    ---@type table<ResolvedUID, SceneNode>
-    ---Current scene nodes indexed by their control's resolved UID.
+    ---@type table<UguiResolvedUID, _UguiInternalSceneNode>
+    ---Current scene nodes indexed by their control's resolved UguiUID.
     scene_nodes_by_uid = {},
 
-    ---@type (SceneNode|SceneRoot)?
+    ---@type (_UguiInternalSceneNode|_UguiInternalSceneRoot)?
     current_parent = nil,
 
     ---@type integer
@@ -51,43 +51,43 @@ ugui.internal = {
     ---@type Painter
     painter = nil,
 
-    ---@type table<ResolvedUID, ControlState>
+    ---@type table<UguiResolvedUID, _UguiInternalControlState>
     control_types = {},
 
     ---@type integer
     frame_index = 0,
 
-    ---@type table<ResolvedUID, any>
+    ---@type table<UguiResolvedUID, any>
     ---Map of control UIDs to their data.
     control_data = {},
 
-    ---@type { owner_uid: ResolvedUID, items: MenuItem[], position: UguiVector2, opened_frame: integer }?
+    ---@type { owner_uid: UguiResolvedUID, items: UguiMenuItem[], position: UguiVector2, opened_frame: integer }?
     ---The single currently open control context menu.
     context_menu_state = nil,
 
     ---Whether the current context-menu owner has been placed in this frame.
     context_menu_owner_seen = false,
 
-    ---Whether the internal control with UID -1 is being placed for a context menu.
+    ---Whether the internal control with UguiUID -1 is being placed for a context menu.
     context_menu_placing = false,
 
-    ---Reserved UID for the global context menu control.
+    ---Reserved UguiUID for the global context menu control.
     context_menu_uid = -1,
 
-    ---@type table<ResolvedUID, number>
+    ---@type table<UguiResolvedUID, number>
     ---Execution time, in seconds, accumulated for each control during the current frame.
     control_execution_times = {},
 
-    ---@type table<ResolvedUID, number>
+    ---@type table<UguiResolvedUID, number>
     ---Draw time, in seconds, accumulated for each control during the current frame.
     control_draw_times = {},
 
 
-    ---@type Environment
+    ---@type UguiEnvironment
     ---The environment for the current frame.
     environment = nil,
 
-    ---@type Environment
+    ---@type UguiEnvironment
     ---The environment for the previous frame.
     previous_environment = nil,
 
@@ -95,27 +95,27 @@ ugui.internal = {
     -- The position of the mouse the last time the primary button was pressed.
     mouse_down_position = {x = 0, y = 0},
 
-    ---@type ResolvedUID?
+    ---@type UguiResolvedUID?
     ---The control that was clicked this frame.
     clicked_control = nil,
 
-    ---@type ResolvedUID?
+    ---@type UguiResolvedUID?
     ---The control that was double-clicked this frame.
     doubleclicked_control = nil,
 
-    ---@type ResolvedUID?
+    ---@type UguiResolvedUID?
     ---The control that was triple-clicked this frame.
     tripleclicked_control = nil,
 
-    ---@type ResolvedUID?
+    ---@type UguiResolvedUID?
     ---The control that is being hovered over.
     hovered_control = nil,
 
-    ---@type ResolvedUID?
+    ---@type UguiResolvedUID?
     ---The control that is currently capturing mouse inputs.
     mouse_captured_control = nil,
 
-    ---@type ResolvedUID?
+    ---@type UguiResolvedUID?
     ---The control that is currently capturing keyboard inputs. Synonymous to a "focused" control.
     keyboard_captured_control = nil,
 
@@ -155,11 +155,11 @@ ugui.internal = {
     ---Smoothed one-second rolling averages of end_frame section durations, in seconds.
     average_debug_end_frame_times = {},
 
-    ---@type { t: number, controls: table<ResolvedUID, { execution_time: number, draw_time: number }> }[]
+    ---@type { t: number, controls: table<UguiResolvedUID, { execution_time: number, draw_time: number }> }[]
     ---Recent control timing samples used by the debug overlay.
     debug_control_time_samples = {},
 
-    ---@type table<ResolvedUID, { execution_time: number, draw_time: number }>
+    ---@type table<UguiResolvedUID, { execution_time: number, draw_time: number }>
     ---Smoothed one-second rolling averages of per-control timings, in seconds.
     average_debug_control_times = {},
 
@@ -169,7 +169,7 @@ ugui.internal = {
     ---The section selected in the debug timing pie, or nil for the Internals overview.
     debug_timing_view = nil,
 
-    ---Whether debug control timing charts aggregate controls by type instead of UID.
+    ---Whether debug control timing charts aggregate controls by type instead of UguiUID.
     debug_control_time_group_by_type = true,
 
     ---Whether the debug timing panel is minimized.
@@ -190,7 +190,7 @@ ugui.internal = {
     colorpicker_circle_image = nil,
 
     ---Runs a callback with a temporary scene parent, then restores the previous parent.
-    ---@param parent SceneNode|SceneRoot
+    ---@param parent _UguiInternalSceneNode|_UguiInternalSceneRoot
     ---@param fn fun(): ...
     ---@return ...
     with_parent = function(parent, fn)
@@ -345,7 +345,7 @@ ugui.internal = {
     end,
 
     ---Handles transitions between signal change state.
-    ---@param signal_change_state SignalChangeState The control's current signal change state.
+    ---@param signal_change_state UguiSignalChangeState The control's current signal change state.
     ---@param signal_changing boolean Whether the control's signal is changing.
     process_signal_changes = function(signal_change_state, signal_changing)
         if signal_change_state == ugui.signal_change_states.started then
@@ -395,8 +395,8 @@ ugui.internal = {
     end,
 
     ---Parses rich text into content segments.
-    ---@param text RichText The rich text to parse.
-    ---@return RichTextSegment[] # The content segments.
+    ---@param text UguiRichText The rich text to parse.
+    ---@return UguiRichTextSegment[] # The content segments.
     parse_rich_text = function(text)
         local segments = {}
         local pattern = '(.-)%[icon:([^%]:]+)(:?)([^%]]*)%]'
@@ -604,7 +604,7 @@ ugui.internal = {
 ---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@param initialize_data fun(control: UguiControl, data: any)? Initializes control-specific data on first placement.
----@return ControlReturnValue # The control's return value.
+---@return UguiControlReturnValue # The control's return value.
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
     local previous_node = ugui.internal.scene_nodes_by_uid[control._uid]
@@ -613,7 +613,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
     control._uid = ugui.internal.resolve_uid(control.uid)
     if control._uid == ugui.internal.context_menu_uid and not ugui.internal.context_menu_placing then
-        error('UID -1 is reserved for the global context menu.', 2)
+        error('UguiUID -1 is reserved for the global context menu.', 2)
     end
 
     local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
@@ -653,7 +653,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                 'Attempted to show a control with uid %s, which is already in use at this hierarchy level!',
                 control._uid))
         elseif stored_control_type.type ~= control_type then
-            error(string.format('Attempted to reuse UID %s of %s for %s.', control._uid,
+            error(string.format('Attempted to reuse UguiUID %s of %s for %s.', control._uid,
                 stored_control_type.type, control_type))
         end
     end

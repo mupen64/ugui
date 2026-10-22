@@ -4,8 +4,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ListBox : UguiControl
----@field public items RichText[] The items contained in the control.
+---@class UguiListBox : UguiControl
+---@field public items UguiRichText[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If `nil`, no item is selected.
 ---@field public horizontal_scroll boolean? Whether horizontal scrolling will be enabled when items go beyond the width of the control. Will impact performance greatly, use with care.
 ---A listbox which allows the user to choose from a list of items.
@@ -15,9 +15,9 @@ local function initialize_listbox_data(control, data)
     data.ugui_scroll_y = data.ugui_scroll_y or 0
 end
 
----@param control ListBox
+---@param control UguiListBox
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
 
@@ -140,17 +140,17 @@ local listbox_draw = function(control)
     ugui.standard_styler.draw_listbox(control)
 end
 
----@param control ListBox
+---@param control UguiListBox
 ---@return UguiVector2
 local function listbox_measure(control)
     local bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
     return {x = control.horizontal_scroll and bounds.width or 1, y = bounds.height}
 end
 
----Places a ListBox.
----@param control ListBox The control table.
+---Places a UguiListBox.
+---@param control UguiListBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the listbox.
----@return integer, Meta # The new selected index.
+---@return integer, UguiMeta # The new selected index.
 ugui.listbox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',

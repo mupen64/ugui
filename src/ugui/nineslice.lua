@@ -89,7 +89,7 @@ local function _nineslice_draw_image(path, destination, source, center, sampling
     )
 end
 
----@alias UguiNinesliceMetadataMap table<VisualState, { source: UguiRect, center: UguiRect }>
+---@alias UguiNinesliceMetadataMap table<UguiVisualState, { source: UguiRect, center: UguiRect }>
 
 ---@class UguiNinesliceMetadata
 ---@field states UguiNinesliceMetadataMap Per-visual state nineslice metadata.

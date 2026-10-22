@@ -4,8 +4,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Label : UguiControl
----@field public text RichText The text.
+---@class UguiLabel : UguiControl
+---@field public text UguiRichText The text.
 ---@field public color UguiRGBA8 The color of the text.
 ---@field public font_size number? The font size of the text. If `nil`, the default font size is used.
 ---@field public font_name string? The font family of the text. If `nil`, the default font family is used.
@@ -32,10 +32,10 @@ local label_draw = function(control)
     })
 end
 
----Places a Label.
----@param control Label The control table.
+---Places a UguiLabel.
+---@param control UguiLabel The control table.
 ---@param fn fun()? A callback whose placed controls become children of the label.
----@return nil, Meta # Nothing.
+---@return nil, UguiMeta # Nothing.
 ugui.label = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')

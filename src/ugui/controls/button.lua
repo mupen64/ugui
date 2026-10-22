@@ -4,15 +4,15 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class Button : UguiControl
----@field public text RichText The text displayed on the button.
+---@class UguiButton : UguiControl
+---@field public text UguiRichText The text displayed on the button.
 ---A button which can be clicked.
 
 local button_label_uid<const> = -3
 
----@param control Button
+---@param control UguiButton
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function button_get_return_value(control, data)
     local pressed = ugui.internal.clicked_control == control._uid
 
@@ -32,10 +32,10 @@ local button_draw = function(control)
     ugui.standard_styler.draw_raised_frame(control, visual_state)
 end
 
----Places a Button.
----@param control Button The control table.
+---Places a UguiButton.
+---@param control UguiButton The control table.
 ---@param fn fun()? A callback whose placed controls become children of the button.
----@return boolean, Meta # Whether the button has been pressed.
+---@return boolean, UguiMeta # Whether the button has been pressed.
 ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control.draw = control.draw or button_draw

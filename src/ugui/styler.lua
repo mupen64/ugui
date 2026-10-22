@@ -8,7 +8,7 @@
 ---@field rectangle UguiRect The rich text's bounds.
 ---@field align_x UguiAlignment? The rich text's horizontal alignment inside the rectangle. If nil, the default is assumed.
 ---@field align_y UguiAlignment? The rich text's vertical alignment inside the rectangle. If nil, the default is assumed.
----@field text RichText The rich text.
+---@field text UguiRichText The rich text.
 ---@field color UguiRGBA8 The rich text's color. If a rich text segment contains a color, it is used instead.
 ---@field plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
 ---@field font_name string? The font name to use for the text. If nil, the default is assumed.
@@ -402,11 +402,11 @@ ugui.standard_styler = {
     end,
 
     ---Computes the segment data of rich text.
-    ---@param text RichText The rich text.
+    ---@param text UguiRichText The rich text.
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string The font name to use for the text.
     ---@param font_size number The font size to use for the text.
-    ---@return { segment_data: { segment: RichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
+    ---@return { segment_data: { segment: UguiRichTextSegment, rectangle: UguiRect }[], size: UguiVector2  } # The computed rich text segment data.
     compute_rich_text = function(text, plaintext, font_name, font_size)
         if not text then
             return {segment_data = {}, size = {x = 0, y = 0}}
@@ -636,7 +636,7 @@ ugui.standard_styler = {
 
     ---Draws a raised frame with the specified parameters.
     ---@param control UguiControl The control table.
-    ---@param visual_state VisualState The control's visual state.
+    ---@param visual_state UguiVisualState The control's visual state.
     draw_raised_frame = function(control, visual_state)
         local rectangle = control._render_rect
         local p = ugui.internal.painter
@@ -650,7 +650,7 @@ ugui.standard_styler = {
 
     ---Draws an edit frame with the specified parameters.
     ---@param control UguiControl The control table.
-    ---@param visual_state VisualState The control's visual state.
+    ---@param visual_state UguiVisualState The control's visual state.
     draw_edit_frame = function(control, rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
@@ -663,7 +663,7 @@ ugui.standard_styler = {
 
     ---Draws a list frame with the specified parameters.
     ---@param rectangle UguiRect The control bounds.
-    ---@param visual_state VisualState The control's visual state.
+    ---@param visual_state UguiVisualState The control's visual state.
     draw_list_frame = function(rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
@@ -675,7 +675,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a scrollbar with the specified parameters.
-    ---@param control ScrollBar
+    ---@param control UguiScrollBar
     ---@param thumb_rectangle UguiRect The scrollbar thumb's bounds.
     draw_scrollbar = function(control, thumb_rectangle)
         local visual_state = ugui.get_visual_state(control)
@@ -693,7 +693,7 @@ ugui.standard_styler = {
     ---@param control UguiControl The associated list control.
     ---@param item string The list item's text.
     ---@param rectangle UguiRect The list item's bounds.
-    ---@param visual_state VisualState The control's visual state.
+    ---@param visual_state UguiVisualState The control's visual state.
     draw_list_item = function(control, item, rectangle, visual_state)
         if not item then
             return
@@ -720,7 +720,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a list with the specified parameters.
-    ---@param control ListBox The control table.
+    ---@param control UguiListBox The control table.
     ---@param rectangle UguiRect The list item's bounds.
     draw_list = function(control, rectangle)
         local visual_state = ugui.get_visual_state(control)
@@ -777,7 +777,7 @@ ugui.standard_styler = {
 
     ---Draws a menu frame with the specified parameters.
     ---@param rectangle UguiRect The control's bounds.
-    ---@param visual_state VisualState The control's visual state.
+    ---@param visual_state UguiVisualState The control's visual state.
     draw_menu_frame = function(rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
@@ -789,9 +789,9 @@ ugui.standard_styler = {
     end,
 
     ---Draws a menu item with the specified parameters.
-    ---@param item MenuItem The menu item.
+    ---@param item UguiMenuItem The menu item.
     ---@param rectangle UguiRect The control's bounds.
-    ---@param visual_state VisualState The control's visual state.
+    ---@param visual_state UguiVisualState The control's visual state.
     draw_menu_item = function(item, rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
@@ -846,7 +846,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a menu with the specified parameters.
-    ---@param control Menu The menu control.
+    ---@param control UguiMenu The menu control.
     ---@param rectangle UguiRect The control's bounds.
     ---@param hovered_index integer? The item to highlight for this menu level.
     draw_menu = function(control, rectangle, hovered_index)
@@ -966,9 +966,9 @@ ugui.standard_styler = {
         end
     end,
 
-    ---Draws a TextBox with the specified parameters.
-    ---@param control TextBox The control table.
-    ---@param visual_state VisualState The visual state.
+    ---Draws a UguiTextBox with the specified parameters.
+    ---@param control UguiTextBox The control table.
+    ---@param visual_state UguiVisualState The visual state.
     draw_textbox = function(control, visual_state)
         local data = ugui.internal.control_data[control._uid]
         local rectangle = control._render_rect
@@ -1090,9 +1090,9 @@ ugui.standard_styler = {
         p:restore()
     end,
 
-    ---Draws a Joystick with the specified parameters.
-    ---@param control Joystick The control table.
-    ---@param visual_state VisualState The visual state.
+    ---Draws a UguiJoystick with the specified parameters.
+    ---@param control UguiJoystick The control table.
+    ---@param visual_state UguiVisualState The visual state.
     draw_joystick = function(control, visual_state)
         local rectangle = control._render_rect
         local x = control.position and control.position.x or 0
@@ -1201,9 +1201,9 @@ ugui.standard_styler = {
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.back[visual_state]))
     end,
 
-    ---Draws a Trackbar's thumb with the specified parameters.
-    ---@param control Trackbar The control table.
-    ---@param visual_state VisualState The control's visual state.
+    ---Draws a UguiTrackbar's thumb with the specified parameters.
+    ---@param control UguiTrackbar The control table.
+    ---@param visual_state UguiVisualState The control's visual state.
     ---@param is_horizontal boolean Whether the trackbar is horizontal.
     ---@param value number The trackbar's value.
     draw_thumb = function(control, visual_state, is_horizontal, value)
@@ -1237,8 +1237,8 @@ ugui.standard_styler = {
         p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.thumb[visual_state]))
     end,
 
-    ---Draws a Trackbar with the specified parameters.
-    ---@param control Trackbar The control table.
+    ---Draws a UguiTrackbar with the specified parameters.
+    ---@param control UguiTrackbar The control table.
     draw_trackbar = function(control)
         local rectangle = control._render_rect
         local visual_state = ugui.get_visual_state(control)
@@ -1255,7 +1255,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a square saturation/value color picker with its hue band.
-    ---@param control ColorPicker The control table.
+    ---@param control UguiColorPicker The control table.
     ---@param square UguiRect The square saturation/value field.
     ---@param band UguiRect The band's bounds.
     ---@param hue number The selected hue in the range 0-1.
@@ -1366,7 +1366,7 @@ ugui.standard_styler = {
     end,
 
     ---Draws a hue/saturation color wheel with a value band.
-    ---@param control ColorPicker The control table.
+    ---@param control UguiColorPicker The control table.
     ---@param circle UguiRect The square bounds of the color wheel.
     ---@param band UguiRect The value band's bounds.
     ---@param hue number The selected hue in the range 0-1.
@@ -1482,8 +1482,8 @@ ugui.standard_styler = {
         p:stroke(control.is_enabled == false and '#808080' or '#000000', {width = 1})
     end,
 
-    ---Draws a ListBox with the specified parameters.
-    ---@param control ListBox The control table.
+    ---Draws a UguiListBox with the specified parameters.
+    ---@param control UguiListBox The control table.
     draw_listbox = function(control)
         ugui.standard_styler.draw_list(control, ugui.internal.get_listbox_viewport(control))
     end,

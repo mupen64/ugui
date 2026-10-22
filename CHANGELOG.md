@@ -4,6 +4,12 @@
 
 - Fixed visual states being lost during transitions.
 
+### ⛔ Breaking changes
+
+#### Ugui types have `Ugui` prefix (non-runtime breaking)
+
+All ugui types now use the `Ugui` prefix (e.g., `UguiToggleButton` instead of `ToggleButton`).
+
 # 6.1.0
 
 ### ✨ Features

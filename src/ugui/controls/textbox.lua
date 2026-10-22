@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class TextBox : UguiControl
+---@class UguiTextBox : UguiControl
 ---@field public text string The text contained in the textbox.
 ---@field public text_x_align Alignment? The text's horizontal alignment. Defaults to `alignment.start`.
 ---@field public history_size integer? The maximum history size. Defaults to `64`.
@@ -78,9 +78,9 @@ local function initialize_textbox_data(control, data)
     end
 end
 
----@param control TextBox
+---@param control UguiTextBox
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function textbox_get_return_value(control, data)
     local rectangle = control._render_rect
     data.text = control.text
@@ -506,10 +506,10 @@ local textbox_draw = function(control)
     ugui.standard_styler.draw_textbox(control, visual_state)
 end
 
----Places a TextBox.
----@param control TextBox The control table.
+---Places a UguiTextBox.
+---@param control UguiTextBox The control table.
 ---@param fn fun()? A callback whose placed controls become children of the textbox.
----@return string, Meta # The new text.
+---@return string, UguiMeta # The new text.
 ugui.textbox = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     ugui.internal.assert(type(control.text_x_align) == 'number' or control.text_x_align == nil,

@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----@class ColorPicker : UguiControl
+---@class UguiColorPicker : UguiControl
 ---@field public color UguiRGBAF The current color and initial selection.
 ---@field public shape "square"|"circle"? The picker shape. Defaults to "square".
 ---@field public band_position "right"|"top"|"left"|"bottom"|"none"? Where the hue/value band is placed. Defaults to "right".
@@ -57,7 +57,7 @@ local function colorpicker_get_geometry(rectangle, band_position)
     return picker, band
 end
 
----@param control ColorPicker
+---@param control UguiColorPicker
 ---@param point UguiVector2
 ---@return boolean
 local function colorpicker_hittest(control, point)
@@ -71,9 +71,9 @@ local function colorpicker_hittest(control, point)
         (band.width > 0 and band.height > 0 and ugui.internal.point_in_rect(point, band))
 end
 
----@param control ColorPicker
+---@param control UguiColorPicker
 ---@param data any
----@return ControlReturnValue
+---@return UguiControlReturnValue
 local function colorpicker_get_return_value(control, data)
     local input_color = control.color
     local hue, saturation, value = ugui.internal.rgbaf_to_hsv(input_color)
@@ -311,10 +311,10 @@ local colorpicker_draw = function(control)
     end
 end
 
----Places a ColorPicker.
----@param control ColorPicker The control table.
+---Places a UguiColorPicker.
+---@param control UguiColorPicker The control table.
 ---@param fn fun()? A callback whose placed controls become children of the color picker.
----@return UguiRGBAF, Meta The selected color and its change metadata.
+---@return UguiRGBAF, UguiMeta The selected color and its change metadata.
 ugui.colorpicker = function(control, fn)
     ugui.internal.assert(type(control.color) == 'table', 'expected color to be table')
     ugui.internal.assert(type(control.color.r) == 'number', 'expected color.r to be a number')
