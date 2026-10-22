@@ -20,7 +20,6 @@ local toggle_button_uids<const> = {
     label = -3,
 }
 
-
 ---@param control ToggleButton
 ---@param data UguiControlData
 function ugui.toggle_button_logic(control, data)
@@ -59,33 +58,6 @@ function ugui.toggle_button_keydown(e)
     e.handled = true
 end
 
----Provides custom drawing for ToggleButton.
----@param control ToggleButton
----@param data UguiControlData
-function ugui.toggle_button_draw(control, data)
-    if control.is_checked and ugui.get_visual_state(control) ~= ugui.visual_states.disabled then
-        -- Checked buttons use the active style, regardless of their hover state.
-        local base = data.toggle_button_style
-        local active_style = ugui.internal.deep_merge(
-            base, base.states and base.states[ugui.visual_states.active] or {})
-        local p = ugui.internal.painter
-        local rectangle = ugui.internal.rect_to_painter_rect(data.render_rect)
-
-        if active_style.fill then
-            p:begin_path()
-            if active_style.border_radius then
-                p:round_rect(rectangle, math.min(active_style.border_radius.x, active_style.border_radius.y))
-            else
-                p:rect(rectangle)
-            end
-            p:fill(ugui.internal.color_source_to_painter_color(active_style.fill))
-        end
-
-        control.stroke = active_style.stroke
-        control.text_color = active_style.text_color
-    end
-end
-
 function ugui.toggle_button_keyup(e)
     if e.keycode == Mupen.keycode.SDLK_SPACE then
         e.current_data.ugui_secondary_visual_state = nil
@@ -94,11 +66,11 @@ end
 
 ugui.toggle_button_base = {
     states = ugui.button_base.states,
-    draw = ugui.toggle_button_draw,
     logic = ugui.toggle_button_logic,
     onclick = ugui.toggle_button_click,
     onkeydown = ugui.toggle_button_keydown,
     onkeyup = ugui.toggle_button_keyup,
+    -- FIXME: Reimplement checked VS override!
 }
 
 ---Places a ToggleButton.
@@ -122,7 +94,5 @@ function ugui.toggle_button(control, fn)
             fn()
         end
     end)
-    ---@cast result ControlReturnValue
-
     return result.primary, result.meta
 end
