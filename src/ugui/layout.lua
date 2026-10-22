@@ -38,54 +38,85 @@ local function layout_flex_spacing(alignment, free, count)
     return 0, 0
 end
 
+---@class UguiFlexItem
+---@field package [1] SceneNode
+---@field package [2] number Base size including padding.
+---@field package [3] number Content base size.
+---@field package [4] number Main size.
+---@field package [5] number Cross size.
+---@field package [6] number Main margin.
+---@field package [7] number Cross margin.
+---@field package [8] number Minimum size.
+---@field package [9] number Maximum size.
+---@field package [10] number Cross padding.
+---@field package [11] number Grow factor.
+---@field package [12] number Shrink factor.
+---@field package [13] boolean Frozen state.
+---@field package [14] number Constraint violation.
+
+---@class UguiFlexLine
+---@field package [1] UguiFlexItem[]
+---@field package [2] number Main size.
+---@field package [3] number Cross size.
+
+---@type 1, 2, 3, 4, 5
+local FI_NODE, FI_BASE, FI_CONTENT_BASE, FI_MAIN, FI_CROSS = 1, 2, 3, 4, 5
+---@type 6, 7, 8, 9
+local FI_MAIN_MARGIN, FI_CROSS_MARGIN, FI_MINIMUM, FI_MAXIMUM = 6, 7, 8, 9
+---@type 10, 11, 12, 13, 14
+local FI_CROSS_PADDING, FI_GROW, FI_SHRINK, FI_FROZEN, FI_VIOLATION = 10, 11, 12, 13, 14
+---@type 1, 2, 3
+local FL_ITEMS, FL_MAIN, FL_CROSS = 1, 2, 3
+
 -- Resolve flexible lengths with freezing
+---@param line UguiFlexLine
 local function layout_flex_lengths(line, available, gap)
-    local used = line.main
+    local used = line[FL_MAIN]
     if used == available then return end
     local growing = used < available
-    local initial_free = available - gap * math.max(0, #line.items - 1)
+    local initial_free = available - gap * math.max(0, #line[FL_ITEMS] - 1)
     local weight, factors, active = 0, 0, 0
-    for _, item in ipairs(line.items) do
-        local factor = growing and item.grow or item.shrink
-        item.frozen = factor == 0 or (growing and item.base > item.main)
-            or (not growing and item.base < item.main)
-        initial_free = initial_free - item.main_margin - (item.frozen and item.main or item.base)
-        if not item.frozen then
+    for _, item in ipairs(line[FL_ITEMS]) do
+        local factor = growing and item[FI_GROW] or item[FI_SHRINK]
+        item[FI_FROZEN] = factor == 0 or (growing and item[FI_BASE] > item[FI_MAIN])
+            or (not growing and item[FI_BASE] < item[FI_MAIN])
+        initial_free = initial_free - item[FI_MAIN_MARGIN] - (item[FI_FROZEN] and item[FI_MAIN] or item[FI_BASE])
+        if not item[FI_FROZEN] then
             factors = factors + factor
-            weight = weight + (growing and factor or factor * item.content_base)
+            weight = weight + (growing and factor or factor * item[FI_CONTENT_BASE])
             active = active + 1
         end
     end
     local remaining_free = initial_free
-    for _ = 1, #line.items + 1 do
+    for _ = 1, #line[FL_ITEMS] + 1 do
         if active == 0 or weight == 0 then break end
         local free = remaining_free
         if factors < 1 and math.abs(initial_free * factors) < math.abs(free) then
             free = initial_free * factors
         end
         local violation = 0
-        for _, item in ipairs(line.items) do
-            if not item.frozen then
-                local factor = growing and item.grow or item.shrink * item.content_base
-                local target = item.base + free * factor / weight
-                item.main = math.max(item.minimum, math.min(item.maximum, target))
-                item.violation = item.main - target
-                violation = violation + item.violation
+        for _, item in ipairs(line[FL_ITEMS]) do
+            if not item[FI_FROZEN] then
+                local factor = growing and item[FI_GROW] or item[FI_SHRINK] * item[FI_CONTENT_BASE]
+                local target = item[FI_BASE] + free * factor / weight
+                item[FI_MAIN] = math.max(item[FI_MINIMUM], math.min(item[FI_MAXIMUM], target))
+                item[FI_VIOLATION] = item[FI_MAIN] - target
+                violation = violation + item[FI_VIOLATION]
             end
         end
         if math.abs(violation) < 0.000001 then break end
-        remaining_free = available - gap * math.max(0, #line.items - 1)
+        remaining_free = available - gap * math.max(0, #line[FL_ITEMS] - 1)
         weight, factors, active = 0, 0, 0
-        for _, item in ipairs(line.items) do
-            if not item.frozen and ((violation > 0 and item.violation > 0)
-                    or (violation < 0 and item.violation < 0)) then
-                item.frozen = true
+        for _, item in ipairs(line[FL_ITEMS]) do
+            if not item[FI_FROZEN] and ((violation > 0 and item[FI_VIOLATION] > 0)
+                    or (violation < 0 and item[FI_VIOLATION] < 0)) then
+                item[FI_FROZEN] = true
             end
-            remaining_free = remaining_free - item.main_margin - (item.frozen and item.main or item.base)
-            if not item.frozen then
-                local factor = growing and item.grow or item.shrink
+            remaining_free = remaining_free - item[FI_MAIN_MARGIN] - (item[FI_FROZEN] and item[FI_MAIN] or item[FI_BASE])
+            if not item[FI_FROZEN] then
+                local factor = growing and item[FI_GROW] or item[FI_SHRINK]
                 factors = factors + factor
-                weight = weight + (growing and factor or factor * item.content_base)
+                weight = weight + (growing and factor or factor * item[FI_CONTENT_BASE])
                 active = active + 1
             end
         end
@@ -128,7 +159,9 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
     end
     local gap = math.max(0, resolve_unit(layout._gap or 0, main_extent or 0))
     local cross_gap = math.max(0, resolve_unit(layout._cross_gap or layout._gap or 0, cross_extent or 0))
-    local lines = {{items = {}, main = 0, cross = 0}}
+    ---@type UguiFlexLine[]
+    local lines = {{{}, 0, 0}}
+    ---@type UguiFlexLine
     local line = lines[1]
     local line_count = 0
     for _, child_node in ipairs(node.children) do
@@ -177,114 +210,117 @@ local function layout_compute_flex_layout(node, width, height, intrinsic)
         local main = math.max(minimum, math.min(maximum, base))
         local cross = row and h or w
         if wrap ~= 'nowrap' and main_extent and line_count > 0
-            and line.main + gap + main_margin + main > main_extent then
-            line = {items = {}, main = 0, cross = 0}
+            and line[FL_MAIN] + gap + main_margin + main > main_extent then
+            line = {{}, 0, 0}
             lines[#lines + 1] = line
             line_count = 0
         end
-        if line_count > 0 then line.main = line.main + gap end
+        if line_count > 0 then line[FL_MAIN] = line[FL_MAIN] + gap end
         line_count = line_count + 1
         if reflow then
+            ---@type UguiFlexItem
             local item = {
-                node = child_node,
-                base = base,
-                content_base = math.max(0, base - main_padding),
-                main = main,
-                cross = cross,
-                main_margin = main_margin,
-                cross_margin = cross_margin,
-                minimum = minimum,
-                maximum = maximum,
-                cross_padding = cross_padding,
-                grow = child_layout._grow or 0,
-                shrink = child_layout._shrink or 1,
+                child_node,
+                base,
+                math.max(0, base - main_padding),
+                main,
+                cross,
+                main_margin,
+                cross_margin,
+                minimum,
+                maximum,
+                cross_padding,
+                child_layout._grow or 0,
+                child_layout._shrink or 1,
+                false,
+                0,
             }
-            line.items[#line.items + 1] = item
+            line[FL_ITEMS][#line[FL_ITEMS] + 1] = item
         end
-        line.main = line.main + main_margin + main
-        line.cross = math.max(line.cross, cross_margin + cross)
+        line[FL_MAIN] = line[FL_MAIN] + main_margin + main
+        line[FL_CROSS] = math.max(line[FL_CROSS], cross_margin + cross)
         ::continue::
     end
     local natural_main, natural_cross = 0, cross_gap * math.max(0, #lines - 1)
     for _, current in ipairs(lines) do
-        natural_main = math.max(natural_main, current.main)
-        natural_cross = natural_cross + current.cross
+        natural_main = math.max(natural_main, current[FL_MAIN])
+        natural_cross = natural_cross + current[FL_CROSS]
     end
     if not reflow then
         return row and natural_main or natural_cross, row and natural_cross or natural_main
     end
     for _, current in ipairs(lines) do
         if main_extent then layout_flex_lengths(current, main_extent, gap) end
-        current.main = gap * math.max(0, #current.items - 1)
-        current.cross = 0
-        for _, item in ipairs(current.items) do
-            current.main = current.main + item.main_margin + item.main
-            local child = item.node.control
+        current[FL_MAIN] = gap * math.max(0, #current[FL_ITEMS] - 1)
+        current[FL_CROSS] = 0
+        for _, item in ipairs(current[FL_ITEMS]) do
+            current[FL_MAIN] = current[FL_MAIN] + item[FI_MAIN_MARGIN] + item[FI_MAIN]
+            local child = item[FI_NODE].control
             local child_data = ugui.internal.control_data[child._uid]
             if child.layout and is_auto_unit(child[cross_axis]) and not child.measure then
                 local child_main_padding = row
                     and (child_data.ugui_padding_left + child_data.ugui_padding_right)
                     or (child_data.ugui_padding_top + child_data.ugui_padding_bottom)
-                local cw, ch = layout_intrinsic_extent(item.node, 'x'), layout_intrinsic_extent(item.node, 'y')
+                local cw, ch = layout_intrinsic_extent(item[FI_NODE], 'x'), layout_intrinsic_extent(item[FI_NODE], 'y')
                 if row then
-                    cw = math.max(0, item.main - child_main_padding)
+                    cw = math.max(0, item[FI_MAIN] - child_main_padding)
                 else
-                    ch = math.max(0, item.main - child_main_padding)
+                    ch = math.max(0, item[FI_MAIN] - child_main_padding)
                 end
-                local iw, ih = layout_flex(item.node, cw, ch, true)
+                local iw, ih = layout_flex(item[FI_NODE], cw, ch, true)
                 if row then
                     child_data.intrinsic_size.y = ih
                 else
                     child_data.intrinsic_size.x = iw
                 end
-                item.cross = layout_arrange_dimension(child, cross_axis, cross_extent or 0,
-                    item.cross_padding, row and ih or iw)
+                item[FI_CROSS] = layout_arrange_dimension(child, cross_axis, cross_extent or 0,
+                    item[FI_CROSS_PADDING], row and ih or iw)
             end
-            current.cross = math.max(current.cross, item.cross_margin + item.cross)
+            current[FL_CROSS] = math.max(current[FL_CROSS], item[FI_CROSS_MARGIN] + item[FI_CROSS])
         end
     end
     natural_cross = cross_gap * math.max(0, #lines - 1)
-    for _, current in ipairs(lines) do natural_cross = natural_cross + current.cross end
+    for _, current in ipairs(lines) do natural_cross = natural_cross + current[FL_CROSS] end
     if intrinsic then
         return row and natural_main or natural_cross, row and natural_cross or natural_main
     end
     local content_align = layout._align_content or 'stretch'
     local cross_free = cross_extent - natural_cross
     if wrap == 'nowrap' then
-        lines[1].cross = cross_extent
+        lines[1][FL_CROSS] = cross_extent
         cross_free = 0
     elseif content_align == 'stretch' and cross_free > 0 then
-        for _, current in ipairs(lines) do current.cross = current.cross + cross_free / #lines end
+        for _, current in ipairs(lines) do current[FL_CROSS] = current[FL_CROSS] + cross_free / #lines end
         cross_free = 0
     end
     local cross_position, cross_spacing = layout_flex_spacing(content_align, cross_free, #lines)
     for _, current in ipairs(lines) do
         local main_position, main_spacing = layout_flex_spacing(layout._justify_content or 'start',
-            main_extent - current.main, #current.items)
-        for _, item in ipairs(current.items) do
-            local child = item.node.control
+            main_extent - current[FL_MAIN], #current[FL_ITEMS])
+        for _, item in ipairs(current[FL_ITEMS]) do
+            local child = item[FI_NODE].control
             local align = child.layout and child.layout._align_self or 'auto'
             if align == 'auto' then align = layout._align_items or 'stretch' end
             if align == 'stretch' and is_auto_unit(child[cross_axis]) then
-                item.cross = clamp_dimension(child, cross_axis,
-                        current.cross - item.cross_margin - item.cross_padding, cross_extent)
-                    + item.cross_padding
+                item[FI_CROSS] = clamp_dimension(child, cross_axis,
+                        current[FL_CROSS] - item[FI_CROSS_MARGIN] - item[FI_CROSS_PADDING], cross_extent)
+                    + item[FI_CROSS_PADDING]
             end
             local cross_offset = layout_flex_spacing(align,
-                current.cross - item.cross - item.cross_margin, 1)
-            local main_position_with_margin = main_position + item.main_margin
-            local main = reverse and main_extent - main_position_with_margin - item.main or main_position_with_margin
-            local cross = cross_position + cross_offset + item.cross_margin
-            if wrap == 'wrap-reverse' then cross = cross_extent - cross - item.cross end
-            item.node.flex_rect = {
+                current[FL_CROSS] - item[FI_CROSS] - item[FI_CROSS_MARGIN], 1)
+            local main_position_with_margin = main_position + item[FI_MAIN_MARGIN]
+            local main = reverse and main_extent - main_position_with_margin - item[FI_MAIN] or main_position_with_margin
+            local cross = cross_position + cross_offset + item[FI_CROSS_MARGIN]
+            if wrap == 'wrap-reverse' then cross = cross_extent - cross - item[FI_CROSS] end
+            item[FI_NODE].flex_rect = {
                 x = row and main or cross,
                 y = row and cross or main,
-                width = row and item.main or item.cross,
-                height = row and item.cross or item.main,
+                width = row and item[FI_MAIN] or item[FI_CROSS],
+                height = row and item[FI_CROSS] or item[FI_MAIN],
             }
-            main_position = main_position + item.main_margin + item.main + gap + main_spacing
+            main_position = main_position + item[FI_MAIN_MARGIN] + item[FI_MAIN] + gap + main_spacing
         end
-        cross_position = cross_position + current.cross + cross_gap + cross_spacing
+        cross_position = cross_position + current[FL_CROSS] + cross_gap + cross_spacing
     end
     return row and natural_main or natural_cross, row and natural_cross or natural_main
 end
@@ -298,8 +334,8 @@ layout_flex = function(node, width, height, intrinsic)
     if entries then
         for i = 1, #entries do
             local entry = entries[i]
-            if entry.width == width and entry.height == height then
-                return entry.x, entry.y
+            if entry[1] == width and entry[2] == height then
+                return entry[3], entry[4]
             end
         end
     else
@@ -307,7 +343,7 @@ layout_flex = function(node, width, height, intrinsic)
         layout_intrinsic_flex_cache[node] = entries
     end
     local x, y = layout_compute_flex_layout(node, width, height, true)
-    entries[#entries + 1] = {width = width, height = height, x = x, y = y}
+    entries[#entries + 1] = {width, height, x, y}
     return x, y
 end
 
