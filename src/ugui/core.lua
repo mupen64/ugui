@@ -14,7 +14,6 @@
 
 ---@class UguiEnvironment
 ---@field public mouse_position { x: number, y: number } The mouse position.
----@field public is_primary_down boolean? Whether the primary mouse button is being pressed.
 ---@field public key_events KeyEventArgs[] The key events that happened since the last frame.
 ---@field public mouse_events MouseEventArgs[] The mouse events that happened since the last frame.
 ---@field public scale number? The global GUI scale. Defaults to 1.
@@ -163,10 +162,18 @@ ugui.begin_frame = function(environment)
         environment.window_size = {x = math.maxinteger, y = math.maxinteger}
     end
 
-    -- Compute scroll delta.
+    if not environment.mouse_events then
+        environment.mouse_events = {}
+    end
+
     local scroll_delta = {x = 0, y = 0}
     for i = 1, #environment.mouse_events, 1 do
         local e = environment.mouse_events[i]
+        if ugui.internal.is_primary_press(e) then
+            ugui.internal.is_primary_down = true
+        elseif e.button == 0 and e.pressed == false then
+            ugui.internal.is_primary_down = false
+        end
         if e.x_wheel ~= nil then
             scroll_delta.x = scroll_delta.x + ugui.internal.sign(e.x_wheel)
         end
@@ -177,10 +184,6 @@ ugui.begin_frame = function(environment)
 
     ---@diagnostic disable-next-line: inject-field
     environment._scroll_delta = scroll_delta
-
-    if not environment.mouse_events then
-        environment.mouse_events = {}
-    end
 
     -- Replace paste operations with synthetic type events.
     local clipboard_text

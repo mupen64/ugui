@@ -45,14 +45,14 @@ function begin_frame()
     local mup_input = input.get()
     local mouse_x = mup_input.xmouse
     local mouse_y = mup_input.ymouse
-    local lmb_down = mup_input.leftclick
+
     ugui.begin_frame({
         time = type(love) == 'table' and love.timer.getTime() or os.clock(),
         mouse_position = {
             x = mouse_x,
             y = mouse_y,
         },
-        is_primary_down = lmb_down,
+
         key_events = key_events,
         mouse_events = mouse_events,
         window_size = {

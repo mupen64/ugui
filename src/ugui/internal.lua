@@ -84,6 +84,9 @@ ugui.internal = {
     control_draw_times = {},
 
 
+    ---Whether the primary mouse button is held, maintained from mouse events.
+    is_primary_down = false,
+
     ---@type UguiEnvironment
     ---The environment for the current frame.
     environment = nil,
@@ -214,18 +217,31 @@ ugui.internal = {
         }
     end,
 
+    ---@param event MouseEventArgs
+    ---@return boolean
+    is_primary_press = function(event)
+        return event.button == 0 and (event.pressed == true
+            or (event.pressed == nil and (event.double_click == true or event.triple_click == true)))
+    end,
+
     ---@return boolean # Whether LMB was just pressed.
     is_mouse_just_down = function()
-        local value = ugui.internal.environment.is_primary_down and
-            not ugui.internal.previous_environment.is_primary_down
-        return value and true or false
+        for _, event in ipairs(ugui.internal.environment.mouse_events) do
+            if ugui.internal.is_primary_press(event) then
+                return true
+            end
+        end
+        return false
     end,
 
     ---@return boolean # Whether LMB was just released.
     is_mouse_just_up = function()
-        local value = not ugui.internal.environment.is_primary_down and
-            ugui.internal.previous_environment.is_primary_down
-        return value and true or false
+        for _, event in ipairs(ugui.internal.environment.mouse_events) do
+            if event.button == 0 and event.pressed == false then
+                return true
+            end
+        end
+        return false
     end,
 
     ---@return boolean # Whether the mouse wheel was just moved up.
@@ -533,7 +549,7 @@ ugui.internal = {
         end
 
         -- Clear the mouse captured control if we released the mouse
-        if not ugui.internal.environment.is_primary_down then
+        if not ugui.internal.is_primary_down then
             mouse_captured_control = nil
         end
 
