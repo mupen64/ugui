@@ -110,7 +110,6 @@ local UID = UIDProvider.allocate_once('OverlappingControlsDemoTabsV27', function
         ControlHeaderLeftPanel = enum_next(),
         ControlHeaderRightPanel = enum_next(),
         ControlViewport = enum_next(),
-        ControlScrollbar = enum_next(),
         ControlCoreBackButton = enum_next(),
         ControlCoreFrontButton = enum_next(),
         ControlCoreOverlapSwap = enum_next(),
@@ -324,7 +323,6 @@ local state = {
     transform = {tx = 0, ty = 0, cx = 90, cy = 45, sx = 1, sy = 1, r = 90, g = 165, b = 235, a = 210},
     transform_clicks = 0,
     selected_tab = 1,
-    scroll = {},
     checked = true,
     text = {'Hello world', 'Centered text', 'Right-aligned text'},
     colorful_text = 'Hello World!',
@@ -1974,41 +1972,17 @@ local function draw_content(window_width, window_height)
     local viewport_x = (window_width - content_width) / 2
     local viewport_y = 82
     local viewport_height = math.max(100, window_height - viewport_y - 16)
-    local total_height = 14
-    for i = 1, #cards do
-        total_height = total_height + cards[i].height + 12
-    end
-    local scroll_max = math.max(0, total_height - viewport_height)
-    local scroll = state.scroll[state.selected_tab] or 0
-
-    local mouse = ugui.internal.environment.mouse_position
-    if scroll_max > 0 and ugui.internal.point_in_rect(mouse, {
-            x = viewport_x, y = viewport_y, width = viewport_width, height = viewport_height,
-        }) then
-        scroll = ugui.internal.clamp(scroll + ugui.internal.environment._scroll_delta.y * -0.06, 0, 1)
-    end
-    if scroll_max > 0 then
-        scroll = ugui.scrollbar({
-            uid = UID.ControlScrollbar,
-            rectangle = {x = viewport_x + viewport_width + 7, y = viewport_y, width = 14, height = viewport_height},
-            value = scroll,
-            ratio = viewport_height / total_height,
-        })
-    else
-        scroll = 0
-    end
-    state.scroll[state.selected_tab] = scroll
 
     ugui.panel({
         uid = UID.ControlViewport,
-        rectangle = {x = viewport_x, y = viewport_y, width = viewport_width, height = viewport_height},
+        rectangle = {x = viewport_x, y = viewport_y, width = content_width, height = viewport_height},
         fill = {r = 246, g = 247, b = 250},
         stroke = {r = 222, g = 225, b = 231},
         x_overflow = ugui.overflow.clip,
-        y_overflow = ugui.overflow.clip,
+        y_overflow = ugui.overflow.scroll,
         hittestable = false,
     }, function()
-        local y = 14 - scroll * scroll_max
+        local y = 14
         for i = 1, #cards do
             local card = cards[i]
             make_card(card.uid, {x = 0, y = y, width = viewport_width - 4, height = card.height},
