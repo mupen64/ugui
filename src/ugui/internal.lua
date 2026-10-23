@@ -19,6 +19,7 @@
 ---@field public scroll_y number? Vertical content offset in pixels.
 ---@field public overflow_range_x number? Horizontal scroll range in pixels.
 ---@field public overflow_range_y number? Vertical scroll range in pixels.
+---@field public overflow_wheel_y_consumed boolean? Whether this node used the current frame's vertical wheel input.
 ---@field public overflow_viewport {width: number, height: number}? Content viewport excluding scrollbars.
 
 ---@class _UguiInternalSceneRoot
@@ -110,6 +111,9 @@ ugui.internal = {
     ---@type UguiResolvedUID?
     ---The control that is being hovered over.
     hovered_control = nil,
+
+    ---@type UguiResolvedUID?
+    wheel_hovered_control = nil,
 
     ---@type UguiResolvedUID?
     ---The control that is currently capturing mouse inputs.
@@ -456,10 +460,18 @@ ugui.internal = {
 
         local prev_hovered_control = ugui.internal.hovered_control
         ugui.internal.hovered_control = nil
+        ugui.internal.wheel_hovered_control = nil
 
         ugui.internal.foreach_scene_node(function(entry)
             local control = entry.control
             local effective_hittestable = control.hittestable ~= false
+
+            local wheel_hittestable = effective_hittestable
+                or (entry.overflow_range_x or 0) > 0 or (entry.overflow_range_y or 0) > 0
+            if ugui.internal.wheel_hovered_control == nil and wheel_hittestable
+                and ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
+                ugui.internal.wheel_hovered_control = control._uid
+            end
 
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
@@ -528,6 +540,7 @@ ugui.internal = {
         -- If we have a captured control, the hovered control must be locked to that as well.
         if mouse_captured_control ~= nil then
             ugui.internal.hovered_control = mouse_captured_control.control._uid
+            ugui.internal.wheel_hovered_control = mouse_captured_control.control._uid
         end
 
         -- If the clicked control is disabled, we clear it now at the end of input processing, effectively "swallowing" the click.

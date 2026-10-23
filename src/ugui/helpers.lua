@@ -663,7 +663,7 @@ ugui.internal.layout_overflow = function(node)
     node.overflow_range_x = show_x and range_x or 0
     node.overflow_range_y = show_y and range_y or 0
     -- Route each wheel axis to the nearest ancestor that can scroll that axis.
-    local hovered_uid = ugui.internal.hovered_control
+    local hovered_uid = ugui.internal.wheel_hovered_control
     local hovered = ugui.internal.find_node(hovered_uid)
     if hovered_uid == ugui.internal.child_uid(control, -1)
         or hovered_uid == ugui.internal.child_uid(control, -2) then
@@ -687,7 +687,9 @@ ugui.internal.layout_overflow = function(node)
                 end
                 if show_y and range_y > 0 then
                     local step = node.type == 'listbox' and 1 / math.max(1, #control.items) or 30 / range_y
-                    data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y - dy * step, 0, 1)
+                    local previous_scroll_y = data.ugui_scroll_y
+                    data.ugui_scroll_y = ugui.internal.clamp(previous_scroll_y - dy * step, 0, 1)
+                    node.overflow_wheel_y_consumed = data.ugui_scroll_y ~= previous_scroll_y
                 end
             end
             break
@@ -695,7 +697,7 @@ ugui.internal.layout_overflow = function(node)
         if (hovered.overflow_range_x or 0) > 0 then
             dx = 0
         end
-        if (hovered.overflow_range_y or 0) > 0 then
+        if hovered.overflow_wheel_y_consumed then
             dy = 0
         end
         hovered = hovered.parent

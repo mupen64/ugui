@@ -1,5 +1,9 @@
 # [Unreleased]
 
+### ✨ Features
+
+- Added support for wheel scrolling in scroll-overflowing containers
+
 ### 🐞 Bugfixes
 
 - Fixed visual states being lost during transitions.
