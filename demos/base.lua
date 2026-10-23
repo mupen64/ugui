@@ -52,7 +52,6 @@ function begin_frame()
             x = mouse_x,
             y = mouse_y,
         },
-        wheel = mouse_wheel,
         is_primary_down = lmb_down,
         key_events = key_events,
         mouse_events = mouse_events,
@@ -62,7 +61,6 @@ function begin_frame()
         },
         shift = mup_input.shift,
     })
-    mouse_wheel = 0
 end
 
 function end_frame()
@@ -70,17 +68,6 @@ function end_frame()
     key_events = {}
     mouse_events = {}
 end
-
-emu.atwindowmessage(function(_, msg_id, wparam, _)
-    if msg_id == 522 then
-        local scroll = math.floor(wparam / 65536)
-        if scroll == 120 then
-            mouse_wheel = 1
-        elseif scroll == 65416 then
-            mouse_wheel = -1
-        end
-    end
-end)
 
 emu.atkey(function(args)
     key_events[#key_events + 1] = args

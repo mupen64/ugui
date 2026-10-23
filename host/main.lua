@@ -333,7 +333,6 @@ local function install_api()
                 callbacks.mouse[#callbacks.mouse + 1] = callback
             end
         end,
-        atwindowmessage = function() end,
         console = print,
         statusbar = function(message) set_host_title('ugui - ' .. tostring(message)) end,
         getversion = function() return 'Love2D standalone host' end,

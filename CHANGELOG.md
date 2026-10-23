@@ -10,6 +10,10 @@
 
 All ugui types now use the `Ugui` prefix (e.g., `UguiToggleButton` instead of `ToggleButton`).
 
+#### `UguiEnvironment.wheel` removed
+
+The deprecated `UguiEnvironment.wheel` has now been wholly removed. Supply `mouse_events` instead; users will get a better scrolling experience and you don't have to register atwindowmessage :)
+
 # 6.1.0
 
 ### ✨ Features
