@@ -236,6 +236,12 @@ ugui.begin_frame = function(environment)
     ugui.internal.scene_node_order = 0
 end
 
+--- Whether the primary mouse button is currently held, maintained from the `mouse_events` given to `begin_frame()`.
+---@return boolean # Whether the primary mouse button is held.
+ugui.is_primary_down = function()
+    return ugui.internal.is_primary_down
+end
+
 --- Ends the current frame.
 ugui.end_frame = function()
     if not ugui.internal.frame_in_progress then
