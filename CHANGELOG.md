@@ -5,7 +5,7 @@ This is a development version of ugui.
 ### ✨ Features
 
 - Added `scoped` parameter to transitions
-- Added `ugui.is_primary_down()`: whether the primary mouse button is held, maintained from the `mouse_events` given to `begin_frame()`
+- Added `ugui.is_primary_down()`.
 
 ### ⛔ Breaking changes
 
