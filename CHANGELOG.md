@@ -1,7 +1,5 @@
 # 7.0.1
 
-This is a development version of ugui.
-
 ### ✨ Features
 
 - Added `scoped` parameter to transitions
