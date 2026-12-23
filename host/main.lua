@@ -44,6 +44,7 @@ local amalgamation_sources = {
 local hot_reload_poll_interval = 0.5
 local hot_reload_stable_polls = 3
 local PainterHost = dofile(source_dir .. '/painter.lua')
+local profile = dofile(source_dir .. '/profile.lua')
 local callbacks = {paint = {}, key = {}, mouse = {}}
 local callback_error = false
 local reload_files
@@ -205,10 +206,11 @@ local function report_callback_error(err)
     callback_error = true
     print('Demo callback failed: ' .. tostring(err))
     set_host_title('ugui standalone host - callback failed')
+    if profile then love.event.quit(1) end
 end
 
 local function invoke(list, ...)
-    if callback_error then return end
+    if callback_error or (profile and list ~= callbacks.paint) then return end
     local args = {...}
     local ok, err = xpcall(function()
         for i = 1, #list do list[i](unpack(args)) end
@@ -237,6 +239,7 @@ local function key_args(key, pressed, repeated)
 end
 
 local function input_snapshot()
+    if profile then return {xmouse = -1, ymouse = -1} end
     local input = {xmouse = math.floor(mouse_x), ymouse = math.floor(mouse_y), ywmouse = 0}
     input.leftclick = love.mouse.isDown(1)
     input.middleclick = love.mouse.isDown(3)
@@ -370,7 +373,8 @@ local function install_api()
         console = print,
         statusbar = function(message) set_host_title('ugui - ' .. tostring(message)) end,
         getversion = function() return 'Love2D standalone host' end,
-        get_gc_time = start_gc_timer(),
+        get_gc_time = not profile and start_gc_timer() or nil,
+        profile_demo_tabs = profile and profile.select_tab,
     }
     input = {
         get = input_snapshot,
@@ -402,19 +406,30 @@ local hot_reload_poll_elapsed = 0
 
 function love.load()
     set_host_title('ugui standalone host')
-    love.window.setMode(current_window.width, current_window.height, {resizable = true, minwidth = 640, minheight = 480, vsync = 1, stencil = 8})
+    love.window.setMode(current_window.width, current_window.height, {
+        resizable = not profile, minwidth = 640, minheight = 480, vsync = profile and 0 or 1, stencil = 8,
+    })
     love.graphics.setLineStyle('smooth')
     install_api()
 
-    local built = rebuild_amalgamations()
+    local built = profile or rebuild_amalgamations()
     local snapshot = read_hot_reload_snapshot()
     if built and snapshot and snapshot.graphics and snapshot.ugui then
         hot_reload_snapshot = snapshot
-        if not reload_demo(snapshot) then hot_reload_failed_snapshot = snapshot end
+        if reload_demo(snapshot) then
+            if profile then
+                local ok, err = pcall(profile.start)
+                if not ok then report_callback_error(err) end
+            end
+        else
+            hot_reload_failed_snapshot = snapshot
+            if profile then love.event.quit(1) end
+        end
     else
         hot_reload_failed_snapshot = snapshot
         print('Host startup failed: could not build or read demo files; waiting for changes.')
         set_host_title('ugui standalone host - reload failed')
+        if profile then love.event.quit(1) end
     end
 end
 
@@ -486,6 +501,10 @@ local function poll_hot_reload()
 end
 
 function love.update(dt)
+    if profile then
+        profile.update()
+        return
+    end
     mouse_x, mouse_y = love.mouse.getPosition()
     current_window.width, current_window.height = love.graphics.getDimensions()
 
@@ -497,7 +516,7 @@ function love.update(dt)
 end
 
 function love.focus(focused)
-    if focused then
+    if focused and not profile then
         hot_reload_poll_elapsed = 0
         poll_hot_reload()
     end

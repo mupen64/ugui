@@ -12,6 +12,7 @@ local tab_names = {
     'core', 'stress', 'button', 'toggle_button', 'textbox', 'joystick', 'listbox', 'scrollbar',
     'combobox', 'carrousel_button', 'panel', 'numberbox', 'label', 'spinner', 'tabcontrol', 'window',
 }
+local profile_tab = emu.profile_demo_tabs and emu.profile_demo_tabs(tab_names)
 
 local tab_uid_names = {
     'TabCore', 'TabStress', 'TabButton', 'TabToggleButton', 'TabTextbox', 'TabJoystick',
@@ -322,7 +323,7 @@ local state = {
     },
     transform = {tx = 0, ty = 0, cx = 90, cy = 45, sx = 1, sy = 1, r = 90, g = 165, b = 235, a = 210},
     transform_clicks = 0,
-    selected_tab = 1,
+    selected_tab = profile_tab or 1,
     checked = true,
     text = {'Hello world', 'Centered text', 'Right-aligned text'},
     colorful_text = 'Hello World!',

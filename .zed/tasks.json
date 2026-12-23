@@ -12,7 +12,12 @@
     "label": "run host",
     "reveal": "no_focus",
     "save": "all",
-    "command": "love host",
+    "command": "love host"
   },
-
+  {
+    "label": "profile host (all tabs)",
+    "reveal": "no_focus",
+    "save": "all",
+    "command": "python profile_host.py"
+  }
 ]
