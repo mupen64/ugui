@@ -500,6 +500,7 @@ ugui.end_frame = function()
 
 
     ugui.internal.save_transition_scene()
+    ugui.internal.release_scene_nodes()
     ugui.internal.scene_root.children = {}
     ugui.internal.scene_root.sorted_children = nil
     ugui.internal.scene_nodes_by_uid = {}

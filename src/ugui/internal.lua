@@ -30,6 +30,9 @@
 ---@field public type string The type last used with this resolved UguiUID.
 ---@field public frame integer The most recent frame in which this resolved UguiUID was placed.
 
+---@type _UguiInternalSceneNode[]
+local scene_node_pool = {}
+
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
     return {n = select('#', ...), ...}
@@ -48,6 +51,23 @@ ugui.internal = {
 
     ---@type integer
     scene_node_order = 0,
+
+    ---Releases live scene nodes after transition snapshots have been saved.
+    release_scene_nodes = function()
+        for i = 1, ugui.internal.scene_node_order do
+            local node = scene_node_pool[i]
+            local children = node.children
+            for j = #children, 1, -1 do
+                children[j] = nil
+            end
+            node.control, node.parent, node.sorted_children = nil, nil, nil
+            if node.overflow_viewport then
+                node.overflow_viewport = nil
+                node.overflow_range_x, node.overflow_range_y = nil, nil
+                node.overflow_wheel_y_consumed = nil
+            end
+        end
+    end,
 
     ---@type Painter
     painter = nil,
@@ -645,25 +665,23 @@ local control_impl = function(control, control_type, fn, initialize_data)
         error('UguiUID -1 is reserved for the global context menu.', 2)
     end
 
-    local get_return_value = control.get_return_value or ugui.internal.default_get_return_value
+    local get_return_value = control.get_return_value
 
     local execution_start = ugui.DEBUG and os.clock()
-    local return_value
-    local render_rect = ugui.internal.compute_render_rect(control)
-    control._render_rect = render_rect
+    control._render_rect = ugui.internal.compute_render_rect(control)
     ugui.internal.prepare_transition(control)
-    local revert_styler_mixin = ugui.internal.apply_styler_mixin(control)
-
-    local is_new_control = ugui.internal.control_data[control._uid] == nil
-    if is_new_control then
-        ugui.internal.control_data[control._uid] = {
-            signal_change = ugui.signal_change_states.none,
-        }
-    end
+    local revert_styler_mixin = control.styler_mixin and ugui.internal.apply_styler_mixin(control)
 
     local control_data = ugui.internal.control_data[control._uid]
-    if is_new_control and initialize_data then
-        initialize_data(control, control_data)
+    local is_new_control = control_data == nil
+    if is_new_control then
+        control_data = {
+            signal_change = ugui.signal_change_states.none,
+        }
+        ugui.internal.control_data[control._uid] = control_data
+        if initialize_data then
+            initialize_data(control, control_data)
+        end
     end
 
     if control_type == 'listbox' then
@@ -671,8 +689,8 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     -- Run the control callback once to stabilize the return value for the first state.
-    if is_new_control then
-        return_value = get_return_value(control, control_data)
+    if is_new_control and get_return_value then
+        get_return_value(control, control_data)
     end
 
     local stored_control_type = ugui.internal.control_types[control._uid]
@@ -688,33 +706,41 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     -- Run the control callback immediately so callers receive an up-to-date value instead of the previous frame's result.
-    return_value = get_return_value(control, control_data)
+    local return_value = (get_return_value or ugui.internal.default_get_return_value)(control, control_data)
 
     if execution_start then
         ugui.internal.record_control_execution_time(control._uid, execution_start)
     end
 
-    ugui.internal.scene_node_order = ugui.internal.scene_node_order + 1
     local parent_node = ugui.internal.current_parent or ugui.internal.scene_root
     local x_mode, y_mode = ugui.internal.get_overflow_modes(control, control_type)
-    local scene_node = {
-        control = control,
-        type = control_type,
-        parent = parent_node,
-        children = {},
-        scroll_x = x_mode == ugui.overflow.scroll and (control_data.overflow_scroll_x or 0) or 0,
-        scroll_y = y_mode == ugui.overflow.scroll and (control_data.overflow_scroll_y or 0) or 0,
-        order = ugui.internal.scene_node_order,
-        is_enabled = control.is_enabled ~= false
-            and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false),
-    }
+    local scroll_x = x_mode == ugui.overflow.scroll and (control_data.overflow_scroll_x or 0) or 0
+    local scroll_y = y_mode == ugui.overflow.scroll and (control_data.overflow_scroll_y or 0) or 0
+    local is_enabled = control.is_enabled ~= false
+        and (parent_node == ugui.internal.scene_root or parent_node.is_enabled ~= false)
+
+    local order = ugui.internal.scene_node_order + 1
+    local scene_node = scene_node_pool[order]
+    if not scene_node then
+        scene_node = {order = order, children = {}}
+        scene_node_pool[order] = scene_node
+    end
+    scene_node.control = control
+    scene_node.type = control_type
+    scene_node.parent = parent_node
+    scene_node.scroll_x = scroll_x
+    scene_node.scroll_y = scroll_y
+    scene_node.is_enabled = is_enabled
+
+    ugui.internal.scene_node_order = order
     parent_node.children[#parent_node.children + 1] = scene_node
     parent_node.sorted_children = nil
     ugui.internal.scene_nodes_by_uid[control._uid] = scene_node
-    ugui.internal.control_types[control._uid] = {
-        type = control_type,
-        frame = ugui.internal.frame_index,
-    }
+    if stored_control_type then
+        stored_control_type.frame = ugui.internal.frame_index
+    else
+        ugui.internal.control_types[control._uid] = {type = control_type, frame = ugui.internal.frame_index}
+    end
 
     if fn then
         local previous_parent = ugui.internal.current_parent
@@ -722,12 +748,19 @@ local control_impl = function(control, control_type, fn, initialize_data)
         local ok, error_message = pcall(fn)
         ugui.internal.current_parent = previous_parent
         if not ok then
-            revert_styler_mixin()
+            if revert_styler_mixin then
+                revert_styler_mixin()
+            end
             error(error_message, 0)
         end
+
+        -- The callback can change the parent's overflow modes.
+        x_mode, y_mode = ugui.internal.get_overflow_modes(control, control_type)
     end
 
-    ugui.internal.layout_overflow(scene_node)
+    if x_mode == ugui.overflow.scroll or y_mode == ugui.overflow.scroll then
+        ugui.internal.layout_overflow(scene_node, x_mode, y_mode)
+    end
 
     local context_menu_state = ugui.internal.context_menu_state
     if control._uid ~= ugui.internal.context_menu_uid and context_menu_state
@@ -752,7 +785,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
             ugui.internal.context_menu_placing = false
             ugui.internal.current_parent = previous_parent
             if not ok then
-                revert_styler_mixin()
+                if revert_styler_mixin then
+                    revert_styler_mixin()
+                end
                 error(menu_result, 0)
             end
 
@@ -763,7 +798,9 @@ local control_impl = function(control, control_type, fn, initialize_data)
         end
     end
 
-    revert_styler_mixin()
+    if revert_styler_mixin then
+        revert_styler_mixin()
+    end
 
     return return_value
 end

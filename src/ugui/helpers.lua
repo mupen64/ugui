@@ -635,12 +635,8 @@ end
 
 ---Finalizes a control's viewport and places its reserved scrollbar children.
 ---@param node _UguiInternalSceneNode
-ugui.internal.layout_overflow = function(node)
+ugui.internal.layout_overflow = function(node, x_mode, y_mode)
     local control = node.control
-    local x_mode, y_mode = ugui.internal.get_overflow_modes(control, node.type)
-    if x_mode ~= ugui.overflow.scroll and y_mode ~= ugui.overflow.scroll then
-        return
-    end
     local data = ugui.internal.control_data[control._uid]
     local layout = node.type == 'listbox' and data.ugui_overflow_layout
     if not layout or layout.uses_child_sizes then
@@ -811,33 +807,25 @@ ugui.internal.hittest_node = function(point, node)
 end
 
 
-local function render_rectangle_from_parent(rectangle, parent_rectangle)
-    return {
-        x = parent_rectangle.x + rectangle.x,
-        y = parent_rectangle.y + rectangle.y,
-        width = rectangle.width,
-        height = rectangle.height,
-    }
-end
-
-local function get_parent_render_rectangle(parent)
-    if parent == nil or parent == ugui.internal.scene_root then
-        return {x = 0, y = 0, width = 0, height = 0}
+local function render_rectangle_from_parent(control, parent)
+    local rectangle = control.rectangle
+    local x, y = rectangle.x, rectangle.y
+    if parent and parent ~= ugui.internal.scene_root then
+        local parent_rectangle = assert(parent.control._render_rect)
+        x, y = parent_rectangle.x + x, parent_rectangle.y + y
+        if not control._overflow_scrollbar then
+            x = x - (parent.scroll_x or 0)
+            y = y - (parent.scroll_y or 0)
+        end
     end
-    return assert(parent.control._render_rect)
+    return {x = x, y = y, width = rectangle.width, height = rectangle.height}
 end
 
 ---Computes a control's absolute rectangle using its current parent.
 ---@param control UguiControl
 ---@return UguiRect
 ugui.internal.compute_render_rect = function(control)
-    local parent = ugui.internal.current_parent
-    local rect = render_rectangle_from_parent(control.rectangle, get_parent_render_rectangle(parent))
-    if parent and parent ~= ugui.internal.scene_root and not control._overflow_scrollbar then
-        rect.x = rect.x - (parent.scroll_x or 0)
-        rect.y = rect.y - (parent.scroll_y or 0)
-    end
-    return rect
+    return render_rectangle_from_parent(control, ugui.internal.current_parent)
 end
 
 
@@ -860,23 +848,15 @@ ugui.internal.update_render_rect = function(control)
         return
     end
 
-    local function update_node(current_node, parent_rectangle)
+    local function update_node(current_node)
         local current_control = current_node.control
-        local render_rect = render_rectangle_from_parent(
-            current_control.rectangle,
-            parent_rectangle
-        )
-        if current_node.parent ~= ugui.internal.scene_root and not current_control._overflow_scrollbar then
-            render_rect.x = render_rect.x - (current_node.parent.scroll_x or 0)
-            render_rect.y = render_rect.y - (current_node.parent.scroll_y or 0)
-        end
-        current_control._render_rect = render_rect
+        current_control._render_rect = render_rectangle_from_parent(current_control, current_node.parent)
         for i = 1, #current_node.children do
-            update_node(current_node.children[i], render_rect)
+            update_node(current_node.children[i])
         end
     end
 
-    update_node(node, get_parent_render_rectangle(node.parent))
+    update_node(node)
 end
 
 
