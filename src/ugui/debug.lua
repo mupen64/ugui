@@ -67,7 +67,7 @@ ugui.internal.get_debug_overlay_layout = function()
     local debug_font_size = ugui.standard_styler.params.font_size + 2
     local available_width = math.max(1, window_size.x - 16)
     local desired_radius = math.max(1, math.min(48, (available_width - 40) / 2))
-    local panel_width = math.min(available_width, math.max(256, desired_radius * 2 + 40))
+    local panel_width = math.min(available_width, math.max(256, desired_radius * 2 + 40) * 1.5)
     local radius = math.max(1, math.min(48, (panel_width - 40) / 2))
     local panel_y = 8
     local panel_x = math.max(0, window_size.x - panel_width - 8)
@@ -144,8 +144,16 @@ ugui.internal.add_debug_overlay_controls = function()
                 and 'Frame: waiting for samples'
                 or string.format('Frame: %.2f ms | %.1f FPS', average_frame_time * 1000,
                     average_frame_time > 0 and 1 / average_frame_time or 0)
+            local gc_text
+            if emu.get_gc_time and #ugui.internal.frame_times > 0 then
+                local gc_time, host_fps = emu.get_gc_time()
+                if gc_time and host_fps and host_fps > 0 then
+                    gc_text = string.format(' | GC: ~%.2f ms/frame', gc_time * 1000 / host_fps)
+                    frame_text = frame_text .. gc_text
+                end
+            end
             local scale_text = string.format('Scale: %.0f%% | Ctrl+Up/Down', ugui.internal.scale * 100)
-            local function add_status_label(uid, text, y)
+            local function add_status_label(uid, text, y, fit)
                 ugui.label({
                     uid = uid,
                     rectangle = {x = 12, y = y, width = layout.panel_width - 24, height = 18},
@@ -155,10 +163,11 @@ ugui.internal.add_debug_overlay_controls = function()
                     align_x = ugui.alignment.start,
                     align_y = ugui.alignment.center,
                     plaintext = true,
+                    fit = fit,
                     z_index = 1,
                 })
             end
-            add_status_label(uids.frame, frame_text, 30)
+            add_status_label(uids.frame, frame_text, 30, gc_text ~= nil)
             add_status_label(uids.scale, scale_text, 48)
 
             local timing_view = ugui.internal.debug_timing_view

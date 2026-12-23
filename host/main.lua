@@ -291,6 +291,40 @@ local function load_compat_file(path)
     return chunk()
 end
 
+local function start_gc_timer()
+    local available, profile = pcall(require, 'jit.profile')
+    if not available then return nil end
+
+    local sample_interval_ms = 1
+    local bucket_duration = 0.05
+    local bucket_count = 20
+    local bucket_ticks, bucket_samples = {}, {}
+    local get_time = love.timer.getTime
+
+    local started = pcall(profile.start, 'i' .. sample_interval_ms, function(_, samples, state)
+        if state ~= 'G' then return end
+        local tick = math.floor(get_time() / bucket_duration)
+        local index = tick % bucket_count + 1
+        if bucket_ticks[index] == tick then
+            bucket_samples[index] = bucket_samples[index] + samples
+        else
+            bucket_ticks[index], bucket_samples[index] = tick, samples
+        end
+    end)
+    if not started then return nil end
+
+    return function()
+        local oldest_tick = math.floor(get_time() / bucket_duration) - bucket_count + 1
+        local samples = 0
+        for i = 1, bucket_count do
+            if bucket_ticks[i] and bucket_ticks[i] >= oldest_tick then
+                samples = samples + bucket_samples[i]
+            end
+        end
+        return samples * sample_interval_ms / 1000, love.timer.getFPS()
+    end
+end
+
 local function install_api()
     if not math.mininteger then math.mininteger = -9007199254740991 end
     if not math.maxinteger then math.maxinteger = 9007199254740991 end
@@ -336,6 +370,7 @@ local function install_api()
         console = print,
         statusbar = function(message) set_host_title('ugui - ' .. tostring(message)) end,
         getversion = function() return 'Love2D standalone host' end,
+        get_gc_time = start_gc_timer(),
     }
     input = {
         get = input_snapshot,
