@@ -12,18 +12,14 @@ local button_label_uid<const> = -3
 
 ---@param control UguiButton
 ---@param data any
----@return UguiControlReturnValue
+---@return boolean
+---@return UguiMeta
 local function button_get_return_value(control, data)
     local pressed = ugui.internal.clicked_control == control._uid
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
 
-    return {
-        primary = pressed,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
+    return pressed, {signal_change = data.signal_change}
 end
 
 
@@ -40,7 +36,7 @@ ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control.draw = control.draw or button_draw
     control.get_return_value = control.get_return_value or button_get_return_value
-    local result = ugui.internal.control(control, 'button', function()
+    return ugui.internal.control(control, 'button', function()
         local visual_state = ugui.get_visual_state(control)
         ugui.label({
             uid = button_label_uid,
@@ -54,6 +50,4 @@ ugui.button = function(control, fn)
             fn()
         end
     end)
-
-    return result.primary, result.meta
 end

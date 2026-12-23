@@ -22,13 +22,11 @@ end
 
 ---@param control UguiSpinner
 ---@param data any
----@return UguiControlReturnValue
+---@return number
+---@return UguiMeta
 local function spinner_get_return_value(control, data)
     data.value = control.value or 0
-    return {
-        primary = data.value,
-        meta = {signal_change = data.signal_change},
-    }
+    return data.value, {signal_change = data.signal_change}
 end
 
 
@@ -70,7 +68,7 @@ ugui.spinner = function(control, fn)
     local button_size<const> = ugui.standard_styler.params.spinner.button_size
     local data
     local value
-    local result = ugui.internal.control(control, 'spinner', function()
+    local _, meta = ugui.internal.control(control, 'spinner', function()
         data = ugui.internal.control_data[control._uid]
         value = data.value
 
@@ -183,8 +181,7 @@ ugui.spinner = function(control, fn)
     value = clamp_value(value)
     data.value = value
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= value)
-    result.primary = value
-    result.meta.signal_change = data.signal_change
+    meta.signal_change = data.signal_change
 
-    return result.primary, result.meta
+    return value, meta
 end

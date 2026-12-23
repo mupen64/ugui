@@ -51,6 +51,5 @@ ugui.label = function(control, fn)
     end
     control.draw = control.draw or label_draw
 
-    local result = ugui.internal.control(control, 'label', fn)
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'label', fn)
 end

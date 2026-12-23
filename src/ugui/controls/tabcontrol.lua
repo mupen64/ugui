@@ -23,13 +23,11 @@ end
 
 ---@param control UguiTabControl
 ---@param data any
----@return UguiControlReturnValue
+---@return integer
+---@return UguiMeta
 local function tabcontrol_get_return_value(control, data)
     data.selected_index = control.selected_index
-    return {
-        primary = data.selected_index,
-        meta = {signal_change = data.signal_change},
-    }
+    return data.selected_index, {signal_change = data.signal_change}
 end
 
 

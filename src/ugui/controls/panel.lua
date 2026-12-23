@@ -16,6 +16,5 @@ ugui.panel = function(control, fn)
         control.hittestable = false
     end
 
-    local result = ugui.internal.control(control, 'panel', fn)
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'panel', fn)
 end

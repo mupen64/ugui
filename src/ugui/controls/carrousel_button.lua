@@ -16,7 +16,8 @@ local carrousel_button_label_right_uid<const> = -5
 
 ---@param control UguiCarrouselButton
 ---@param data any
----@return UguiControlReturnValue
+---@return integer
+---@return UguiMeta
 local function carrousel_button_get_return_value(control, data)
     data.selected_index = control.selected_index
     local rectangle = control._render_rect
@@ -44,12 +45,7 @@ local function carrousel_button_get_return_value(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         selected_index ~= control.selected_index)
 
-    return {
-        primary = selected_index,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
+    return selected_index, {signal_change = data.signal_change}
 end
 
 
@@ -67,7 +63,7 @@ ugui.carrousel_button = function(control, fn)
     ugui.internal.assert(type(control.selected_index) == 'number', 'expected selected_index to be number')
     control.draw = control.draw or carrousel_button_draw
     control.get_return_value = control.get_return_value or carrousel_button_get_return_value
-    local result = ugui.internal.control(control, 'carrousel_button', function()
+    return ugui.internal.control(control, 'carrousel_button', function()
         local visual_state = ugui.get_visual_state(control)
         local color = ugui.standard_styler.params.button.text[visual_state]
         local icon_size = ugui.standard_styler.params.icon_size
@@ -117,7 +113,4 @@ ugui.carrousel_button = function(control, fn)
             fn()
         end
     end)
-    ---@cast result UguiControlReturnValue
-
-    return result.primary, result.meta
 end

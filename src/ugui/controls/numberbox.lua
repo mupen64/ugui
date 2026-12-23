@@ -18,7 +18,8 @@ end
 
 ---@param control UguiNumberBox
 ---@param data any
----@return UguiControlReturnValue
+---@return number
+---@return UguiMeta
 local function numberbox_get_return_value(control, data)
     local rectangle = control._render_rect
     local prev_value_negative = control.value < 0
@@ -122,10 +123,7 @@ local function numberbox_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-    return {
-        primary = data.value,
-        meta = {signal_change = data.signal_change},
-    }
+    return data.value, {signal_change = data.signal_change}
 end
 
 
@@ -212,7 +210,7 @@ ugui.numberbox = function(control, fn)
         'expected show_negative to be boolean or nil')
     control.draw = control.draw or numberbox_draw
     control.get_return_value = control.get_return_value or numberbox_get_return_value
-    local result = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
+    local _, meta = ugui.internal.control(control, 'numberbox', fn, initialize_numberbox_data)
     local data = ugui.internal.control_data[control._uid]
 
     if control.show_negative then
@@ -247,5 +245,5 @@ ugui.numberbox = function(control, fn)
         ugui.internal.update_render_rect(control)
     end
 
-    return math.floor(data.value), result.meta
+    return math.floor(data.value), meta
 end

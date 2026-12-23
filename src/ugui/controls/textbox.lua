@@ -80,7 +80,8 @@ end
 
 ---@param control UguiTextBox
 ---@param data any
----@return UguiControlReturnValue
+---@return string
+---@return UguiMeta
 local function textbox_get_return_value(control, data)
     local rectangle = control._render_rect
     data.text = control.text
@@ -121,10 +122,7 @@ local function textbox_get_return_value(control, data)
         not dragging and not keyboard_input then
         data.next_drag_scroll_time = nil
         data.signal_change = ugui.internal.process_signal_changes(data.signal_change, false)
-        return {
-            primary = data.text,
-            meta = {signal_change = data.signal_change},
-        }
+        return data.text, {signal_change = data.signal_change}
     end
 
     local text_style<const> = {
@@ -486,10 +484,7 @@ local function textbox_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.text ~= data.text)
 
-    return {
-        primary = data.text,
-        meta = {signal_change = data.signal_change},
-    }
+    return data.text, {signal_change = data.signal_change}
 end
 
 
@@ -519,6 +514,5 @@ ugui.textbox = function(control, fn)
         'expected history_size to be a non-negative integer or nil')
     control.draw = control.draw or textbox_draw
     control.get_return_value = control.get_return_value or textbox_get_return_value
-    local result<const> = ugui.internal.control(control, 'textbox', fn, initialize_textbox_data)
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'textbox', fn, initialize_textbox_data)
 end

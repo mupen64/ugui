@@ -44,7 +44,7 @@
 ---@field public context_menu_result UguiMenuResult? The result of this control's context menu, when it is dismissed or an item is selected.
 ---Additional information about a placed control.
 
----@alias UguiControlReturnValue { primary: any, meta: UguiMeta }
+---@alias UguiGetReturnValue fun(control: UguiControl, data: any): any, UguiMeta
 
 
 ---@enum UguiVisualState

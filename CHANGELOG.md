@@ -2,6 +2,12 @@
 
 This is a development version of ugui.
 
+### ⛔ Breaking changes
+
+#### Custom control callbacks return two values
+
+Replace `return {primary = value, meta = metadata}` with `return value, metadata` in custom `UguiControl.get_return_value` callbacks. The second value is a `UguiMeta` table.
+
 # 7.0.1
 
 ### ✨ Features

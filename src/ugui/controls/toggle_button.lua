@@ -12,7 +12,8 @@ local toggle_button_label_uid<const> = -3
 
 ---@param control UguiToggleButton
 ---@param data any
----@return UguiControlReturnValue
+---@return boolean
+---@return UguiMeta
 local function toggle_button_get_return_value(control, data)
     data.is_checked = control.is_checked
 
@@ -24,12 +25,7 @@ local function toggle_button_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, pressed)
 
-    return {
-        primary = data.is_checked,
-        meta = {
-            signal_change = data.signal_change,
-        },
-    }
+    return data.is_checked, {signal_change = data.signal_change}
 end
 
 
@@ -50,7 +46,7 @@ ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control.draw = control.draw or toggle_button_draw
     control.get_return_value = control.get_return_value or toggle_button_get_return_value
-    local result = ugui.internal.control(control, 'toggle_button', function()
+    return ugui.internal.control(control, 'toggle_button', function()
         local visual_state = ugui.get_visual_state(control)
         if control.is_checked and control.is_enabled ~= false then
             visual_state = ugui.visual_states.active
@@ -68,7 +64,4 @@ ugui.toggle_button = function(control, fn)
             fn()
         end
     end)
-    ---@cast result UguiControlReturnValue
-
-    return result.primary, result.meta
 end

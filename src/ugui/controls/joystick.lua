@@ -13,7 +13,8 @@
 
 ---@param control UguiJoystick
 ---@param data any
----@return UguiControlReturnValue
+---@return UguiVector2
+---@return UguiMeta
 local function joystick_get_return_value(control, data)
     data.position = {x = control.position.x, y = control.position.y}
     local rectangle = control._render_rect
@@ -38,10 +39,7 @@ local function joystick_get_return_value(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.position.x ~= data.position.x or control.position.y ~= data.position.y)
 
-    return {
-        primary = data.position,
-        meta = {signal_change = data.signal_change},
-    }
+    return data.position, {signal_change = data.signal_change}
 end
 
 
@@ -73,6 +71,5 @@ ugui.joystick = function(control, fn)
         'expected y_snap to be nil or number')
     control.draw = control.draw or joystick_draw
     control.get_return_value = control.get_return_value or joystick_get_return_value
-    local result = ugui.internal.control(control, 'joystick', fn)
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'joystick', fn)
 end

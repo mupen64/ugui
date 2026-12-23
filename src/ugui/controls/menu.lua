@@ -108,7 +108,8 @@ end
 
 ---@param control UguiMenu
 ---@param data any
----@return UguiControlReturnValue
+---@return UguiMenuResult
+---@return UguiMeta
 local function menu_get_return_value(control, data)
     data.hovered_path = data.hovered_path or {}
     local result = {item = nil, dismissed = false}
@@ -174,10 +175,7 @@ local function menu_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         result.item ~= nil or result.dismissed)
-    return {
-        primary = result,
-        meta = {signal_change = data.signal_change},
-    }
+    return result, {signal_change = data.signal_change}
 end
 
 local menu_draw = function(control)
@@ -211,6 +209,5 @@ ugui.menu = function(control)
     rectangle.x = render_rect.x - parent_offset_x
     rectangle.y = render_rect.y - parent_offset_y
 
-    local result = ugui.internal.control(control, 'menu', nil, menu_init)
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'menu', nil, menu_init)
 end

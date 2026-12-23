@@ -151,7 +151,7 @@ ugui.window = function(control, fn)
     local buttons_width = vertical_titlebar and titlebar_size or button_size * button_count
     local buttons_height = vertical_titlebar and button_size * button_count or titlebar_size
 
-    local result = ugui.internal.control(control, 'window', function()
+    local _, meta = ugui.internal.control(control, 'window', function()
         ugui.panel({
             uid = window_titlebar_panel_uid,
             rectangle = titlebar_rectangle,
@@ -327,5 +327,5 @@ ugui.window = function(control, fn)
         minimized = minimized,
         maximized = maximized,
         closed = closed,
-    }, result.meta
+    }, meta
 end

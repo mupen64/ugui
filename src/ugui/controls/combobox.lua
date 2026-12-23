@@ -26,7 +26,8 @@ end
 
 ---@param control UguiComboBox
 ---@param data any
----@return UguiControlReturnValue
+---@return integer?
+---@return UguiMeta
 local function combobox_get_return_value(control, data)
     if not ugui.internal.is_control_enabled(control) then
         data.open = false
@@ -50,10 +51,7 @@ local function combobox_get_return_value(control, data)
         data.search_text = nil
     end
     data.was_open = data.open
-    return {
-        primary = selected_index,
-        meta = {signal_change = signal_change},
-    }
+    return selected_index, {signal_change = signal_change}
 end
 
 
@@ -83,7 +81,7 @@ ugui.combobox = function(control, fn)
 
     local button_size<const> = 30
     control.get_return_value = control.get_return_value or combobox_get_return_value
-    local result = ugui.internal.control(control, 'combobox', function()
+    local primary, meta = ugui.internal.control(control, 'combobox', function()
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control._uid]
         if data.open and control.is_enabled ~= false then
@@ -254,7 +252,7 @@ ugui.combobox = function(control, fn)
         end)
         ugui.internal.keyboard_captured_control = restore_keyboard_capture
         data.selected_index = selected_index
-        result.primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
+        primary = data.filtered_to_original and data.filtered_to_original[data.selected_index] or data.selected_index
 
         local enter_pressed = false
         -- allow confirming the selection with return when any of the owned controls captures keyboard input
@@ -279,20 +277,20 @@ ugui.combobox = function(control, fn)
             data.open = false
             data.search_text = nil
             data.filtered_to_original = nil
-            result.meta.signal_change = ugui.signal_change_states.ended
+            meta.signal_change = ugui.signal_change_states.ended
 
             -- discard the intermediate result when the user did not confirm it
             if clicked_outside or (data.filtered_items and next(data.filtered_items) == nil) then
                 data.selected_index = control.selected_index
-                result.primary = control.selected_index
+                primary = control.selected_index
             else
-                data.selected_index = result.primary
+                data.selected_index = primary
             end
         end
     else
         data.selected_index = control.selected_index
     end
 
-    local yield_primary = (control.preview_change or result.meta.signal_change == ugui.signal_change_states.ended)
-    return yield_primary and result.primary or control.selected_index, result.meta
+    local yield_primary = (control.preview_change or meta.signal_change == ugui.signal_change_states.ended)
+    return yield_primary and primary or control.selected_index, meta
 end

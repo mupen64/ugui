@@ -10,7 +10,8 @@
 
 ---@param control UguiTrackbar
 ---@param data any
----@return UguiControlReturnValue
+---@return number
+---@return UguiMeta
 local function trackbar_get_return_value(control, data)
     data.value = control.value
     local rectangle = control._render_rect
@@ -29,10 +30,7 @@ local function trackbar_get_return_value(control, data)
 
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change, control.value ~= data.value)
 
-    return {
-        primary = data.value,
-        meta = { signal_change = data.signal_change },
-    }
+    return data.value, {signal_change = data.signal_change}
 end
 
 
@@ -48,6 +46,5 @@ ugui.trackbar = function(control, fn)
     ugui.internal.assert(type(control.value) == 'number', 'expected position to be number')
     control.draw = control.draw or trackbar_draw
     control.get_return_value = control.get_return_value or trackbar_get_return_value
-    local result = ugui.internal.control(control, 'trackbar', fn)
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'trackbar', fn)
 end

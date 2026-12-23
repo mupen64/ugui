@@ -17,7 +17,8 @@ end
 
 ---@param control UguiListBox
 ---@param data any
----@return UguiControlReturnValue
+---@return integer?
+---@return UguiMeta
 local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
 
@@ -129,10 +130,7 @@ local function listbox_get_return_value(control, data)
     data.signal_change = ugui.internal.process_signal_changes(data.signal_change,
         control.selected_index ~= data.selected_index)
 
-    return {
-        primary = data.selected_index,
-        meta = {signal_change = data.signal_change},
-    }
+    return data.selected_index, {signal_change = data.signal_change}
 end
 
 
@@ -161,7 +159,5 @@ ugui.listbox = function(control, fn)
     control.measure = control.measure or listbox_measure
 
     control.get_return_value = control.get_return_value or listbox_get_return_value
-    local result = ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
-
-    return result.primary, result.meta
+    return ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
 end

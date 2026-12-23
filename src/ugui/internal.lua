@@ -234,12 +234,7 @@ ugui.internal = {
     end,
 
     default_get_return_value = function()
-        return {
-            primary = nil,
-            meta = {
-                signal_change = ugui.signal_change_states.none,
-            },
-        }
+        return nil, {signal_change = ugui.signal_change_states.none}
     end,
 
     ---@param event MouseEventArgs
@@ -660,7 +655,8 @@ ugui.internal = {
 ---@param control_type string The control's type.
 ---@param fn fun()? A callback invoked after placement. Controls placed by the callback become children of this control.
 ---@param initialize_data fun(control: UguiControl, data: any)? Initializes control-specific data on first placement.
----@return UguiControlReturnValue # The control's return value.
+---@return any primary The control's primary value.
+---@return UguiMeta meta Placement metadata.
 local control_impl = function(control, control_type, fn, initialize_data)
     ugui.internal.assert(control_type ~= '', 'empty control_type is no longer allowed')
     local previous_node = ugui.internal.scene_nodes_by_uid[control._uid]
@@ -713,7 +709,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
     end
 
     -- Run the control callback immediately so callers receive an up-to-date value instead of the previous frame's result.
-    local return_value = (get_return_value or ugui.internal.default_get_return_value)(control, control_data)
+    local primary, meta = (get_return_value or ugui.internal.default_get_return_value)(control, control_data)
 
     if execution_start then
         ugui.internal.record_control_execution_time(control._uid, execution_start)
@@ -798,7 +794,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
                 error(menu_result, 0)
             end
 
-            return_value.meta.context_menu_result = menu_result
+            meta.context_menu_result = menu_result
             if menu_result.item ~= nil or menu_result.dismissed then
                 ugui.internal.context_menu_state = nil
             end
@@ -809,7 +805,7 @@ local control_impl = function(control, control_type, fn, initialize_data)
         revert_styler_mixin()
     end
 
-    return return_value
+    return primary, meta
 end
 
 ugui.internal.control = control_impl
