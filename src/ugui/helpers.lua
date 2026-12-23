@@ -537,7 +537,7 @@ end
 ugui.internal.get_overflow_modes = function(control, control_type)
     local x_mode, y_mode = control.x_overflow, control.y_overflow
     if control_type == 'listbox' then
-        x_mode = x_mode or (control.horizontal_scroll and ugui.overflow.scroll or ugui.overflow.clip)
+        x_mode = x_mode or ugui.overflow.scroll
         y_mode = y_mode or ugui.overflow.scroll
     end
     return x_mode, y_mode
@@ -549,6 +549,17 @@ ugui.internal.get_listbox_viewport = function(control)
     local rect = control._render_rect
     local layout = ugui.internal.control_data[control._uid].ugui_overflow_layout
     return {x = rect.x, y = rect.y, width = layout.viewport_width, height = layout.viewport_height}
+end
+
+---Returns the intersecting rows and the vertical scroll offset in pixels.
+ugui.internal.get_listbox_visible_items = function(item_count, viewport_height, scroll_y)
+    if item_count == 0 or viewport_height <= 0 then return 1, 0, 0 end
+    local item_height = ugui.standard_styler.params.listbox_item.height
+    if item_height <= 0 then return 1, 0, 0 end
+    local scroll_offset = (scroll_y or 0) * math.max(0, item_count * item_height - viewport_height)
+    local first = math.floor(scroll_offset / item_height) + 1
+    local last = math.min(item_count, math.ceil((scroll_offset + viewport_height) / item_height))
+    return first, last, scroll_offset
 end
 
 local function compose_control_transform(control, sx, sy, tx, ty)
@@ -670,14 +681,20 @@ ugui.internal.measure_overflow = function(control, control_type, node)
     local scroll_x = x_mode == ugui.overflow.scroll
     local scroll_y = y_mode == ugui.overflow.scroll
     local thickness = ugui.standard_styler.params.scrollbar.thickness
+    local measure_visible_width = control_type == 'listbox' and scroll_x
+        and control.measure == ugui.internal.measure_listbox and #control.items > 0
+    local data = measure_visible_width and ugui.internal.control_data[control._uid]
+    local previous = data and data.ugui_overflow_layout
+    local reserved_height = previous and previous.show_x and not previous.overlay_x and thickness or 0
+    local content_viewport_height = math.max(0, rect.height - reserved_height)
     local show_x, show_y = false, false
-    local viewport_width, viewport_height = rect.width, rect.height
+    local viewport_width, viewport_height = rect.width, content_viewport_height
     -- A scrollbar can cause overflow on the other axis, so resolve both together.
     for _ = 1, 3 do
         show_x = scroll_x and width > viewport_width
         show_y = scroll_y and height > viewport_height
         viewport_width = math.max(0, rect.width - (show_y and thickness or 0))
-        viewport_height = math.max(0, rect.height - (show_x and thickness or 0))
+        viewport_height = math.max(0, content_viewport_height - (show_x and thickness or 0))
     end
     return {
         width = width,
@@ -686,6 +703,8 @@ ugui.internal.measure_overflow = function(control, control_type, node)
         viewport_height = viewport_height,
         show_x = show_x,
         show_y = show_y,
+        measure_visible_width = measure_visible_width,
+        short_scroll_y = previous and previous.overlay_x and not previous.show_y and previous.short_scroll_y,
         uses_child_sizes = size == nil,
     }
 end
@@ -707,13 +726,12 @@ ugui.internal.layout_overflow = function(node, x_mode, y_mode)
     local show_x, show_y = layout.show_x, layout.show_y
     local rect = control.rectangle
     local thickness = ugui.standard_styler.params.scrollbar.thickness
+    local horizontal_bar_y = viewport_height
     node.overflow_viewport = {width = viewport_width, height = viewport_height}
     local range_x = math.max(0, width - viewport_width)
     local range_y = math.max(0, height - viewport_height)
-    data.ugui_scroll_x = show_x and ugui.internal.clamp(data.ugui_scroll_x or 0, 0, 1) or 0
     data.ugui_scroll_y = show_y and ugui.internal.clamp(data.ugui_scroll_y or 0, 0, 1) or 0
 
-    node.overflow_range_x = show_x and range_x or 0
     node.overflow_range_y = show_y and range_y or 0
     -- Route each wheel axis to the nearest ancestor that can scroll that axis.
     local hovered_uid = ugui.internal.wheel_hovered_control
@@ -725,6 +743,7 @@ ugui.internal.layout_overflow = function(node, x_mode, y_mode)
     end
     local delta = ugui.internal.environment._scroll_delta
     local dx, dy = delta.x, delta.y
+    local wheel_x = 0
 
     if ugui.internal.environment.shift then
         dx, dy = dy, dx
@@ -735,9 +754,7 @@ ugui.internal.layout_overflow = function(node, x_mode, y_mode)
             if node.is_enabled and (captured == nil or captured == control._uid)
                 and ((node.type == 'listbox' and captured == control._uid)
                     or ugui.internal.hittest_node(ugui.internal.environment.mouse_position, node)) then
-                if show_x and range_x > 0 then
-                    data.ugui_scroll_x = ugui.internal.clamp(data.ugui_scroll_x - dx * 30 / range_x, 0, 1)
-                end
+                wheel_x = dx
                 if show_y and range_y > 0 then
                     local step = node.type == 'listbox' and 1 / math.max(1, #control.items) or 30 / range_y
                     local previous_scroll_y = data.ugui_scroll_y
@@ -756,7 +773,13 @@ ugui.internal.layout_overflow = function(node, x_mode, y_mode)
         hovered = hovered.parent
     end
 
-    ugui.internal.with_parent(node, function()
+    local function layout_horizontal_scrollbar()
+        node.overflow_range_x = show_x and range_x or 0
+        if show_x then
+            data.ugui_scroll_x = ugui.internal.clamp((data.ugui_scroll_x or 0) - wheel_x * 30 / range_x, 0, 1)
+        else
+            data.ugui_scroll_x = 0
+        end
         if show_x and viewport_width > 0 then
             data.ugui_scroll_x = ugui.scrollbar({
                 uid = -1,
@@ -764,11 +787,14 @@ ugui.internal.layout_overflow = function(node, x_mode, y_mode)
                 _overflow_axis = 'x',
                 opacity = control.opacity,
                 z_index = math.huge,
-                rectangle = {x = 0, y = viewport_height, width = viewport_width, height = math.min(thickness, rect.height)},
+                rectangle = {x = 0, y = horizontal_bar_y, width = viewport_width, height = math.min(thickness, rect.height)},
                 value = data.ugui_scroll_x,
                 ratio = viewport_width / width,
             })
         end
+    end
+
+    local function layout_vertical_scrollbar()
         if show_y and viewport_height > 0 then
             data.ugui_scroll_y = ugui.scrollbar({
                 uid = -2,
@@ -780,7 +806,65 @@ ugui.internal.layout_overflow = function(node, x_mode, y_mode)
                 value = data.ugui_scroll_y,
                 ratio = viewport_height / height,
             })
+            return ugui.internal.find_node(ugui.internal.child_uid(control, -2))
         end
+    end
+
+    ugui.internal.with_parent(node, function()
+        if not layout.measure_visible_width then
+            layout_horizontal_scrollbar()
+            layout_vertical_scrollbar()
+            return
+        end
+
+        -- Apply input using the previous scrollbar geometry before measuring this frame's rows.
+        local scroll_y = y_mode == ugui.overflow.scroll
+        local vertical_bar = layout_vertical_scrollbar()
+        local short_height = math.max(0, rect.height - thickness)
+        local short_y = scroll_y and height > short_height
+        local short_width = math.max(0, rect.width - (short_y and thickness or 0))
+        local full_y = scroll_y and height > rect.height
+        local full_width = math.max(0, rect.width - (full_y and thickness or 0))
+        local offset = (not full_y and layout.short_scroll_y) or data.ugui_scroll_y
+        if not short_y then offset = 0 end
+        layout.short_scroll_y = offset
+        local first, last = ugui.internal.get_listbox_visible_items(#control.items, short_height, offset)
+        local measure_width = ugui.standard_styler.measure_listbox_item_width
+        width = measure_width(control, first, last)
+        if width > full_width then
+            viewport_width, viewport_height, show_y = short_width, short_height, short_y
+        else
+            viewport_width, viewport_height, show_y = full_width, rect.height, full_y
+            if not show_y then offset = 0 end
+            local full_first, full_last = ugui.internal.get_listbox_visible_items(#control.items, viewport_height, offset)
+            width = math.max(width, measure_width(control, full_first, math.min(full_last, first - 1)),
+                measure_width(control, math.max(full_first, last + 1), full_last))
+            -- A row can overflow only in the space the horizontal bar would occupy.
+            -- Overlay the bar in that case so the row can still drive the horizontal range.
+            layout.overlay_x = width > viewport_width
+        end
+        horizontal_bar_y = short_height
+        range_x = math.max(0, width - viewport_width)
+        range_y = math.max(0, height - viewport_height)
+        show_x = range_x > 0
+        layout.width, layout.show_x, layout.show_y = width, show_x, show_y
+        layout.viewport_width, layout.viewport_height = viewport_width, viewport_height
+        node.overflow_viewport.width, node.overflow_viewport.height = viewport_width, viewport_height
+        node.overflow_range_y = show_y and range_y or 0
+        data.ugui_scroll_y = offset
+        if vertical_bar then
+            if show_y then
+                vertical_bar.control.ratio = viewport_height / height
+            else
+                -- The restored viewport fits every row. Drop the provisional scrollbar.
+                table.remove(node.children)
+                node.sorted_children = nil
+                ugui.internal.scene_nodes_by_uid[vertical_bar.control._uid] = nil
+            end
+        else
+            layout_vertical_scrollbar()
+        end
+        layout_horizontal_scrollbar()
     end)
     node.scroll_x = data.ugui_scroll_x * range_x
     node.scroll_y = data.ugui_scroll_y * range_y

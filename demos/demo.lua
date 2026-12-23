@@ -1078,14 +1078,13 @@ local function make_cards(view_width)
             function()
                 state.selected_index = ugui.listbox({uid = UID.ControlListLong, rectangle = {x = 18, y = 74, width = 300, height = 150}, items = items, selected_index = state.selected_index})
             end)
-        add('ListHorizontal', 'Horizontal scrolling', 'Enable horizontal scrolling to inspect rows wider than the listbox.', 190,
+        add('ListHorizontal', 'Horizontal scrolling', 'Scroll horizontally to inspect wide rows.', 190,
             function()
                 ugui.listbox({
                     uid = UID.ControlListHorizontal,
                     rectangle = {x = 18, y = 74, width = 360, height = 92},
                     items = horizontal_list_items,
                     selected_index = 1,
-                    horizontal_scroll = true,
                 })
             end)
         add('ListNoSelection', 'No selected item', 'A non-empty list can start with selected_index = nil.', 142,

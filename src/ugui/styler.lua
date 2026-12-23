@@ -722,38 +722,28 @@ ugui.standard_styler = {
     ---Draws a list with the specified parameters.
     ---@param control UguiListBox The control table.
     ---@param rectangle UguiRect The list item's bounds.
-    draw_list = function(control, rectangle)
+    ---@param layout table? The resolved listbox overflow layout.
+    draw_list = function(control, rectangle, layout)
         local visual_state = ugui.get_visual_state(control)
         local data = ugui.internal.control_data[control._uid]
 
         ugui.standard_styler.draw_list_frame(rectangle, visual_state)
 
-        local content_bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-        -- item y position:
-        -- y = (20 * (i - 1)) - (scroll_y * ((20 * #control.items) - rectangle.height))
-        local scroll_x = data.ugui_scroll_x or 0
-        local scroll_y = data.ugui_scroll_y or 0
+        local index_begin, index_end, scroll_offset = ugui.internal.get_listbox_visible_items(#control.items,
+            rectangle.height, data.ugui_scroll_y)
+        if index_begin > index_end then return end
 
-        local index_begin = (scroll_y *
-                (content_bounds.height - rectangle.height)) /
-            ugui.standard_styler.params.listbox_item.height
-
-        local index_end = (rectangle.height + (scroll_y *
-                (content_bounds.height - rectangle.height))) /
-            ugui.standard_styler.params.listbox_item.height
-
-        index_begin = ugui.internal.clamp(math.floor(index_begin), 1, #control.items)
-        index_end = ugui.internal.clamp(math.ceil(index_end), 1, #control.items)
-
-        local x_offset = math.max((content_bounds.width - rectangle.width) * scroll_x, 0)
+        local content_width = layout and layout.show_x and layout.width or 0
+        local item_width = math.max(content_width, rectangle.width)
+        local item_height = ugui.standard_styler.params.listbox_item.height
+        local x_offset = (item_width - rectangle.width) * (data.ugui_scroll_x or 0)
 
         local p = ugui.internal.painter
         p:save()
         p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
 
         for i = index_begin, index_end, 1 do
-            local y_offset = (ugui.standard_styler.params.listbox_item.height * (i - 1)) -
-                (scroll_y * (content_bounds.height - rectangle.height))
+            local y_offset = item_height * (i - 1) - scroll_offset
 
             local item_visual_state = ugui.visual_states.normal
             if not ugui.internal.is_control_enabled(control) then
@@ -767,8 +757,8 @@ ugui.standard_styler = {
             ugui.standard_styler.draw_list_item(control, control.items[i], {
                 x = rectangle.x - x_offset,
                 y = rectangle.y + y_offset,
-                width = math.max(content_bounds.width, rectangle.width),
-                height = ugui.standard_styler.params.listbox_item.height,
+                width = item_width,
+                height = item_height,
             }, item_visual_state)
         end
 
@@ -1485,34 +1475,28 @@ ugui.standard_styler = {
     ---Draws a UguiListBox with the specified parameters.
     ---@param control UguiListBox The control table.
     draw_listbox = function(control)
-        ugui.standard_styler.draw_list(control, ugui.internal.get_listbox_viewport(control))
+        local layout = ugui.internal.control_data[control._uid].ugui_overflow_layout
+        ugui.standard_styler.draw_list(control, ugui.internal.get_listbox_viewport(control), layout)
+    end,
+
+    ---Measures the maximum item width of the specified rows.
+    measure_listbox_item_width = function(control, first, last)
+        local max_width = 0
+        if first > last then return max_width end
+        local style = {
+            family = ugui.standard_styler.params.font_name,
+            size = ugui.standard_styler.params.font_size,
+        }
+        for i = first, last do
+            max_width = math.max(max_width, painter.measure_text(control.items[i], style).w)
+        end
+        return max_width
     end,
 
     ---Gets the desired bounds of a listbox's content.
     ---@param control table A table abiding by the ugui control contract
-    ---@return _ table A rectangle specifying the desired bounds of the content as `{x = 0, y = 0, width: number, height: number}`.
     get_desired_listbox_content_bounds = function(control)
-        -- Since horizontal content bounds measuring is expensive, we only do this if explicitly enabled.
-        local max_width = 0
-        if control.horizontal_scroll == true then
-            for i = 1, #control.items do
-                local value = control.items[i]
-                local width = painter.measure_text(value, {
-                    family = ugui.standard_styler.params.font_name,
-                    size = ugui.standard_styler.params.font_size,
-                }).w
-
-                if width > max_width then
-                    max_width = width
-                end
-            end
-        end
-
-        return {
-            x = 0,
-            y = 0,
-            width = max_width,
-            height = ugui.standard_styler.params.listbox_item.height * (control.items and #control.items or 0),
-        }
+        local item_count = control.items and #control.items or 0
+        return {x = 0, y = 0, width = 0, height = ugui.standard_styler.params.listbox_item.height * item_count}
     end,
 }

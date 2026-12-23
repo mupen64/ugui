@@ -2,6 +2,17 @@
 
 This is a development version of ugui.
 
+### ✨ Features
+
+- Changed listboxes to run horizontal measurement for items in the viewport by default. 
+
+### ⚡ Performance
+
+- Improved general performance.
+
+### 🐞 Bugfixes
+
+
 ### ⛔ Breaking changes
 
 #### Custom control callbacks return two values

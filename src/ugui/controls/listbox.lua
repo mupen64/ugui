@@ -7,8 +7,8 @@
 ---@class UguiListBox : UguiControl
 ---@field public items UguiRichText[] The items contained in the control.
 ---@field public selected_index integer? The index of the currently selected item into the items array. If `nil`, no item is selected.
----@field public horizontal_scroll boolean? Whether horizontal scrolling will be enabled when items go beyond the width of the control. Will impact performance greatly, use with care.
----A listbox which allows the user to choose from a list of items.
+---A listbox which allows the user to choose from a list of items. Horizontal scrolling
+---uses the width of the visible rows.
 
 local function initialize_listbox_data(control, data)
     data.ugui_scroll_x = data.ugui_scroll_x or 0
@@ -23,7 +23,7 @@ local function listbox_get_return_value(control, data)
     data.selected_index = control.selected_index
 
     local rectangle = ugui.internal.get_listbox_viewport(control)
-    local y_overflow = data.ugui_overflow_layout.show_y
+    local layout = data.ugui_overflow_layout
 
     local one_item_scroll_y<const> = 1 / math.max(1, #control.items)
     local items_per_page<const> = math.floor(rectangle.height / ugui.standard_styler.params.listbox_item.height)
@@ -58,7 +58,12 @@ local function listbox_get_return_value(control, data)
         end
     end
 
-    if ugui.internal.mouse_captured_control == control._uid then
+    local selecting_with_mouse = ugui.internal.mouse_captured_control == control._uid
+    if selecting_with_mouse and layout.measure_visible_width then
+        local mouse_down = ugui.internal.untransform_point(control, ugui.internal.mouse_down_position)
+        selecting_with_mouse = mouse_down and mouse_down.y < rectangle.y + rectangle.height
+    end
+    if selecting_with_mouse then
         local mouse_position = ugui.internal.untransform_point(control, ugui.internal.environment.mouse_position)
             or ugui.internal.environment.mouse_position
         local relative_y = mouse_position.y - rectangle.y
@@ -120,7 +125,7 @@ local function listbox_get_return_value(control, data)
     end
 
     data.ugui_scroll_y = ugui.internal.clamp(data.ugui_scroll_y, 0, 1)
-    if not y_overflow then
+    if not layout.show_y then
         data.ugui_scroll_y = 0
     end
     if data.selected_index ~= nil then
@@ -140,9 +145,8 @@ end
 
 ---@param control UguiListBox
 ---@return UguiVector2
-local function listbox_measure(control)
-    local bounds = ugui.standard_styler.get_desired_listbox_content_bounds(control)
-    return {x = control.horizontal_scroll and bounds.width or 1, y = bounds.height}
+ugui.internal.measure_listbox = function(control)
+    return {x = 0, y = ugui.standard_styler.params.listbox_item.height * #control.items}
 end
 
 ---Places a UguiListBox.
@@ -153,10 +157,8 @@ ugui.listbox = function(control, fn)
     ugui.internal.assert(type(control.items) == 'table', 'expected items to be table')
     ugui.internal.assert(type(control.selected_index) == 'number' or type(control.selected_index) == 'nil',
         'expected selected_index to be number or nil')
-    ugui.internal.assert(type(control.horizontal_scroll) == 'nil' or type(control.horizontal_scroll) == 'boolean',
-        'expected horizontal_scroll to be boolean or nil')
     control.draw = control.draw or listbox_draw
-    control.measure = control.measure or listbox_measure
+    control.measure = control.measure or ugui.internal.measure_listbox
 
     control.get_return_value = control.get_return_value or listbox_get_return_value
     return ugui.internal.control(control, 'listbox', fn, initialize_listbox_data)
