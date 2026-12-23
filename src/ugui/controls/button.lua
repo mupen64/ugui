@@ -8,8 +8,6 @@
 ---@field public text UguiRichText The text displayed on the button.
 ---A button which can be clicked.
 
-local button_label_uid<const> = -3
-
 ---@param control UguiButton
 ---@param data any
 ---@return boolean
@@ -23,9 +21,19 @@ local function button_get_return_value(control, data)
 end
 
 
-local button_draw = function(control)
-    local visual_state = ugui.get_visual_state(control)
+local function draw_button_content(control, visual_state)
     ugui.standard_styler.draw_raised_frame(control, visual_state)
+    ugui.standard_styler.draw_rich_text({
+        rectangle = control._render_rect,
+        text = control.text,
+        color = ugui.standard_styler.params.button.text[visual_state],
+        wrap = false,
+        clip = true,
+    })
+end
+
+local function button_draw(control)
+    draw_button_content(control, ugui.get_visual_state(control))
 end
 
 ---Places a UguiButton.
@@ -36,18 +44,5 @@ ugui.button = function(control, fn)
     ugui.internal.assert(type(control.text) == 'string', 'expected text to be string')
     control.draw = control.draw or button_draw
     control.get_return_value = control.get_return_value or button_get_return_value
-    return ugui.internal.control(control, 'button', function()
-        local visual_state = ugui.get_visual_state(control)
-        ugui.label({
-            uid = button_label_uid,
-            text = control.text,
-            color = ugui.standard_styler.params.button.text[visual_state],
-            rectangle = {x = 0, y = 0, width = control.rectangle.width, height = control.rectangle.height},
-            wrap = false,
-            clip = true,
-        })
-        if fn then
-            fn()
-        end
-    end)
+    return ugui.internal.control(control, 'button', fn)
 end

@@ -19,6 +19,31 @@ This is a development version of ugui.
 
 Replace `return {primary = value, meta = metadata}` with `return value, metadata` in custom `UguiControl.get_return_value` callbacks. The second value is a `UguiMeta` table.
 
+#### Custom button drawing now replaces the label
+
+Previously, `button` and `toggle_button` displayed their labels automatically even when you supplied a `draw` callback. The callback now replaces both the default frame and caption. If your custom button should display its `text`, draw it inside the callback.
+
+```lua
+ugui.button({
+    uid = 1,
+    rectangle = {x = 20, y = 20, width = 100, height = 32},
+    text = 'Save',
+    draw = function(control)
+        local p = painter.current()
+        local rect = control._render_rect
+        p:begin_path()
+        p:rect({x = rect.x, y = rect.y, w = rect.width, h = rect.height})
+        p:fill('#2454A4')
+        ugui.standard_styler.draw_rich_text({
+            rectangle = rect,
+            text = control.text,
+            color = {r = 255, g = 255, b = 255},
+            clip = true,
+        })
+    end,
+})
+```
+
 # 7.0.1
 
 ### ✨ Features

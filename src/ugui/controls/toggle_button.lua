@@ -8,8 +8,6 @@
 ---@field public is_checked boolean? Whether the button is checked. If nil, the UguiToggleButton is considered unchecked.
 ---A button which can be toggled on and off.
 
-local toggle_button_label_uid<const> = -3
-
 ---@param control UguiToggleButton
 ---@param data any
 ---@return boolean
@@ -29,12 +27,12 @@ local function toggle_button_get_return_value(control, data)
 end
 
 
-local toggle_button_draw = function(control)
+local function toggle_button_draw(control)
     local visual_state = ugui.get_visual_state(control)
     if visual_state ~= ugui.visual_states.disabled and control.is_checked then
         visual_state = ugui.visual_states.active
     end
-    ugui.standard_styler.draw_raised_frame(control, visual_state)
+    draw_button_content(control, visual_state)
 end
 
 ---Places a UguiToggleButton.
@@ -46,22 +44,5 @@ ugui.toggle_button = function(control, fn)
     ugui.internal.assert(type(control.is_checked) == 'boolean', 'expected is_checked to be boolean')
     control.draw = control.draw or toggle_button_draw
     control.get_return_value = control.get_return_value or toggle_button_get_return_value
-    return ugui.internal.control(control, 'toggle_button', function()
-        local visual_state = ugui.get_visual_state(control)
-        if control.is_checked and control.is_enabled ~= false then
-            visual_state = ugui.visual_states.active
-        end
-
-        ugui.label({
-            uid = toggle_button_label_uid,
-            text = control.text,
-            color = ugui.standard_styler.params.button.text[visual_state],
-            rectangle = {x = 0, y = 0, width = control.rectangle.width, height = control.rectangle.height},
-            wrap = false,
-            clip = true,
-        })
-        if fn then
-            fn()
-        end
-    end)
+    return ugui.internal.control(control, 'toggle_button', fn)
 end
