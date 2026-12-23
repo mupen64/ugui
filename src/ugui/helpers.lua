@@ -204,12 +204,16 @@ ugui.internal.inflate_rect = function(rectangle, amount)
     }
 end
 
+local function coordinates_in_rect(x, y, rect)
+    return x >= rect.x and x <= rect.x + rect.width
+        and y >= rect.y and y <= rect.y + rect.height
+end
+
 ---@param point UguiVector2
 ---@param rect UguiRect
 ---@return boolean inside
 ugui.internal.point_in_rect = function(point, rect)
-    return point.x >= rect.x and point.x <= rect.x + rect.width and
-        point.y >= rect.y and point.y <= rect.y + rect.height
+    return coordinates_in_rect(point.x, point.y, rect)
 end
 
 ---@param point UguiVector2
@@ -547,11 +551,57 @@ ugui.internal.get_listbox_viewport = function(control)
     return {x = rect.x, y = rect.y, width = layout.viewport_width, height = layout.viewport_height}
 end
 
+local function compose_control_transform(control, sx, sy, tx, ty)
+    local rect = control._render_rect
+    local cx = rect.x + (control.cx or rect.width / 2)
+    local cy = rect.y + (control.cy or rect.height / 2)
+    local local_sx, local_sy = control.sx or 1, control.sy or 1
+    tx = tx + sx * ((control._t_tx or control.tx or 0) + cx * (1 - local_sx))
+    ty = ty + sy * ((control._t_ty or control.ty or 0) + cy * (1 - local_sy))
+    return sx * local_sx, sy * local_sy, tx, ty
+end
+
+local input_transform_generation = 0
+
+ugui.internal.begin_input_transform_cache = function()
+    input_transform_generation = input_transform_generation + 1
+end
+
+local function get_node_transform(node, cache_transform)
+    if not node or node == ugui.internal.scene_root then
+        return 1, 1, 0, 0
+    end
+    if cache_transform and node.transform_generation == input_transform_generation then
+        return node.world_sx, node.world_sy, node.world_tx, node.world_ty
+    end
+    local parent = node.parent
+    if parent == ugui.internal.scene_root and (not cache_transform or #node.children == 0) then
+        return compose_control_transform(node.control, 1, 1, 0, 0)
+    end
+    local sx, sy, tx, ty = compose_control_transform(node.control, get_node_transform(parent, cache_transform))
+    if cache_transform then
+        node.world_sx, node.world_sy, node.world_tx, node.world_ty = sx, sy, tx, ty
+        node.transform_generation = input_transform_generation
+    end
+    return sx, sy, tx, ty
+end
+
+local function untransform_coordinates(point, sx, sy, tx, ty)
+    if sx == 0 or sy == 0 then
+        return nil
+    end
+    if sx == 1 and sy == 1 and tx == 0 and ty == 0 then
+        return point.x, point.y
+    end
+    return (point.x - tx) / sx, (point.y - ty) / sy
+end
+
 ---Returns the per-axis clipping bounds for a child, or nil when both axes are visible.
 ---@param node _UguiInternalSceneNode
 ---@param child _UguiInternalSceneNode
+---@param cache_transform boolean?
 ---@return UguiRect?
-ugui.internal.get_child_clip_rect = function(node, child)
+ugui.internal.get_child_clip_rect = function(node, child, cache_transform)
     local control = node.control
     local x_mode, y_mode = ugui.internal.get_overflow_modes(control, node.type)
     local clip_x = x_mode and x_mode ~= ugui.overflow.visible
@@ -562,18 +612,25 @@ ugui.internal.get_child_clip_rect = function(node, child)
     local rect = control._render_rect
     local viewport = node.overflow_viewport or rect
     local scrollbar = child.control._overflow_scrollbar
-    local window = ugui.internal.environment.window_size
-    local start = ugui.internal.untransform_point(control, {x = 0, y = 0})
-    local finish = ugui.internal.untransform_point(control, window)
-    if not start or not finish then
+    local sx, sy, tx, ty = get_node_transform(node, cache_transform)
+    if sx == 0 or sy == 0 then
         return {x = 0, y = 0, width = 0, height = 0}
     end
-    return {
-        x = clip_x and rect.x or math.min(start.x, finish.x),
-        y = clip_y and rect.y or math.min(start.y, finish.y),
-        width = clip_x and (scrollbar and rect.width or viewport.width) or math.abs(finish.x - start.x),
-        height = clip_y and (scrollbar and rect.height or viewport.height) or math.abs(finish.y - start.y),
-    }
+    local x, y = rect.x, rect.y
+    local width, height = viewport.width, viewport.height
+    if scrollbar then
+        width, height = rect.width, rect.height
+    end
+    local window = ugui.internal.environment.window_size
+    if not clip_x then
+        local start, finish = -tx / sx, (window.x - tx) / sx
+        x, width = math.min(start, finish), math.abs(finish - start)
+    end
+    if not clip_y then
+        local start, finish = -ty / sy, (window.y - ty) / sy
+        y, height = math.min(start, finish), math.abs(finish - start)
+    end
+    return {x = x, y = y, width = width, height = height}
 end
 
 ---Measures unscrolled child bounds, including descendants that are visible outside their parent.
@@ -739,20 +796,10 @@ end
 ugui.internal.get_control_transform = function(control, parent_only)
     local node = ugui.internal.find_node(control._uid)
     local parent = node and node.parent or ugui.internal.current_parent
-    local sx, sy, tx, ty = 1, 1, 0, 0
-    if parent and parent ~= ugui.internal.scene_root then
-        sx, sy, tx, ty = ugui.internal.get_control_transform(parent.control)
+    if parent_only then
+        return get_node_transform(parent)
     end
-    if not parent_only then
-        local rect = control._render_rect
-        local cx = rect.x + (control.cx or rect.width / 2)
-        local cy = rect.y + (control.cy or rect.height / 2)
-        local local_sx, local_sy = control.sx or 1, control.sy or 1
-        tx = tx + sx * ((control._t_tx or control.tx or 0) + cx * (1 - local_sx))
-        ty = ty + sy * ((control._t_ty or control.ty or 0) + cy * (1 - local_sy))
-        sx, sy = sx * local_sx, sy * local_sy
-    end
-    return sx, sy, tx, ty
+    return compose_control_transform(control, get_node_transform(parent))
 end
 
 ---Maps a scene point back into the absolute layout coordinates used by control callbacks.
@@ -761,25 +808,25 @@ end
 ---@param parent_only boolean?
 ---@return UguiVector2?
 ugui.internal.untransform_point = function(control, point, parent_only)
-    local sx, sy, tx, ty = ugui.internal.get_control_transform(control, parent_only)
-    if sx == 0 or sy == 0 then
+    local x, y = untransform_coordinates(point, ugui.internal.get_control_transform(control, parent_only))
+    if x == nil then
         return nil
     end
-    return {x = (point.x - tx) / sx, y = (point.y - ty) / sy}
+    return {x = x, y = y}
 end
 
 ---Checks whether a point is inside every clipping ancestor of a node.
 ---@param point UguiVector2
 ---@param node _UguiInternalSceneNode
+---@param cache_transform boolean?
 ---@return boolean
-ugui.internal.is_point_inside_clip_ancestors = function(point, node)
+ugui.internal.is_point_inside_clip_ancestors = function(point, node, cache_transform)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
-        local control = ancestor.control
-        local clip = ugui.internal.get_child_clip_rect(ancestor, node)
+        local clip = ugui.internal.get_child_clip_rect(ancestor, node, cache_transform)
         if clip then
-            local local_point = ugui.internal.untransform_point(control, point)
-            if not local_point or not ugui.internal.point_in_rect(local_point, clip) then
+            local x, y = untransform_coordinates(point, get_node_transform(ancestor, cache_transform))
+            if x == nil or not coordinates_in_rect(x, y, clip) then
                 return false
             end
         end
@@ -792,8 +839,9 @@ end
 ---Checks a scene node's own bounds and all clipping ancestor bounds.
 ---@param point UguiVector2
 ---@param node _UguiInternalSceneNode
+---@param cache_transform boolean?
 ---@return boolean
-ugui.internal.hittest_node = function(point, node)
+ugui.internal.hittest_node = function(point, node, cache_transform)
     local ancestor = node
     while ancestor and ancestor ~= ugui.internal.scene_root do
         if ancestor.exiting or (ancestor.control._t_opacity and ancestor.control._t_opacity <= 0) then
@@ -801,9 +849,24 @@ ugui.internal.hittest_node = function(point, node)
         end
         ancestor = ancestor.parent
     end
-    local local_point = ugui.internal.untransform_point(node.control, point)
-    return local_point ~= nil and ugui.internal.hittest(local_point, node.control)
-        and ugui.internal.is_point_inside_clip_ancestors(point, node)
+    local x, y = untransform_coordinates(point, get_node_transform(node, cache_transform))
+    if x == nil then
+        return false
+    end
+    local control = node.control
+    if control.hittest then
+        local hit = control.hittest(control, {x = x, y = y})
+        if cache_transform then
+            -- A user callback can change any control's transform before the next query.
+            input_transform_generation = input_transform_generation + 1
+        end
+        if not hit then
+            return false
+        end
+    elseif not coordinates_in_rect(x, y, control._render_rect) then
+        return false
+    end
+    return ugui.internal.is_point_inside_clip_ancestors(point, node, cache_transform)
 end
 
 
@@ -828,17 +891,6 @@ ugui.internal.compute_render_rect = function(control)
     return render_rectangle_from_parent(control, ugui.internal.current_parent)
 end
 
-
----Checks whether a point is inside the control's custom hit region, or its render rectangle by default.
----@param point UguiVector2
----@param control UguiControl
----@return boolean
-ugui.internal.hittest = function(point, control)
-    if control.hittest then
-        return control.hittest(control, point)
-    end
-    return ugui.internal.point_in_rect(point, control._render_rect)
-end
 
 ---Recomputes a placed node and its descendants after a local rectangle changes.
 ---@param control UguiControl

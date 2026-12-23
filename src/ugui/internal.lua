@@ -21,6 +21,11 @@
 ---@field public overflow_range_y number? Vertical scroll range in pixels.
 ---@field public overflow_wheel_y_consumed boolean? Whether this node used the current frame's vertical wheel input.
 ---@field public overflow_viewport {width: number, height: number}? Content viewport excluding scrollbars.
+---@field public transform_generation integer? Input pass generation of the cached world transform.
+---@field public world_sx number?
+---@field public world_sy number?
+---@field public world_tx number?
+---@field public world_ty number?
 
 ---@class _UguiInternalSceneRoot
 ---@field public children _UguiInternalSceneNode[]
@@ -477,6 +482,8 @@ ugui.internal = {
 
     ---Does core input processing work, such as control capture/hover/click state management.
     do_input_processing = function()
+        ugui.internal.begin_input_transform_cache()
+
         ---@type UguiControl?
         local clicked_control = nil
         ---@type UguiControl?
@@ -505,14 +512,14 @@ ugui.internal = {
             local wheel_hittestable = effective_hittestable
                 or (entry.overflow_range_x or 0) > 0 or (entry.overflow_range_y or 0) > 0
             if ugui.internal.wheel_hovered_control == nil and wheel_hittestable
-                and ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
+                and ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry, true) then
                 ugui.internal.wheel_hovered_control = control._uid
             end
 
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
                 if ugui.internal.is_mouse_just_down() then
-                    if ugui.internal.hittest_node(ugui.internal.mouse_down_position, entry) then
+                    if ugui.internal.hittest_node(ugui.internal.mouse_down_position, entry, true) then
                         clicked_control = control
                         keyboard_captured_control = entry
                         mouse_captured_control = entry
@@ -522,7 +529,7 @@ ugui.internal = {
 
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
-                if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry) then
+                if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry, true) then
                     ugui.internal.hovered_control = control._uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
@@ -542,7 +549,7 @@ ugui.internal = {
                 }
                 local target_node
                 ugui.internal.foreach_scene_node(function(entry)
-                    if entry.control.hittestable ~= false and ugui.internal.hittest_node(point, entry) then
+                    if entry.control.hittestable ~= false and ugui.internal.hittest_node(point, entry, true) then
                         target_node = entry
                         return false
                     end
@@ -601,7 +608,7 @@ ugui.internal = {
                 ugui.internal.foreach_scene_node(function(entry)
                     local effective_hittestable = entry.control.hittestable ~= false
                     if effective_hittestable and
-                        ugui.internal.hittest_node({x = mouse_event.x, y = mouse_event.y}, entry) then
+                        ugui.internal.hittest_node({x = mouse_event.x, y = mouse_event.y}, entry, true) then
                         if entry.is_enabled then
                             target = entry.control
                         end
