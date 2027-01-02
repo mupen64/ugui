@@ -250,6 +250,17 @@ ugui.internal.sign = function(value)
     end
 end
 
+---Copies a table's own entries. Nested tables are shared with the original.
+---@param obj table The table to copy.
+---@return table A new table with the same entries.
+ugui.internal.shallow_clone = function(obj)
+    local res = {}
+    for k, v in pairs(obj) do
+        res[k] = v
+    end
+    return res
+end
+
 ---Deeply clones a table.
 ---@param obj table The table to clone.
 ---@param seen table? Internal. Pass nil as a caller.

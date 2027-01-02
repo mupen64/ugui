@@ -207,7 +207,11 @@ ugui.begin_frame = function(environment)
         end
     end
 
-    local normalized_environment = ugui.internal.deep_clone(environment)
+    -- Only the event lists are copied, so that the caller can keep appending to its own. The events themselves are
+    -- shared: ugui never writes to them, and replaces pasted ones above.
+    local normalized_environment = ugui.internal.shallow_clone(environment)
+    normalized_environment.key_events = ugui.internal.shallow_clone(environment.key_events)
+    normalized_environment.mouse_events = ugui.internal.shallow_clone(environment.mouse_events)
     normalized_environment.scale = scale
     normalized_environment.mouse_position = {
         x = environment.mouse_position.x / scale,
@@ -218,11 +222,8 @@ ugui.begin_frame = function(environment)
         y = environment.window_size.y / scale,
     }
 
-    if not ugui.internal.environment then
-        ugui.internal.environment = normalized_environment
-    end
-
-    ugui.internal.previous_environment = ugui.internal.deep_clone(ugui.internal.environment)
+    -- Each frame builds its own environment, so the last one can be kept as it is.
+    ugui.internal.previous_environment = ugui.internal.environment or normalized_environment
     ugui.internal.environment = normalized_environment
     ugui.internal.scale = scale
 

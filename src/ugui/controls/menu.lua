@@ -61,7 +61,7 @@ end
 ---@return {items: UguiMenuItem[], rectangle: UguiRect, depth: integer}[]
 local function menu_get_visible(control, hovered_path)
     local visible = {}
-    local rectangle = ugui.internal.deep_clone(assert(control._render_rect))
+    local rectangle = ugui.internal.shallow_clone(assert(control._render_rect))
     visible[1] = {items = control.items, rectangle = rectangle, depth = 1}
 
     for depth = 1, #hovered_path do
