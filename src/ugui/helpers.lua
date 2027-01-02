@@ -4,17 +4,18 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 
----Converts a color source to an RGBA float color.
+---Reads a color source's RGBA float channels without allocating.
 ---@param source UguiColorSource The color source.
----@return UguiRGBAF # The converted color.
-ugui.color_source_to_rgbaf = function(source)
+---@return number r
+---@return number g
+---@return number b
+---@return number a
+ugui.internal.color_source_channels = function(source)
     if math.type(source) == 'integer' then
-        return {
-            r = ((source >> 24) & 0xFF) / 255.0,
-            g = ((source >> 16) & 0xFF) / 255.0,
-            b = ((source >> 8) & 0xFF) / 255.0,
-            a = (source & 0xFF) / 255.0,
-        }
+        return ((source >> 24) & 0xFF) / 255.0,
+            ((source >> 16) & 0xFF) / 255.0,
+            ((source >> 8) & 0xFF) / 255.0,
+            (source & 0xFF) / 255.0
     end
 
     if type(source) == 'string' then
@@ -22,55 +23,53 @@ ugui.color_source_to_rgbaf = function(source)
         local g = tonumber(source:sub(4, 5), 16)
         local b = tonumber(source:sub(6, 7), 16)
         local a = tonumber(source:sub(8, 9), 16)
-        return {
-            r = (r or 0) / 255.0,
-            g = (g or 0) / 255.0,
-            b = (b or 0) / 255.0,
-            a = (a or 255) / 255.0,
-        }
+        return (r or 0) / 255.0,
+            (g or 0) / 255.0,
+            (b or 0) / 255.0,
+            (a or 255) / 255.0
     end
 
     if source[1] or source[2] or source[3] or source[4] then
         if math.type(source[1]) == 'float' or math.type(source[2]) == 'float' or math.type(source[3]) == 'float' then
-            return {
-                r = source[1] or 0.0,
-                g = source[2] or 0.0,
-                b = source[3] or 0.0,
-                a = source[4] or 1.0,
-            }
+            return source[1] or 0.0,
+                source[2] or 0.0,
+                source[3] or 0.0,
+                source[4] or 1.0
         end
 
-        return {
-            r = (source[1] or 0) / 255.0,
-            g = (source[2] or 0) / 255.0,
-            b = (source[3] or 0) / 255.0,
-            a = (source[4] or 255) / 255.0,
-        }
+        return (source[1] or 0) / 255.0,
+            (source[2] or 0) / 255.0,
+            (source[3] or 0) / 255.0,
+            (source[4] or 255) / 255.0
     end
 
     if math.type(source.r) == 'float' or math.type(source.g) == 'float' or math.type(source.b) == 'float' then
-        return {
-            r = source.r or 0.0,
-            g = source.g or 0.0,
-            b = source.b or 0.0,
-            a = source.a or 1.0,
-        }
+        return source.r or 0.0,
+            source.g or 0.0,
+            source.b or 0.0,
+            source.a or 1.0
     end
 
     if math.type(source.r) == 'integer' or math.type(source.g) == 'integer' or math.type(source.b) == 'integer' then
-        return {
-            r = (source.r or 0) / 255.0,
-            g = (source.g or 0) / 255.0,
-            b = (source.b or 0) / 255.0,
-            a = (source.a or 255) / 255.0,
-        }
+        return (source.r or 0) / 255.0,
+            (source.g or 0) / 255.0,
+            (source.b or 0) / 255.0,
+            (source.a or 255) / 255.0
     end
 
     if type(source) == 'table' then
-        return {r = 0.0, g = 0.0, b = 0.0, a = 1.0}
+        return 0.0, 0.0, 0.0, 1.0
     end
 
     error('Invalid color source: ' .. tostring(source), 2)
+end
+
+---Converts a color source to an RGBA float color.
+---@param source UguiColorSource The color source.
+---@return UguiRGBAF # The converted color.
+ugui.color_source_to_rgbaf = function(source)
+    local r, g, b, a = ugui.internal.color_source_channels(source)
+    return {r = r, g = g, b = b, a = a}
 end
 
 ---Converts a `UguiColorSource` to an `UguiRGBA8`.
@@ -103,13 +102,48 @@ end
 ---@param source ColorSource The color source.
 ---@return PainterColorTable # The converted color.
 ugui.internal.color_source_to_painter_color = function(source)
-    local color = ugui.color_source_to_rgbaf(source)
-    return {
-        r = color.r,
-        g = color.g,
-        b = color.b,
-        a = color.a,
-    }
+    local r, g, b, a = ugui.internal.color_source_channels(source)
+    return {r = r, g = g, b = b, a = a}
+end
+
+-- Painters read their arguments by the time the path is drawn, so the drawing code can hand them the same tables every
+-- time instead of allocating. Each is only valid until the next call of the same function.
+local scratch_color = {r = 0, g = 0, b = 0, a = 0}
+local scratch_rect = {x = 0, y = 0, w = 0, h = 0}
+local scratch_text_style = {family = '', size = 0}
+
+---Like `color_source_to_painter_color`, but returns a shared table. Only for handing straight to a painter.
+---@param source UguiColorSource The color source.
+---@return PainterColorTable # The converted color.
+ugui.internal.scratch_painter_color = function(source)
+    scratch_color.r, scratch_color.g, scratch_color.b, scratch_color.a = ugui.internal.color_source_channels(source)
+    return scratch_color
+end
+
+---Returns a shared painter rectangle. Only for handing straight to a painter.
+---@return PainterRect rect
+ugui.internal.scratch_painter_xywh = function(x, y, w, h)
+    scratch_rect.x, scratch_rect.y, scratch_rect.w, scratch_rect.h = x, y, w, h
+    return scratch_rect
+end
+
+---Like `rect_to_painter_rect`, but returns a shared table. Only for handing straight to a painter.
+---@param rect UguiRect The rectangle.
+---@param inflate number? The amount to inflate the rectangle by, as in `inflate_rect`.
+---@return PainterRect rect
+ugui.internal.scratch_painter_rect = function(rect, inflate)
+    inflate = inflate or 0
+    return ugui.internal.scratch_painter_xywh(rect.x - inflate, rect.y - inflate,
+        rect.width + inflate * 2, rect.height + inflate * 2)
+end
+
+---Returns a shared text style for measuring and hit-testing text.
+---@param family string The font family.
+---@param size number The font size.
+---@return { family: string, size: number } style
+ugui.internal.scratch_font_style = function(family, size)
+    scratch_text_style.family, scratch_text_style.size = family, size
+    return scratch_text_style
 end
 
 ---Converts an RGBA float color to the painter API's color table type.
@@ -611,8 +645,11 @@ end
 ---@param node _UguiInternalSceneNode
 ---@param child _UguiInternalSceneNode
 ---@param cache_transform boolean?
----@return UguiRect?
-ugui.internal.get_child_clip_rect = function(node, child, cache_transform)
+---@return number? x
+---@return number? y
+---@return number? width
+---@return number? height
+ugui.internal.get_child_clip_bounds = function(node, child, cache_transform)
     local control = node.control
     local x_mode, y_mode = ugui.internal.get_overflow_modes(control, node.type)
     local clip_x = x_mode and x_mode ~= ugui.overflow.visible
@@ -625,7 +662,7 @@ ugui.internal.get_child_clip_rect = function(node, child, cache_transform)
     local scrollbar = child.control._overflow_scrollbar
     local sx, sy, tx, ty = get_node_transform(node, cache_transform)
     if sx == 0 or sy == 0 then
-        return {x = 0, y = 0, width = 0, height = 0}
+        return 0, 0, 0, 0
     end
     local x, y = rect.x, rect.y
     local width, height = viewport.width, viewport.height
@@ -641,7 +678,19 @@ ugui.internal.get_child_clip_rect = function(node, child, cache_transform)
         local start, finish = -ty / sy, (window.y - ty) / sy
         y, height = math.min(start, finish), math.abs(finish - start)
     end
-    return {x = x, y = y, width = width, height = height}
+    return x, y, width, height
+end
+
+---Like `get_child_clip_bounds`, as a rectangle.
+---@param node _UguiInternalSceneNode
+---@param child _UguiInternalSceneNode
+---@param cache_transform boolean?
+---@return UguiRect?
+ugui.internal.get_child_clip_rect = function(node, child, cache_transform)
+    local x, y, width, height = ugui.internal.get_child_clip_bounds(node, child, cache_transform)
+    if x then
+        return {x = x, y = y, width = width, height = height}
+    end
 end
 
 ---Measures unscrolled child bounds, including descendants that are visible outside their parent.
@@ -907,10 +956,10 @@ end
 ugui.internal.is_point_inside_clip_ancestors = function(point, node, cache_transform)
     local ancestor = node.parent
     while ancestor and ancestor ~= ugui.internal.scene_root do
-        local clip = ugui.internal.get_child_clip_rect(ancestor, node, cache_transform)
-        if clip then
+        local clip_x, clip_y, width, height = ugui.internal.get_child_clip_bounds(ancestor, node, cache_transform)
+        if clip_x then
             local x, y = untransform_coordinates(point, get_node_transform(ancestor, cache_transform))
-            if x == nil or not coordinates_in_rect(x, y, clip) then
+            if x == nil or x < clip_x or x > clip_x + width or y < clip_y or y > clip_y + height then
                 return false
             end
         end

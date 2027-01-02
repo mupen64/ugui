@@ -17,6 +17,58 @@
 ---@field fit boolean? Whether the rich text is scaled down to fit the rectangle. If nil, false is assumed.
 ---@field clip boolean? Whether the rich text is clipped to the rectangle. If nil, false is assumed.
 
+-- Styles handed to `painter:text`, reused across calls. The painter is done with them once the path is filled.
+local plain_text_style = {weight = 400, slant = 'normal', overflow = 'visible', clip = false}
+local segment_text_style = {weight = 400, slant = 'normal', align_x = 'left', align_y = 'top', overflow = 'clip', clip = true}
+local menu_text_style = {weight = 400, slant = 'normal', align_x = 'left', align_y = 'center', overflow = 'visible', clip = false}
+local textbox_text_style = {weight = 400, slant = 'normal', align_x = 'left', align_y = 'top', overflow = 'visible', clip = false}
+local icon_stroke_style = {width = 1}
+local hairline_stroke_style = {width = 1}
+local mag_stroke_style = {width = 1}
+local joystick_line_stroke_style = {width = 3}
+local black = {r = 0, g = 0, b = 0}
+-- A textbox draws its text up to twice with other rectangles in between, so the text rectangle has its own table.
+local text_rect = {x = 0, y = 0, w = 0, h = 0}
+local hit_test_options = {wrap = 'none', clip = false}
+
+local function stroke_icon(p, color, width)
+    icon_stroke_style.width = width
+    p:stroke(color, icon_stroke_style)
+end
+
+local function draw_diagonal_arrow(p, color, center_x, center_y, icon_extent, direction_x, direction_y)
+    local direction_length = math.sqrt(2)
+    local unit_x = direction_x / direction_length
+    local unit_y = direction_y / direction_length
+    local tip_distance = icon_extent * 0.36
+    local head_length = icon_extent * 0.28
+    local head_half_width = head_length
+    local tip_x = center_x + unit_x * tip_distance
+    local tip_y = center_y + unit_y * tip_distance
+    local base_x = tip_x - unit_x * head_length
+    local base_y = tip_y - unit_y * head_length
+    local perpendicular_x = -unit_y
+    local perpendicular_y = unit_x
+
+    local corner_1_x = base_x + perpendicular_x * head_half_width
+    local corner_1_y = base_y + perpendicular_y * head_half_width
+    local corner_2_x = base_x - perpendicular_x * head_half_width
+    local corner_2_y = base_y - perpendicular_y * head_half_width
+    local min_x = math.min(tip_x, corner_1_x, corner_2_x)
+    local max_x = math.max(tip_x, corner_1_x, corner_2_x)
+    local min_y = math.min(tip_y, corner_1_y, corner_2_y)
+    local max_y = math.max(tip_y, corner_1_y, corner_2_y)
+    local shift_x = center_x - (min_x + max_x) / 2
+    local shift_y = center_y - (min_y + max_y) / 2
+
+    p:begin_path()
+    p:move_to(tip_x + shift_x, tip_y + shift_y)
+    p:line_to(corner_1_x + shift_x, corner_1_y + shift_y)
+    p:line_to(corner_2_x + shift_x, corner_2_y + shift_y)
+    p:close_path()
+    p:fill(color)
+end
+
 --- The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
 
@@ -259,7 +311,7 @@ ugui.standard_styler = {
     draw_icon = function(rectangle, color, key)
         if not color then
             ugui.internal.painter:begin_path()
-            ugui.internal.painter:rect(ugui.internal.rect_to_painter_rect(rectangle))
+            ugui.internal.painter:rect(ugui.internal.scratch_painter_rect(rectangle))
             ugui.internal.painter:fill({r = 1, g = 0, b = 0, a = 1})
             return
         end
@@ -274,48 +326,6 @@ ugui.standard_styler = {
         local point_extent = arrow_extent * 0.75
         local icon_extent = math.min(rectangle.width, rectangle.height)
         local icon_line_width = math.max(1, icon_extent * 0.1)
-
-        local function stroke_lines(lines)
-            p:begin_path()
-            for i = 1, #lines do
-                local line = lines[i]
-                p:line(line[1], line[2], line[3], line[4])
-            end
-            p:stroke(painter_color, {width = icon_line_width})
-        end
-
-        local function draw_diagonal_arrow(direction_x, direction_y)
-            local direction_length = math.sqrt(2)
-            local unit_x = direction_x / direction_length
-            local unit_y = direction_y / direction_length
-            local tip_distance = icon_extent * 0.36
-            local head_length = icon_extent * 0.28
-            local head_half_width = head_length
-            local tip_x = center_x + unit_x * tip_distance
-            local tip_y = center_y + unit_y * tip_distance
-            local base_x = tip_x - unit_x * head_length
-            local base_y = tip_y - unit_y * head_length
-            local perpendicular_x = -unit_y
-            local perpendicular_y = unit_x
-
-            local corner_1_x = base_x + perpendicular_x * head_half_width
-            local corner_1_y = base_y + perpendicular_y * head_half_width
-            local corner_2_x = base_x - perpendicular_x * head_half_width
-            local corner_2_y = base_y - perpendicular_y * head_half_width
-            local min_x = math.min(tip_x, corner_1_x, corner_2_x)
-            local max_x = math.max(tip_x, corner_1_x, corner_2_x)
-            local min_y = math.min(tip_y, corner_1_y, corner_2_y)
-            local max_y = math.max(tip_y, corner_1_y, corner_2_y)
-            local shift_x = center_x - (min_x + max_x) / 2
-            local shift_y = center_y - (min_y + max_y) / 2
-
-            p:begin_path()
-            p:move_to(tip_x + shift_x, tip_y + shift_y)
-            p:line_to(corner_1_x + shift_x, corner_1_y + shift_y)
-            p:line_to(corner_2_x + shift_x, corner_2_y + shift_y)
-            p:close_path()
-            p:fill(painter_color)
-        end
 
         if key == 'arrow_left' then
             p:begin_path()
@@ -351,53 +361,49 @@ ugui.standard_styler = {
             p:move_to(center_x - check_extent, center_y - check_extent * 0.05)
             p:line_to(center_x - check_extent * 0.25, center_y + check_extent * 0.65)
             p:line_to(center_x + check_extent, center_y - check_extent * 0.65)
-            p:stroke(painter_color, {width = math.max(1, check_extent * 0.18)})
+            stroke_icon(p, painter_color, math.max(1, check_extent * 0.18))
         elseif key == 'hgrip' or key == 'vgrip' then
             local grip_extent = icon_extent * 0.3
             local grip_spacing = icon_extent * 0.18
-            local lines = {}
+            p:begin_path()
             for i = -1, 1 do
                 local offset = i * grip_spacing
                 if key == 'hgrip' then
-                    lines[#lines + 1] = {
-                        center_x + offset, center_y - grip_extent,
-                        center_x + offset, center_y + grip_extent,
-                    }
+                    p:line(center_x + offset, center_y - grip_extent, center_x + offset, center_y + grip_extent)
                 else
-                    lines[#lines + 1] = {
-                        center_x - grip_extent, center_y + offset,
-                        center_x + grip_extent, center_y + offset,
-                    }
+                    p:line(center_x - grip_extent, center_y + offset, center_x + grip_extent, center_y + offset)
                 end
             end
-            stroke_lines(lines)
+            stroke_icon(p, painter_color, icon_line_width)
         elseif key == 'diagonal_grip_top_left' then
-            draw_diagonal_arrow(-1, -1)
+            draw_diagonal_arrow(p, painter_color, center_x, center_y, icon_extent, -1, -1)
         elseif key == 'diagonal_grip_top_right' then
-            draw_diagonal_arrow(1, -1)
+            draw_diagonal_arrow(p, painter_color, center_x, center_y, icon_extent, 1, -1)
         elseif key == 'diagonal_grip_bottom_left' then
-            draw_diagonal_arrow(-1, 1)
+            draw_diagonal_arrow(p, painter_color, center_x, center_y, icon_extent, -1, 1)
         elseif key == 'diagonal_grip_bottom_right' then
-            draw_diagonal_arrow(1, 1)
+            draw_diagonal_arrow(p, painter_color, center_x, center_y, icon_extent, 1, 1)
         elseif key == 'minimize' then
             local extent = icon_extent * 0.32
-            stroke_lines({{center_x - extent, center_y, center_x + extent, center_y}})
+            p:begin_path()
+            p:line(center_x - extent, center_y, center_x + extent, center_y)
+            stroke_icon(p, painter_color, icon_line_width)
         elseif key == 'maximize' then
             local size = icon_extent * 0.62
             p:begin_path()
-            p:rect({x = center_x - size / 2, y = center_y - size / 2, w = size, h = size})
-            p:stroke(painter_color, {width = icon_line_width})
+            p:rect(ugui.internal.scratch_painter_xywh(center_x - size / 2, center_y - size / 2, size, size))
+            stroke_icon(p, painter_color, icon_line_width)
         elseif key == 'close' then
             local extent = icon_extent * 0.3
-            stroke_lines({
-                {center_x - extent, center_y - extent, center_x + extent, center_y + extent},
-                {center_x + extent, center_y - extent, center_x - extent, center_y + extent},
-            })
+            p:begin_path()
+            p:line(center_x - extent, center_y - extent, center_x + extent, center_y + extent)
+            p:line(center_x + extent, center_y - extent, center_x - extent, center_y + extent)
+            stroke_icon(p, painter_color, icon_line_width)
         else
             -- Unknown icon, probably a good idea to nag the user
             p:begin_path()
-            p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-            p:fill(ugui.internal.color_source_to_painter_color('#FF0000'))
+            p:rect(ugui.internal.scratch_painter_rect(rectangle))
+            p:fill(ugui.internal.scratch_painter_color('#FF0000'))
         end
     end,
 
@@ -514,30 +520,26 @@ ugui.standard_styler = {
         if clip then
             clip_painter = ugui.internal.painter
             clip_painter:save()
-            clip_painter:clip(ugui.internal.rect_to_painter_rect(rectangle))
+            clip_painter:clip(ugui.internal.scratch_painter_rect(rectangle))
         end
 
         -- Plain text does not need rich-text parsing, whether forced or inferred from the content.
         if plaintext or text:find('[', 1, true) == nil then
             local p = ugui.internal.painter
             p:begin_path()
-            p:text(text, ugui.internal.rect_to_painter_rect(rectangle), {
-                family = font_name,
-                size = font_size,
-                weight = 400,
-                slant = 'normal',
-                fit = fit or false,
-                wrap = wrap and 'word' or 'none',
-                align_x = align_x == ugui.alignment.center and 'center' or
-                    align_x == ugui.alignment['end'] and 'right' or
-                    align_x == ugui.alignment.stretch and 'justify' or 'left',
-                align_y = align_y == ugui.alignment.center and 'center' or
-                    align_y == ugui.alignment['end'] and 'bottom' or 'top',
-                antialiased = ugui.standard_styler.params.cleartype,
-                overflow = 'visible',
-                clip = false,
-            })
-            p:fill(ugui.internal.color_source_to_painter_color(color))
+            local style = plain_text_style
+            style.family = font_name
+            style.size = font_size
+            style.fit = fit or false
+            style.wrap = wrap and 'word' or 'none'
+            style.align_x = align_x == ugui.alignment.center and 'center' or
+                align_x == ugui.alignment['end'] and 'right' or
+                align_x == ugui.alignment.stretch and 'justify' or 'left'
+            style.align_y = align_y == ugui.alignment.center and 'center' or
+                align_y == ugui.alignment['end'] and 'bottom' or 'top'
+            style.antialiased = ugui.standard_styler.params.cleartype
+            p:text(text, ugui.internal.scratch_painter_rect(rectangle), style)
+            p:fill(ugui.internal.scratch_painter_color(color))
             if clip_painter then
                 clip_painter:restore()
             end
@@ -610,23 +612,13 @@ ugui.standard_styler = {
             if data.segment.type == 'text' then
                 local p = ugui.internal.painter
                 p:begin_path()
-                p:text(data.segment.value, {
-                    x = data.rectangle.x,
-                    y = data.rectangle.y - 1,
-                    w = data.rectangle.width + 1,
-                    h = data.rectangle.height + 1,
-                }, {
-                    family = font_name,
-                    size = font_size,
-                    weight = 400,
-                    slant = 'normal',
-                    align_x = 'left',
-                    align_y = 'top',
-                    antialiased = ugui.standard_styler.params.cleartype,
-                    overflow = 'clip',
-                    clip = true,
-                })
-                p:fill(ugui.internal.color_source_to_painter_color(color))
+                local style = segment_text_style
+                style.family = font_name
+                style.size = font_size
+                style.antialiased = ugui.standard_styler.params.cleartype
+                p:text(data.segment.value, ugui.internal.scratch_painter_xywh(data.rectangle.x, data.rectangle.y - 1,
+                    data.rectangle.width + 1, data.rectangle.height + 1), style)
+                p:fill(ugui.internal.scratch_painter_color(color))
             end
         end
         if clip_painter then
@@ -641,11 +633,11 @@ ugui.standard_styler = {
         local rectangle = control._render_rect
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.border[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.button.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.button.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle, -1))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.button.back[visual_state]))
     end,
 
     ---Draws an edit frame with the specified parameters.
@@ -654,11 +646,11 @@ ugui.standard_styler = {
     draw_edit_frame = function(control, rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.border[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.textbox.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle, -1))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.textbox.back[visual_state]))
     end,
 
     ---Draws a list frame with the specified parameters.
@@ -667,11 +659,11 @@ ugui.standard_styler = {
     draw_list_frame = function(rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox.border[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.listbox.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle, -1))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.listbox.back[visual_state]))
     end,
 
     ---Draws a scrollbar with the specified parameters.
@@ -682,11 +674,11 @@ ugui.standard_styler = {
         local rectangle = control._render_rect
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.scrollbar.back[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(thumb_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.scrollbar.thumb[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(thumb_rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.scrollbar.thumb[visual_state]))
     end,
 
     ---Draws a list item with the specified parameters.
@@ -700,8 +692,8 @@ ugui.standard_styler = {
         end
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.listbox_item.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.listbox_item.back[visual_state]))
 
         local rect = {
             x = rectangle.x + 2,
@@ -740,7 +732,7 @@ ugui.standard_styler = {
 
         local p = ugui.internal.painter
         p:save()
-        p:clip(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
+        p:clip(ugui.internal.scratch_painter_rect(rectangle, -1))
 
         for i = index_begin, index_end, 1 do
             local y_offset = item_height * (i - 1) - scroll_offset
@@ -771,11 +763,11 @@ ugui.standard_styler = {
     draw_menu_frame = function(rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu.border[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.menu.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle, -1))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.menu.back[visual_state]))
     end,
 
     ---Draws a menu item with the specified parameters.
@@ -785,11 +777,11 @@ ugui.standard_styler = {
     draw_menu_item = function(item, rectangle, visual_state)
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.menu_item.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_rect(rectangle))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.menu_item.back[visual_state]))
         local text_color = ugui.standard_styler.params.menu_item.text[visual_state]
         p:save()
-        p:clip(ugui.internal.rect_to_painter_rect(rectangle))
+        p:clip(ugui.internal.scratch_painter_rect(rectangle))
 
         if item.checked then
             local icon_rect = ugui.internal.inflate_rect({
@@ -811,26 +803,16 @@ ugui.standard_styler = {
             ugui.standard_styler.draw_icon(icon_rect, text_color, 'arrow_right')
         end
 
-        local text_rect = {
-            x = rectangle.x + ugui.standard_styler.params.menu_item.left_padding,
-            y = rectangle.y,
-            width = 9999999,
-            height = rectangle.height,
-        }
+        local style = menu_text_style
+        style.family = ugui.standard_styler.params.font_name
+        style.size = ugui.standard_styler.params.font_size
+        style.antialiased = ugui.standard_styler.params.cleartype
 
         p:begin_path()
-        p:text(item.text, ugui.internal.rect_to_painter_rect(text_rect), {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
-            weight = 400,
-            slant = 'normal',
-            align_x = 'left',
-            align_y = 'center',
-            antialiased = ugui.standard_styler.params.cleartype,
-            overflow = 'visible',
-            clip = false,
-        })
-        p:fill(ugui.internal.color_source_to_painter_color(text_color))
+        p:text(item.text, ugui.internal.scratch_painter_xywh(
+            rectangle.x + ugui.standard_styler.params.menu_item.left_padding, rectangle.y, 9999999, rectangle.height),
+            style)
+        p:fill(ugui.internal.scratch_painter_color(text_color))
 
         p:restore()
     end,
@@ -979,16 +961,10 @@ ugui.standard_styler = {
         local padding_x = ugui.standard_styler.params.textbox.padding.x
         local text_x = rectangle.x + padding_x
         local available_width = math.max(0, rectangle.width - padding_x * 2)
-        p:clip(ugui.internal.rect_to_painter_rect({
-            x = text_x,
-            y = rectangle.y,
-            width = available_width,
-            height = rectangle.height,
-        }))
-        local text_style = {
-            family = ugui.standard_styler.params.font_name,
-            size = ugui.standard_styler.params.font_size,
-        }
+        p:clip(ugui.internal.scratch_painter_xywh(text_x, rectangle.y, available_width, rectangle.height))
+        local text_style = ugui.internal.scratch_font_style(
+            ugui.standard_styler.params.font_name,
+            ugui.standard_styler.params.font_size)
         local text_x_align = control.text_x_align
         if scroll_offset == 1 and
             (text_x_align == ugui.alignment.center or text_x_align == ugui.alignment['end']) then
@@ -998,23 +974,11 @@ ugui.standard_styler = {
                 text_x = text_x + (text_x_align == ugui.alignment.center and remaining_width / 2 or remaining_width)
             end
         end
-        local text_rect = ugui.internal.rect_to_painter_rect({
-            x = text_x,
-            y = rectangle.y,
-            width = 9999,
-            height = rectangle.height,
-        })
-        local draw_text_style = {
-            family = text_style.family,
-            size = text_style.size,
-            weight = 400,
-            slant = 'normal',
-            align_x = 'left',
-            align_y = 'top',
-            antialiased = ugui.standard_styler.params.cleartype,
-            overflow = 'visible',
-            clip = false,
-        }
+        text_rect.x, text_rect.y, text_rect.w, text_rect.h = text_x, rectangle.y, 9999, rectangle.height
+        local draw_text_style = textbox_text_style
+        draw_text_style.family = text_style.family
+        draw_text_style.size = text_style.size
+        draw_text_style.antialiased = ugui.standard_styler.params.cleartype
         local text_color = ugui.standard_styler.params.textbox.text[visual_state]
         local should_draw_caret = visual_state == ugui.visual_states.active and not should_visualize_selection
             and math.floor((os.clock() - (data.caret_blink_start or 0)) * 2) % 2 == 0
@@ -1026,7 +990,6 @@ ugui.standard_styler = {
         if should_visualize_selection or should_draw_caret then
             local first_visible_index = math.max(1, scroll_offset)
             local last_local_index = #scrolled_text + 1
-            local hit_test_options = {wrap = 'none', clip = false}
             local function x_at_index(index)
                 local local_index = math.max(1, math.min(last_local_index, index - first_visible_index + 1))
                 local position = painter.hittest_text_index(scrolled_text, local_index, text_style, hit_test_options)
@@ -1043,30 +1006,20 @@ ugui.standard_styler = {
 
         if should_visualize_selection then
             p:begin_path()
-            p:rect(ugui.internal.rect_to_painter_rect({
-                x = selection_start_x,
-                y = rectangle.y,
-                width = selection_width,
-                height = caret_height,
-            }))
-            p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.textbox.selection))
+            p:rect(ugui.internal.scratch_painter_xywh(selection_start_x, rectangle.y, selection_width, caret_height))
+            p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.textbox.selection))
         end
         p:begin_path()
         p:text(scrolled_text, text_rect, draw_text_style)
-        p:fill(ugui.internal.color_source_to_painter_color(text_color))
+        p:fill(ugui.internal.scratch_painter_color(text_color))
 
         if should_visualize_selection then
             p:save()
-            p:clip(ugui.internal.rect_to_painter_rect({
-                x = selection_start_x,
-                y = rectangle.y,
-                width = selection_width,
-                height = rectangle.height,
-            }))
+            p:clip(ugui.internal.scratch_painter_xywh(selection_start_x, rectangle.y, selection_width, rectangle.height))
 
             p:begin_path()
             p:text(scrolled_text, text_rect, draw_text_style)
-            p:fill(ugui.internal.color_source_to_painter_color(ugui.invert_color(text_color)))
+            p:fill(ugui.internal.scratch_painter_color(ugui.invert_color(text_color)))
 
             p:restore()
         end
@@ -1074,7 +1027,7 @@ ugui.standard_styler = {
         if should_draw_caret then
             p:begin_path()
             p:line(caret_x, rectangle.y + 3, caret_x, rectangle.y + caret_height - 3)
-            p:stroke(ugui.internal.color_source_to_painter_color({r = 0, g = 0, b = 0}), {width = 1})
+            p:stroke(ugui.internal.scratch_painter_color(black), hairline_stroke_style)
         end
 
         p:restore()
@@ -1089,14 +1042,12 @@ ugui.standard_styler = {
         local y = control.position and control.position.y or 0
         local mag = control.mag or 0
 
-        local position = {
-            x = ugui.internal.remap(ugui.internal.clamp(x, -128, 128), -128, 128,
-                rectangle.x, rectangle.x + rectangle.width),
-            y = ugui.internal.remap(ugui.internal.clamp(y, -128, 128), -128, 128,
-                rectangle.y, rectangle.y + rectangle.height),
-            r = ugui.internal.remap(ugui.internal.clamp(mag, 0, 128), 0, 128, 0,
-                math.min(rectangle.width, rectangle.height)),
-        }
+        local position_x = ugui.internal.remap(ugui.internal.clamp(x, -128, 128), -128, 128,
+            rectangle.x, rectangle.x + rectangle.width)
+        local position_y = ugui.internal.remap(ugui.internal.clamp(y, -128, 128), -128, 128,
+            rectangle.y, rectangle.y + rectangle.height)
+        local position_r = ugui.internal.remap(ugui.internal.clamp(mag, 0, 128), 0, 128, 0,
+            math.min(rectangle.width, rectangle.height))
 
         local back_color = ugui.standard_styler.params.joystick.back[visual_state]
         local outline_color = ugui.standard_styler.params.joystick.outline[visual_state]
@@ -1106,89 +1057,65 @@ ugui.standard_styler = {
         local outer_mag_color = ugui.standard_styler.params.joystick.outer_mag[visual_state]
         local mag_thickness = ugui.standard_styler.params.joystick.mag_thicknesses[visual_state]
         local p = ugui.internal.painter
-        local inner_rect = ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(rectangle, -1))
-
         p:begin_path()
-        p:circle(inner_rect)
-        p:fill(ugui.internal.color_source_to_painter_color(back_color))
+        p:circle(ugui.internal.scratch_painter_rect(rectangle, -1))
+        p:fill(ugui.internal.scratch_painter_color(back_color))
         p:begin_path()
-        p:circle(inner_rect)
-        p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+        p:circle(ugui.internal.scratch_painter_rect(rectangle, -1))
+        p:stroke(ugui.internal.scratch_painter_color(outline_color), hairline_stroke_style)
 
         local center_x = rectangle.x + rectangle.width / 2
         local center_y = rectangle.y + rectangle.height / 2
         local guide_radius = math.max(0, math.min(rectangle.width, rectangle.height) / 2 - 1)
         p:begin_path()
         p:line(center_x, center_y - guide_radius, center_x, center_y + guide_radius)
-        p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+        p:stroke(ugui.internal.scratch_painter_color(outline_color), hairline_stroke_style)
         p:begin_path()
         p:line(center_x - guide_radius, center_y, center_x + guide_radius, center_y)
-        p:stroke(ugui.internal.color_source_to_painter_color(outline_color), {width = 1})
+        p:stroke(ugui.internal.scratch_painter_color(outline_color), hairline_stroke_style)
 
-        local r = position.r - mag_thickness
+        local r = position_r - mag_thickness
         if r > 0 then
             p:begin_path()
-            p:circle({
-                x = center_x - r / 2,
-                y = center_y - r / 2,
-                w = r,
-                h = r,
-            })
-            p:fill(ugui.internal.color_source_to_painter_color(inner_mag_color))
-            r = position.r
+            p:circle(ugui.internal.scratch_painter_xywh(center_x - r / 2, center_y - r / 2, r, r))
+            p:fill(ugui.internal.scratch_painter_color(inner_mag_color))
+            r = position_r
 
             p:begin_path()
-            p:circle({
-                x = center_x - r / 2,
-                y = center_y - r / 2,
-                w = r,
-                h = r,
-            })
-            p:stroke(ugui.internal.color_source_to_painter_color(outer_mag_color), {width = mag_thickness})
+            p:circle(ugui.internal.scratch_painter_xywh(center_x - r / 2, center_y - r / 2, r, r))
+            mag_stroke_style.width = mag_thickness
+            p:stroke(ugui.internal.scratch_painter_color(outer_mag_color), mag_stroke_style)
         end
 
         p:begin_path()
-        p:line(center_x, center_y, position.x, position.y)
-        p:stroke(ugui.internal.color_source_to_painter_color(line_color), {width = 3})
+        p:line(center_x, center_y, position_x, position_y)
+        p:stroke(ugui.internal.scratch_painter_color(line_color), joystick_line_stroke_style)
 
         local tip_size = ugui.standard_styler.params.joystick.tip_size
         p:begin_path()
-        p:circle({
-            x = position.x - tip_size / 2,
-            y = position.y - tip_size / 2,
-            w = tip_size,
-            h = tip_size,
-        })
-        p:fill(ugui.internal.color_source_to_painter_color(tip_color))
+        p:circle(ugui.internal.scratch_painter_xywh(position_x - tip_size / 2, position_y - tip_size / 2,
+            tip_size, tip_size))
+        p:fill(ugui.internal.scratch_painter_color(tip_color))
     end,
     draw_track = function(control, visual_state, is_horizontal)
         local rectangle = control._render_rect
-        local track_rectangle = {}
+        local thickness = ugui.standard_styler.params.trackbar.track_thickness
+        local x, y, width, height
         if not is_horizontal then
-            track_rectangle = {
-                x = rectangle.x + rectangle.width / 2 -
-                    ugui.standard_styler.params.trackbar.track_thickness / 2,
-                y = rectangle.y,
-                width = ugui.standard_styler.params.trackbar.track_thickness,
-                height = rectangle.height,
-            }
+            x, y = rectangle.x + rectangle.width / 2 - thickness / 2, rectangle.y
+            width, height = thickness, rectangle.height
         else
-            track_rectangle = {
-                x = rectangle.x,
-                y = rectangle.y + rectangle.height / 2 -
-                    ugui.standard_styler.params.trackbar.track_thickness / 2,
-                width = rectangle.width,
-                height = ugui.standard_styler.params.trackbar.track_thickness,
-            }
+            x, y = rectangle.x, rectangle.y + rectangle.height / 2 - thickness / 2
+            width, height = rectangle.width, thickness
         end
 
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(ugui.internal.inflate_rect(track_rectangle, 1)))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.border[visual_state]))
+        p:rect(ugui.internal.scratch_painter_xywh(x - 1, y - 1, width + 2, height + 2))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.trackbar.border[visual_state]))
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(track_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.back[visual_state]))
+        p:rect(ugui.internal.scratch_painter_xywh(x, y, width, height))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.trackbar.back[visual_state]))
     end,
 
     ---Draws a UguiTrackbar's thumb with the specified parameters.
@@ -1198,33 +1125,24 @@ ugui.standard_styler = {
     ---@param value number The trackbar's value.
     draw_thumb = function(control, visual_state, is_horizontal, value)
         local rectangle = control._render_rect
-        local head_rectangle = {}
+        local bar_width = ugui.standard_styler.params.trackbar.bar_width
         local effective_bar_height = math.min(
             (is_horizontal and rectangle.height or rectangle.width) * 2,
             ugui.standard_styler.params.trackbar.bar_height)
+        local x, y, width, height
         if not is_horizontal then
-            head_rectangle = {
-                x = rectangle.x + rectangle.width / 2 -
-                    effective_bar_height / 2,
-                y = rectangle.y + (value * rectangle.height) -
-                    ugui.standard_styler.params.trackbar.bar_width / 2,
-                width = effective_bar_height,
-                height = ugui.standard_styler.params.trackbar.bar_width,
-            }
+            x = rectangle.x + rectangle.width / 2 - effective_bar_height / 2
+            y = rectangle.y + (value * rectangle.height) - bar_width / 2
+            width, height = effective_bar_height, bar_width
         else
-            head_rectangle = {
-                x = rectangle.x + (value * rectangle.width) -
-                    ugui.standard_styler.params.trackbar.bar_width / 2,
-                y = rectangle.y + rectangle.height / 2 -
-                    effective_bar_height / 2,
-                width = ugui.standard_styler.params.trackbar.bar_width,
-                height = effective_bar_height,
-            }
+            x = rectangle.x + (value * rectangle.width) - bar_width / 2
+            y = rectangle.y + rectangle.height / 2 - effective_bar_height / 2
+            width, height = bar_width, effective_bar_height
         end
         local p = ugui.internal.painter
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(head_rectangle))
-        p:fill(ugui.internal.color_source_to_painter_color(ugui.standard_styler.params.trackbar.thumb[visual_state]))
+        p:rect(ugui.internal.scratch_painter_xywh(x, y, width, height))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.trackbar.thumb[visual_state]))
     end,
 
     ---Draws a UguiTrackbar with the specified parameters.

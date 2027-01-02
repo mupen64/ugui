@@ -267,12 +267,7 @@ ugui.end_frame = function()
         current_painter:begin_path()
 
         local render_rectangle = control._render_rect
-        local rectangle = {
-            x = render_rectangle.x,
-            y = render_rectangle.y,
-            w = render_rectangle.width,
-            h = render_rectangle.height,
-        }
+        local rectangle = ugui.internal.scratch_painter_rect(render_rectangle)
 
         if control.border_radius then
             current_painter:round_rect(rectangle, math.min(control.border_radius.x, control.border_radius.y))
@@ -288,7 +283,7 @@ ugui.end_frame = function()
 
         if fill_color then
             begin_control_rectangle_path(control)
-            current_painter:fill(ugui.internal.color_source_to_painter_color(fill_color))
+            current_painter:fill(ugui.internal.scratch_painter_color(fill_color))
         end
 
         local image_source = control.background_image
@@ -304,18 +299,17 @@ ugui.end_frame = function()
         )
 
         local repeat_mode = control.background_repeat or 'repeat'
-        local position = control.background_position or {x = 0, y = 0}
+        local position = control.background_position
+        local position_x, position_y = 0, 0
+        if position then
+            position_x, position_y = position.x, position.y
+        end
         local size = control.background_size or 'auto'
         local repeats_x = repeat_mode == 'repeat' or repeat_mode == 'repeat-x'
         local repeats_y = repeat_mode == 'repeat' or repeat_mode == 'repeat-y'
 
         current_painter:save()
-        current_painter:clip({
-            x = rectangle.x,
-            y = rectangle.y,
-            w = rectangle.width,
-            h = rectangle.height,
-        })
+        current_painter:clip(ugui.internal.scratch_painter_rect(rectangle))
 
         local image
         if type(image_source) == 'string' then
@@ -326,12 +320,7 @@ ugui.end_frame = function()
         end
 
         if nineslice_source then
-            current_painter:image(image, {
-                x = rectangle.x,
-                y = rectangle.y,
-                w = rectangle.width,
-                h = rectangle.height,
-            }, {
+            current_painter:image(image, ugui.internal.scratch_painter_rect(rectangle), {
                 source = nineslice_source,
                 center = nineslice_center,
                 sampling = 'nearest',
@@ -340,11 +329,11 @@ ugui.end_frame = function()
             return
         end
 
-        ugui.internal.assert(
-            repeat_mode == 'repeat' or repeat_mode == 'repeat-x' or repeat_mode == 'repeat-y' or
-            repeat_mode == 'no-repeat',
-            string.format("Unknown background repeat mode '%s'", tostring(repeat_mode))
-        )
+        -- The message is only built when the check fails.
+        if not (repeat_mode == 'repeat' or repeat_mode == 'repeat-x' or repeat_mode == 'repeat-y'
+                or repeat_mode == 'no-repeat') then
+            ugui.internal.assert(false, string.format("Unknown background repeat mode '%s'", tostring(repeat_mode)))
+        end
 
         local image_width = image.w
         local image_height = image.h
@@ -358,13 +347,13 @@ ugui.end_frame = function()
             local image_scale = size == 'cover' and math.max(scale_x, scale_y) or math.min(scale_x, scale_y)
             image_width = image.w * image_scale
             image_height = image.h * image_scale
-        else
-            ugui.internal.assert(size == 'auto', string.format("Unknown background size '%s'", tostring(size)))
+        elseif size ~= 'auto' then
+            ugui.internal.assert(false, string.format("Unknown background size '%s'", tostring(size)))
         end
 
         if image_width > 0 and image_height > 0 then
-            local origin_x = rectangle.x + position.x
-            local origin_y = rectangle.y + position.y
+            local origin_x = rectangle.x + position_x
+            local origin_y = rectangle.y + position_y
             local start_x = origin_x
             local start_y = origin_y
 
@@ -379,12 +368,7 @@ ugui.end_frame = function()
             while y < rectangle.y + rectangle.height do
                 local x = start_x
                 while x < rectangle.x + rectangle.width do
-                    current_painter:image(image, {
-                        x = x,
-                        y = y,
-                        w = image_width,
-                        h = image_height,
-                    })
+                    current_painter:image(image, ugui.internal.scratch_painter_xywh(x, y, image_width, image_height))
                     if not repeats_x then
                         break
                     end
@@ -413,7 +397,7 @@ ugui.end_frame = function()
         if not control.stroke then return end
         begin_control_rectangle_path(control)
         current_painter:stroke(
-            ugui.internal.color_source_to_painter_color(control.stroke),
+            ugui.internal.scratch_painter_color(control.stroke),
             control.stroke_style
         )
     end
@@ -460,14 +444,14 @@ ugui.end_frame = function()
         local children = ugui.internal.get_sorted_scene_children(node)
         for i = 1, #children do
             local child = children[i]
-            local clip = ugui.internal.get_child_clip_rect(node, child)
-            if clip then
+            local x, y, width, height = ugui.internal.get_child_clip_bounds(node, child)
+            if x then
                 current_painter:save()
-                current_painter:clip(ugui.internal.rect_to_painter_rect(clip))
+                current_painter:clip(ugui.internal.scratch_painter_xywh(x, y, width, height))
             end
             local inherited = control._t_opacity and ugui.internal.clamp(control._t_opacity, 0, 1) or 1
             draw_scene_node(child, transition_opacity * inherited)
-            if clip then
+            if x then
                 current_painter:restore()
             end
         end
