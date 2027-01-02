@@ -8,6 +8,7 @@ local function load_ugui()
         'src/ugui/internal.lua',
         'src/ugui/helpers.lua',
         'src/ugui/transitions.lua',
+        'src/ugui/controls/button.lua',
         'src/ugui/controls/toggle_button.lua',
     }) do
         local file = assert(io.open(path, 'r'))
@@ -53,6 +54,8 @@ local function check_exit_visual(options)
     local drawn_state
     ugui.standard_styler = {
         draw_raised_frame = function(_, state) drawn_state = state end,
+        draw_rich_text = function() end,
+        params = {button = {text = {}}},
     }
     local expected = states[options.expected]
     control.draw(control)

@@ -486,6 +486,24 @@ local function uid_segment(uid)
     return integer and string.format('%d', integer) or string.format('%.17g', uid)
 end
 
+---Joined IDs by owner and local ID, so that placing a control again builds no strings.
+---Holds one entry per hierarchical ID ever used, like `control_data`.
+local joined_uids = {}
+
+local function join_uid(owner, uid)
+    local owned = joined_uids[owner]
+    if not owned then
+        owned = {}
+        joined_uids[owner] = owned
+    end
+    local joined = owned[uid]
+    if not joined then
+        joined = uid_segment(owner) .. '/' .. uid_segment(uid)
+        owned[uid] = joined
+    end
+    return joined
+end
+
 ---Resolves a local UguiUID against the current scene parent. Strings are private, already-resolved IDs.
 ---@param uid UguiUID|UguiResolvedUID
 ---@return UguiResolvedUID
@@ -499,7 +517,7 @@ ugui.internal.resolve_uid = function(uid)
     if not parent or parent == ugui.internal.scene_root then
         return uid
     end
-    return uid_segment(parent.control._uid) .. '/' .. uid_segment(uid)
+    return join_uid(parent.control._uid, uid)
 end
 
 ---Resolves an owned local ID independently of the child's scene parent.
@@ -509,7 +527,7 @@ end
 ugui.internal.child_uid = function(control, slot)
     local node = ugui.internal.scene_nodes_by_uid[control._uid]
     local uid = node and node.control == control and control._uid or ugui.internal.resolve_uid(control.uid)
-    return uid_segment(uid) .. '/' .. uid_segment(slot)
+    return join_uid(uid, slot)
 end
 
 ---Tests ownership even for private controls reparented to the scene root, such as popups.
@@ -520,8 +538,12 @@ ugui.internal.is_owned_uid = function(control, uid)
     if uid == nil then
         return false
     end
+    if uid == control._uid then
+        return true
+    end
+    -- Children in negative slots are the control's own.
     local prefix = uid_segment(control._uid) .. '/-'
-    return uid == control._uid or uid_segment(uid):sub(1, #prefix) == prefix
+    return uid_segment(uid):find(prefix, 1, true) == 1
 end
 
 ---Finds a scene node by the resolved UguiUID of its control.

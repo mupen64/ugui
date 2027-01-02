@@ -230,8 +230,7 @@ ugui.begin_frame = function(environment)
         ugui.internal.mouse_down_position = ugui.internal.environment.mouse_position
     end
 
-    ugui.internal.scene_root.children = {}
-    ugui.internal.scene_root.sorted_children = nil
+    ugui.internal.clear_scene()
     ugui.internal.current_parent = ugui.internal.scene_root
     ugui.internal.scene_node_order = 0
 end
@@ -501,9 +500,7 @@ ugui.end_frame = function()
 
     ugui.internal.save_transition_scene()
     ugui.internal.release_scene_nodes()
-    ugui.internal.scene_root.children = {}
-    ugui.internal.scene_root.sorted_children = nil
-    ugui.internal.scene_nodes_by_uid = {}
+    ugui.internal.clear_scene()
     ugui.internal.current_parent = nil
     ugui.internal.last_control_rectangle = nil
 
