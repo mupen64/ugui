@@ -563,6 +563,10 @@ ugui.internal.get_listbox_visible_items = function(item_count, viewport_height, 
 end
 
 local function compose_control_transform(control, sx, sy, tx, ty)
+    -- Most controls aren't scaled or moved, and leave their parent's transform as it is.
+    if not (control.sx or control.sy or control.tx or control.ty or control._t_tx or control._t_ty) then
+        return sx, sy, tx, ty
+    end
     local rect = control._render_rect
     local cx = rect.x + (control.cx or rect.width / 2)
     local cy = rect.y + (control.cy or rect.height / 2)
@@ -920,12 +924,8 @@ ugui.internal.is_point_inside_clip_ancestors = function(point, node, cache_trans
     return true
 end
 
----Checks a scene node's own bounds and all clipping ancestor bounds.
----@param point UguiVector2
----@param node _UguiInternalSceneNode
----@param cache_transform boolean?
----@return boolean
-ugui.internal.hittest_node = function(point, node, cache_transform)
+---Whether a node and all of its ancestors can be hit: exiting and fully transparent ones can't.
+local function is_hit_testable_chain(node)
     local ancestor = node
     while ancestor and ancestor ~= ugui.internal.scene_root do
         if ancestor.exiting or (ancestor.control._t_opacity and ancestor.control._t_opacity <= 0) then
@@ -933,13 +933,28 @@ ugui.internal.hittest_node = function(point, node, cache_transform)
         end
         ancestor = ancestor.parent
     end
+    return true
+end
+
+---Checks a scene node's own bounds and all clipping ancestor bounds.
+---@param point UguiVector2
+---@param node _UguiInternalSceneNode
+---@param cache_transform boolean?
+---@return boolean
+ugui.internal.hittest_node = function(point, node, cache_transform)
+    local control = node.control
+    -- A custom hit test must not run for a node that can't be hit. Without one, the ancestors are only walked for the
+    -- few nodes whose bounds contain the point.
+    local hittest = control.hittest
+    if hittest and not is_hit_testable_chain(node) then
+        return false
+    end
     local x, y = untransform_coordinates(point, get_node_transform(node, cache_transform))
     if x == nil then
         return false
     end
-    local control = node.control
-    if control.hittest then
-        local hit = control.hittest(control, {x = x, y = y})
+    if hittest then
+        local hit = hittest(control, {x = x, y = y})
         if cache_transform then
             -- A user callback can change any control's transform before the next query.
             input_transform_generation = input_transform_generation + 1
@@ -947,7 +962,7 @@ ugui.internal.hittest_node = function(point, node, cache_transform)
         if not hit then
             return false
         end
-    elseif not coordinates_in_rect(x, y, control._render_rect) then
+    elseif not coordinates_in_rect(x, y, control._render_rect) or not is_hit_testable_chain(node) then
         return false
     end
     return ugui.internal.is_point_inside_clip_ancestors(point, node, cache_transform)
