@@ -57,6 +57,20 @@ ugui.internal = {
     ---@type integer
     scene_node_order = 0,
 
+    ---Empties the scene without replacing its tables, so that the next frame fills them without growing new ones.
+    clear_scene = function()
+        local children = ugui.internal.scene_root.children
+        for i = #children, 1, -1 do
+            children[i] = nil
+        end
+        ugui.internal.scene_root.sorted_children = nil
+
+        local nodes = ugui.internal.scene_nodes_by_uid
+        for uid in pairs(nodes) do
+            nodes[uid] = nil
+        end
+    end,
+
     ---Releases live scene nodes after transition snapshots have been saved.
     release_scene_nodes = function()
         for i = 1, ugui.internal.scene_node_order do

@@ -232,7 +232,10 @@ end
 
 local transition_states = {}
 local previous_transition_scene = {}
-local previous_scene_uids = {}
+-- A UguiUID was live in the previous frame when its entry equals `saved_frames`. Entries are overwritten in place
+-- rather than collected into a new set every frame.
+local scene_uid_frames = {}
+local saved_frames = 0
 
 local function clear_transition_values(control)
     control._t_opacity, control._t_tx, control._t_ty = nil, nil, nil
@@ -316,7 +319,7 @@ ugui.internal.prepare_transition = function(control)
     if intro and intro.scoped then
         local parent = ugui.internal.current_parent
         while parent and parent ~= ugui.internal.scene_root do
-            if not previous_scene_uids[parent.control._uid] then
+            if scene_uid_frames[parent.control._uid] ~= saved_frames then
                 intro = nil
                 break
             end
@@ -343,7 +346,8 @@ end
 
 ugui.internal.finish_transitions = function()
     if ugui.PREFERS_REDUCED_MOTION then
-        transition_states, previous_transition_scene, previous_scene_uids = {}, {}, {}
+        transition_states, previous_transition_scene = {}, {}
+        saved_frames = saved_frames + 1
         for _, node in pairs(ugui.internal.scene_nodes_by_uid) do
             remove_transitions(node.control)
         end
@@ -425,33 +429,42 @@ local function shallow_copy(value)
     return result
 end
 
+---Copies the parts of a subtree that an exit transition could need, or returns nil when none of it is animated.
+---Nothing is allocated for a subtree without transitions.
+local function snapshot(node, inherited)
+    local control = node.control
+    if not node.exiting then scene_uid_frames[control._uid] = saved_frames end
+    local animated = inherited or control.in_transition or control.out_transition or control.transition
+    local children
+    for i = 1, #node.children do
+        local saved = snapshot(node.children[i], animated)
+        if saved then
+            children = children or {}
+            children[#children + 1] = saved
+        end
+    end
+    if not animated and not children then return nil end
+    local saved = shallow_copy(node)
+    saved.visual_state = ugui.get_visual_state(control)
+    saved.children, saved.sorted_children, saved.parent = children or {}, nil, nil
+    saved.control = shallow_copy(control)
+    saved.control.rectangle = shallow_copy(control.rectangle)
+    saved.control._render_rect = shallow_copy(control._render_rect)
+    return saved
+end
+
 ugui.internal.save_transition_scene = function()
-    previous_scene_uids = {}
-    if ugui.PREFERS_REDUCED_MOTION then
+    saved_frames = saved_frames + 1
+    if #previous_transition_scene > 0 then
         previous_transition_scene = {}
+    end
+    if ugui.PREFERS_REDUCED_MOTION then
+        -- Entries were stamped with an earlier count, so nothing counts as live.
         return
     end
-    local function snapshot(node, inherited)
-        local control = node.control
-        if not node.exiting then previous_scene_uids[control._uid] = true end
-        local animated = inherited or control.in_transition or control.out_transition or control.transition
-        local children = {}
-        for _, child in ipairs(node.children) do
-            local saved = snapshot(child, animated)
-            if saved then children[#children + 1] = saved end
-        end
-        if not animated and #children == 0 then return nil end
-        local saved = shallow_copy(node)
-        saved.visual_state = ugui.get_visual_state(control)
-        saved.children, saved.sorted_children, saved.parent = children, nil, nil
-        saved.control = shallow_copy(control)
-        saved.control.rectangle = shallow_copy(control.rectangle)
-        saved.control._render_rect = shallow_copy(control._render_rect)
-        return saved
-    end
-    previous_transition_scene = {}
-    for _, node in ipairs(ugui.internal.scene_root.children) do
-        local saved = snapshot(node, false)
+    local roots = ugui.internal.scene_root.children
+    for i = 1, #roots do
+        local saved = snapshot(roots[i], false)
         if saved then previous_transition_scene[#previous_transition_scene + 1] = saved end
     end
 end
