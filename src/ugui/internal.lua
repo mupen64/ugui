@@ -38,6 +38,8 @@
 ---@type _UguiInternalSceneNode[]
 local scene_node_pool = {}
 
+local function no_op() end
+
 local unpack_values = table.unpack or unpack
 local function pack_values(...)
     return {n = select('#', ...), ...}
@@ -372,7 +374,7 @@ ugui.internal = {
     ---@return function # A function which reverts the styler mixin application when called.
     apply_styler_mixin = function(control)
         if not control.styler_mixin then
-            return function() end
+            return no_op
         end
 
         -- If there's a styler mixin, we merge it into the control's rendering params.

@@ -127,6 +127,10 @@ local function numberbox_get_return_value(control, data)
 end
 
 
+-- Handed to `painter:text`, reused across calls. The painter is done with them once the path is filled.
+local numberbox_text_rect = {x = 0, y = 0, w = 0, h = 0}
+local numberbox_text_style = {weight = 400, slant = 'normal', align_x = 'center', align_y = 'center', overflow = 'visible', clip = false}
+
 local numberbox_draw = function(control)
     local data = ugui.internal.control_data[control._uid]
     local rectangle = control._render_rect
@@ -141,56 +145,34 @@ local numberbox_draw = function(control)
     end
     ugui.standard_styler.draw_edit_frame(control, rectangle, visual_state)
 
-    local painter_rectangle = ugui.internal.rect_to_painter_rect(rectangle)
-    local text_style = {
-        family = font_name,
-        size = font_size,
-        weight = 400,
-        slant = 'normal',
-        align_x = 'center',
-        align_y = 'center',
-        antialiased = ugui.standard_styler.params.cleartype,
-        overflow = 'visible',
-        clip = false,
-    }
+    -- Drawn twice with another rectangle in between, so it can't be the shared one.
+    local painter_rectangle = numberbox_text_rect
+    painter_rectangle.x, painter_rectangle.y = rectangle.x, rectangle.y
+    painter_rectangle.w, painter_rectangle.h = rectangle.width, rectangle.height
+    local text_style = numberbox_text_style
+    text_style.family, text_style.size = font_name, font_size
+    text_style.antialiased = ugui.standard_styler.params.cleartype
 
     p:begin_path()
     p:text(text, painter_rectangle, text_style)
-    local text_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.textbox.text[visual_state])
-    p:fill(ugui.internal.rgbaf_to_painter_color(text_color))
+    p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.textbox.text[visual_state]))
 
-    local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), {
-        family = font_name,
-        size = font_size,
-    }).w
-
-    local full_width = painter.measure_text(text, {
-        family = font_name,
-        size = font_size,
-    }).w
-
-    local char_width = painter.measure_text(text:sub(data.caret_index, data.caret_index), {
-        family = font_name,
-        size = font_size,
-    }).w
+    local measure_style = ugui.internal.scratch_font_style(font_name, font_size)
+    local text_width_up_to_caret = painter.measure_text(text:sub(1, data.caret_index - 1), measure_style).w
+    local full_width = painter.measure_text(text, measure_style).w
+    local char_width = painter.measure_text(text:sub(data.caret_index, data.caret_index), measure_style).w
 
     local left = rectangle.width / 2 - full_width / 2
 
-    local selected_char_rect = {
-        x = rectangle.x + left + text_width_up_to_caret,
-        y = rectangle.y,
-        width = char_width,
-        height = rectangle.height,
-    }
+    local selected_x = rectangle.x + left + text_width_up_to_caret
 
     if ugui.internal.keyboard_captured_control == control._uid then
         p:begin_path()
-        p:rect(ugui.internal.rect_to_painter_rect(selected_char_rect))
-        local selection_color = ugui.color_source_to_rgbaf(ugui.standard_styler.params.numberbox.selection)
-        p:fill(ugui.internal.rgbaf_to_painter_color(selection_color))
+        p:rect(ugui.internal.scratch_painter_xywh(selected_x, rectangle.y, char_width, rectangle.height))
+        p:fill(ugui.internal.scratch_painter_color(ugui.standard_styler.params.numberbox.selection))
 
         p:save()
-        p:clip(ugui.internal.rect_to_painter_rect(selected_char_rect))
+        p:clip(ugui.internal.scratch_painter_xywh(selected_x, rectangle.y, char_width, rectangle.height))
         p:begin_path()
         p:text(text, painter_rectangle, text_style)
         local inverted_text_color = ugui.invert_color(ugui.standard_styler.params.textbox.text[visual_state])
