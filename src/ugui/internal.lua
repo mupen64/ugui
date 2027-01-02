@@ -500,20 +500,26 @@ ugui.internal = {
         ugui.internal.hovered_control = nil
         ugui.internal.wheel_hovered_control = nil
 
+        local mouse_just_down = ugui.internal.is_mouse_just_down()
+
         ugui.internal.foreach_scene_node(function(entry)
             local control = entry.control
+            -- Whether the mouse is over this node. Nil until something needs to know, then shared by the checks below.
+            local under_mouse
             local effective_hittestable = control.hittestable ~= false
 
             local wheel_hittestable = effective_hittestable
                 or (entry.overflow_range_x or 0) > 0 or (entry.overflow_range_y or 0) > 0
-            if ugui.internal.wheel_hovered_control == nil and wheel_hittestable
-                and ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry, true) then
-                ugui.internal.wheel_hovered_control = control._uid
+            if ugui.internal.wheel_hovered_control == nil and wheel_hittestable then
+                under_mouse = ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry, true)
+                if under_mouse then
+                    ugui.internal.wheel_hovered_control = control._uid
+                end
             end
 
             -- Determine the clicked control if we haven't already
             if clicked_control == nil and effective_hittestable then
-                if ugui.internal.is_mouse_just_down() then
+                if mouse_just_down then
                     if ugui.internal.hittest_node(ugui.internal.mouse_down_position, entry, true) then
                         clicked_control = control
                         keyboard_captured_control = entry
@@ -524,13 +530,22 @@ ugui.internal = {
 
             -- Determine the hovered control if we haven't already
             if ugui.internal.hovered_control == nil and effective_hittestable then
-                if ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry, true) then
+                if under_mouse == nil then
+                    under_mouse = ugui.internal.hittest_node(ugui.internal.environment.mouse_position, entry, true)
+                end
+                if under_mouse then
                     ugui.internal.hovered_control = control._uid
 
                     if ugui.internal.hovered_control ~= prev_hovered_control then
                         ugui.internal.hover_start_time = os.clock()
                     end
                 end
+            end
+
+            -- Stop once there is nothing left to find.
+            if ugui.internal.hovered_control ~= nil and ugui.internal.wheel_hovered_control ~= nil
+                and (clicked_control ~= nil or not mouse_just_down) then
+                return false
             end
         end, true)
 
