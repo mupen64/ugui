@@ -69,6 +69,21 @@ local function draw_diagonal_arrow(p, color, center_x, center_y, icon_extent, di
     p:fill(color)
 end
 
+-- Rich text layouts by font, icon size and text, so that unchanged text is parsed and measured once. The whole cache is
+-- dropped when it is full, which bounds the memory that ever-changing text can take.
+local rich_layouts = {}
+local rich_layout_count = 0
+local max_rich_layouts<const> = 1000
+
+local function cache_branch(parent, key)
+    local branch = parent[key]
+    if not branch then
+        branch = {}
+        parent[key] = branch
+    end
+    return branch
+end
+
 --- The standard style implementation, which is responsible for drawing controls.
 ugui.standard_styler = {
 
@@ -408,6 +423,7 @@ ugui.standard_styler = {
     end,
 
     ---Computes the segment data of rich text.
+    ---The result is cached and shared between calls, so it must not be modified.
     ---@param text UguiRichText The rich text.
     ---@param plaintext boolean? Whether the text is drawn without rich formatting. If nil, false is assumed.
     ---@param font_name string The font name to use for the text.
@@ -419,9 +435,20 @@ ugui.standard_styler = {
         end
         if text:find('[', 1, true) == nil then plaintext = true end
 
+        local by_size = cache_branch(cache_branch(rich_layouts, font_name or false), font_size or false)
+        local by_text = cache_branch(by_size, not plaintext and ugui.standard_styler.params.icon_size or false)
+        local cached = by_text[text]
+        if cached then
+            return cached
+        end
+        if rich_layout_count >= max_rich_layouts then
+            rich_layouts, rich_layout_count, by_text = {}, 0, {}
+        end
+        rich_layout_count = rich_layout_count + 1
+
         if plaintext then
-            local size = painter.measure_text(text, {family = font_name, size = font_size})
-            return {
+            local size = painter.measure_text(text, ugui.internal.scratch_font_style(font_name, font_size))
+            local layout = {
                 segment_data = {
                     segment = {
                         type = 'text',
@@ -439,6 +466,8 @@ ugui.standard_styler = {
                     y = size.h,
                 },
             }
+            by_text[text] = layout
+            return layout
         end
 
         local segment_data = {}
@@ -458,7 +487,8 @@ ugui.standard_styler = {
                 width = icon_size
                 height = icon_size
             elseif segment.type == 'text' then
-                local size = painter.measure_text(segment.value, {family = font_name, size = font_size})
+                local size = painter.measure_text(segment.value,
+                    ugui.internal.scratch_font_style(font_name, font_size))
                 width = size.w
                 height = size.h
             else
@@ -487,13 +517,15 @@ ugui.standard_styler = {
 
         local total_width = x
 
-        return {
+        local layout = {
             segment_data = segment_data,
             size = {
                 x = total_width,
                 y = max_height,
             },
         }
+        by_text[text] = layout
+        return layout
     end,
 
     ---Draws rich text with the specified parameters.
@@ -551,62 +583,48 @@ ugui.standard_styler = {
         local segment_data = computed.segment_data
         local total_width = computed.size.x
 
+        -- The computed layout is shared, so scaling and alignment are applied while drawing.
+        local scale = 1
         if fit and total_width > 0 and computed.size.y > 0 then
-            local scale = math.min(1, rectangle.width / total_width, rectangle.height / computed.size.y)
-            if scale < 1 then
+            local fit_scale = math.min(1, rectangle.width / total_width, rectangle.height / computed.size.y)
+            if fit_scale < 1 then
+                scale = fit_scale
                 font_size = font_size * scale
                 total_width = total_width * scale
-                for i = 1, #segment_data do
-                    local data = segment_data[i]
-                    data.rectangle.x = data.rectangle.x * scale
-                    data.rectangle.width = data.rectangle.width * scale
-                    data.rectangle.height = data.rectangle.height * scale
-                end
             end
         end
 
-        -- 2. Translate all segments to match the specified alignments
+        -- 2. Find the offset which matches the specified horizontal alignment
+        local x_offset = 0
         if align_x == ugui.alignment.start then
-            for i = 1, #segment_data do
-                local data = segment_data[i]
-                data.rectangle.x = data.rectangle.x + rectangle.x
-            end
+            x_offset = rectangle.x
         elseif align_x == ugui.alignment.center then
-            local x_offset = rectangle.x + (rectangle.width - total_width) / 2
-            for i = 1, #segment_data do
-                local data = segment_data[i]
-                data.rectangle.x = data.rectangle.x + x_offset
-            end
+            x_offset = rectangle.x + (rectangle.width - total_width) / 2
         elseif align_x == ugui.alignment['end'] then
-            local x_offset = rectangle.x + rectangle.width - total_width
-            for i = 1, #segment_data do
-                local data = segment_data[i]
-                data.rectangle.x = data.rectangle.x + x_offset
-            end
-        end
-
-        if align_y == ugui.alignment.start then
-            for i = 1, #segment_data do
-                local data = segment_data[i]
-                data.rectangle.y = data.rectangle.y + rectangle.y
-            end
-        elseif align_y == ugui.alignment.center then
-            for i = 1, #segment_data do
-                local data = segment_data[i]
-                data.rectangle.y = data.rectangle.y + rectangle.y + rectangle.height / 2 - data.rectangle.height / 2
-            end
-        elseif align_y == ugui.alignment['end'] then
-            for i = 1, #segment_data do
-                local data = segment_data[i]
-                data.rectangle.y = data.rectangle.y + rectangle.y + rectangle.height - data.rectangle.height
-            end
+            x_offset = rectangle.x + rectangle.width - total_width
         end
 
         -- 3. Draw the segments
         for i = 1, #segment_data do
             local data = segment_data[i]
+            local x = data.rectangle.x * scale + x_offset
+            local y = data.rectangle.y
+            local width = data.rectangle.width * scale
+            local height = data.rectangle.height * scale
+            if align_y == ugui.alignment.start then
+                y = y + rectangle.y
+            elseif align_y == ugui.alignment.center then
+                y = y + rectangle.y + rectangle.height / 2 - height / 2
+            elseif align_y == ugui.alignment['end'] then
+                y = y + rectangle.y + rectangle.height - height
+            end
+
             if data.segment.type == 'icon' then
-                ugui.standard_styler.draw_icon(data.rectangle, data.segment.color or color,
+                local icon_color = data.segment.color
+                if data.segment.color_path then
+                    icon_color = ugui.internal.resolve_rich_color(data.segment.color_path)
+                end
+                ugui.standard_styler.draw_icon({x = x, y = y, width = width, height = height}, icon_color or color,
                     data.segment.value)
             end
             if data.segment.type == 'text' then
@@ -616,8 +634,7 @@ ugui.standard_styler = {
                 style.family = font_name
                 style.size = font_size
                 style.antialiased = ugui.standard_styler.params.cleartype
-                p:text(data.segment.value, ugui.internal.scratch_painter_xywh(data.rectangle.x, data.rectangle.y - 1,
-                    data.rectangle.width + 1, data.rectangle.height + 1), style)
+                p:text(data.segment.value, ugui.internal.scratch_painter_xywh(x, y - 1, width + 1, height + 1), style)
                 p:fill(ugui.internal.scratch_painter_color(color))
             end
         end

@@ -436,6 +436,17 @@ ugui.internal = {
         end
     end,
 
+    ---Looks up the color named in a rich text icon.
+    ---@param path string A path into `standard_styler.params`.
+    ---@return any color The color there, or nil.
+    resolve_rich_color = function(path)
+        local result = ugui.standard_styler.params
+        for key in path:gmatch('([^%.]+)') do
+            result = result and result[key]
+        end
+        return result
+    end,
+
     ---Parses rich text into content segments.
     ---@param text UguiRichText The rich text to parse.
     ---@return UguiRichTextSegment[] # The content segments.
@@ -451,17 +462,13 @@ ugui.internal = {
             end
             color = color or ''
             local color_length = #color
-            ---@type any
-            local resolved_color = color
-            if color:find('.') then
-                -- The color is a path in standard_styler.params
-                local result = ugui.standard_styler.params
-                for key in color:gmatch('([^%.]+)') do
-                    result = result and result[key]
-                end
-                resolved_color = result
-            end
-            segments[#segments + 1] = {type = 'icon', value = icon_name, color = resolved_color ~= '' and resolved_color or nil}
+            local color_path = color ~= '' and color or nil
+            segments[#segments + 1] = {
+                type = 'icon',
+                value = icon_name,
+                color = color_path and ugui.internal.resolve_rich_color(color_path),
+                color_path = color_path,
+            }
             color_prefix = color_prefix or ''
             last_pos = last_pos + #before_text + 7 + #icon_name + #color_prefix + color_length
         end
