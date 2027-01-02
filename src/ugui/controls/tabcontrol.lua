@@ -101,7 +101,7 @@ ugui.tabcontrol = function(control, fn)
     local data = ugui.internal.control_data[control._uid]
 
     if ugui.standard_styler.params.tabcontrol.draw_frame then
-        local clone = ugui.internal.deep_clone(control)
+        local clone = ugui.internal.shallow_clone(control)
         clone.items = {}
         clone.render_rect = control._render_rect
         ugui.standard_styler.draw_list(clone, clone.render_rect)
